@@ -19,6 +19,8 @@ The packages have a light CQRS. An action changes something and has the rules, a
 | `message.*`, `php/src/{Number,TemplateVersion}.php` | Numbers and templates |
 | `inbox.*`, `rust/src/inbox.*`, `php/src/Http/`, `php/resources/views/` | The page at `/payamak` |
 | `payamaktest/`, `rust/src/fake.rs`, `php/src/Testing/` | The fake for tests |
+| `tools/docs/` | `build.js`, which makes the site from `README.md` and `README.fa.md`: each `##` heading is a page |
+| `docs/` | The site on GitHub Pages. Only `style.css`, `site.js`, `fonts/`, and `images/` are written by hand |
 | `testdata/cases.json` | Requests, answers, and results that all three packages test. `rust/testdata/` has a copy, and a test compares them |
 
 ## Adding a provider
@@ -36,6 +38,7 @@ The core knows no provider by name, so a new one doesn't change it:
 gofmt -l . && go vet ./... && go test -race ./...
 cd rust && cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test
 composer install && composer test && composer analyse && composer format -- --test
+cd tools/docs && npm install && npm run build
 ```
 
 ## Rules
@@ -47,5 +50,6 @@ composer install && composer test && composer analyse && composer format -- --te
 - Keys, passwords, and Kavenegar's address never go into an error or the log. Neither does the number, except from the fake provider.
 - Nothing that happens after a message is sent can fail it: storing and events only report their mistakes.
 - Tests never use a real account.
-- Write each change of the guide in `README.md` and `README.fa.md`.
+- Write each change of the guide in `README.md` and `README.fa.md`, then build the site. Never edit a page in `docs/`. A new `##` heading needs its name in `order` in `build.js`, with a title and a summary in both languages.
+- `docs/` and `tools/` have a `go.mod` only to keep them out of the module that Go downloads.
 - Don't publish, tag, or change a version. The maintainer does that.

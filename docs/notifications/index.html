@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-code="rust">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SMS notifications and queues in Laravel | Laravel Payamak</title>
+  <meta name="description" content="Send a text message as a notification, now or from the queue.">
+  <meta name="author" content="Morteza Negahi">
+  <link rel="canonical" href="https://spirket.github.io/laravel-payamak/notifications/">
+  <link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-payamak/notifications/">
+  <link rel="alternate" hreflang="fa" href="https://spirket.github.io/laravel-payamak/fa/notifications/">
+  <link rel="alternate" hreflang="x-default" href="https://spirket.github.io/laravel-payamak/notifications/">
+  <meta name="robots" content="max-image-preview:large">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="laravel-payamak">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="fa_IR">
+  <meta property="og:title" content="SMS notifications and queues in Laravel | Laravel Payamak">
+  <meta property="og:description" content="Send a text message as a notification, now or from the queue.">
+  <meta property="og:url" content="https://spirket.github.io/laravel-payamak/notifications/">
+  <meta name="twitter:card" content="summary">
+  <link rel="alternate" type="text/markdown" href="https://spirket.github.io/laravel-payamak/notifications/index.md">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"SMS notifications and queues in Laravel","description":"Send a text message as a notification, now or from the queue.","inLanguage":"en","url":"https://spirket.github.io/laravel-payamak/notifications/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-payamak/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-payamak/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-payamak","item":"https://spirket.github.io/laravel-payamak/"},{"@type":"ListItem","position":2,"name":"SMS notifications and queues in Laravel","item":"https://spirket.github.io/laravel-payamak/notifications/"}]}]}</script>
+  <link rel="icon" href="../images/icon.svg" type="image/svg+xml">
+  <link rel="preload" href="../fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../style.css?v=c29a805a">
+  <script src="https://spirket.github.io/assets/packages-menu.js" defer></script>
+  <script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") ?? ""; const code = new URLSearchParams(location.search).get("code") ?? localStorage.getItem("code"); document.documentElement.dataset.code = ['rust','go','php'].includes(code) ? code : "rust"; } catch {}</script>
+  <script src="../site.js?v=c29a805a" defer></script>
+</head>
+<body class="docs" data-home="../">
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="bar">
+    <div class="inner">
+      <div class="names"><a class="brand" href="https://spirket.github.io/"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 3v10c0 8 3 13 8 15M27 3v10c0 8-3 13-8 15"/><path class="day" d="M13.75 7h4.5v13h-4.5z"/></svg><span>Spirket</span></a><i aria-hidden="true">/</i><a class="name" href="../" dir="ltr">laravel-payamak</a></div>
+      <nav>
+        <a href="../install/" aria-current="true">Guide</a>
+        <a href="https://github.com/spirket/laravel-payamak">GitHub</a>
+        <spirket-packages lang="en" current="laravel-payamak"><a href="https://spirket.github.io/packages/">Packages</a></spirket-packages>
+      </nav>
+      <div class="tools">
+        <button type="button" class="search" aria-label="Search"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M9 15A6 6 0 1 0 9 3a6 6 0 0 0 0 12Zm4.5-1.5L17 17"/></svg><span>Search</span></button>
+        <div class="code-in"><span>Code in</span><div class="switch" role="group" aria-label="Code in" dir="ltr"><button type="button" data-code="rust">Rust</button><button type="button" data-code="go">Go</button><button type="button" data-code="php">PHP</button></div></div>
+        <button type="button" class="theme" aria-label="Switch between light and dark"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17a7 7 0 1 0 0-14v14Zm0 0a7 7 0 0 1 0-14"/></svg></button>
+        <a class="other" href="../fa/notifications/" lang="fa" hreflang="fa"><svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><path fill="#239f40" d="M0 0h24v5.4H0z"/><path fill="#fff" d="M0 5.4h24v5.2H0z"/><path fill="#da0000" d="M0 10.6h24V16H0z"/><circle cx="12" cy="8" r="1.5" fill="#da0000"/></svg>فارسی</a>
+        <button type="button" class="menu" aria-expanded="false" aria-controls="menu" aria-label="Menu"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14"/></svg></button>
+      </div>
+    </div>
+  </header>
+  <div class="columns">
+    <aside id="menu">
+      <p class="ways"><a class="all" href="https://spirket.github.io/packages/"><svg class="icon arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="m12 5-5 5 5 5"/></svg>All packages</a><a class="other" href="../fa/notifications/" lang="fa" hreflang="fa"><svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><path fill="#239f40" d="M0 0h24v5.4H0z"/><path fill="#fff" d="M0 5.4h24v5.2H0z"/><path fill="#da0000" d="M0 10.6h24V16H0z"/><circle cx="12" cy="8" r="1.5" fill="#da0000"/></svg>فارسی</a></p>
+      <nav aria-label="Guide">
+        <strong>Get started</strong><ul><li><a href="../install/">Install</a></li><li><a href="../send/">Send a message</a></li><li><a href="../providers/">Providers</a></li></ul>
+        <strong>Messages</strong><ul><li><a href="../templates/">Templates and login codes</a></li><li><a href="../failover/">Failover</a></li><li><a href="../errors/">Errors</a></li><li><a href="../notifications/" aria-current="page">Notifications and queues</a></li></ul>
+        <strong>Develop and test</strong><ul><li><a href="../fake/">The fake provider</a></li><li><a href="../tests/">Tests</a></li><li><a href="../custom/">Your own provider</a></li></ul>
+        <strong>Reference</strong><ul><li><a href="../events/">Events</a></li><li><a href="../stored/">Stored messages</a></li><li><a href="../settings/">Settings</a></li><li><a href="../live/">Before you go live</a></li><li><a href="../notes/">Good to know</a></li></ul>
+      </nav>
+    </aside>
+    <main id="content">
+      <h1>SMS notifications and queues in Laravel</h1>
+      <p class="lead">Send a text message as a notification, now or from the queue.</p>
+      <div class="text">
+<figure class="code" dir="ltr"><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-keyword">use</span> laravel::notification::{<span class="hljs-keyword">self</span>, Receives};
+<span class="hljs-keyword">use</span> laravel_payamak::{Message, Payamak};
+<span class="hljs-keyword">use</span> serde::{Deserialize, Serialize};
+
+<span class="hljs-keyword">impl</span> <span class="hljs-title class_">Receives</span>&lt;Payamak&gt; <span class="hljs-keyword">for</span> <span class="hljs-title class_">User</span> {
+    <span class="hljs-keyword">fn</span> <span class="hljs-title function_">route</span>(&amp;<span class="hljs-keyword">self</span>) <span class="hljs-punctuation">-&gt;</span> <span class="hljs-type">Option</span>&lt;<span class="hljs-type">String</span>&gt; {
+        <span class="hljs-keyword">self</span>.mobile.<span class="hljs-title function_ invoke__">clone</span>()
+    }
+}
+
+<span class="hljs-meta">#[derive(Clone, Serialize, Deserialize)]</span>
+<span class="hljs-keyword">pub</span> <span class="hljs-keyword">struct</span> <span class="hljs-title class_">OrderSent</span> {
+    <span class="hljs-keyword">pub</span> number: <span class="hljs-type">String</span>,
+}
+
+<span class="hljs-meta">#[laravel::notification]</span>
+<span class="hljs-keyword">impl</span> <span class="hljs-title class_">OrderSent</span> {
+    <span class="hljs-meta">#[via(Payamak)]</span>
+    <span class="hljs-keyword">fn</span> <span class="hljs-title function_">payamak</span>(&amp;<span class="hljs-keyword">self</span>, _user: &amp;User) <span class="hljs-punctuation">-&gt;</span> Message {
+        <span class="hljs-comment">// Or a template: Message::template(&quot;order&quot;, [(&quot;number&quot;, &amp;self.number)])</span>
+        Message::<span class="hljs-title function_ invoke__">text</span>(<span class="hljs-built_in">format!</span>(<span class="hljs-string"><bdi>&quot;سفارش {} ارسال شد.&quot;</bdi></span>, <span class="hljs-keyword">self</span>.number))
+    }
+}
+
+notification::<span class="hljs-title function_ invoke__">to</span>(&amp;user).<span class="hljs-title function_ invoke__">queue</span>(OrderSent { number: <span class="hljs-string">&quot;1405&quot;</span>.<span class="hljs-title function_ invoke__">into</span>() }).<span class="hljs-keyword">await</span>?;</code></pre><pre class="go" tabindex="0"><code dir="ltr"><span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(u User)</span> <span class="hljs-title">SMSNumber</span><span class="hljs-params">()</span></span> <span class="hljs-type">string</span> { <span class="hljs-keyword">return</span> u.Mobile }
+
+<span class="hljs-keyword">type</span> OrderSent <span class="hljs-keyword">struct</span>{ Number <span class="hljs-type">string</span> }
+
+<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(n OrderSent)</span> <span class="hljs-title">Messages</span><span class="hljs-params">(ctx context.Context, user User)</span></span> (notification.Messages, <span class="hljs-type">error</span>) {
+	<span class="hljs-keyword">return</span> notification.Messages{Channels: []<span class="hljs-type">any</span>{
+		payamak.Message{Text: <span class="hljs-string"><bdi>&quot;سفارش &quot;</bdi></span> + n.Number + <span class="hljs-string"><bdi>&quot; ارسال شد.&quot;</bdi></span>},
+		<span class="hljs-comment">// Or a template: payamak.Message{Template: &quot;order&quot;, Vars: payamak.Vars{&quot;number&quot;: n.Number}}</span>
+	}}, <span class="hljs-literal">nil</span>
+}
+
+err := notification.Queue(ctx, OrderSent{Number: <span class="hljs-string">&quot;1405&quot;</span>}, user)</code></pre><pre class="php" tabindex="0"><code dir="ltr"><span class="hljs-keyword">use</span> <span class="hljs-title">Illuminate</span>\<span class="hljs-title">Bus</span>\<span class="hljs-title">Queueable</span>;
+<span class="hljs-keyword">use</span> <span class="hljs-title">Illuminate</span>\<span class="hljs-title">Contracts</span>\<span class="hljs-title">Queue</span>\<span class="hljs-title">ShouldQueue</span>;
+<span class="hljs-keyword">use</span> <span class="hljs-title">Illuminate</span>\<span class="hljs-title">Notifications</span>\<span class="hljs-title">Notification</span>;
+<span class="hljs-keyword">use</span> <span class="hljs-title">Negahi</span>\<span class="hljs-title">Payamak</span>\<span class="hljs-title">Message</span>;
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">OrderSent</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">Notification</span> <span class="hljs-keyword">implements</span> <span class="hljs-title">ShouldQueue</span>
+</span>{
+    <span class="hljs-keyword">use</span> <span class="hljs-title">Queueable</span>;
+
+    <span class="hljs-keyword">public</span> <span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">__construct</span>(<span class="hljs-params"><span class="hljs-keyword">private</span> <span class="hljs-keyword">string</span> <span class="hljs-variable">$number</span></span>) </span>{}
+
+    <span class="hljs-keyword">public</span> <span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">via</span>(<span class="hljs-params"><span class="hljs-keyword">object</span> <span class="hljs-variable">$notifiable</span></span>): <span class="hljs-title">array</span>
+    </span>{
+        <span class="hljs-keyword">return</span> [<span class="hljs-string">&#x27;payamak&#x27;</span>];
+    }
+
+    <span class="hljs-keyword">public</span> <span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">toPayamak</span>(<span class="hljs-params"><span class="hljs-keyword">object</span> <span class="hljs-variable">$notifiable</span></span>): <span class="hljs-title">Message</span>
+    </span>{
+        <span class="hljs-comment">// Or a template: Message::template(&#x27;order&#x27;, [&#x27;number&#x27; =&gt; $this-&gt;number])</span>
+        <span class="hljs-keyword">return</span> <span class="hljs-title class_">Message</span>::<span class="hljs-title function_ invoke__">text</span>(<span class="hljs-string">&quot;سفارش <span class="hljs-subst">{$this-&gt;number}</span> ارسال شد.&quot;</span>);
+    }
+}
+
+<span class="hljs-comment">// In the User model:</span>
+<span class="hljs-keyword">public</span> <span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">routeNotificationForPayamak</span>(<span class="hljs-params"></span>): ?<span class="hljs-title">string</span>
+</span>{
+    <span class="hljs-keyword">return</span> <span class="hljs-variable language_">$this</span>-&gt;mobile;
+}
+
+<span class="hljs-variable">$user</span>-&gt;<span class="hljs-title function_ invoke__">notify</span>(<span class="hljs-keyword">new</span> <span class="hljs-title class_">OrderSent</span>(<span class="hljs-string">&#x27;1405&#x27;</span>));</code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+<ul>
+<li>Send without a queue with <code dir="ltr">notification.Send</code> in Go, <code dir="ltr">.send()</code> in Rust, or without <code dir="ltr">ShouldQueue</code> in PHP.</li>
+<li>A user without a number is skipped.</li>
+<li>In PHP, send to a number without a user: <code dir="ltr">Notification::route(&#39;payamak&#39;, &#39;09121234567&#39;)-&gt;notify(...)</code>.</li>
+<li>The queue tries again after a failure that is safe to repeat. After a lost answer it doesn&#39;t. PHP then reports the exception and finishes the job.</li>
+</ul>
+
+      </div>
+      <nav class="steps" aria-label="Previous / Next"><a class="previous" href="../errors/"><span>Previous</span><strong>Errors</strong></a><a class="next" href="../fake/"><span>Next</span><strong>The fake provider</strong></a></nav>
+      <footer><a class="family" href="https://spirket.github.io/">A Spirket package</a><span>Made by <a href="https://github.com/m-negahi" rel="author">Morteza Negahi</a></span><a href="https://spirket.github.io/packages/">All packages</a><a href="https://github.com/spirket/laravel-payamak">GitHub</a><a href="https://github.com/spirket/laravel-payamak/blob/main/LICENSE">MIT</a></footer>
+    </main>
+    <div class="side">
+      <button type="button" class="markdown"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg><span>Copy as Markdown</span></button>
+      
+    </div>
+  </div>
+  <p class="unseen" role="status" data-copied="Copied"></p>
+  <dialog class="finder" aria-label="Search the guide" data-nothing="Nothing found.">
+    <form method="dialog"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M9 15A6 6 0 1 0 9 3a6 6 0 0 0 0 12Zm4.5-1.5L17 17"/></svg><input type="search" placeholder="Search the guide" aria-label="Search the guide" autocomplete="off"><button aria-label="Esc">Esc</button></form>
+    <ol></ol>
+  </dialog>
+</body>
+</html>

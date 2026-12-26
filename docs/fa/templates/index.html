@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="fa" dir="rtl" data-code="rust">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>پترن پیامک و کد ورود در لاراول | Laravel Payamak</title>
+  <meta name="description" content="یک اسم دلخواه برای پترن در همه‌ی سرویس‌ها، برای کد ورود و سفارش.">
+  <meta name="author" content="مرتضی نگهی">
+  <link rel="canonical" href="https://spirket.github.io/laravel-payamak/fa/templates/">
+  <link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-payamak/templates/">
+  <link rel="alternate" hreflang="fa" href="https://spirket.github.io/laravel-payamak/fa/templates/">
+  <link rel="alternate" hreflang="x-default" href="https://spirket.github.io/laravel-payamak/templates/">
+  <meta name="robots" content="max-image-preview:large">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="laravel-payamak">
+  <meta property="og:locale" content="fa_IR">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="پترن پیامک و کد ورود در لاراول | Laravel Payamak">
+  <meta property="og:description" content="یک اسم دلخواه برای پترن در همه‌ی سرویس‌ها، برای کد ورود و سفارش.">
+  <meta property="og:url" content="https://spirket.github.io/laravel-payamak/fa/templates/">
+  <meta name="twitter:card" content="summary">
+  <link rel="alternate" type="text/markdown" href="https://spirket.github.io/laravel-payamak/fa/templates/index.md">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"پترن پیامک و کد ورود در لاراول","description":"یک اسم دلخواه برای پترن در همه‌ی سرویس‌ها، برای کد ورود و سفارش.","inLanguage":"fa","url":"https://spirket.github.io/laravel-payamak/fa/templates/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-payamak/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-payamak/fa/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-payamak","item":"https://spirket.github.io/laravel-payamak/fa/"},{"@type":"ListItem","position":2,"name":"پترن پیامک و کد ورود در لاراول","item":"https://spirket.github.io/laravel-payamak/fa/templates/"}]}]}</script>
+  <link rel="icon" href="../../images/icon.svg" type="image/svg+xml">
+  <link rel="preload" href="../../fonts/vazirmatn-arabic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../style.css?v=c29a805a">
+  <script src="https://spirket.github.io/assets/packages-menu.js" defer></script>
+  <script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") ?? ""; const code = new URLSearchParams(location.search).get("code") ?? localStorage.getItem("code"); document.documentElement.dataset.code = ['rust','go','php'].includes(code) ? code : "rust"; } catch {}</script>
+  <script src="../../site.js?v=c29a805a" defer></script>
+</head>
+<body class="docs" data-home="../">
+  <a class="skip" href="#content">رفتن به محتوا</a>
+  <header class="bar">
+    <div class="inner">
+      <div class="names"><a class="brand" href="https://spirket.github.io/fa/"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 3v10c0 8 3 13 8 15M27 3v10c0 8-3 13-8 15"/><path class="day" d="M13.75 7h4.5v13h-4.5z"/></svg><span>اسپرکت</span></a><i aria-hidden="true">/</i><a class="name" href="../" dir="ltr">laravel-payamak</a></div>
+      <nav>
+        <a href="../install/" aria-current="true">راهنما</a>
+        <a href="https://github.com/spirket/laravel-payamak">گیت‌هاب</a>
+        <spirket-packages lang="fa" current="laravel-payamak"><a href="https://spirket.github.io/fa/packages/">پکیج‌ها</a></spirket-packages>
+      </nav>
+      <div class="tools">
+        <button type="button" class="search" aria-label="جست‌وجو"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M9 15A6 6 0 1 0 9 3a6 6 0 0 0 0 12Zm4.5-1.5L17 17"/></svg><span>جست‌وجو</span></button>
+        <div class="code-in"><span>زبان کد</span><div class="switch" role="group" aria-label="زبان کد" dir="ltr"><button type="button" data-code="rust">Rust</button><button type="button" data-code="go">Go</button><button type="button" data-code="php">PHP</button></div></div>
+        <button type="button" class="theme" aria-label="تغییر حالت روشن و تیره"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17a7 7 0 1 0 0-14v14Zm0 0a7 7 0 0 1 0-14"/></svg></button>
+        <a class="other" href="../../templates/" lang="en" hreflang="en"><svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><path fill="#012169" d="M0 0h24v16H0z"/><path stroke="#fff" stroke-width="3.2" d="m0 0 24 16M24 0 0 16"/><path stroke="#c8102e" stroke-width="1.3" d="m0 0 24 16M24 0 0 16"/><path stroke="#fff" stroke-width="5.4" d="M12 0v16M0 8h24"/><path stroke="#c8102e" stroke-width="3.2" d="M12 0v16M0 8h24"/></svg>English</a>
+        <button type="button" class="menu" aria-expanded="false" aria-controls="menu" aria-label="فهرست"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14"/></svg></button>
+      </div>
+    </div>
+  </header>
+  <div class="columns">
+    <aside id="menu">
+      <p class="ways"><a class="all" href="https://spirket.github.io/fa/packages/"><svg class="icon arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="m12 5-5 5 5 5"/></svg>همهٔ پکیج‌ها</a><a class="other" href="../../templates/" lang="en" hreflang="en"><svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><path fill="#012169" d="M0 0h24v16H0z"/><path stroke="#fff" stroke-width="3.2" d="m0 0 24 16M24 0 0 16"/><path stroke="#c8102e" stroke-width="1.3" d="m0 0 24 16M24 0 0 16"/><path stroke="#fff" stroke-width="5.4" d="M12 0v16M0 8h24"/><path stroke="#c8102e" stroke-width="3.2" d="M12 0v16M0 8h24"/></svg>English</a></p>
+      <nav aria-label="راهنما">
+        <strong>شروع</strong><ul><li><a href="../install/">نصب</a></li><li><a href="../send/">ارسال پیام</a></li><li><a href="../providers/">سرویس‌ها</a></li></ul>
+        <strong>پیام‌ها</strong><ul><li><a href="../templates/" aria-current="page">پترن و کد ورود</a></li><li><a href="../failover/">جایگزین خودکار</a></li><li><a href="../errors/">خطاها</a></li><li><a href="../notifications/">نوتیفیکیشن و صف</a></li></ul>
+        <strong>توسعه و تست</strong><ul><li><a href="../fake/">سرویس fake</a></li><li><a href="../tests/">تست</a></li><li><a href="../custom/">سرویس دلخواه خودتان</a></li></ul>
+        <strong>مرجع</strong><ul><li><a href="../events/">رویدادها</a></li><li><a href="../stored/">ذخیره‌ی پیام‌ها</a></li><li><a href="../settings/">تنظیمات</a></li><li><a href="../live/">قبل از استفاده‌ی واقعی</a></li><li><a href="../notes/">خوب است بدانید</a></li></ul>
+      </nav>
+    </aside>
+    <main id="content">
+      <h1>پترن پیامک و کد ورود در لاراول</h1>
+      <p class="lead">یک اسم دلخواه برای پترن در همه‌ی سرویس‌ها، برای کد ورود و سفارش.</p>
+      <div class="text">
+<p>سرویس‌ها پترن را از خط خودشان می‌فرستند. سریع‌تر از متن عادی می‌رسد و به شماره‌هایی که پیامک تبلیغاتی را بسته‌اند هم می‌رسد. پترن را در پنل سرویس بسازید و اینجا اسم دلخواه خودتان را به آن بدهید:</p>
+<figure class="code" dir="ltr"><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-keyword">use</span> laravel_payamak::{PayamakConfig, Template};
+
+Application::<span class="hljs-title function_ invoke__">configure</span>().<span class="hljs-title function_ invoke__">with_config</span>(|config, _env| {
+    config.section_mut::&lt;PayamakConfig&gt;().templates = [
+        (
+            <span class="hljs-string">&quot;login&quot;</span>.<span class="hljs-title function_ invoke__">to_owned</span>(),
+            [
+                (<span class="hljs-string">&quot;kavenegar&quot;</span>.<span class="hljs-title function_ invoke__">to_owned</span>(), Template::<span class="hljs-title function_ invoke__">id</span>(<span class="hljs-string">&quot;login-code&quot;</span>)),
+                (<span class="hljs-string">&quot;smsir&quot;</span>.<span class="hljs-title function_ invoke__">to_owned</span>(), Template::<span class="hljs-title function_ invoke__">id</span>(<span class="hljs-string">&quot;123456&quot;</span>).<span class="hljs-title function_ invoke__">params</span>([<span class="hljs-string">&quot;CODE=code&quot;</span>])),
+                (<span class="hljs-string">&quot;melipayamak&quot;</span>.<span class="hljs-title function_ invoke__">to_owned</span>(), Template::<span class="hljs-title function_ invoke__">id</span>(<span class="hljs-string">&quot;4455&quot;</span>)),
+                (<span class="hljs-string">&quot;niksms&quot;</span>.<span class="hljs-title function_ invoke__">to_owned</span>(), Template::<span class="hljs-title function_ invoke__">text</span>(<span class="hljs-string"><bdi>&quot;کد ورود شما: {code}&quot;</bdi></span>)),
+            ]
+            .<span class="hljs-title function_ invoke__">into</span>(),
+        ),
+        (
+            <span class="hljs-string">&quot;order&quot;</span>.<span class="hljs-title function_ invoke__">to_owned</span>(),
+            [
+                (<span class="hljs-string">&quot;kavenegar&quot;</span>.<span class="hljs-title function_ invoke__">to_owned</span>(), Template::<span class="hljs-title function_ invoke__">id</span>(<span class="hljs-string">&quot;order-sent&quot;</span>).<span class="hljs-title function_ invoke__">params</span>([<span class="hljs-string">&quot;token=number&quot;</span>, <span class="hljs-string">&quot;token10=name&quot;</span>])),
+                (<span class="hljs-string">&quot;melipayamak&quot;</span>.<span class="hljs-title function_ invoke__">to_owned</span>(), Template::<span class="hljs-title function_ invoke__">id</span>(<span class="hljs-string">&quot;7788&quot;</span>).<span class="hljs-title function_ invoke__">params</span>([<span class="hljs-string">&quot;name&quot;</span>, <span class="hljs-string">&quot;number&quot;</span>])),
+            ]
+            .<span class="hljs-title function_ invoke__">into</span>(),
+        ),
+    ]
+    .<span class="hljs-title function_ invoke__">into</span>();
+})</code></pre><pre class="go" tabindex="0"><code dir="ltr">payamak.New(<span class="hljs-function"><span class="hljs-keyword">func</span><span class="hljs-params">(cfg *payamak.Config)</span></span> {
+	cfg.Templates = <span class="hljs-keyword">map</span>[<span class="hljs-type">string</span>]<span class="hljs-keyword">map</span>[<span class="hljs-type">string</span>]payamak.Template{
+		<span class="hljs-string">&quot;login&quot;</span>: {
+			payamak.Kavenegar:   {ID: <span class="hljs-string">&quot;login-code&quot;</span>},
+			payamak.SMSIR:       {ID: <span class="hljs-string">&quot;123456&quot;</span>, Params: []<span class="hljs-type">string</span>{<span class="hljs-string">&quot;CODE=code&quot;</span>}},
+			payamak.Melipayamak: {ID: <span class="hljs-string">&quot;4455&quot;</span>},
+			payamak.NikSMS:      {Text: <span class="hljs-string"><bdi>&quot;کد ورود شما: {code}&quot;</bdi></span>},
+		},
+		<span class="hljs-string">&quot;order&quot;</span>: {
+			payamak.Kavenegar:   {ID: <span class="hljs-string">&quot;order-sent&quot;</span>, Params: []<span class="hljs-type">string</span>{<span class="hljs-string">&quot;token=number&quot;</span>, <span class="hljs-string">&quot;token10=name&quot;</span>}},
+			payamak.Melipayamak: {ID: <span class="hljs-string">&quot;7788&quot;</span>, Params: []<span class="hljs-type">string</span>{<span class="hljs-string">&quot;name&quot;</span>, <span class="hljs-string">&quot;number&quot;</span>}},
+		},
+	}
+})</code></pre><pre class="php" tabindex="0"><code dir="ltr"><span class="hljs-comment">// config/payamak.php</span>
+<span class="hljs-string">&#x27;templates&#x27;</span> =&gt; [
+    <span class="hljs-string">&#x27;login&#x27;</span> =&gt; [
+        <span class="hljs-string">&#x27;kavenegar&#x27;</span> =&gt; [<span class="hljs-string">&#x27;id&#x27;</span> =&gt; <span class="hljs-string">&#x27;login-code&#x27;</span>],
+        <span class="hljs-string">&#x27;smsir&#x27;</span> =&gt; [<span class="hljs-string">&#x27;id&#x27;</span> =&gt; <span class="hljs-string">&#x27;123456&#x27;</span>, <span class="hljs-string">&#x27;params&#x27;</span> =&gt; [<span class="hljs-string">&#x27;CODE=code&#x27;</span>]],
+        <span class="hljs-string">&#x27;melipayamak&#x27;</span> =&gt; [<span class="hljs-string">&#x27;id&#x27;</span> =&gt; <span class="hljs-string">&#x27;4455&#x27;</span>],
+        <span class="hljs-string">&#x27;niksms&#x27;</span> =&gt; [<span class="hljs-string">&#x27;text&#x27;</span> =&gt; <span class="hljs-string"><bdi>&#x27;کد ورود شما: {code}&#x27;</bdi></span>],
+    ],
+    <span class="hljs-string">&#x27;order&#x27;</span> =&gt; [
+        <span class="hljs-string">&#x27;kavenegar&#x27;</span> =&gt; [<span class="hljs-string">&#x27;id&#x27;</span> =&gt; <span class="hljs-string">&#x27;order-sent&#x27;</span>, <span class="hljs-string">&#x27;params&#x27;</span> =&gt; [<span class="hljs-string">&#x27;token=number&#x27;</span>, <span class="hljs-string">&#x27;token10=name&#x27;</span>]],
+        <span class="hljs-string">&#x27;melipayamak&#x27;</span> =&gt; [<span class="hljs-string">&#x27;id&#x27;</span> =&gt; <span class="hljs-string">&#x27;7788&#x27;</span>, <span class="hljs-string">&#x27;params&#x27;</span> =&gt; [<span class="hljs-string">&#x27;name&#x27;</span>, <span class="hljs-string">&#x27;number&#x27;</span>]],
+    ],
+],</code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+<p>در PHP این فایل را با <code dir="ltr">php artisan vendor:publish --tag=payamak-config</code> بگیرید. بعد با اسم خودتان بفرستید:</p>
+<figure class="code" dir="ltr"><pre class="rust" tabindex="0"><code dir="ltr">laravel_payamak::<span class="hljs-title function_ invoke__">to</span>(mobile).<span class="hljs-title function_ invoke__">template</span>(<span class="hljs-string">&quot;login&quot;</span>, [(<span class="hljs-string">&quot;code&quot;</span>, <span class="hljs-number">4821</span>)]).<span class="hljs-keyword">await</span>?;
+laravel_payamak::<span class="hljs-title function_ invoke__">to</span>(mobile).<span class="hljs-title function_ invoke__">template</span>(<span class="hljs-string">&quot;order&quot;</span>, [(<span class="hljs-string">&quot;name&quot;</span>, <span class="hljs-string"><bdi>&quot;علی&quot;</bdi></span>), (<span class="hljs-string">&quot;number&quot;</span>, <span class="hljs-string">&quot;1405&quot;</span>)]).<span class="hljs-keyword">await</span>?;</code></pre><pre class="go" tabindex="0"><code dir="ltr">_, err := payamak.To(mobile).Template(ctx, <span class="hljs-string">&quot;login&quot;</span>, payamak.Vars{<span class="hljs-string">&quot;code&quot;</span>: <span class="hljs-string">&quot;4821&quot;</span>})
+_, err = payamak.To(mobile).Template(ctx, <span class="hljs-string">&quot;order&quot;</span>, payamak.Vars{<span class="hljs-string">&quot;name&quot;</span>: <span class="hljs-string"><bdi>&quot;علی&quot;</bdi></span>, <span class="hljs-string">&quot;number&quot;</span>: <span class="hljs-string">&quot;1405&quot;</span>})</code></pre><pre class="php" tabindex="0"><code dir="ltr"><span class="hljs-title class_">Payamak</span>::<span class="hljs-title function_ invoke__">to</span>(<span class="hljs-variable">$mobile</span>)-&gt;<span class="hljs-title function_ invoke__">template</span>(<span class="hljs-string">&#x27;login&#x27;</span>, [<span class="hljs-string">&#x27;code&#x27;</span> =&gt; <span class="hljs-number">4821</span>]);
+<span class="hljs-title class_">Payamak</span>::<span class="hljs-title function_ invoke__">to</span>(<span class="hljs-variable">$mobile</span>)-&gt;<span class="hljs-title function_ invoke__">template</span>(<span class="hljs-string">&#x27;order&#x27;</span>, [<span class="hljs-string">&#x27;name&#x27;</span> =&gt; <span class="hljs-string"><bdi>&#x27;علی&#x27;</bdi></span>, <span class="hljs-string">&#x27;number&#x27;</span> =&gt; <span class="hljs-string">&#x27;1405&#x27;</span>]);</code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+<ul>
+<li><strong><code dir="ltr">id</code></strong> اسم، شماره یا کد پترن در پنل سرویس است.</li>
+<li><strong><code dir="ltr">params</code></strong> مقدارهایی است که سرویس می‌گیرد، به ترتیب. <code dir="ltr">CODE=code</code> یعنی اسمش در سرویس <code dir="ltr">CODE</code> است و شما به آن <code dir="ltr">code</code> می‌گویید. بدون <code dir="ltr">params</code> هر متغیر با اسم خودش فرستاده می‌شود.</li>
+<li><strong><code dir="ltr">text</code></strong> به‌جای پترن، متن عادی را از خط خودتان می‌فرستد و متغیرها داخل آکولاد می‌آیند. برای سرویسی است که پترن ندارد: نیک اس‌ام‌اس، مگفا و رایگان اس‌ام‌اس.</li>
+</ul>
+<p>کاوه‌نگار، ملی‌پیامک، فراپیامک، پیام‌رسان، آموت، راه پیام و نجوا مقدارها را به ترتیب می‌گیرند. پس پترنی که دو متغیر یا بیشتر دارد برای آن‌ها <code dir="ltr">params</code> می‌خواهد. راه پیام برای کد ورود جای جدایی دارد: مقداری که اسمش <code dir="ltr">code</code> است آنجا می‌رود و بقیه به ترتیب فرستاده می‌شوند.</p>
+<h2 id="values"><a href="#values">هر مقدار چه چیزی می‌تواند داشته باشد</a></h2>
+<p>هر سرویس بعضی مقدارها را رد می‌کند:</p>
+<div class="table" tabindex="0"><table>
+<thead>
+<tr>
+<th>سرویس</th>
+<th>قانون آن برای مقدار پترن</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>کاوه‌نگار</td>
+<td>تا ۱۰۰ کاراکتر. در <code dir="ltr">token</code> و <code dir="ltr">token2</code> و <code dir="ltr">token3</code> بدون فاصله، در <code dir="ltr">token10</code> تا پنج فاصله و در <code dir="ltr">token20</code> تا هشت فاصله. بدون خط جدید و <code dir="ltr">_</code></td>
+</tr>
+<tr>
+<td>sms.ir</td>
+<td>تا ۲۵ کاراکتر</td>
+</tr>
+<tr>
+<td>ملی‌پیامک و فراپیامک</td>
+<td>بدون لینک، IP و ایمیل. بدون <code dir="ltr">;</code> چون مقدارها با آن جدا می‌شوند</td>
+</tr>
+<tr>
+<td>فراز اس‌ام‌اس</td>
+<td>نوع و طولی که در پنل برای متغیر انتخاب کرده‌اید</td>
+</tr>
+<tr>
+<td>نجوا</td>
+<td>در <code dir="ltr">token</code> و <code dir="ltr">token2</code> و <code dir="ltr">token3</code> بدون فاصله و تا ۱۰۰ بایت، یعنی ۵۰ حرف فارسی. در <code dir="ltr">token10</code> تا چهار فاصله و در <code dir="ltr">token20</code> تا هشت فاصله</td>
+</tr>
+<tr>
+<td>آموت</td>
+<td>بدون <code dir="ltr">,</code> چون مقدارها با آن جدا می‌شوند</td>
+</tr>
+<tr>
+<td>راه پیام</td>
+<td>تا ده مقدار، هر کدام تا ۴۰ کاراکتر و بدون لینک. کد ورود ۴ تا ۱۲ رقم است</td>
+</tr>
+<tr>
+<td>پیام‌رسان، قاصدک، آی‌پی‌پنل، آسانک و مدیانا</td>
+<td>در مستنداتی که خواندیم قانونی نیامده است</td>
+</tr>
+</tbody></table></div>
+<p>مقداری که رد شود بی‌صدا گم نمی‌شود. دلیل آن در خطا می‌آید و اگر جایگزین خودکار روشن باشد، پیام به سرویس بعدی می‌رود.</p>
+<p><strong>فاصله در کاوه‌نگار و نجوا.</strong> برای مقداری که فاصله دارد، مثل اسم آدم‌ها، در متن پترن <code dir="ltr">%token10</code> و در <code dir="ltr">params</code> عبارت <code dir="ltr">token10=name</code> را بنویسید. خود <code dir="ltr">%token</code> هم باید جایی در پترن باشد، چون کاوه‌نگار آن را اجباری کرده است. اگر مقداری بیشتر از حد مجاز فاصله داشته باشد، پکیج به‌جای فاصله‌ها فاصله‌ی نشکن (U+00A0) می‌گذارد که روی گوشی همان شکل را دارد. خط جدید هم به فاصله تبدیل می‌شود. مستنداتشان نمی‌گوید که فاصله‌ی نشکن را قبول می‌کنند، پس قبل از اینکه رویش حساب کنید <a href="../live/">امتحانش کنید</a>. اگر کاوه‌نگار قبول نکند، خطایی می‌گیرید که می‌گوید از <code dir="ltr">%token10</code> استفاده کنید.</p>
+<p>اگر یک سرویس دارید و جایگزین خودکار خاموش است، تنظیم لازم نیست و می‌توانید اسم خود پترن را بفرستید، مثلاً <code dir="ltr">template(&#39;login-code&#39;, ...)</code> در کاوه‌نگار.</p>
+
+      </div>
+      <nav class="steps" aria-label="قبلی / بعدی"><a class="previous" href="../providers/"><span>قبلی</span><strong>سرویس‌ها</strong></a><a class="next" href="../failover/"><span>بعدی</span><strong>جایگزین خودکار</strong></a></nav>
+      <footer><a class="family" href="https://spirket.github.io/fa/">از پکیج‌های اسپرکت</a><span>ساختهٔ <a href="https://github.com/m-negahi" rel="author">مرتضی نگهی</a></span><a href="https://spirket.github.io/fa/packages/">همهٔ پکیج‌ها</a><a href="https://github.com/spirket/laravel-payamak">گیت‌هاب</a><a href="https://github.com/spirket/laravel-payamak/blob/main/LICENSE">MIT</a></footer>
+    </main>
+    <div class="side">
+      <button type="button" class="markdown"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg><span>کپی به‌صورت Markdown</span></button>
+      
+    </div>
+  </div>
+  <p class="unseen" role="status" data-copied="کپی شد"></p>
+  <dialog class="finder" aria-label="جست‌وجو در راهنما" data-nothing="چیزی پیدا نشد.">
+    <form method="dialog"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M9 15A6 6 0 1 0 9 3a6 6 0 0 0 0 12Zm4.5-1.5L17 17"/></svg><input type="search" placeholder="جست‌وجو در راهنما" aria-label="جست‌وجو در راهنما" autocomplete="off"><button aria-label="Esc">Esc</button></form>
+    <ol></ol>
+  </dialog>
+</body>
+</html>

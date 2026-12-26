@@ -1,0 +1,16 @@
+# تنظیمات Laravel Payamak
+
+همه‌ی متغیرهای پکیج و مقدار پیش‌فرض هر کدام.
+
+| متغیر | پیش‌فرض | |
+| --- | --- | --- |
+| `PAYAMAK_PROVIDER` | `fake` | سرویس اول |
+| `PAYAMAK_FAILOVER` | خالی | سرویس‌های بعدی، با ویرگول انگلیسی. خالی یعنی خاموش |
+| `PAYAMAK_ALLOW_DUPLICATES` | `false` | بعد از پاسخِ نرسیده هم ادامه بده، حتی اگر پیام دو بار برسد |
+| `PAYAMAK_TIMEOUT` | `10` | بیشترین زمان یک درخواست، به ثانیه |
+| `PAYAMAK_FAKE_RESULT` | `sent` | پاسخ سرویس fake: `sent`، `failed` یا `unconfirmed` |
+| `PAYAMAK_STORE` | روشن، فقط برای `fake` | پیام‌ها را در پایگاه داده نگه دار |
+| `PAYAMAK_INBOX` | روشن، فقط با `APP_ENV=local` | پیام‌های ذخیره‌شده را در `/payamak` نشان بده |
+
+متغیرهای هر سرویس در بخش [سرویس‌ها](../providers/index.md) است. در کد، تنظیمات در Go داخل `payamak.New(func(cfg *payamak.Config) { ... })`، در Rust در بخش `PayamakConfig` و در PHP در `config/payamak.php` است.
+

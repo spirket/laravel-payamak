@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-code="rust">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Laravel Payamak: Iranian SMS for PHP, Golang, and Rust</title>
+  <meta name="description" content="Text messages (SMS) through Kavenegar, sms.ir, Melipayamak, and 13 more Iranian providers for Laravel PHP, Laravel Go (Golang), and Laravel Rust, with failover, templates, and a fake provider.">
+  <meta name="author" content="Morteza Negahi">
+  <link rel="canonical" href="https://spirket.github.io/laravel-payamak/">
+  <link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-payamak/">
+  <link rel="alternate" hreflang="fa" href="https://spirket.github.io/laravel-payamak/fa/">
+  <link rel="alternate" hreflang="x-default" href="https://spirket.github.io/laravel-payamak/">
+  <meta name="robots" content="max-image-preview:large">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="laravel-payamak">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="fa_IR">
+  <meta property="og:title" content="Laravel Payamak: Iranian SMS for PHP, Golang, and Rust">
+  <meta property="og:description" content="Text messages (SMS) through Kavenegar, sms.ir, Melipayamak, and 13 more Iranian providers for Laravel PHP, Laravel Go (Golang), and Laravel Rust, with failover, templates, and a fake provider.">
+  <meta property="og:url" content="https://spirket.github.io/laravel-payamak/">
+  <meta name="twitter:card" content="summary">
+  <link rel="alternate" type="text/markdown" href="https://spirket.github.io/laravel-payamak/index.md">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://spirket.github.io/laravel-payamak/#site","name":"laravel-payamak","alternateName":"Laravel Payamak: Iranian SMS for PHP, Golang, and Rust","url":"https://spirket.github.io/laravel-payamak/","inLanguage":"en"},{"@type":"SoftwareSourceCode","@id":"https://spirket.github.io/laravel-payamak/#package","name":"laravel-payamak","alternateName":["Laravel Payamak","Laravel Iranian SMS","پیامک لاراول"],"description":"Text messages (SMS) through Kavenegar, sms.ir, Melipayamak, and 13 more Iranian providers for Laravel PHP, Laravel Go (Golang), and Laravel Rust, with failover, templates, and a fake provider.","url":"https://spirket.github.io/laravel-payamak/","codeRepository":"https://github.com/spirket/laravel-payamak","programmingLanguage":["Rust","Go","PHP"],"license":"https://opensource.org/license/mit","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"}}]}</script>
+  <link rel="icon" href="images/icon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css?v=c29a805a">
+  <script src="https://spirket.github.io/assets/packages-menu.js" defer></script>
+  <script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") ?? ""; const code = new URLSearchParams(location.search).get("code") ?? localStorage.getItem("code"); document.documentElement.dataset.code = ['rust','go','php'].includes(code) ? code : "rust"; } catch {}</script>
+  <script src="site.js?v=c29a805a" defer></script>
+</head>
+<body class="home" data-home="./">
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="bar">
+    <div class="inner">
+      <div class="names"><a class="brand" href="https://spirket.github.io/"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 3v10c0 8 3 13 8 15M27 3v10c0 8-3 13-8 15"/><path class="day" d="M13.75 7h4.5v13h-4.5z"/></svg><span>Spirket</span></a><i aria-hidden="true">/</i><a class="name" href="./" dir="ltr">laravel-payamak</a></div>
+      <nav>
+        <a href="./install/">Guide</a>
+        <a href="https://github.com/spirket/laravel-payamak">GitHub</a>
+        <spirket-packages lang="en" current="laravel-payamak"><a href="https://spirket.github.io/packages/">Packages</a></spirket-packages>
+      </nav>
+      <div class="tools">
+        <button type="button" class="search" aria-label="Search"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M9 15A6 6 0 1 0 9 3a6 6 0 0 0 0 12Zm4.5-1.5L17 17"/></svg><span>Search</span></button>
+        <div class="code-in"><span>Code in</span><div class="switch" role="group" aria-label="Code in" dir="ltr"><button type="button" data-code="rust">Rust</button><button type="button" data-code="go">Go</button><button type="button" data-code="php">PHP</button></div></div>
+        <button type="button" class="theme" aria-label="Switch between light and dark"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17a7 7 0 1 0 0-14v14Zm0 0a7 7 0 0 1 0-14"/></svg></button>
+        <a class="other" href="fa/" lang="fa" hreflang="fa"><svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><path fill="#239f40" d="M0 0h24v5.4H0z"/><path fill="#fff" d="M0 5.4h24v5.2H0z"/><path fill="#da0000" d="M0 10.6h24V16H0z"/><circle cx="12" cy="8" r="1.5" fill="#da0000"/></svg>فارسی</a>
+        
+      </div>
+    </div>
+  </header>
+  <main id="content">
+    <section class="hero">
+      <div class="promise">
+        <h1>Iranian SMS for Laravel in Rust, Go, and PHP</h1>
+        <p>One way to send through 16 providers, with failover that stops when a message may have been sent already.</p>
+        <a class="button" href="install/">Start with the install<svg class="icon arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5"/></svg></a>
+      </div>
+      <form class="demo sim" data-words="{&quot;first&quot;:{&quot;sent&quot;:&quot;Sent.&quot;,&quot;rejected&quot;:&quot;Refused the message. The next provider gets it.&quot;,&quot;down&quot;:&quot;Couldn't be reached. The next provider gets it.&quot;,&quot;refused&quot;:&quot;The number is the problem, so no provider should send it.&quot;,&quot;lost&quot;:&quot;The answer never came. It may have been sent, so nothing more is tried.&quot;,&quot;again&quot;:&quot;The answer never came. Duplicates are allowed, so the next provider gets it.&quot;},&quot;second&quot;:{&quot;sent&quot;:&quot;Sent.&quot;,&quot;idle&quot;:&quot;Not asked.&quot;},&quot;result&quot;:{&quot;first&quot;:&quot;Sent by kavenegar&quot;,&quot;second&quot;:&quot;Sent by smsir&quot;,&quot;refused&quot;:&quot;Failed: check the number&quot;,&quot;lost&quot;:&quot;Unconfirmed: trying again could send it twice&quot;}}">
+        <h2>See what failover does</h2>
+        <p class="about">A login code goes to Kavenegar first, then to sms.ir.</p>
+        <p class="env" dir="ltr"><code>PAYAMAK_PROVIDER=kavenegar</code><code>PAYAMAK_FAILOVER=smsir</code></p>
+        <fieldset>
+          <legend>What does Kavenegar answer?</legend>
+          <div class="titles"><button type="button" data-answer="sent" aria-pressed="false">It works</button><button type="button" data-answer="rejected" aria-pressed="true">No credit</button><button type="button" data-answer="down" aria-pressed="false">It is down</button><button type="button" data-answer="refused" aria-pressed="false">Wrong number</button><button type="button" data-answer="lost" aria-pressed="false">No answer</button></div>
+          <label class="again"><input type="checkbox" name="again" disabled><span>Allow duplicates for this message</span></label>
+        </fieldset>
+        <div class="results" aria-live="polite">
+          <ol class="tries">
+            <li data-state="rejected"><code dir="ltr">kavenegar</code><span>Refused the message. The next provider gets it.</span></li>
+            <li data-state="sent"><code dir="ltr">smsir</code><span>Sent.</span></li>
+          </ol>
+          <p class="outcome" data-state="sent">Sent by smsir</p>
+        </div>
+        <p class="guess">This box shows the rules. It sends nothing. <a href="failover/">All the rules of failover</a></p>
+      </form>
+    </section>
+    <section class="day add">
+      <div>
+        <h2>Add it to your app</h2>
+        <p>One command and three lines in .env. Until then the provider is fake, and nothing is really sent.</p>
+        <p class="more"><a href="install/">Start with the install<svg class="icon arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5"/></svg></a><a href="send/">Send a message<svg class="icon arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5"/></svg></a></p>
+      </div>
+      <div class="try">
+        <p>Choose your language. Every example follows it.</p>
+        <div class="switch" role="group" aria-label="Code in" dir="ltr"><button type="button" data-code="rust">Laravel Rust</button><button type="button" data-code="go">Laravel Go</button><button type="button" data-code="php">Laravel PHP</button></div>
+        <div class="command" dir="ltr"><code class="go">go get github.com/spirket/laravel-payamak</code><code class="rust">cargo add laravel-payamak</code><code class="php">composer require spirket/laravel-payamak</code><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></div>
+        <figure class="code" dir="ltr"><pre class="rust" tabindex="0"><code><span class="hljs-keyword">let</span> <span class="hljs-variable">receipt</span> = laravel_payamak::<span class="hljs-title function_ invoke__">to</span>(<span class="hljs-string">&quot;09121234567&quot;</span>).<span class="hljs-title function_ invoke__">send</span>(<span class="hljs-string"><bdi>&quot;سفارش شما ارسال شد.&quot;</bdi></span>).<span class="hljs-keyword">await</span>?;
+<span class="hljs-comment">// receipt.provider is &quot;kavenegar&quot;, and receipt.id is its number for the message.</span></code></pre><pre class="go" tabindex="0"><code><span class="hljs-keyword">import</span> payamak <span class="hljs-string">&quot;github.com/spirket/laravel-payamak&quot;</span>
+
+receipt, err := payamak.To(<span class="hljs-string">&quot;09121234567&quot;</span>).Send(r, <span class="hljs-string"><bdi>&quot;سفارش شما ارسال شد.&quot;</bdi></span>)
+<span class="hljs-keyword">if</span> err != <span class="hljs-literal">nil</span> {
+	<span class="hljs-keyword">return</span> web.Fail(err)
+}
+<span class="hljs-comment">// receipt.Provider is &quot;kavenegar&quot;, and receipt.ID is its number for the message.</span></code></pre><pre class="php" tabindex="0"><code><span class="hljs-keyword">use</span> <span class="hljs-title">Negahi</span>\<span class="hljs-title">Payamak</span>\<span class="hljs-title">Facades</span>\<span class="hljs-title">Payamak</span>;
+
+<span class="hljs-variable">$receipt</span> = <span class="hljs-title class_">Payamak</span>::<span class="hljs-title function_ invoke__">to</span>(<span class="hljs-string">&#x27;09121234567&#x27;</span>)-&gt;<span class="hljs-title function_ invoke__">send</span>(<span class="hljs-string"><bdi>&#x27;سفارش شما ارسال شد.&#x27;</bdi></span>);
+<span class="hljs-comment">// $receipt-&gt;provider is &quot;kavenegar&quot;, and $receipt-&gt;id is its number for the message.</span></code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+      </div>
+    </section>
+    <section class="does">
+      <h2>What it does</h2>
+      <ul>
+        <li><a href="providers/"><strong>16 providers, one way to send</strong><span>Change the provider in .env, not in the code.</span></a></li>
+        <li><a href="failover/"><strong>Failover that you turn on</strong><span>A message that may have been sent already isn't sent again.</span></a></li>
+        <li><a href="templates/"><strong>Templates with one name</strong><span>One name of your own for every provider, for login codes and orders.</span></a></li>
+        <li><a href="notifications/"><strong>Notifications and queues</strong><span>A text message is a channel of Laravel's notifications.</span></a></li>
+        <li><a href="tests/"><strong>A fake for tests</strong><span>Assert what was sent, and turn failures on, one provider at a time.</span></a></li>
+        <li><a href="custom/"><strong>Your own provider</strong><span>Failover, templates, and tests work with it too.</span></a></li>
+      </ul>
+      <p class="honest">The tests run against fake servers built from each provider's documentation. No real account was used, so try your provider before you go live. <a href="live/">Before you go live<svg class="icon arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5"/></svg></a></p>
+    </section>
+    <section class="day add">
+      <div>
+        <h2>Read the login code without a phone</h2>
+        <p>With the fake provider, every message goes to a page at /payamak in your application. It is on only in local development.</p>
+        <p class="more"><a href="fake/">The fake provider<svg class="icon arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5"/></svg></a></p>
+      </div>
+      <figure class="inbox" dir="ltr" lang="en">
+        <p class="address" aria-hidden="true">localhost:8000/payamak</p>
+        <div class="paper">
+          <strong>Text messages</strong>
+          <ul>
+            <li><p class="about"><strong>09121234567</strong><span class="sent">sent</span><span>fake</span><time>2026-12-26 09:41:07 UTC</time></p><p>Template <strong>login</strong></p><p>{&quot;code&quot;:&quot;4821&quot;}</p></li>
+            <li><p class="about"><strong>09121234567</strong><span class="sent">sent</span><span>fake</span><time>2026-12-26 09:38:52 UTC</time></p><p dir="auto" lang="fa">سفارش شما ارسال شد.</p></li>
+          </ul>
+        </div>
+        <figcaption dir="ltr" lang="en">A picture of the page at /payamak</figcaption>
+      </figure>
+    </section>
+    <section class="index" id="guide">
+      <h2>The guide</h2>
+      <div>
+        <div><h3>Get started</h3><ul><li><a href="install/">Install</a></li><li><a href="send/">Send a message</a></li><li><a href="providers/">Providers</a></li></ul></div>
+        <div><h3>Messages</h3><ul><li><a href="templates/">Templates and login codes</a></li><li><a href="failover/">Failover</a></li><li><a href="errors/">Errors</a></li><li><a href="notifications/">Notifications and queues</a></li></ul></div>
+        <div><h3>Develop and test</h3><ul><li><a href="fake/">The fake provider</a></li><li><a href="tests/">Tests</a></li><li><a href="custom/">Your own provider</a></li></ul></div>
+        <div><h3>Reference</h3><ul><li><a href="events/">Events</a></li><li><a href="stored/">Stored messages</a></li><li><a href="settings/">Settings</a></li><li><a href="live/">Before you go live</a></li><li><a href="notes/">Good to know</a></li></ul></div>
+      </div>
+    </section>
+    <footer><a class="family" href="https://spirket.github.io/">A Spirket package</a><span>Made by <a href="https://github.com/m-negahi" rel="author">Morteza Negahi</a></span><a href="https://spirket.github.io/packages/">All packages</a><a href="https://github.com/spirket/laravel-payamak">GitHub</a><a href="https://github.com/spirket/laravel-payamak/blob/main/LICENSE">MIT</a></footer>
+  </main>
+  <p class="unseen" role="status" data-copied="Copied"></p>
+  <dialog class="finder" aria-label="Search the guide" data-nothing="Nothing found.">
+    <form method="dialog"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M9 15A6 6 0 1 0 9 3a6 6 0 0 0 0 12Zm4.5-1.5L17 17"/></svg><input type="search" placeholder="Search the guide" aria-label="Search the guide" autocomplete="off"><button aria-label="Esc">Esc</button></form>
+    <ol></ol>
+  </dialog>
+</body>
+</html>
