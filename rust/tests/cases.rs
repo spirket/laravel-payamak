@@ -12,7 +12,7 @@ use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::{TcpListener, TcpStream};
 
 /// The addresses that the providers have without a setting.
-const URLS: [(&str, &str); 7] = [
+const URLS: [(&str, &str); 16] = [
     ("kavenegar", "https://api.kavenegar.com/v1"),
     ("smsir", "https://api.sms.ir/v1"),
     ("melipayamak", "https://rest.payamak-panel.com/api/SendSMS"),
@@ -20,6 +20,15 @@ const URLS: [(&str, &str); 7] = [
     ("farazsms", "https://api.iranpayamak.com/ws/v1"),
     ("payamresan", "https://www.payam-resan.com/uapi/v4"),
     ("niksms", "https://niksms.com/api/v2"),
+    ("ghasedak", "https://gateway.ghasedak.me/rest/api/v1/WebService"),
+    ("magfa", "https://sms.magfa.com/api/http/sms/v2"),
+    ("ippanel", "https://edge.ippanel.com/v1"),
+    ("asanak", "https://sms.asanak.ir/webservice/v2rest"),
+    ("amoot", "https://portal.amootsms.com/rest"),
+    ("msgway", "https://api.msgway.com"),
+    ("najva", "https://sms.najva.com/v1"),
+    ("mediana", "https://api.mediana.ir"),
+    ("raygansms", "https://www.raygansms.com/api/smsAPI"),
 ];
 
 fn text(value: &Value) -> String {
@@ -31,6 +40,7 @@ fn strings(value: &Value) -> Vec<String> {
 }
 
 struct Request {
+    method: String,
     path: String,
     headers: BTreeMap<String, String>,
     body: Vec<u8>,
@@ -43,12 +53,8 @@ async fn read(stream: &mut TcpStream) -> Request {
         if let Some(end) = bytes.windows(4).position(|window| window == b"\r\n\r\n") {
             let head = String::from_utf8(bytes[..end].to_vec()).unwrap();
             let mut lines = head.split("\r\n");
-            let path = lines
-                .next()
-                .unwrap()
-                .strip_prefix("POST ")
-                .expect("the request should be a POST");
-            let path = path.split(' ').next().unwrap().to_owned();
+            let mut line = lines.next().unwrap().split(' ').map(String::from);
+            let (method, path) = (line.next().unwrap(), line.next().unwrap());
             let headers: BTreeMap<_, _> = lines
                 .filter_map(|line| line.split_once(": "))
                 .map(|(name, value)| (name.to_lowercase(), value.to_owned()))
@@ -58,6 +64,7 @@ async fn read(stream: &mut TcpStream) -> Request {
                 .map_or(0, |length| length.parse().unwrap());
             if bytes.len() >= end + 4 + length {
                 return Request {
+                    method,
                     path,
                     headers,
                     body: bytes[end + 4..].to_vec(),
@@ -70,6 +77,13 @@ async fn read(stream: &mut TcpStream) -> Request {
     }
 }
 
+/// Reads a form or a query.
+fn fields(encoded: &str) -> Value {
+    let url = laravel::http::client::reqwest::Url::parse(&format!("http://localhost/?{encoded}")).unwrap();
+
+    json!(url.query_pairs().into_owned().collect::<BTreeMap<String, String>>())
+}
+
 /// Compares each request with the case, and answers it.
 async fn serve(listener: TcpListener, exchanges: Vec<Value>, served: Arc<AtomicUsize>) {
     let mut lost = Vec::new();
@@ -78,7 +92,13 @@ async fn serve(listener: TcpListener, exchanges: Vec<Value>, served: Arc<AtomicU
         let request = read(&mut stream).await;
         let exchange = &exchanges[served.fetch_add(1, Ordering::SeqCst)];
 
-        let (name, path) = request.path[1..].split_once('/').unwrap();
+        assert_eq!(request.method, exchange["method"].as_str().unwrap_or("POST"));
+        let (path, query) = request.path.split_once('?').unwrap_or((&request.path, ""));
+        assert_eq!(
+            fields(query),
+            exchange["query"].as_object().map_or(json!({}), |query| json!(query))
+        );
+        let (name, path) = path[1..].split_once('/').unwrap();
         let (_, url) = URLS.iter().find(|(provider, _)| *provider == name).unwrap();
         assert_eq!(format!("{url}/{path}"), text(&exchange["url"]));
         for (name, value) in exchange["headers"].as_object().into_iter().flatten() {
@@ -87,13 +107,9 @@ async fn serve(listener: TcpListener, exchanges: Vec<Value>, served: Arc<AtomicU
                 value.as_str().map(String::from).as_ref()
             );
         }
-        if exchange["form"].is_object() {
-            let url = laravel::http::client::reqwest::Url::parse(&format!(
-                "http://localhost/?{}",
-                std::str::from_utf8(&request.body).unwrap()
-            ));
-            let form: BTreeMap<String, String> = url.unwrap().query_pairs().into_owned().collect();
-            assert_eq!(json!(form), exchange["form"]);
+        if exchange["json"].is_null() {
+            let form = exchange["form"].as_object().map_or(json!({}), |form| json!(form));
+            assert_eq!(fields(std::str::from_utf8(&request.body).unwrap()), form);
         } else {
             assert_eq!(
                 serde_json::from_slice::<Value>(&request.body).unwrap(),
@@ -160,7 +176,8 @@ fn application(contract: &Value, case: &Value, server: &str, closed: &str) -> Ap
         ("DATABASE_URL".to_owned(), "sqlite::memory:".to_owned()),
     ];
     for (name, account) in contract["accounts"].as_object().unwrap() {
-        let key = if name == "niksms" { "PASSWORD" } else { "API_KEY" };
+        let has_password = ["niksms", "magfa", "asanak", "raygansms"].contains(&name.as_str());
+        let key = if has_password { "PASSWORD" } else { "API_KEY" };
         for (field, variable) in [("username", "USERNAME"), ("key", key), ("sender", "SENDER")] {
             if let Some(value) = account[field].as_str() {
                 envs.push((format!("{}_{variable}", name.to_uppercase()), value.to_owned()));

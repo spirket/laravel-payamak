@@ -12,9 +12,9 @@ use crate::Delivery;
 /// use laravel::http::client;
 /// use laravel_payamak::{Delivery, Provider, ProviderError};
 ///
-/// struct Ghasedak;
+/// struct MyPanel;
 ///
-/// impl Provider for Ghasedak {
+/// impl Provider for MyPanel {
 ///     async fn send(&self, delivery: &Delivery) -> Result<String, ProviderError> {
 ///         let response = client::post("https://sms.example.com/send")
 ///             .json(serde_json::json!({ "to": delivery.to, "text": delivery.text }))

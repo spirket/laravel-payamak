@@ -2,8 +2,10 @@
 
 use std::borrow::Cow;
 
+use laravel::http::client::PendingRequest;
+
 use super::Included;
-use crate::api::{Api, answered, read, scalar};
+use crate::api::{Answer, Api, answered, read, scalar};
 use crate::{Delivery, ProviderError};
 
 pub const PROVIDER: Included = Included {
@@ -24,48 +26,54 @@ pub const PROVIDER: Included = Included {
     })
 };
 
-/// A template's values, and how many spaces Kavenegar takes in each.
-const TOKENS: [(&str, usize); 5] = [
-    ("token", 0),
-    ("token2", 0),
-    ("token3", 0),
-    ("token10", 5),
-    ("token20", 8),
-];
+/// The names of a template's values, for Najva too.
+const TOKENS: [&str; 5] = ["token", "token2", "token3", "token10", "token20"];
+
+type Fields<'a> = Vec<(&'static str, Cow<'a, str>)>;
 
 async fn send(api: &Api, delivery: &Delivery) -> Result<String, ProviderError> {
-    let mut form = vec![("receptor", Cow::from(&delivery.to))];
-    let path = if let Some(template) = &delivery.template {
-        form.push(("template", template.into()));
-        for (i, param) in delivery.params.iter().enumerate() {
-            let own_name = TOKENS.into_iter().find(|(token, _)| *token == param.name);
-            let Some((name, spaces)) = own_name.or_else(|| TOKENS[..3].get(i).copied()) else {
-                return Err(ProviderError::Rejected(
-                    "the template's values after the third need the names token10 and token20".into(),
-                ));
-            };
-            form.push((name, value(&param.value, spaces).into()));
-        }
-
-        "verify/lookup.json"
+    let (path, form) = if delivery.template.is_some() {
+        ("verify/lookup.json", template(delivery, [0, 0, 0, 5, 8])?)
     } else {
-        form.extend([
-            ("message", Cow::from(&delivery.text)),
+        let mut form = vec![
+            ("receptor", Cow::from(&delivery.to)),
+            ("message", (&delivery.text).into()),
             ("localid", delivery.id.to_string().into()),
-        ]);
+        ];
         if !api.sender.is_empty() {
             form.push(("sender", (&api.sender).into()));
         }
 
-        "sms/send.json"
+        ("sms/send.json", form)
     };
 
-    let answer = read(
-        api.post("/{key}/{+path}")
-            .url_parameters([("key", api.key.as_str()), ("path", path)])
-            .form(form),
-    )
-    .await?;
+    result(&read(request(api, path).form(form)).await?)
+}
+
+/// The key is in the address, for Najva too.
+pub(super) fn request(api: &Api, path: &str) -> PendingRequest {
+    api.post("/{key}/{+path}")
+        .url_parameters([("key", api.key.as_str()), ("path", path)])
+}
+
+/// A template's request. `spaces` says how many spaces the provider takes in each of [`TOKENS`].
+pub(super) fn template(delivery: &Delivery, spaces: [usize; 5]) -> Result<Fields<'_>, ProviderError> {
+    let template = delivery.template.as_deref().unwrap_or_default();
+    let mut form = vec![("receptor", Cow::from(&delivery.to)), ("template", template.into())];
+    for (i, param) in delivery.params.iter().enumerate() {
+        let own = TOKENS.iter().position(|token| *token == param.name);
+        let Some(i) = own.or((i < 3).then_some(i)) else {
+            return Err(ProviderError::Rejected(
+                "the template's values after the third need the names token10 and token20".into(),
+            ));
+        };
+        form.push((TOKENS[i], value(&param.value, spaces[i]).into()));
+    }
+
+    Ok(form)
+}
+
+pub(super) fn result(answer: &Answer) -> Result<String, ProviderError> {
     let returned = &answer.body["return"];
     let Some(code) = returned["status"].as_i64() else {
         return Err(answer.unreadable());
@@ -91,6 +99,9 @@ async fn send(api: &Api, delivery: &Delivery) -> Result<String, ProviderError> {
     }
     let code = entry["status"].as_i64().unwrap_or_default();
     let reason = answered(&scalar(&entry["statustext"]), code);
+    if id == "0" {
+        return Err(ProviderError::Refused(reason));
+    }
     match code {
         6 | 11 | 13 | 100 => Err(ProviderError::Rejected(reason)),
         14 => Err(ProviderError::Refused(reason)),
@@ -98,7 +109,7 @@ async fn send(api: &Api, delivery: &Delivery) -> Result<String, ProviderError> {
     }
 }
 
-/// Puts no-break spaces in a value with more spaces than Kavenegar takes. They look the same on a phone, and with normal
+/// Puts no-break spaces in a value with more spaces than the provider takes. They look the same on a phone, and with normal
 /// ones the message is sure to be refused.
 fn value(value: &str, spaces: usize) -> String {
     let words: Vec<&str> = value.split_whitespace().collect();

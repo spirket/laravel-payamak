@@ -1,0 +1,91 @@
+<?php
+
+namespace Negahi\Payamak\Providers;
+
+use Negahi\Payamak\Delivery;
+use Negahi\Payamak\Result;
+
+/**
+ * @internal
+ *
+ * @see https://messaging.magfa.com/ui/?public/wiki/api/http_v2
+ */
+final class Magfa extends HttpProvider
+{
+    public const NAME = 'magfa';
+
+    public const URL = 'https://sms.magfa.com/api/http/sms/v2';
+
+    public const KEY = 'PASSWORD';
+
+    public const USERNAME = true;
+
+    public const TEMPLATES = false;
+
+    private const CODES = [
+        1 => 'the number is wrong',
+        2 => 'the sender line is wrong',
+        8 => "messages can't be sent at this hour",
+        13 => 'the text is empty',
+        14 => "the account doesn't have enough credit",
+        15 => 'the provider had an internal error',
+        16 => "the account isn't active",
+        17 => "the account's time is over",
+        18 => 'the username, the domain, or the password is wrong',
+        20 => 'the sender line belongs to someone else',
+        23 => 'the provider is busy',
+        27 => "the number is on the operator's blacklist",
+        28 => "the number's prefix is blocked",
+        29 => "the server's IP address isn't allowed",
+        30 => 'the text is too long',
+        31 => "the request can't be read",
+        33 => 'the receiver blocked the sender line',
+        35 => "the text has a character that isn't allowed",
+    ];
+
+    protected function text(Delivery $delivery): Result
+    {
+        $answer = $this->post('/send', [
+            'senders' => [$this->account['sender']],
+            'recipients' => [$delivery->to],
+            'messages' => [$delivery->text],
+            'uids' => [$delivery->id],
+        ], $this->basicAuth());
+        if ($answer instanceof Result) {
+            return $answer;
+        }
+        [$status, $body] = $answer;
+        $message = $body['messages'][0] ?? [];
+        $code = $body['status'] ?? null;
+        if ($code === 0) {
+            $code = $message['status'] ?? null;
+        }
+        if (! is_int($code)) {
+            return self::fromStatus($status);
+        }
+
+        $id = self::scalar($message['id'] ?? null);
+        $reason = self::answered(self::CODES[$code] ?? '', $code);
+
+        return match (true) {
+            $code === 0 && $id !== '' => Result::sent($id),
+            $code === 1, $code === 27 => Result::refused($reason),
+            $code === 15, ! isset(self::CODES[$code]) => Result::unknown($reason),
+            default => Result::rejected($reason),
+        };
+    }
+
+    protected function template(Delivery $delivery): Result
+    {
+        return Result::rejected('Magfa has no templates');
+    }
+
+    protected function confirm(Delivery $delivery): Result
+    {
+        $answer = $this->get("/mid/$delivery->id", headers: $this->basicAuth());
+        $body = $answer instanceof Result ? [] : $answer[1];
+        $id = self::scalar($body['mid'] ?? null);
+
+        return ($body['status'] ?? null) !== 0 || $id === '' || $id === '-1' ? Result::unknown('') : Result::sent($id);
+    }
+}

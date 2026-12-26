@@ -1,0 +1,85 @@
+//! <https://messaging.magfa.com/ui/?public/wiki/api/http_v2>
+
+use serde_json::json;
+
+use super::Included;
+use crate::api::{Api, answered, read, scalar};
+use crate::{Delivery, ProviderError};
+
+pub const PROVIDER: Included = Included {
+    key: "PASSWORD",
+    username: true,
+    templates: false,
+    confirm: Some(|api, delivery| Box::pin(confirm(api, delivery))),
+    ..Included::new("magfa", "https://sms.magfa.com/api/http/sms/v2", |api, delivery| {
+        Box::pin(send(api, delivery))
+    })
+};
+
+async fn send(api: &Api, delivery: &Delivery) -> Result<String, ProviderError> {
+    let request = api.post("/send").basic_auth(&api.username, &api.key).json(json!({
+        "senders": [api.sender],
+        "recipients": [delivery.to],
+        "messages": [delivery.text],
+        "uids": [delivery.id],
+    }));
+    let answer = read(request).await?;
+    let message = &answer.body["messages"][0];
+    let code = match answer.body["status"].as_i64() {
+        Some(0) => message["status"].as_i64(),
+        code => code,
+    };
+    let Some(code) = code else {
+        return Err(answer.unreadable());
+    };
+    let id = scalar(&message["id"]);
+    if code == 0 && !id.is_empty() {
+        return Ok(id);
+    }
+
+    let known = describe(code);
+    let reason = answered(known.unwrap_or_default(), code);
+    match code {
+        1 | 27 => Err(ProviderError::Refused(reason)),
+        15 => Err(ProviderError::Unknown(reason)),
+        _ if known.is_none() => Err(ProviderError::Unknown(reason)),
+        _ => Err(ProviderError::Rejected(reason)),
+    }
+}
+
+async fn confirm(api: &Api, delivery: &Delivery) -> Result<String, ProviderError> {
+    let request = api
+        .get(&format!("/mid/{}", delivery.id))
+        .basic_auth(&api.username, &api.key);
+    let answer = read(request).await?;
+    let id = scalar(&answer.body["mid"]);
+    if answer.body["status"] != 0 || id.is_empty() || id == "-1" {
+        return Err(ProviderError::Unknown(String::new()));
+    }
+
+    Ok(id)
+}
+
+fn describe(code: i64) -> Option<&'static str> {
+    Some(match code {
+        1 => "the number is wrong",
+        2 => "the sender line is wrong",
+        8 => "messages can't be sent at this hour",
+        13 => "the text is empty",
+        14 => "the account doesn't have enough credit",
+        15 => "the provider had an internal error",
+        16 => "the account isn't active",
+        17 => "the account's time is over",
+        18 => "the username, the domain, or the password is wrong",
+        20 => "the sender line belongs to someone else",
+        23 => "the provider is busy",
+        27 => "the number is on the operator's blacklist",
+        28 => "the number's prefix is blocked",
+        29 => "the server's IP address isn't allowed",
+        30 => "the text is too long",
+        31 => "the request can't be read",
+        33 => "the receiver blocked the sender line",
+        35 => "the text has a character that isn't allowed",
+        _ => return None,
+    })
+}

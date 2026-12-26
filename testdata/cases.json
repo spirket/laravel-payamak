@@ -33,6 +33,44 @@
    "username": "niksms-user",
    "key": "niksms-password",
    "sender": "50004040"
+  },
+  "ghasedak": {
+   "key": "ghasedak-key",
+   "sender": "30005088"
+  },
+  "magfa": {
+   "username": "magfa-user/domain",
+   "key": "magfa-password",
+   "sender": "983000"
+  },
+  "ippanel": {
+   "key": "ippanel-key",
+   "sender": "+983000505"
+  },
+  "asanak": {
+   "username": "asanak-user",
+   "key": "asanak-password",
+   "sender": "98210000"
+  },
+  "amoot": {
+   "key": "amoot-key",
+   "sender": "public"
+  },
+  "msgway": {
+   "key": "msgway-key"
+  },
+  "najva": {
+   "key": "najva-key",
+   "sender": "30007487"
+  },
+  "mediana": {
+   "key": "mediana-key",
+   "sender": "9890009999"
+  },
+  "raygansms": {
+   "username": "raygansms-user",
+   "key": "raygansms-password",
+   "sender": "9830008632"
   }
  },
  "templates": {
@@ -54,6 +92,27 @@
    },
    "niksms": {
     "text": "کد ورود: {code}"
+   },
+   "ghasedak": {
+    "id": "login-code"
+   },
+   "ippanel": {
+    "id": "abc123"
+   },
+   "asanak": {
+    "id": "1200"
+   },
+   "amoot": {
+    "id": "335"
+   },
+   "msgway": {
+    "id": "3"
+   },
+   "najva": {
+    "id": "login-code"
+   },
+   "mediana": {
+    "id": "110022"
    }
   },
   "order": {
@@ -76,6 +135,27 @@
     "params": [
      "name",
      "number"
+    ]
+   },
+   "amoot": {
+    "id": "336",
+    "params": [
+     "name",
+     "number"
+    ]
+   },
+   "msgway": {
+    "id": "4",
+    "params": [
+     "name",
+     "number"
+    ]
+   },
+   "najva": {
+    "id": "order-sent",
+    "params": [
+     "token=number",
+     "token10=name"
     ]
    }
   }
@@ -2515,6 +2595,1780 @@
      "provider": "kavenegar",
      "id": "8792343"
     }
+   }
+  },
+  {
+   "name": "ghasedak accepts a text",
+   "providers": [
+    "ghasedak"
+   ],
+   "exchanges": [
+    {
+     "url": "https://gateway.ghasedak.me/rest/api/v1/WebService/SendSingleSMS",
+     "headers": {
+      "ApiKey": "ghasedak-key"
+     },
+     "json": {
+      "message": "سلام",
+      "receptor": "09121234567",
+      "clientReferenceId": "1234567890",
+      "lineNumber": "30005088"
+     },
+     "status": 200,
+     "body": {
+      "IsSuccess": true,
+      "StatusCode": 200,
+      "Message": "با موفقیت انجام شد",
+      "Data": {
+       "MessageId": "7541",
+       "Receptor": "09121234567",
+       "Cost": 130
+      }
+     }
+    }
+   ],
+   "result": {
+    "sent": {
+     "provider": "ghasedak",
+     "id": "7541"
+    }
+   }
+  },
+  {
+   "name": "ghasedak sends a login code",
+   "providers": [
+    "ghasedak"
+   ],
+   "template": "login",
+   "vars": {
+    "code": "4821"
+   },
+   "exchanges": [
+    {
+     "url": "https://gateway.ghasedak.me/rest/api/v1/WebService/SendOtpSMS",
+     "headers": {
+      "ApiKey": "ghasedak-key"
+     },
+     "json": {
+      "receptors": [
+       {
+        "mobile": "09121234567",
+        "clientReferenceId": "1234567890"
+       }
+      ],
+      "templateName": "login-code",
+      "inputs": [
+       {
+        "param": "code",
+        "value": "4821"
+       }
+      ]
+     },
+     "status": 200,
+     "body": {
+      "IsSuccess": true,
+      "StatusCode": 200,
+      "Message": "با موفقیت انجام شد",
+      "Data": {
+       "Items": [
+        {
+         "MessageId": "7542",
+         "Receptor": "09121234567"
+        }
+       ],
+       "TotalCost": 130
+      }
+     }
+    }
+   ],
+   "result": {
+    "sent": {
+     "provider": "ghasedak",
+     "id": "7542"
+    }
+   }
+  },
+  {
+   "name": "ghasedak has no credit",
+   "providers": [
+    "ghasedak"
+   ],
+   "exchanges": [
+    {
+     "url": "https://gateway.ghasedak.me/rest/api/v1/WebService/SendSingleSMS",
+     "headers": {
+      "ApiKey": "ghasedak-key"
+     },
+     "json": {
+      "message": "سلام",
+      "receptor": "09121234567",
+      "clientReferenceId": "1234567890",
+      "lineNumber": "30005088"
+     },
+     "status": 418,
+     "body": {
+      "IsSuccess": false,
+      "StatusCode": 418,
+      "Message": "اعتبار کافی نیست",
+      "Data": null
+     }
+    }
+   ],
+   "result": {
+    "failed": [
+     {
+      "provider": "ghasedak",
+      "reason": "اعتبار کافی نیست (code 418)"
+     }
+    ]
+   }
+  },
+  {
+   "name": "ghasedak's lost answer is found by the message's ID",
+   "providers": [
+    "ghasedak"
+   ],
+   "exchanges": [
+    {
+     "url": "https://gateway.ghasedak.me/rest/api/v1/WebService/SendSingleSMS",
+     "headers": {
+      "ApiKey": "ghasedak-key"
+     },
+     "json": {
+      "message": "سلام",
+      "receptor": "09121234567",
+      "clientReferenceId": "1234567890",
+      "lineNumber": "30005088"
+     },
+     "lost": true
+    },
+    {
+     "method": "GET",
+     "url": "https://gateway.ghasedak.me/rest/api/v1/WebService/CheckSmsStatus",
+     "query": {
+      "Ids": "1234567890",
+      "Type": "2"
+     },
+     "headers": {
+      "ApiKey": "ghasedak-key"
+     },
+     "status": 200,
+     "body": {
+      "IsSuccess": true,
+      "StatusCode": 200,
+      "Message": "",
+      "Data": [
+       {
+        "MessageId": "7541",
+        "Status": 3
+       }
+      ]
+     }
+    }
+   ],
+   "result": {
+    "sent": {
+     "provider": "ghasedak",
+     "id": "7541"
+    }
+   }
+  },
+  {
+   "name": "ghasedak's lost answer was about the blacklist",
+   "providers": [
+    "ghasedak"
+   ],
+   "exchanges": [
+    {
+     "url": "https://gateway.ghasedak.me/rest/api/v1/WebService/SendSingleSMS",
+     "headers": {
+      "ApiKey": "ghasedak-key"
+     },
+     "json": {
+      "message": "سلام",
+      "receptor": "09121234567",
+      "clientReferenceId": "1234567890",
+      "lineNumber": "30005088"
+     },
+     "lost": true
+    },
+    {
+     "method": "GET",
+     "url": "https://gateway.ghasedak.me/rest/api/v1/WebService/CheckSmsStatus",
+     "query": {
+      "Ids": "1234567890",
+      "Type": "2"
+     },
+     "headers": {
+      "ApiKey": "ghasedak-key"
+     },
+     "status": 200,
+     "body": {
+      "IsSuccess": true,
+      "StatusCode": 200,
+      "Message": "",
+      "Data": [
+       {
+        "MessageId": "7541",
+        "Status": 2
+       }
+      ]
+     }
+    }
+   ],
+   "result": {
+    "failed": [
+     {
+      "provider": "ghasedak",
+      "reason": "the number is on the blacklist"
+     }
+    ],
+    "recipient": true
+   }
+  },
+  {
+   "name": "ghasedak doesn't know the lost message",
+   "providers": [
+    "ghasedak"
+   ],
+   "exchanges": [
+    {
+     "url": "https://gateway.ghasedak.me/rest/api/v1/WebService/SendSingleSMS",
+     "headers": {
+      "ApiKey": "ghasedak-key"
+     },
+     "json": {
+      "message": "سلام",
+      "receptor": "09121234567",
+      "clientReferenceId": "1234567890",
+      "lineNumber": "30005088"
+     },
+     "lost": true
+    },
+    {
+     "method": "GET",
+     "url": "https://gateway.ghasedak.me/rest/api/v1/WebService/CheckSmsStatus",
+     "query": {
+      "Ids": "1234567890",
+      "Type": "2"
+     },
+     "headers": {
+      "ApiKey": "ghasedak-key"
+     },
+     "status": 200,
+     "body": {
+      "IsSuccess": true,
+      "StatusCode": 200,
+      "Message": "",
+      "Data": []
+     }
+    }
+   ],
+   "result": {
+    "unconfirmed": [
+     {
+      "provider": "ghasedak",
+      "reason": "the provider didn't answer in time"
+     }
+    ]
+   }
+  },
+  {
+   "name": "magfa accepts a text",
+   "providers": [
+    "magfa"
+   ],
+   "exchanges": [
+    {
+     "url": "https://sms.magfa.com/api/http/sms/v2/send",
+     "headers": {
+      "Authorization": "Basic bWFnZmEtdXNlci9kb21haW46bWFnZmEtcGFzc3dvcmQ="
+     },
+     "json": {
+      "senders": [
+       "983000"
+      ],
+      "recipients": [
+       "09121234567"
+      ],
+      "messages": [
+       "سلام"
+      ],
+      "uids": [
+       1234567890
+      ]
+     },
+     "status": 200,
+     "body": {
+      "status": 0,
+      "messages": [
+       {
+        "status": 0,
+        "id": 8800112233,
+        "userId": 1234567890,
+        "recipient": "09121234567"
+       }
+      ]
+     }
+    }
+   ],
+   "result": {
+    "sent": {
+     "provider": "magfa",
+     "id": "8800112233"
+    }
+   }
+  },
+  {
+   "name": "magfa has a wrong password",
+   "providers": [
+    "magfa"
+   ],
+   "exchanges": [
+    {
+     "url": "https://sms.magfa.com/api/http/sms/v2/send",
+     "headers": {
+      "Authorization": "Basic bWFnZmEtdXNlci9kb21haW46bWFnZmEtcGFzc3dvcmQ="
+     },
+     "json": {
+      "senders": [
+       "983000"
+      ],
+      "recipients": [
+       "09121234567"
+      ],
+      "messages": [
+       "سلام"
+      ],
+      "uids": [
+       1234567890
+      ]
+     },
+     "status": 200,
+     "body": {
+      "status": 18,
+      "messages": []
+     }
+    }
+   ],
+   "result": {
+    "failed": [
+     {
+      "provider": "magfa",
+      "reason": "the username, the domain, or the password is wrong (code 18)"
+     }
+    ]
+   }
+  },
+  {
+   "name": "magfa has no credit",
+   "providers": [
+    "magfa"
+   ],
+   "exchanges": [
+    {
+     "url": "https://sms.magfa.com/api/http/sms/v2/send",
+     "headers": {
+      "Authorization": "Basic bWFnZmEtdXNlci9kb21haW46bWFnZmEtcGFzc3dvcmQ="
+     },
+     "json": {
+      "senders": [
+       "983000"
+      ],
+      "recipients": [
+       "09121234567"
+      ],
+      "messages": [
+       "سلام"
+      ],
+      "uids": [
+       1234567890
+      ]
+     },
+     "status": 200,
+     "body": {
+      "status": 0,
+      "messages": [
+       {
+        "status": 14,
+        "id": null,
+        "userId": 1234567890,
+        "recipient": "09121234567"
+       }
+      ]
+     }
+    }
+   ],
+   "result": {
+    "failed": [
+     {
+      "provider": "magfa",
+      "reason": "the account doesn't have enough credit (code 14)"
+     }
+    ]
+   }
+  },
+  {
+   "name": "magfa says that the number is wrong",
+   "providers": [
+    "magfa"
+   ],
+   "exchanges": [
+    {
+     "url": "https://sms.magfa.com/api/http/sms/v2/send",
+     "headers": {
+      "Authorization": "Basic bWFnZmEtdXNlci9kb21haW46bWFnZmEtcGFzc3dvcmQ="
+     },
+     "json": {
+      "senders": [
+       "983000"
+      ],
+      "recipients": [
+       "09121234567"
+      ],
+      "messages": [
+       "سلام"
+      ],
+      "uids": [
+       1234567890
+      ]
+     },
+     "status": 200,
+     "body": {
+      "status": 0,
+      "messages": [
+       {
+        "status": 1,
+        "id": null,
+        "userId": 1234567890,
+        "recipient": "09121234567"
+       }
+      ]
+     }
+    }
+   ],
+   "result": {
+    "failed": [
+     {
+      "provider": "magfa",
+      "reason": "the number is wrong (code 1)"
+     }
+    ],
+    "recipient": true
+   }
+  },
+  {
+   "name": "magfa's lost answer is found by the message's ID",
+   "providers": [
+    "magfa"
+   ],
+   "exchanges": [
+    {
+     "url": "https://sms.magfa.com/api/http/sms/v2/send",
+     "headers": {
+      "Authorization": "Basic bWFnZmEtdXNlci9kb21haW46bWFnZmEtcGFzc3dvcmQ="
+     },
+     "json": {
+      "senders": [
+       "983000"
+      ],
+      "recipients": [
+       "09121234567"
+      ],
+      "messages": [
+       "سلام"
+      ],
+      "uids": [
+       1234567890
+      ]
+     },
+     "lost": true
+    },
+    {
+     "method": "GET",
+     "url": "https://sms.magfa.com/api/http/sms/v2/mid/1234567890",
+     "headers": {
+      "Authorization": "Basic bWFnZmEtdXNlci9kb21haW46bWFnZmEtcGFzc3dvcmQ="
+     },
+     "status": 200,
+     "body": {
+      "status": 0,
+      "mid": 8800112233
+     }
+    }
+   ],
+   "result": {
+    "sent": {
+     "provider": "magfa",
+     "id": "8800112233"
+    }
+   }
+  },
+  {
+   "name": "magfa doesn't know the lost message",
+   "providers": [
+    "magfa"
+   ],
+   "exchanges": [
+    {
+     "url": "https://sms.magfa.com/api/http/sms/v2/send",
+     "headers": {
+      "Authorization": "Basic bWFnZmEtdXNlci9kb21haW46bWFnZmEtcGFzc3dvcmQ="
+     },
+     "json": {
+      "senders": [
+       "983000"
+      ],
+      "recipients": [
+       "09121234567"
+      ],
+      "messages": [
+       "سلام"
+      ],
+      "uids": [
+       1234567890
+      ]
+     },
+     "lost": true
+    },
+    {
+     "method": "GET",
+     "url": "https://sms.magfa.com/api/http/sms/v2/mid/1234567890",
+     "headers": {
+      "Authorization": "Basic bWFnZmEtdXNlci9kb21haW46bWFnZmEtcGFzc3dvcmQ="
+     },
+     "status": 200,
+     "body": {
+      "status": 0,
+      "mid": -1
+     }
+    }
+   ],
+   "result": {
+    "unconfirmed": [
+     {
+      "provider": "magfa",
+      "reason": "the provider didn't answer in time"
+     }
+    ]
+   }
+  },
+  {
+   "name": "ippanel accepts a text",
+   "providers": [
+    "ippanel"
+   ],
+   "exchanges": [
+    {
+     "url": "https://edge.ippanel.com/v1/api/send",
+     "headers": {
+      "Authorization": "ippanel-key"
+     },
+     "json": {
+      "sending_type": "webservice",
+      "from_number": "+983000505",
+      "message": "سلام",
+      "params": {
+       "recipients": [
+        "+989121234567"
+       ]
+      }
+     },
+     "status": 200,
+     "body": {
+      "data": {
+       "message_outbox_ids": [
+        1123544244
+       ]
+      },
+      "meta": {
+       "status": true,
+       "message": "انجام شد",
+       "message_code": "200-1"
+      }
+     }
+    }
+   ],
+   "result": {
+    "sent": {
+     "provider": "ippanel",
+     "id": "1123544244"
+    }
+   }
+  },
+  {
+   "name": "ippanel sends a login code",
+   "providers": [
+    "ippanel"
+   ],
+   "template": "login",
+   "vars": {
+    "code": "4821"
+   },
+   "exchanges": [
+    {
+     "url": "https://edge.ippanel.com/v1/api/send",
+     "headers": {
+      "Authorization": "ippanel-key"
+     },
+     "json": {
+      "sending_type": "pattern",
+      "from_number": "+983000505",
+      "code": "abc123",
+      "recipients": [
+       "+989121234567"
+      ],
+      "params": {
+       "code": "4821"
+      }
+     },
+     "status": 200,
+     "body": {
+      "data": {
+       "message_outbox_ids": [
+        1123544244
+       ]
+      },
+      "meta": {
+       "status": true,
+       "message": "انجام شد",
+       "message_code": "200-1"
+      }
+     }
+    }
+   ],
+   "result": {
+    "sent": {
+     "provider": "ippanel",
+     "id": "1123544244"
+    }
+   }
+  },
+  {
+   "name": "ippanel refuses a wrong value",
+   "providers": [
+    "ippanel"
+   ],
+   "exchanges": [
+    {
+     "url": "https://edge.ippanel.com/v1/api/send",
+     "headers": {
+      "Authorization": "ippanel-key"
+     },
+     "json": {
+      "sending_type": "webservice",
+      "from_number": "+983000505",
+      "message": "سلام",
+      "params": {
+       "recipients": [
+        "+989121234567"
+       ]
+      }
+     },
+     "status": 422,
+     "body": {
+      "data": null,
+      "meta": {
+       "status": false,
+       "message": "شماره ارسال کننده معتبر نیست",
+       "message_code": "400-1"
+      }
+     }
+    }
+   ],
+   "result": {
+    "failed": [
+     {
+      "provider": "ippanel",
+      "reason": "شماره ارسال کننده معتبر نیست (code 422)"
+     }
+    ]
+   }
+  },
+  {
+   "name": "ippanel's answer to a text is lost",
+   "providers": [
+    "ippanel"
+   ],
+   "exchanges": [
+    {
+     "url": "https://edge.ippanel.com/v1/api/send",
+     "headers": {
+      "Authorization": "ippanel-key"
+     },
+     "json": {
+      "sending_type": "webservice",
+      "from_number": "+983000505",
+      "message": "سلام",
+      "params": {
+       "recipients": [
+        "+989121234567"
+       ]
+      }
+     },
+     "lost": true
+    }
+   ],
+   "result": {
+    "unconfirmed": [
+     {
+      "provider": "ippanel",
+      "reason": "the provider didn't answer in time"
+     }
+    ]
+   }
+  },
+  {
+   "name": "asanak accepts a text",
+   "providers": [
+    "asanak"
+   ],
+   "exchanges": [
+    {
+     "url": "https://sms.asanak.ir/webservice/v2rest/sendsms",
+     "json": {
+      "username": "asanak-user",
+      "password": "asanak-password",
+      "source": "98210000",
+      "destination": "09121234567",
+      "message": "سلام"
+     },
+     "status": 200,
+     "body": {
+      "meta": {
+       "status": 200,
+       "message": "success"
+      },
+      "data": [
+       270012345678
+      ]
+     }
+    }
+   ],
+   "result": {
+    "sent": {
+     "provider": "asanak",
+     "id": "270012345678"
+    }
+   }
+  },
+  {
+   "name": "asanak sends a login code",
+   "providers": [
+    "asanak"
+   ],
+   "template": "login",
+   "vars": {
+    "code": "4821"
+   },
+   "exchanges": [
+    {
+     "url": "https://sms.asanak.ir/webservice/v2rest/template",
+     "json": {
+      "username": "asanak-user",
+      "password": "asanak-password",
+      "template_id": 1200,
+      "destination": "09121234567",
+      "parameters": {
+       "code": "4821"
+      }
+     },
+     "status": 200,
+     "body": {
+      "meta": {
+       "status": 200,
+       "message": "success"
+      },
+      "data": [
+       270012345678
+      ]
+     }
+    }
+   ],
+   "result": {
+    "sent": {
+     "provider": "asanak",
+     "id": "270012345678"
+    }
+   }
+  },
+  {
+   "name": "asanak has no credit",
+   "providers": [
+    "asanak"
+   ],
+   "exchanges": [
+    {
+     "url": "https://sms.asanak.ir/webservice/v2rest/sendsms",
+     "json": {
+      "username": "asanak-user",
+      "password": "asanak-password",
+      "source": "98210000",
+      "destination": "09121234567",
+      "message": "سلام"
+     },
+     "status": 400,
+     "body": {
+      "meta": {
+       "status": 1006,
+       "message": "Not enough credit"
+      },
+      "data": {}
+     }
+    }
+   ],
+   "result": {
+    "failed": [
+     {
+      "provider": "asanak",
+      "reason": "Not enough credit (code 1006)"
+     }
+    ]
+   }
+  },
+  {
+   "name": "asanak says that the number is wrong",
+   "providers": [
+    "asanak"
+   ],
+   "exchanges": [
+    {
+     "url": "https://sms.asanak.ir/webservice/v2rest/sendsms",
+     "json": {
+      "username": "asanak-user",
+      "password": "asanak-password",
+      "source": "98210000",
+      "destination": "09121234567",
+      "message": "سلام"
+     },
+     "status": 400,
+     "body": {
+      "meta": {
+       "status": 1010,
+       "message": "Invalid destination"
+      },
+      "data": {}
+     }
+    }
+   ],
+   "result": {
+    "failed": [
+     {
+      "provider": "asanak",
+      "reason": "Invalid destination (code 1010)"
+     }
+    ],
+    "recipient": true
+   }
+  },
+  {
+   "name": "asanak has an internal problem",
+   "providers": [
+    "asanak"
+   ],
+   "exchanges": [
+    {
+     "url": "https://sms.asanak.ir/webservice/v2rest/sendsms",
+     "json": {
+      "username": "asanak-user",
+      "password": "asanak-password",
+      "source": "98210000",
+      "destination": "09121234567",
+      "message": "سلام"
+     },
+     "status": 500,
+     "body": {
+      "meta": {
+       "status": 1004,
+       "message": "Internal error"
+      },
+      "data": {}
+     }
+    }
+   ],
+   "result": {
+    "unconfirmed": [
+     {
+      "provider": "asanak",
+      "reason": "Internal error (code 1004)"
+     }
+    ]
+   }
+  },
+  {
+   "name": "amoot accepts a text",
+   "providers": [
+    "amoot"
+   ],
+   "exchanges": [
+    {
+     "url": "https://portal.amootsms.com/rest/SendSimple",
+     "headers": {
+      "Authorization": "amoot-key"
+     },
+     "form": {
+      "SendDateTime": "2020-01-01 12:00:00",
+      "SMSMessageText": "سلام",
+      "LineNumber": "public",
+      "Mobiles": "9121234567"
+     },
+     "status": 200,
+     "body": {
+      "Status": "Success",
+      "CampaignID": 12,
+      "Data": [
+       {
+        "Mobile": "9121234567",
+        "MessageID": 55210,
+        "Status": "Success"
+       }
+      ]
+     }
+    }
+   ],
+   "result": {
+    "sent": {
+     "provider": "amoot",
+     "id": "55210"
+    }
+   }
+  },
+  {
+   "name": "amoot gets template values in order",
+   "providers": [
+    "amoot"
+   ],
+   "template": "order",
+   "vars": {
+    "name": "علی رضایی",
+    "number": "1405"
+   },
+   "exchanges": [
+    {
+     "url": "https://portal.amootsms.com/rest/SendWithPattern",
+     "headers": {
+      "Authorization": "amoot-key"
+     },
+     "form": {
+      "Mobile": "9121234567",
+      "PatternCodeID": "336",
+      "PatternValues": "علی رضایی,1405"
+     },
+     "status": 200,
+     "body": {
+      "Status": "Success",
+      "CampaignID": 12,
+      "Data": {
+       "Mobile": "9121234567",
+       "MessageID": 55210,
+       "Status": "Success"
+      }
+     }
+    }
+   ],
+   "result": {
+    "sent": {
+     "provider": "amoot",
+     "id": "55210"
+    }
+   }
+  },
+  {
+   "name": "a comma would break amoot's template",
+   "providers": [
+    "amoot"
+   ],
+   "template": "order",
+   "vars": {
+    "name": "علی,رضا",
+    "number": "1405"
+   },
+   "exchanges": [],
+   "result": {
+    "failed": [
+     {
+      "provider": "amoot",
+      "reason": "a value of the template has a comma, which separates the values here"
+     }
+    ]
+   }
+  },
+  {
+   "name": "amoot refuses a text",
+   "providers": [
+    "amoot"
+   ],
+   "exchanges": [
+    {
+     "url": "https://portal.amootsms.com/rest/SendSimple",
+     "headers": {
+      "Authorization": "amoot-key"
+     },
+     "form": {
+      "SendDateTime": "2020-01-01 12:00:00",
+      "SMSMessageText": "سلام",
+      "LineNumber": "public",
+      "Mobiles": "9121234567"
+     },
+     "status": 200,
+     "body": {
+      "Status": "NotEnoughCredit",
+      "Data": null
+     }
+    }
+   ],
+   "result": {
+    "failed": [
+     {
+      "provider": "amoot",
+      "reason": "the message's status is NotEnoughCredit"
+     }
+    ]
+   }
+  },
+  {
+   "name": "msgway sends a login code",
+   "providers": [
+    "msgway"
+   ],
+   "template": "login",
+   "vars": {
+    "code": "4821"
+   },
+   "exchanges": [
+    {
+     "url": "https://api.msgway.com/send",
+     "headers": {
+      "apiKey": "msgway-key"
+     },
+     "json": {
+      "mobile": "+989121234567",
+      "method": "sms",
+      "templateID": 3,
+      "code": "4821"
+     },
+     "status": 200,
+     "body": {
+      "status": "success",
+      "referenceID": "1234_abcd"
+     }
+    }
+   ],
+   "result": {
+    "sent": {
+     "provider": "msgway",
+     "id": "1234_abcd"
+    }
+   }
+  },
+  {
+   "name": "msgway gets template values in order",
+   "providers": [
+    "msgway"
+   ],
+   "template": "order",
+   "vars": {
+    "name": "علی رضایی",
+    "number": "1405"
+   },
+   "exchanges": [
+    {
+     "url": "https://api.msgway.com/send",
+     "headers": {
+      "apiKey": "msgway-key"
+     },
+     "json": {
+      "mobile": "+989121234567",
+      "method": "sms",
+      "templateID": 4,
+      "params": [
+       "علی رضایی",
+       "1405"
+      ]
+     },
+     "status": 200,
+     "body": {
+      "status": "success",
+      "referenceID": "1234_abcd"
+     }
+    }
+   ],
+   "result": {
+    "sent": {
+     "provider": "msgway",
+     "id": "1234_abcd"
+    }
+   }
+  },
+  {
+   "name": "msgway refuses a template",
+   "providers": [
+    "msgway"
+   ],
+   "template": "login",
+   "vars": {
+    "code": "4821"
+   },
+   "exchanges": [
+    {
+     "url": "https://api.msgway.com/send",
+     "headers": {
+      "apiKey": "msgway-key"
+     },
+     "json": {
+      "mobile": "+989121234567",
+      "method": "sms",
+      "templateID": 3,
+      "code": "4821"
+     },
+     "status": 400,
+     "body": {
+      "status": "error",
+      "error": {
+       "code": 12,
+       "message": "template not found"
+      }
+     }
+    }
+   ],
+   "result": {
+    "failed": [
+     {
+      "provider": "msgway",
+      "reason": "template not found (code 12)"
+     }
+    ]
+   }
+  },
+  {
+   "name": "msgway sends no text, so the next provider gets it",
+   "providers": [
+    "msgway",
+    "kavenegar"
+   ],
+   "exchanges": [
+    {
+     "url": "https://api.kavenegar.com/v1/kavenegar-key/sms/send.json",
+     "form": {
+      "receptor": "09121234567",
+      "message": "سلام",
+      "localid": "1234567890",
+      "sender": "2000500666"
+     },
+     "status": 200,
+     "body": {
+      "return": {
+       "status": 200,
+       "message": "تایید شد"
+      },
+      "entries": [
+       {
+        "messageid": 8792343,
+        "message": "سلام",
+        "status": 1,
+        "statustext": "در صف ارسال",
+        "sender": "2000500666",
+        "receptor": "09121234567",
+        "date": 1766790000,
+        "cost": 120
+       }
+      ]
+     }
+    }
+   ],
+   "result": {
+    "sent": {
+     "provider": "kavenegar",
+     "id": "8792343"
+    }
+   }
+  },
+  {
+   "name": "najva accepts a text",
+   "providers": [
+    "najva"
+   ],
+   "exchanges": [
+    {
+     "url": "https://sms.najva.com/v1/najva-key/sms/send.json",
+     "query": {
+      "receptor": "09121234567",
+      "message": "سلام",
+      "sender": "30007487"
+     },
+     "form": {},
+     "status": 200,
+     "body": {
+      "return": {
+       "status": 200,
+       "message": "درخواست تایید شد."
+      },
+      "entries": [
+       {
+        "messageid": 1548112,
+        "message": "سلام",
+        "status": 1,
+        "statustext": "در صف ارسال",
+        "sender": "30007487",
+        "receptor": "09121234567"
+       }
+      ]
+     }
+    }
+   ],
+   "result": {
+    "sent": {
+     "provider": "najva",
+     "id": "1548112"
+    }
+   }
+  },
+  {
+   "name": "najva gets a no-break space after the fourth space",
+   "providers": [
+    "najva"
+   ],
+   "template": "order",
+   "vars": {
+    "name": "یک دو سه چهار پنج شش",
+    "number": "1405"
+   },
+   "exchanges": [
+    {
+     "url": "https://sms.najva.com/v1/najva-key/verify/lookup.json",
+     "query": {
+      "receptor": "09121234567",
+      "template": "order-sent",
+      "sender": "30007487",
+      "token": "1405",
+      "token10": "یک دو سه چهار پنج شش"
+     },
+     "form": {},
+     "status": 200,
+     "body": {
+      "return": {
+       "status": 200,
+       "message": "درخواست تایید شد."
+      },
+      "entries": [
+       {
+        "messageid": 1548112,
+        "message": "سلام",
+        "status": 1,
+        "statustext": "در صف ارسال",
+        "sender": "30007487",
+        "receptor": "09121234567"
+       }
+      ]
+     }
+    }
+   ],
+   "result": {
+    "sent": {
+     "provider": "najva",
+     "id": "1548112"
+    }
+   }
+  },
+  {
+   "name": "najva refuses the IP address",
+   "providers": [
+    "najva"
+   ],
+   "exchanges": [
+    {
+     "url": "https://sms.najva.com/v1/najva-key/sms/send.json",
+     "query": {
+      "receptor": "09121234567",
+      "message": "سلام",
+      "sender": "30007487"
+     },
+     "form": {},
+     "status": 416,
+     "body": {
+      "return": {
+       "status": 416,
+       "message": "IP سرویس مبدا با تنظیمات مطابقت ندارد"
+      },
+      "entries": []
+     }
+    }
+   ],
+   "result": {
+    "failed": [
+     {
+      "provider": "najva",
+      "reason": "IP سرویس مبدا با تنظیمات مطابقت ندارد (code 416)"
+     }
+    ]
+   }
+  },
+  {
+   "name": "najva says that the number is wrong",
+   "providers": [
+    "najva"
+   ],
+   "exchanges": [
+    {
+     "url": "https://sms.najva.com/v1/najva-key/sms/send.json",
+     "query": {
+      "receptor": "09121234567",
+      "message": "سلام",
+      "sender": "30007487"
+     },
+     "form": {},
+     "status": 200,
+     "body": {
+      "return": {
+       "status": 200,
+       "message": "درخواست تایید شد."
+      },
+      "entries": [
+       {
+        "messageid": 0,
+        "status": 0,
+        "statustext": "دریافت کننده نامعتبر"
+       }
+      ]
+     }
+    }
+   ],
+   "result": {
+    "failed": [
+     {
+      "provider": "najva",
+      "reason": "دریافت کننده نامعتبر (code 0)"
+     }
+    ],
+    "recipient": true
+   }
+  },
+  {
+   "name": "najva has an internal problem",
+   "providers": [
+    "najva"
+   ],
+   "exchanges": [
+    {
+     "url": "https://sms.najva.com/v1/najva-key/sms/send.json",
+     "query": {
+      "receptor": "09121234567",
+      "message": "سلام",
+      "sender": "30007487"
+     },
+     "form": {},
+     "status": 500,
+     "body": {
+      "message": "internal error"
+     }
+    }
+   ],
+   "result": {
+    "unconfirmed": [
+     {
+      "provider": "najva",
+      "reason": "the provider answered with HTTP 500"
+     }
+    ]
+   }
+  },
+  {
+   "name": "mediana accepts a text",
+   "providers": [
+    "mediana"
+   ],
+   "exchanges": [
+    {
+     "url": "https://api.mediana.ir/sms/v1/send/sms",
+     "headers": {
+      "X-API-KEY": "mediana-key"
+     },
+     "json": {
+      "recipients": [
+       "09121234567"
+      ],
+      "messageText": "سلام",
+      "sendingNumber": "9890009999"
+     },
+     "status": 200,
+     "body": {
+      "meta": {
+       "requestId": "929de9cf",
+       "code": "OK",
+       "errorMessage": null,
+       "errors": null
+      },
+      "data": {
+       "succeed": true,
+       "requestId": 187484315,
+       "message": "در حال ساخت",
+       "status": "PendingApproval",
+       "smsItems": [
+        {
+         "smsItemId": "989121234567_187484315",
+         "recipient": "989121234567",
+         "isInBlackList": false
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "result": {
+    "sent": {
+     "provider": "mediana",
+     "id": "187484315"
+    }
+   }
+  },
+  {
+   "name": "mediana sends a login code",
+   "providers": [
+    "mediana"
+   ],
+   "template": "login",
+   "vars": {
+    "code": "4821"
+   },
+   "exchanges": [
+    {
+     "url": "https://api.mediana.ir/sms/v1/send/pattern",
+     "headers": {
+      "X-API-KEY": "mediana-key"
+     },
+     "json": {
+      "recipients": [
+       "09121234567"
+      ],
+      "patternCode": "110022",
+      "parameters": {
+       "code": "4821"
+      },
+      "sendingNumber": "9890009999"
+     },
+     "status": 200,
+     "body": {
+      "meta": {
+       "requestId": "929de9cf",
+       "code": "OK",
+       "errorMessage": null,
+       "errors": null
+      },
+      "data": {
+       "succeed": true,
+       "requestId": 187484315,
+       "message": "در حال ساخت",
+       "status": "PendingApproval",
+       "smsItems": [
+        {
+         "smsItemId": "989121234567_187484315",
+         "recipient": "989121234567",
+         "isInBlackList": false
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "result": {
+    "sent": {
+     "provider": "mediana",
+     "id": "187484315"
+    }
+   }
+  },
+  {
+   "name": "mediana doesn't find a template",
+   "providers": [
+    "mediana"
+   ],
+   "template": "login",
+   "vars": {
+    "code": "4821"
+   },
+   "exchanges": [
+    {
+     "url": "https://api.mediana.ir/sms/v1/send/pattern",
+     "headers": {
+      "X-API-KEY": "mediana-key"
+     },
+     "json": {
+      "recipients": [
+       "09121234567"
+      ],
+      "patternCode": "110022",
+      "parameters": {
+       "code": "4821"
+      },
+      "sendingNumber": "9890009999"
+     },
+     "status": 400,
+     "body": {
+      "meta": {
+       "requestId": "c3d5972e",
+       "code": "BadRequest",
+       "errorMessage": "پترن مورد نظر یافت نشد",
+       "errors": [
+        {
+         "key": "error",
+         "errors": [
+          "پترن مورد نظر یافت نشد"
+         ],
+         "errorCode": 0
+        }
+       ]
+      },
+      "data": null
+     }
+    }
+   ],
+   "result": {
+    "failed": [
+     {
+      "provider": "mediana",
+      "reason": "پترن مورد نظر یافت نشد (code 400)"
+     }
+    ]
+   }
+  },
+  {
+   "name": "mediana's blacklist has the number",
+   "providers": [
+    "mediana"
+   ],
+   "exchanges": [
+    {
+     "url": "https://api.mediana.ir/sms/v1/send/sms",
+     "headers": {
+      "X-API-KEY": "mediana-key"
+     },
+     "json": {
+      "recipients": [
+       "09121234567"
+      ],
+      "messageText": "سلام",
+      "sendingNumber": "9890009999"
+     },
+     "status": 200,
+     "body": {
+      "meta": {
+       "requestId": "929de9cf",
+       "code": "OK",
+       "errorMessage": null,
+       "errors": null
+      },
+      "data": {
+       "succeed": true,
+       "requestId": 187484315,
+       "message": "در حال ساخت",
+       "status": "PendingApproval",
+       "smsItems": [
+        {
+         "smsItemId": "989121234567_187484315",
+         "recipient": "989121234567",
+         "isInBlackList": true
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "result": {
+    "failed": [
+     {
+      "provider": "mediana",
+      "reason": "the number is on the blacklist"
+     }
+    ],
+    "recipient": true
+   }
+  },
+  {
+   "name": "mediana says that the number is wrong",
+   "providers": [
+    "mediana"
+   ],
+   "exchanges": [
+    {
+     "url": "https://api.mediana.ir/sms/v1/send/sms",
+     "headers": {
+      "X-API-KEY": "mediana-key"
+     },
+     "json": {
+      "recipients": [
+       "09121234567"
+      ],
+      "messageText": "سلام",
+      "sendingNumber": "9890009999"
+     },
+     "status": 400,
+     "body": {
+      "meta": {
+       "requestId": "c3d5972e",
+       "code": "BadRequest",
+       "errorMessage": "گیرنده معتبر نیست",
+       "errors": [
+        {
+         "key": "error",
+         "errors": [
+          "گیرنده معتبر نیست"
+         ],
+         "errorCode": 1041
+        }
+       ]
+      },
+      "data": null
+     }
+    }
+   ],
+   "result": {
+    "failed": [
+     {
+      "provider": "mediana",
+      "reason": "گیرنده معتبر نیست (code 1041)"
+     }
+    ],
+    "recipient": true
+   }
+  },
+  {
+   "name": "mediana has a wrong key",
+   "providers": [
+    "mediana"
+   ],
+   "exchanges": [
+    {
+     "url": "https://api.mediana.ir/sms/v1/send/sms",
+     "headers": {
+      "X-API-KEY": "mediana-key"
+     },
+     "json": {
+      "recipients": [
+       "09121234567"
+      ],
+      "messageText": "سلام",
+      "sendingNumber": "9890009999"
+     },
+     "status": 401,
+     "body": ""
+    }
+   ],
+   "result": {
+    "failed": [
+     {
+      "provider": "mediana",
+      "reason": "the provider answered with HTTP 401"
+     }
+    ]
+   }
+  },
+  {
+   "name": "raygansms accepts a text",
+   "providers": [
+    "raygansms"
+   ],
+   "exchanges": [
+    {
+     "url": "https://www.raygansms.com/api/smsAPI/SendMessage",
+     "headers": {
+      "Authorization": "Basic cmF5Z2Fuc21zLXVzZXI6cmF5Z2Fuc21zLXBhc3N3b3Jk"
+     },
+     "json": {
+      "PhoneNumber": "9830008632",
+      "Message": "سلام",
+      "Mobiles": [
+       "09121234567"
+      ],
+      "UserGroupID": "1234567890",
+      "SendDateInTimeStamp": 0
+     },
+     "status": 200,
+     "body": {
+      "Code": 0,
+      "Message": "Success",
+      "Result": "5f0c6bba-1d1f"
+     }
+    }
+   ],
+   "result": {
+    "sent": {
+     "provider": "raygansms",
+     "id": "5f0c6bba-1d1f"
+    }
+   }
+  },
+  {
+   "name": "raygansms has no credit",
+   "providers": [
+    "raygansms"
+   ],
+   "exchanges": [
+    {
+     "url": "https://www.raygansms.com/api/smsAPI/SendMessage",
+     "headers": {
+      "Authorization": "Basic cmF5Z2Fuc21zLXVzZXI6cmF5Z2Fuc21zLXBhc3N3b3Jk"
+     },
+     "json": {
+      "PhoneNumber": "9830008632",
+      "Message": "سلام",
+      "Mobiles": [
+       "09121234567"
+      ],
+      "UserGroupID": "1234567890",
+      "SendDateInTimeStamp": 0
+     },
+     "status": 200,
+     "body": {
+      "Code": 3003,
+      "Message": "اعتبار کافی نیست",
+      "Result": null
+     }
+    }
+   ],
+   "result": {
+    "failed": [
+     {
+      "provider": "raygansms",
+      "reason": "اعتبار کافی نیست (code 3003)"
+     }
+    ]
+   }
+  },
+  {
+   "name": "raygansms had a problem while it sent",
+   "providers": [
+    "raygansms"
+   ],
+   "exchanges": [
+    {
+     "url": "https://www.raygansms.com/api/smsAPI/SendMessage",
+     "headers": {
+      "Authorization": "Basic cmF5Z2Fuc21zLXVzZXI6cmF5Z2Fuc21zLXBhc3N3b3Jk"
+     },
+     "json": {
+      "PhoneNumber": "9830008632",
+      "Message": "سلام",
+      "Mobiles": [
+       "09121234567"
+      ],
+      "UserGroupID": "1234567890",
+      "SendDateInTimeStamp": 0
+     },
+     "status": 200,
+     "body": {
+      "Code": 5002,
+      "Message": "خطا در ارسال",
+      "Result": null
+     }
+    }
+   ],
+   "result": {
+    "unconfirmed": [
+     {
+      "provider": "raygansms",
+      "reason": "خطا در ارسال (code 5002)"
+     }
+    ]
    }
   }
  ]

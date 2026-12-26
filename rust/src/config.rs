@@ -17,8 +17,8 @@ use crate::{Error, inbox};
 /// section in the application's `with_config`.
 #[derive(Clone, PartialEq, Section)]
 pub struct PayamakConfig {
-    /// Who sends the messages: `kavenegar`, `smsir`, `melipayamak`, `farapayamak`, `farazsms`, `payamresan`, `niksms`,
-    /// or a provider of your own. `fake` sends nothing, and writes messages to the log and to the inbox at `/payamak`.
+    /// Who sends the messages: a provider from the guide, such as `kavenegar`, or one of your own. `fake` sends nothing,
+    /// and writes messages to the log and to the inbox at `/payamak`.
     #[env("PAYAMAK_PROVIDER", default = "fake")]
     pub provider: String,
     /// The providers to try, in order, when the first one refuses a message or can't be reached. Failover is off when
@@ -67,12 +67,13 @@ impl fmt::Debug for PayamakConfig {
 /// An account at a provider.
 #[derive(Clone, Default, PartialEq, Eq)]
 pub struct Account {
-    /// The username, for Melipayamak, Farapayamak, and NikSMS.
+    /// The username, for the providers that also need one, such as Melipayamak. For Magfa it is the username and the domain,
+    /// such as `user/domain`.
     pub username: String,
-    /// The API key, or the password for NikSMS.
+    /// The API key, or the password for the providers without one.
     pub key: String,
-    /// The line that text goes out from. Templates don't need it, except at FarazSMS. Kavenegar uses the account's default
-    /// line without it.
+    /// The line that messages go out from. The guide says which providers need it, and which use a line of their own
+    /// without it.
     pub sender: String,
     /// Replaces the address of the provider's API, such as with its sandbox.
     pub url: String,
@@ -113,8 +114,8 @@ impl Template {
     }
 
     /// Lists the values that the provider gets, each as the name of a variable, such as `code`, or as `CODE=code` when the
-    /// provider calls it something else. Kavenegar, Melipayamak, Farapayamak, and Payam Resan go by the order. Without
-    /// params, every variable goes under its own name.
+    /// provider calls it something else. The guide says which providers go by the order. Without params, every variable goes
+    /// under its own name.
     #[must_use]
     pub fn params<S: Into<String>>(mut self, params: impl IntoIterator<Item = S>) -> Self {
         self.params = params.into_iter().map(Into::into).collect();
@@ -219,6 +220,8 @@ pub(crate) fn check_template(service: &Service, name: &str, provider: &str, vers
         format!("the template `{name}` needs either an id or a text for {provider}")
     } else if !version.id.is_empty() && included.is_some_and(|provider| !provider.templates) {
         format!("{provider} has no templates, so give the template `{name}` a text for it")
+    } else if !version.text.is_empty() && included.is_some_and(|provider| !provider.texts) {
+        format!("{provider} sends only templates, so give the template `{name}` an id for it")
     } else if !version.id.is_empty()
         && included.is_some_and(|provider| provider.numeric_templates)
         && !is_number(&version.id)

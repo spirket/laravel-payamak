@@ -34,11 +34,15 @@ pub(crate) struct Answer {
 
 impl Api {
     pub fn post(&self, path: &str) -> PendingRequest {
-        CLIENT
-            .post(format!("{}{path}", self.url))
-            .redact_url()
-            .accept_json()
-            .timeout(self.timeout)
+        self.prepare(CLIENT.post(format!("{}{path}", self.url)))
+    }
+
+    pub fn get(&self, path: &str) -> PendingRequest {
+        self.prepare(CLIENT.get(format!("{}{path}", self.url)))
+    }
+
+    fn prepare(&self, request: PendingRequest) -> PendingRequest {
+        request.redact_url().accept_json().timeout(self.timeout)
     }
 
     pub async fn json(&self, path: &str, body: impl Serialize) -> Result<Answer, ProviderError> {

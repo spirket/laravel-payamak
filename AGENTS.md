@@ -25,9 +25,9 @@ The packages have a light CQRS. An action changes something and has the rules, a
 
 The core knows no provider by name, so a new one doesn't change it:
 
-1. Write its module: `ghasedak.go`, `rust/src/providers/ghasedak.rs`, and `php/src/Providers/Ghasedak.php`. It has the address, what it needs, its requests, and what each answer means. The shared HTTP, timeouts, and mapping of missing answers stay in the files above.
+1. Write its module. `smsir.go`, `rust/src/providers/smsir.rs`, and `php/src/Providers/SmsIr.php` are good examples. It has the address, what it needs, its requests, and what each answer means. The shared HTTP, timeouts, and mapping of missing answers stay in the files above.
 2. Add its line to the list in `provider.go`, `rust/src/providers.rs`, and `php/src/Settings.php`, its name to `config.go`, and its account to `php/config/payamak.php`.
-3. Add its cases to `testdata/cases.json`: text, template, each kind of refusal, and a lost answer. Add its address to `URLS` in `rust/tests/cases.rs`.
+3. Add its cases to `testdata/cases.json`: text, template, each kind of refusal, and a lost answer. Add its address to `URLS` in `rust/tests/cases.rs`, and its name to `has_password` there if it has a password in place of a key.
 4. Add it to the tables in both READMEs.
 
 ## Checks

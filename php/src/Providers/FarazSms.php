@@ -33,7 +33,7 @@ final class FarazSms extends HttpProvider
     {
         return $this->call('/sms/pattern', $delivery, [
             'code' => $delivery->template,
-            'attributes' => (object) array_column($delivery->params, 'value', 'name'),
+            'attributes' => self::named($delivery),
             'recipient' => $delivery->to,
             'line_number' => $this->account['sender'],
             'number_format' => 'english',

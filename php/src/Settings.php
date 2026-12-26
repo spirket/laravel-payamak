@@ -3,13 +3,22 @@
 namespace Negahi\Payamak;
 
 use Negahi\Payamak\Exceptions\InvalidSettings;
+use Negahi\Payamak\Providers\Amoot;
+use Negahi\Payamak\Providers\Asanak;
 use Negahi\Payamak\Providers\Farapayamak;
 use Negahi\Payamak\Providers\FarazSms;
+use Negahi\Payamak\Providers\Ghasedak;
 use Negahi\Payamak\Providers\HttpProvider;
+use Negahi\Payamak\Providers\IpPanel;
 use Negahi\Payamak\Providers\Kavenegar;
+use Negahi\Payamak\Providers\Magfa;
+use Negahi\Payamak\Providers\Mediana;
 use Negahi\Payamak\Providers\Melipayamak;
+use Negahi\Payamak\Providers\MsgWay;
+use Negahi\Payamak\Providers\Najva;
 use Negahi\Payamak\Providers\NikSms;
 use Negahi\Payamak\Providers\PayamResan;
+use Negahi\Payamak\Providers\RayganSms;
 use Negahi\Payamak\Providers\SmsIr;
 
 /**
@@ -30,6 +39,15 @@ final class Settings
         FarazSms::NAME => FarazSms::class,
         PayamResan::NAME => PayamResan::class,
         NikSms::NAME => NikSms::class,
+        Ghasedak::NAME => Ghasedak::class,
+        Magfa::NAME => Magfa::class,
+        IpPanel::NAME => IpPanel::class,
+        Asanak::NAME => Asanak::class,
+        Amoot::NAME => Amoot::class,
+        MsgWay::NAME => MsgWay::class,
+        Najva::NAME => Najva::class,
+        Mediana::NAME => Mediana::class,
+        RayganSms::NAME => RayganSms::class,
     ];
 
     public readonly string $provider;
@@ -130,6 +148,9 @@ final class Settings
         }
         if ($id !== '' && $class !== null && ! $class::TEMPLATES) {
             throw new InvalidSettings("$provider has no templates, so give the template \"$name\" a text for it.");
+        }
+        if ($id === '' && $class !== null && ! $class::TEXTS) {
+            throw new InvalidSettings("$provider sends only templates, so give the template \"$name\" an id for it.");
         }
         if ($id !== '' && $class !== null && $class::NUMERIC_TEMPLATES && ! self::isNumber($id)) {
             throw new InvalidSettings("The template \"$name\" has the id \"$id\" for $provider, but it must be a number.");

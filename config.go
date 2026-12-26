@@ -20,6 +20,15 @@ const (
 	FarazSMS    = "farazsms"
 	PayamResan  = "payamresan"
 	NikSMS      = "niksms"
+	Ghasedak    = "ghasedak"
+	Magfa       = "magfa"
+	IPPanel     = "ippanel"
+	Asanak      = "asanak"
+	Amoot       = "amoot"
+	MsgWay      = "msgway"
+	Najva       = "najva"
+	Mediana     = "mediana"
+	RayganSMS   = "raygansms"
 	// Fake sends nothing. It writes messages to the application's log and to the
 	// inbox at /payamak.
 	Fake = "fake"
@@ -73,12 +82,13 @@ type Config struct {
 
 // Account is an account at a provider.
 type Account struct {
-	// Username is for Melipayamak, Farapayamak, and NikSMS.
+	// Username is for the providers that also need one, such as Melipayamak. For
+	// Magfa it is the username and the domain, such as "user/domain".
 	Username string
-	// Key is the API key, or the password for NikSMS.
+	// Key is the API key, or the password for the providers without one.
 	Key string
-	// Sender is the line that text goes out from. Templates don't need it,
-	// except at FarazSMS. Kavenegar uses the account's default line without it.
+	// Sender is the line that messages go out from. The guide says which
+	// providers need it, and which use a line of their own without it.
 	Sender string
 	// URL replaces the address of the provider's API, such as with its sandbox.
 	URL string
@@ -90,8 +100,8 @@ type Template struct {
 	ID string
 	// Params lists the values that the provider gets, each as the name of a
 	// variable, such as "code", or as "CODE=code" when the provider calls it
-	// something else. Kavenegar, Melipayamak, Farapayamak, and Payam Resan go by
-	// the order. Without Params, every variable goes under its own name.
+	// something else. The guide says which providers go by the order. Without
+	// Params, every variable goes under its own name.
 	Params []string
 	// Text sends the template as normal text instead of ID, with each variable
 	// in braces, such as "کد ورود: {code}".
@@ -213,6 +223,8 @@ func (cfg Config) checkTemplate(name, provider string, template Template) error 
 		return fmt.Errorf("payamak: the template %q needs either an ID or a text for %s", name, provider)
 	case template.ID != "" && p.template == nil && p.custom == nil:
 		return fmt.Errorf("payamak: %s has no templates, so give the template %q a text for it", provider, name)
+	case template.Text != "" && p.text == nil && p.custom == nil:
+		return fmt.Errorf("payamak: %s sends only templates, so give the template %q an ID for it", provider, name)
 	case template.ID != "" && p.numericTemplate && !isNumber(template.ID):
 		return fmt.Errorf("payamak: the template %q has the ID %q for %s, but it must be a number", name, template.ID, provider)
 	}

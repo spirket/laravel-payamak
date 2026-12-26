@@ -1,8 +1,8 @@
 # Laravel Payamak: Iranian SMS for PHP, Golang, and Rust
 
-Text messages through Kavenegar, sms.ir, Melipayamak, Farapayamak, FarazSMS, Payam Resan, and NikSMS, for [Laravel Go](https://github.com/laravel/go-framework), [Laravel Rust](https://github.com/laravel/rust-framework), and [Laravel for PHP](https://github.com/laravel/framework), versions 10 to 13. [راهنمای فارسی](README.fa.md)
+Text messages through Kavenegar, sms.ir, Melipayamak, Farapayamak, FarazSMS, Payam Resan, NikSMS, Ghasedak, Magfa, IPPanel, Asanak, Amoot, MsgWay, Najva, Mediana, and Raygan SMS, for [Laravel Go](https://github.com/laravel/go-framework), [Laravel Rust](https://github.com/laravel/rust-framework), and [Laravel for PHP](https://github.com/laravel/framework), versions 10 to 13. [راهنمای فارسی](README.fa.md)
 
-- **One way to send** through seven providers. Change the provider in `.env`, not in the code.
+- **One way to send** through 16 providers. Change the provider in `.env`, not in the code.
 - **Failover that you can turn on.** When a provider refuses a message or is down, the next one sends it. A message that may have been sent already isn't sent again.
 - **A fake provider for development**, with a page that shows the messages, so you can read a login code without a phone.
 - **Templates** with one name for every provider, for login codes and orders.
@@ -90,9 +90,18 @@ The number can be typed in any way: `09121234567`, `+98 912 123 4567`, `00989121
 | `farazsms` | `FARAZSMS_API_KEY`, `FARAZSMS_SENDER` | By code |
 | `payamresan` | `PAYAMRESAN_API_KEY`, `PAYAMRESAN_SENDER` | By key |
 | `niksms` | `NIKSMS_USERNAME`, `NIKSMS_PASSWORD`, `NIKSMS_SENDER` | None. Use a [text](#templates-and-login-codes) |
+| `ghasedak` | `GHASEDAK_API_KEY`, `GHASEDAK_SENDER` (optional) | By name |
+| `magfa` | `MAGFA_USERNAME` (`username/domain`), `MAGFA_PASSWORD`, `MAGFA_SENDER` | None. Use a [text](#templates-and-login-codes) |
+| `ippanel` | `IPPANEL_API_KEY`, `IPPANEL_SENDER` (such as `+983000505`) | By code |
+| `asanak` | `ASANAK_USERNAME`, `ASANAK_PASSWORD`, `ASANAK_SENDER` | By number |
+| `amoot` | `AMOOT_API_KEY`, `AMOOT_SENDER` (`public` for the shared line) | By number |
+| `msgway` | `MSGWAY_API_KEY` | By number. It sends only templates, and no text |
+| `najva` | `NAJVA_API_KEY`, `NAJVA_SENDER` (optional for text) | By name, up to five values |
+| `mediana` | `MEDIANA_API_KEY`, `MEDIANA_SENDER` (optional) | By code |
+| `raygansms` | `RAYGANSMS_USERNAME`, `RAYGANSMS_PASSWORD`, `RAYGANSMS_SENDER` | None. Use a [text](#templates-and-login-codes) |
 | `fake` | None | Any |
 
-The sender is your line's number. An application that sends only templates doesn't need one, except at FarazSMS. The application doesn't start, or in PHP doesn't send, when the chosen provider has no key.
+The sender is your line's number. An application that sends only templates doesn't need one, except at FarazSMS, IPPanel, and Najva. Najva also needs your server's IP address in its panel. The application doesn't start, or in PHP doesn't send, when the chosen provider has no key.
 
 A provider's sandbox has another address:
 
@@ -196,9 +205,9 @@ Payamak::to($mobile)->template('order', ['name' => 'علی', 'number' => '1405']
 
 - **`id`** is the template's name, number, or code at the provider.
 - **`params`** lists the values that the provider gets, in order. `CODE=code` means that the provider calls it `CODE` and you call it `code`. Without `params`, every variable goes under its own name.
-- **`text`** sends normal text from your line, with the variables in braces. It is for a provider without templates, such as NikSMS.
+- **`text`** sends normal text from your line, with the variables in braces. It is for a provider without templates: NikSMS, Magfa, or Raygan SMS.
 
-Kavenegar, Melipayamak, Farapayamak, and Payam Resan go by the order, so a template with two or more variables needs `params` for them.
+Kavenegar, Melipayamak, Farapayamak, Payam Resan, Amoot, MsgWay, and Najva go by the order, so a template with two or more variables needs `params` for them. MsgWay has its own field for a login code: a value with the name `code` goes there, and the rest go by their order.
 
 ### What a value can have
 
@@ -210,11 +219,14 @@ Each provider refuses some values:
 | sms.ir | 25 characters |
 | Melipayamak, Farapayamak | No links, IP addresses, or email addresses. No `;`, because it separates the values |
 | FarazSMS | The type and length that you chose for the variable in the panel |
-| Payam Resan | Its documentation has no rule |
+| Najva | No spaces in `token`, `token2`, and `token3`, and 100 bytes, which is 50 Persian letters. Four spaces in `token10` and eight in `token20` |
+| Amoot | No `,`, because it separates the values |
+| MsgWay | Ten values of 40 characters, without links. The login code has 4 to 12 digits |
+| Payam Resan, Ghasedak, IPPanel, Asanak, Mediana | The documentation that we read has no rule |
 
 A refused value is never lost silently. The error has the reason, and with failover on, the next provider gets the message.
 
-**Kavenegar and spaces.** For a value with spaces, such as a name, write `%token10` in the template and `token10=name` in `params`. The template still needs `%token` somewhere, because Kavenegar requires it. When a value has more spaces than its token takes, the package puts no-break spaces (U+00A0) in their place, which look the same on a phone, and a line break becomes a space. Kavenegar's documentation doesn't say that it takes no-break spaces, so [try it](#before-you-go-live) before you depend on it. If it refuses them, you get the error that says to use `%token10`.
+**Kavenegar, Najva, and spaces.** For a value with spaces, such as a name, write `%token10` in the template and `token10=name` in `params`. The template still needs `%token` somewhere, because Kavenegar requires it. When a value has more spaces than its token takes, the package puts no-break spaces (U+00A0) in their place, which look the same on a phone, and a line break becomes a space. Their documentation doesn't say that they take no-break spaces, so [try it](#before-you-go-live) before you depend on it. If Kavenegar refuses them, you get the error that says to use `%token10`.
 
 With one provider and no failover you can skip the settings, and send the template's own name: `template('login-code', ...)` at Kavenegar.
 
@@ -236,7 +248,7 @@ Each message first goes to Kavenegar. What happens next depends on the answer:
 | The number is the problem | Wrong number, blacklist | Stops, because no provider should send it |
 | The answer never came | Timeout, HTTP 500 | Asks the provider about the message where it can. Otherwise it stops, so nobody gets the message twice |
 
-After a lost answer, Kavenegar (for text) and FarazSMS recognize a repeated message, and Payam Resan has a request that finds it. The other providers can't tell.
+After a lost answer, Kavenegar (for text) and FarazSMS recognize a repeated message, and Payam Resan, Ghasedak, and Magfa have a request that finds it. The other providers can't tell.
 
 A login code is different: getting it twice is better than not getting it. Turn that on for one message, as below, or for every message with `PAYAMAK_ALLOW_DUPLICATES=true`.
 
@@ -473,7 +485,7 @@ In Go, import `github.com/spirket/laravel-payamak/payamaktest`.
 ```go
 payamak.New(func(cfg *payamak.Config) {
 	cfg.Providers = map[string]payamak.Provider{
-		"ghasedak": payamak.ProviderFunc(func(ctx context.Context, d payamak.Delivery) (string, error) {
+		"mypanel": payamak.ProviderFunc(func(ctx context.Context, d payamak.Delivery) (string, error) {
 			res, err := httpclient.JSON(map[string]string{"to": d.To, "text": d.Text}).Post(ctx, "https://sms.example.com/send")
 			if err != nil {
 				return "", err // It may have been sent.
@@ -492,9 +504,9 @@ payamak.New(func(cfg *payamak.Config) {
 use laravel::http::client;
 use laravel_payamak::{Delivery, PayamakServiceProvider, Provider, ProviderError};
 
-struct Ghasedak;
+struct MyPanel;
 
-impl Provider for Ghasedak {
+impl Provider for MyPanel {
     async fn send(&self, delivery: &Delivery) -> Result<String, ProviderError> {
         // `?` knows whether a request without an answer may have been sent.
         let response = client::post("https://sms.example.com/send")
@@ -509,7 +521,7 @@ impl Provider for Ghasedak {
     }
 }
 
-let provider = PayamakServiceProvider::new().with_provider("ghasedak", Ghasedak);
+let provider = PayamakServiceProvider::new().with_provider("mypanel", MyPanel);
 ```
 
 ```php
@@ -518,7 +530,7 @@ use Negahi\Payamak\Contracts\Provider;
 use Negahi\Payamak\Delivery;
 use Negahi\Payamak\Result;
 
-class Ghasedak implements Provider
+class MyPanel implements Provider
 {
     public function send(Delivery $delivery): Result
     {
@@ -532,10 +544,10 @@ class Ghasedak implements Provider
 }
 
 // In a service provider's boot method:
-Payamak::extend('ghasedak', fn () => new Ghasedak);
+Payamak::extend('mypanel', fn () => new MyPanel);
 ```
 
-Then `PAYAMAK_PROVIDER=ghasedak`, failover, templates, and tests work with it. For a template, `text` is empty and the delivery has the template and its params. When the number is the problem, answer `payamak.Refused(...)`, `ProviderError::Refused(...)`, or `Result::refused(...)`, and failover stops.
+Then `PAYAMAK_PROVIDER=mypanel`, failover, templates, and tests work with it. For a template, `text` is empty and the delivery has the template and its params. When the number is the problem, answer `payamak.Refused(...)`, `ProviderError::Refused(...)`, or `Result::refused(...)`, and failover stops.
 
 ## Events
 
@@ -604,13 +616,13 @@ Each provider's variables are in [Providers](#providers). In code, the settings 
 2. Do the same with each failover provider, with `Via`, `via`, or `->via()`.
 3. If a provider answers something that this package doesn't know, [open an issue](https://github.com/spirket/laravel-payamak/issues) with the answer, without your key.
 
-NikSMS is the least certain: its documentation doesn't show the exact shape of the answer. An answer that the package can't read counts as unconfirmed, not as sent.
+NikSMS and Amoot are the least certain: NikSMS doesn't document the exact shape of its answer, and Amoot doesn't list its errors. An answer that the package can't read counts as unconfirmed, not as sent.
 
 ## Good to know
 
 - One message goes to one number. For many numbers, queue a notification for each.
 - The package doesn't read your credit or delivery reports, and doesn't make voice calls.
-- Melipayamak, Farapayamak, and NikSMS get the username and key in the request's body, and Kavenegar gets the key in the address, because their APIs work that way. The package leaves them out of its errors and logs.
+- Melipayamak, Farapayamak, NikSMS, Asanak, and Payam Resan get the key in the request's body, Kavenegar gets it in the address, and Najva gets the key and the message in the address, because their APIs work that way. The package leaves them out of its errors and logs.
 
 ## License
 

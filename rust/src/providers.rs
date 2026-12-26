@@ -1,9 +1,20 @@
+mod amoot;
+mod asanak;
 mod farazsms;
+mod ghasedak;
+mod ippanel;
 mod kavenegar;
+mod magfa;
+mod mediana;
+mod msgway;
+mod najva;
 mod niksms;
 mod payamakpanel;
 mod payamresan;
+mod raygansms;
 mod smsir;
+
+use std::collections::BTreeMap;
 
 use crate::api::Api;
 use crate::provider::Sending;
@@ -13,7 +24,7 @@ use crate::{Delivery, ProviderError};
 pub(crate) const FAKE: &str = "fake";
 
 /// The providers in this package. A new one needs its own module and a line here.
-pub(crate) const PROVIDERS: [Included; 7] = [
+pub(crate) const PROVIDERS: [Included; 16] = [
     kavenegar::PROVIDER,
     smsir::PROVIDER,
     payamakpanel::MELIPAYAMAK,
@@ -21,6 +32,15 @@ pub(crate) const PROVIDERS: [Included; 7] = [
     farazsms::PROVIDER,
     payamresan::PROVIDER,
     niksms::PROVIDER,
+    ghasedak::PROVIDER,
+    magfa::PROVIDER,
+    ippanel::PROVIDER,
+    asanak::PROVIDER,
+    amoot::PROVIDER,
+    msgway::PROVIDER,
+    najva::PROVIDER,
+    mediana::PROVIDER,
+    raygansms::PROVIDER,
 ];
 
 type Call = for<'a> fn(&'a Api, &'a Delivery) -> Sending<'a>;
@@ -35,6 +55,8 @@ pub(crate) struct Included {
     pub numeric_sender: bool,
     /// Whether text needs the sender.
     pub needs_sender: bool,
+    /// Whether the provider sends text, and not only templates.
+    pub texts: bool,
     pub templates: bool,
     pub numeric_templates: bool,
     pub templates_need_sender: bool,
@@ -54,6 +76,7 @@ impl Included {
             username: false,
             numeric_sender: false,
             needs_sender: true,
+            texts: true,
             templates: true,
             numeric_templates: false,
             templates_need_sender: false,
@@ -65,6 +88,9 @@ impl Included {
 
     /// Sends a message. When the answer is missing, it asks the provider what became of the message.
     pub(crate) async fn send(&self, api: &Api, delivery: &Delivery) -> Result<String, ProviderError> {
+        if delivery.template.is_none() && !self.texts {
+            return Err(ProviderError::Rejected(format!("{} sends only templates", self.name)));
+        }
         let needs_sender = if delivery.template.is_some() {
             self.templates_need_sender
         } else {
@@ -91,4 +117,13 @@ impl Included {
 
 pub(crate) fn included(name: &str) -> Option<&'static Included> {
     PROVIDERS.iter().find(|provider| provider.name == name)
+}
+
+/// A template's values by their names.
+fn named(delivery: &Delivery) -> BTreeMap<&str, &str> {
+    let params = delivery.params.iter();
+
+    params
+        .map(|param| (param.name.as_str(), param.value.as_str()))
+        .collect()
 }

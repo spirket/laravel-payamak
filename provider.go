@@ -69,7 +69,8 @@ type provider struct {
 	templatesNeedSender bool
 	// positional says whether a template's values go by their order, without names.
 	positional bool
-	text       func(ctx context.Context, api api, d Delivery) result
+	// text is nil when the provider sends only templates.
+	text func(ctx context.Context, api api, d Delivery) result
 	// template is nil when the provider has no templates.
 	template func(ctx context.Context, api api, d Delivery) result
 	// confirm asks what became of a message whose answer is missing. It is nil
@@ -81,7 +82,10 @@ var providers map[string]provider
 
 func init() {
 	providers = map[string]provider{}
-	for _, p := range []provider{kavenegar, smsir, melipayamak, farapayamak, farazsms, payamresan, niksms} {
+	for _, p := range []provider{
+		kavenegar, smsir, melipayamak, farapayamak, farazsms, payamresan, niksms, ghasedak, magfa, ippanel, asanak, amoot,
+		msgway, najva, mediana, raygansms,
+	} {
 		providers[p.name] = p
 	}
 }
@@ -112,17 +116,27 @@ func (a api) header(name, value string) api {
 	return a
 }
 
+func (a api) basicAuth() api {
+	a.client = a.client.BasicAuth(a.Username, a.Key)
+
+	return a
+}
+
 // json posts body and reads the answer as a T. When there is no such answer, it
 // returns what that means for the message.
 func (a api) json[T any](ctx context.Context, path string, body any) (T, int, *result) {
-	return post[T](ctx, a.client.JSON(body), a.URL+path)
+	return request[T](ctx, a.client.JSON(body).Post, a.URL+path)
 }
 
 func (a api) form[T any](ctx context.Context, path string, values url.Values) (T, int, *result) {
-	return post[T](ctx, a.client.Form(values), a.URL+path)
+	return request[T](ctx, a.client.Form(values).Post, a.URL+path)
 }
 
-func post[T any](ctx context.Context, client *httpclient.Client, url string) (T, int, *result) {
+func (a api) get[T any](ctx context.Context, path string) (T, int, *result) {
+	return request[T](ctx, a.client.Get, a.URL+path)
+}
+
+func request[T any](ctx context.Context, send func(context.Context, string) (*httpclient.Response, error), url string) (T, int, *result) {
 	var answer T
 	// A request that never got a connection can't have reached the provider.
 	var connected atomic.Bool
@@ -130,7 +144,7 @@ func post[T any](ctx context.Context, client *httpclient.Client, url string) (T,
 		GotConn: func(httptrace.GotConnInfo) { connected.Store(true) },
 	})
 
-	res, err := client.Post(ctx, url)
+	res, err := send(ctx, url)
 	if err != nil {
 		failure := unsure("the connection broke before the provider answered")
 		connection, isConnection := errors.AsType[*httpclient.ConnectionError](err)

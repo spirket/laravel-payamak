@@ -1,6 +1,7 @@
 // Package payamak sends text messages from Laravel Go through Iranian
 // providers: Kavenegar, sms.ir, Melipayamak, Farapayamak, FarazSMS, Payam
-// Resan, and NikSMS.
+// Resan, NikSMS, Ghasedak, Magfa, IPPanel, Asanak, Amoot, MsgWay, Najva,
+// Mediana, and Raygan SMS.
 //
 //	receipt, err := payamak.To("09121234567").Send(ctx, "سفارش شما ارسال شد.")
 //	receipt, err := payamak.To("09121234567").Template(ctx, "login", payamak.Vars{"code": "1234"})

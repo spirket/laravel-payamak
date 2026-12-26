@@ -52,6 +52,16 @@ func values(d Delivery) []string {
 	return values
 }
 
+// named returns a template's values by their names.
+func named(d Delivery) map[string]string {
+	named := make(map[string]string, len(d.Params))
+	for _, param := range d.Params {
+		named[param.Name] = param.Value
+	}
+
+	return named
+}
+
 // resultError is a [Provider]'s answer that isn't a success.
 type resultError struct{ result }
 

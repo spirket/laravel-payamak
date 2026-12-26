@@ -11,9 +11,9 @@ use laravel_payamak::{
 };
 use serde::{Deserialize, Serialize};
 
-struct Ghasedak;
+struct MyPanel;
 
-impl Provider for Ghasedak {
+impl Provider for MyPanel {
     async fn send(&self, delivery: &Delivery) -> Result<String, ProviderError> {
         match delivery.text.as_str() {
             "refused" => Err(ProviderError::Refused("blocked".into())),
@@ -28,7 +28,7 @@ fn configure(envs: &[(&str, &str)]) -> ApplicationBuilder {
         .with_envs([("DATABASE_URL", "sqlite::memory:")])
         .with_envs(envs.iter().copied())
         .with_providers(|providers| {
-            providers.add(PayamakServiceProvider::new().with_provider("ghasedak", Ghasedak));
+            providers.add(PayamakServiceProvider::new().with_provider("mypanel", MyPanel));
         })
 }
 
@@ -60,13 +60,13 @@ fn unconfirmed() -> Application {
 }
 
 fn custom() -> Application {
-    configure(&[("PAYAMAK_PROVIDER", "ghasedak")])
+    configure(&[("PAYAMAK_PROVIDER", "mypanel")])
         .refresh_database()
         .create()
 }
 
 fn custom_that_stores() -> Application {
-    configure(&[("PAYAMAK_PROVIDER", "ghasedak"), ("PAYAMAK_STORE", "true")])
+    configure(&[("PAYAMAK_PROVIDER", "mypanel"), ("PAYAMAK_STORE", "true")])
         .refresh_database()
         .create()
 }
@@ -390,6 +390,7 @@ async fn wrong_settings_stop_the_application() {
         ("isn't a provider", "kavengar", Template::id("a")),
         ("must be a number", "smsir", Template::id("login")),
         ("has no templates", "niksms", Template::id("login")),
+        ("sends only templates", "msgway", Template::text("{code}")),
         ("either an id or a text", "kavenegar", Template::id("")),
     ] {
         let app = configure(&[]).with_config(move |config, _| {

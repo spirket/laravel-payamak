@@ -2,8 +2,8 @@
 
 return [
 
-    // Who sends the messages: kavenegar, smsir, melipayamak, farapayamak, farazsms, payamresan, niksms, or a name that
-    // you gave to Payamak::extend(). "fake" sends nothing, and writes messages to the log and to the inbox at /payamak.
+    // Who sends the messages: one of the accounts below, or a name that you gave to Payamak::extend(). "fake" sends
+    // nothing, and writes messages to the log and to the inbox at /payamak.
     'provider' => env('PAYAMAK_PROVIDER', 'fake'),
 
     // The providers to try, in order, when the first one refuses a message or can't be reached: "smsir,melipayamak".
@@ -60,6 +60,45 @@ return [
             'username' => env('NIKSMS_USERNAME'),
             'key' => env('NIKSMS_PASSWORD'),
             'sender' => env('NIKSMS_SENDER'),
+        ],
+        'ghasedak' => [
+            'key' => env('GHASEDAK_API_KEY'),
+            'sender' => env('GHASEDAK_SENDER'),
+        ],
+        'magfa' => [
+            // The username and the domain: "user/domain".
+            'username' => env('MAGFA_USERNAME'),
+            'key' => env('MAGFA_PASSWORD'),
+            'sender' => env('MAGFA_SENDER'),
+        ],
+        'ippanel' => [
+            'key' => env('IPPANEL_API_KEY'),
+            'sender' => env('IPPANEL_SENDER'),
+        ],
+        'asanak' => [
+            'username' => env('ASANAK_USERNAME'),
+            'key' => env('ASANAK_PASSWORD'),
+            'sender' => env('ASANAK_SENDER'),
+        ],
+        'amoot' => [
+            'key' => env('AMOOT_API_KEY'),
+            'sender' => env('AMOOT_SENDER'),
+        ],
+        'msgway' => [
+            'key' => env('MSGWAY_API_KEY'),
+        ],
+        'najva' => [
+            'key' => env('NAJVA_API_KEY'),
+            'sender' => env('NAJVA_SENDER'),
+        ],
+        'mediana' => [
+            'key' => env('MEDIANA_API_KEY'),
+            'sender' => env('MEDIANA_SENDER'),
+        ],
+        'raygansms' => [
+            'username' => env('RAYGANSMS_USERNAME'),
+            'key' => env('RAYGANSMS_PASSWORD'),
+            'sender' => env('RAYGANSMS_SENDER'),
         ],
     ],
 

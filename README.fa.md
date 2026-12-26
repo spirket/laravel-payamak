@@ -2,9 +2,9 @@
 
 # پیامک برای لاراول در PHP، Go و Rust
 
-با این پکیج از [Laravel Go](https://github.com/laravel/go-framework)، [Laravel Rust](https://github.com/laravel/rust-framework) و [Laravel برای PHP](https://github.com/laravel/framework) نسخه‌های ۱۰ تا ۱۳ پیامک می‌فرستید، از طریق کاوه‌نگار، sms.ir، ملی‌پیامک، فراپیامک، فراز اس‌ام‌اس، پیام‌رسان و نیک اس‌ام‌اس. [English](README.md)
+با این پکیج از [Laravel Go](https://github.com/laravel/go-framework)، [Laravel Rust](https://github.com/laravel/rust-framework) و [Laravel برای PHP](https://github.com/laravel/framework) نسخه‌های ۱۰ تا ۱۳ پیامک می‌فرستید، از طریق کاوه‌نگار، sms.ir، ملی‌پیامک، فراپیامک، فراز اس‌ام‌اس، پیام‌رسان، نیک اس‌ام‌اس، قاصدک، مگفا، آی‌پی‌پنل، آسانک، آموت، راه پیام، نجوا، مدیانا و رایگان اس‌ام‌اس. [English](README.md)
 
-- **یک روش ارسال برای هفت سرویس:** سرویس را در `.env` عوض می‌کنید، نه در کد.
+- **یک روش ارسال برای ۱۶ سرویس:** سرویس را در `.env` عوض می‌کنید، نه در کد.
 - **جایگزین خودکار (failover) که خودتان روشن می‌کنید:** اگر سرویسی پیام را رد کند یا قطع باشد، سرویس بعدی آن را می‌فرستد. پیامی که شاید ارسال شده باشد دوباره فرستاده نمی‌شود.
 - **سرویس fake برای زمان توسعه:** صفحه‌ای دارد که پیام‌ها را نشان می‌دهد، پس کد ورود را بدون گوشی می‌بینید.
 - **پترن** با یک اسم برای همه‌ی سرویس‌ها، برای کد ورود و سفارش.
@@ -114,9 +114,18 @@ $receipt = Payamak::to('09121234567')->send('سفارش شما ارسال شد.'
 | `farazsms` | `FARAZSMS_API_KEY`، `FARAZSMS_SENDER` | با کد |
 | `payamresan` | `PAYAMRESAN_API_KEY`، `PAYAMRESAN_SENDER` | با کلید |
 | `niksms` | `NIKSMS_USERNAME`، `NIKSMS_PASSWORD`، `NIKSMS_SENDER` | ندارد، از [متن](#templates-fa) استفاده کنید |
+| `ghasedak` | `GHASEDAK_API_KEY`، `GHASEDAK_SENDER` (اختیاری) | با اسم |
+| `magfa` | `MAGFA_USERNAME` (به شکل `username/domain`)، `MAGFA_PASSWORD`، `MAGFA_SENDER` | ندارد، از [متن](#templates-fa) استفاده کنید |
+| `ippanel` | `IPPANEL_API_KEY`، `IPPANEL_SENDER` (مثل `+983000505`) | با کد |
+| `asanak` | `ASANAK_USERNAME`، `ASANAK_PASSWORD`، `ASANAK_SENDER` | با شماره |
+| `amoot` | `AMOOT_API_KEY`، `AMOOT_SENDER` (برای خط عمومی `public`) | با شماره |
+| `msgway` | `MSGWAY_API_KEY` | با شماره. فقط پترن می‌فرستد و متن عادی ندارد |
+| `najva` | `NAJVA_API_KEY`، `NAJVA_SENDER` (برای متن اختیاری) | با اسم، تا پنج مقدار |
+| `mediana` | `MEDIANA_API_KEY`، `MEDIANA_SENDER` (اختیاری) | با کد |
+| `raygansms` | `RAYGANSMS_USERNAME`، `RAYGANSMS_PASSWORD`، `RAYGANSMS_SENDER` | ندارد، از [متن](#templates-fa) استفاده کنید |
 | `fake` | ندارد | هر پترنی |
 
-فرستنده (`SENDER`) شماره‌ی خط شماست. برنامه‌ای که فقط پترن می‌فرستد به آن نیاز ندارد، به‌جز در فراز اس‌ام‌اس. اگر سرویسِ انتخاب‌شده کلید نداشته باشد، برنامه در Go و Rust بالا نمی‌آید و در PHP هنگام ارسال خطا می‌دهد.
+فرستنده (`SENDER`) شماره‌ی خط شماست. برنامه‌ای که فقط پترن می‌فرستد به آن نیاز ندارد، به‌جز در فراز اس‌ام‌اس، آی‌پی‌پنل و نجوا. در نجوا باید IP سرورتان را هم در پنل ثبت کنید. اگر سرویسِ انتخاب‌شده کلید نداشته باشد، برنامه در Go و Rust بالا نمی‌آید و در PHP هنگام ارسال خطا می‌دهد.
 
 محیط آزمایشی (sandbox) یک سرویس آدرس دیگری دارد:
 
@@ -234,9 +243,9 @@ Payamak::to($mobile)->template('order', ['name' => 'علی', 'number' => '1405']
 
 - **`id`** اسم، شماره یا کد پترن در پنل سرویس است.
 - **`params`** مقدارهایی است که سرویس می‌گیرد، به ترتیب. `CODE=code` یعنی اسمش در سرویس `CODE` است و شما به آن `code` می‌گویید. بدون `params` هر متغیر با اسم خودش فرستاده می‌شود.
-- **`text`** به‌جای پترن، متن عادی را از خط خودتان می‌فرستد و متغیرها داخل آکولاد می‌آیند. برای سرویسی است که پترن ندارد، مثل نیک اس‌ام‌اس.
+- **`text`** به‌جای پترن، متن عادی را از خط خودتان می‌فرستد و متغیرها داخل آکولاد می‌آیند. برای سرویسی است که پترن ندارد: نیک اس‌ام‌اس، مگفا و رایگان اس‌ام‌اس.
 
-کاوه‌نگار، ملی‌پیامک، فراپیامک و پیام‌رسان مقدارها را به ترتیب می‌گیرند. پس پترنی که دو متغیر یا بیشتر دارد برای آن‌ها `params` می‌خواهد.
+کاوه‌نگار، ملی‌پیامک، فراپیامک، پیام‌رسان، آموت، راه پیام و نجوا مقدارها را به ترتیب می‌گیرند. پس پترنی که دو متغیر یا بیشتر دارد برای آن‌ها `params` می‌خواهد. راه پیام برای کد ورود جای جدایی دارد: مقداری که اسمش `code` است آنجا می‌رود و بقیه به ترتیب فرستاده می‌شوند.
 
 ### هر مقدار چه چیزی می‌تواند داشته باشد
 
@@ -248,11 +257,14 @@ Payamak::to($mobile)->template('order', ['name' => 'علی', 'number' => '1405']
 | sms.ir | تا ۲۵ کاراکتر |
 | ملی‌پیامک و فراپیامک | بدون لینک، IP و ایمیل. بدون `;` چون مقدارها با آن جدا می‌شوند |
 | فراز اس‌ام‌اس | نوع و طولی که در پنل برای متغیر انتخاب کرده‌اید |
-| پیام‌رسان | در مستنداتش قانونی نیامده است |
+| نجوا | در `token` و `token2` و `token3` بدون فاصله و تا ۱۰۰ بایت، یعنی ۵۰ حرف فارسی. در `token10` تا چهار فاصله و در `token20` تا هشت فاصله |
+| آموت | بدون `,` چون مقدارها با آن جدا می‌شوند |
+| راه پیام | تا ده مقدار، هر کدام تا ۴۰ کاراکتر و بدون لینک. کد ورود ۴ تا ۱۲ رقم است |
+| پیام‌رسان، قاصدک، آی‌پی‌پنل، آسانک و مدیانا | در مستنداتی که خواندیم قانونی نیامده است |
 
 مقداری که رد شود بی‌صدا گم نمی‌شود. دلیل آن در خطا می‌آید و اگر جایگزین خودکار روشن باشد، پیام به سرویس بعدی می‌رود.
 
-**فاصله در کاوه‌نگار.** برای مقداری که فاصله دارد، مثل اسم آدم‌ها، در متن پترن `%token10` و در `params` عبارت `token10=name` را بنویسید. خود `%token` هم باید جایی در پترن باشد، چون کاوه‌نگار آن را اجباری کرده است. اگر مقداری بیشتر از حد مجاز فاصله داشته باشد، پکیج به‌جای فاصله‌ها فاصله‌ی نشکن (U+00A0) می‌گذارد که روی گوشی همان شکل را دارد. خط جدید هم به فاصله تبدیل می‌شود. مستندات کاوه‌نگار نمی‌گوید که فاصله‌ی نشکن را قبول می‌کند، پس قبل از اینکه رویش حساب کنید [امتحانش کنید](#before-live). اگر قبول نکند، خطایی می‌گیرید که می‌گوید از `%token10` استفاده کنید.
+**فاصله در کاوه‌نگار و نجوا.** برای مقداری که فاصله دارد، مثل اسم آدم‌ها، در متن پترن `%token10` و در `params` عبارت `token10=name` را بنویسید. خود `%token` هم باید جایی در پترن باشد، چون کاوه‌نگار آن را اجباری کرده است. اگر مقداری بیشتر از حد مجاز فاصله داشته باشد، پکیج به‌جای فاصله‌ها فاصله‌ی نشکن (U+00A0) می‌گذارد که روی گوشی همان شکل را دارد. خط جدید هم به فاصله تبدیل می‌شود. مستنداتشان نمی‌گوید که فاصله‌ی نشکن را قبول می‌کنند، پس قبل از اینکه رویش حساب کنید [امتحانش کنید](#before-live). اگر کاوه‌نگار قبول نکند، خطایی می‌گیرید که می‌گوید از `%token10` استفاده کنید.
 
 اگر یک سرویس دارید و جایگزین خودکار خاموش است، تنظیم لازم نیست و می‌توانید اسم خود پترن را بفرستید، مثلاً `template('login-code', ...)` در کاوه‌نگار.
 
@@ -280,7 +292,7 @@ PAYAMAK_FAILOVER=smsir,melipayamak
 | مشکل از شماره است | شماره اشتباه است یا در لیست سیاه است | متوقف می‌شود، چون هیچ سرویسی نباید آن را بفرستد |
 | پاسخ نرسید | تایم‌اوت، HTTP 500 | اگر بشود، وضعیت پیام را از سرویس می‌پرسد. اگر نشود متوقف می‌شود تا کسی پیام را دو بار نگیرد |
 
-وقتی پاسخ نرسد، کاوه‌نگار (برای متن) و فراز اس‌ام‌اس پیام تکراری را می‌شناسند و پیام‌رسان درخواستی برای پیدا کردن پیام دارد. بقیه‌ی سرویس‌ها این امکان را ندارند.
+وقتی پاسخ نرسد، کاوه‌نگار (برای متن) و فراز اس‌ام‌اس پیام تکراری را می‌شناسند و پیام‌رسان، قاصدک و مگفا درخواستی برای پیدا کردن پیام دارند. بقیه‌ی سرویس‌ها این امکان را ندارند.
 
 کد ورود فرق دارد: دو بار رسیدنش بهتر از نرسیدن است. این را برای یک پیام مثل نمونه‌ی زیر روشن کنید، یا برای همه‌ی پیام‌ها با `PAYAMAK_ALLOW_DUPLICATES=true`.
 
@@ -557,7 +569,7 @@ public function test_an_order_sends_a_message(): void
 ```go
 payamak.New(func(cfg *payamak.Config) {
 	cfg.Providers = map[string]payamak.Provider{
-		"ghasedak": payamak.ProviderFunc(func(ctx context.Context, d payamak.Delivery) (string, error) {
+		"mypanel": payamak.ProviderFunc(func(ctx context.Context, d payamak.Delivery) (string, error) {
 			res, err := httpclient.JSON(map[string]string{"to": d.To, "text": d.Text}).Post(ctx, "https://sms.example.com/send")
 			if err != nil {
 				return "", err // It may have been sent.
@@ -576,9 +588,9 @@ payamak.New(func(cfg *payamak.Config) {
 use laravel::http::client;
 use laravel_payamak::{Delivery, PayamakServiceProvider, Provider, ProviderError};
 
-struct Ghasedak;
+struct MyPanel;
 
-impl Provider for Ghasedak {
+impl Provider for MyPanel {
     async fn send(&self, delivery: &Delivery) -> Result<String, ProviderError> {
         // `?` knows whether a request without an answer may have been sent.
         let response = client::post("https://sms.example.com/send")
@@ -593,7 +605,7 @@ impl Provider for Ghasedak {
     }
 }
 
-let provider = PayamakServiceProvider::new().with_provider("ghasedak", Ghasedak);
+let provider = PayamakServiceProvider::new().with_provider("mypanel", MyPanel);
 ```
 
 ```php
@@ -602,7 +614,7 @@ use Negahi\Payamak\Contracts\Provider;
 use Negahi\Payamak\Delivery;
 use Negahi\Payamak\Result;
 
-class Ghasedak implements Provider
+class MyPanel implements Provider
 {
     public function send(Delivery $delivery): Result
     {
@@ -616,12 +628,12 @@ class Ghasedak implements Provider
 }
 
 // In a service provider's boot method:
-Payamak::extend('ghasedak', fn () => new Ghasedak);
+Payamak::extend('mypanel', fn () => new MyPanel);
 ```
 
 <div dir="rtl">
 
-حالا `PAYAMAK_PROVIDER=ghasedak`، جایگزین خودکار، پترن و تست با آن کار می‌کنند. برای پترن، `text` خالی است و اسم پترن و مقدارهایش در delivery هست. اگر مشکل از شماره است، `payamak.Refused(...)`، `ProviderError::Refused(...)` یا `Result::refused(...)` برگردانید تا سراغ سرویس بعدی نرود.
+حالا `PAYAMAK_PROVIDER=mypanel`، جایگزین خودکار، پترن و تست با آن کار می‌کنند. برای پترن، `text` خالی است و اسم پترن و مقدارهایش در delivery هست. اگر مشکل از شماره است، `payamak.Refused(...)`، `ProviderError::Refused(...)` یا `Result::refused(...)` برگردانید تا سراغ سرویس بعدی نرود.
 
 <a name="events-fa"></a>
 
@@ -702,7 +714,7 @@ Event::listen(function (MessageFailed $event) {
 2. همین کار را با `Via`، `via` یا `->via()` برای هر سرویس جایگزین هم بکنید.
 3. اگر سرویسی پاسخی داد که پکیج نمی‌شناسد، پاسخ را بدون کلیدتان در [issueها](https://github.com/spirket/laravel-payamak/issues) بنویسید.
 
-نیک اس‌ام‌اس از همه نامطمئن‌تر است، چون مستنداتش شکل دقیق پاسخ را نشان نمی‌دهد. پاسخی که پکیج نتواند بخواند «معلوم نیست» حساب می‌شود، نه «ارسال شد».
+نیک اس‌ام‌اس و آموت از همه نامطمئن‌ترند. مستندات نیک اس‌ام‌اس شکل دقیق پاسخ را نشان نمی‌دهد و مستندات آموت فهرست خطاها را ندارد. پاسخی که پکیج نتواند بخواند «معلوم نیست» حساب می‌شود، نه «ارسال شد».
 
 <a name="notes-fa"></a>
 
@@ -710,7 +722,7 @@ Event::listen(function (MessageFailed $event) {
 
 - هر پیام به یک شماره می‌رود. برای شماره‌های زیاد، برای هر کدام یک نوتیفیکیشن در صف بگذارید.
 - پکیج اعتبار و گزارش تحویل را نمی‌خواند و تماس صوتی ندارد.
-- ملی‌پیامک، فراپیامک و نیک اس‌ام‌اس نام کاربری و کلید را داخل درخواست می‌گیرند و کاوه‌نگار کلید را در آدرس، چون API آن‌ها این‌طور است. پکیج این‌ها را در خطاها و لاگ خودش نمی‌آورد.
+- ملی‌پیامک، فراپیامک، نیک اس‌ام‌اس، آسانک و پیام‌رسان کلید را داخل درخواست می‌گیرند، کاوه‌نگار آن را در آدرس می‌گیرد و نجوا هم کلید و هم متن پیام را در آدرس، چون API آن‌ها این‌طور است. پکیج این‌ها را در خطاها و لاگ خودش نمی‌آورد.
 
 ## مجوز
 

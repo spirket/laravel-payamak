@@ -1,6 +1,7 @@
 package payamak
 
 import (
+	"cmp"
 	"context"
 	"encoding/json/v2"
 	"errors"
@@ -43,7 +44,10 @@ type contractCase struct {
 	AllowDuplicates bool
 	Unreachable     []string
 	Exchanges       []struct {
+		// Method is POST when it is empty.
+		Method  string
 		URL     string
+		Query   map[string]string
 		Headers map[string]string
 		Form    map[string]string
 		JSON    any
@@ -112,8 +116,11 @@ func TestProvidersAndFailover(t *testing.T) {
 				exchange := c.Exchanges[next-1]
 
 				_, path, _ := strings.Cut(r.URL.Path[1:], "/")
-				if got := bases[strings.Split(r.URL.Path, "/")[1]] + "/" + path; got != exchange.URL || r.Method != http.MethodPost {
-					t.Errorf("request %d is %s %s, not POST %s", next, r.Method, got, exchange.URL)
+				if got := bases[strings.Split(r.URL.Path, "/")[1]] + "/" + path; got != exchange.URL || r.Method != cmp.Or(exchange.Method, http.MethodPost) {
+					t.Errorf("request %d is %s %s, not %s %s", next, r.Method, got, exchange.Method, exchange.URL)
+				}
+				if got := r.URL.Query(); !reflect.DeepEqual(got, formOf(exchange.Query)) {
+					t.Errorf("the query is %v, not %v", got, exchange.Query)
 				}
 				for name, value := range exchange.Headers {
 					if got := r.Header.Get(name); got != value {
@@ -121,15 +128,12 @@ func TestProvidersAndFailover(t *testing.T) {
 					}
 				}
 				body, _ := io.ReadAll(r.Body)
-				if exchange.Form != nil {
-					want := url.Values{}
-					for name, value := range exchange.Form {
-						want.Set(name, value)
+				switch {
+				case exchange.JSON == nil:
+					if got, _ := url.ParseQuery(string(body)); !reflect.DeepEqual(got, formOf(exchange.Form)) {
+						t.Errorf("the form is %v, not %v", got, exchange.Form)
 					}
-					if got, _ := url.ParseQuery(string(body)); !reflect.DeepEqual(got, want) {
-						t.Errorf("the form is %v, not %v", got, want)
-					}
-				} else {
+				default:
 					var got any
 					if err := json.Unmarshal(body, &got); err != nil || !reflect.DeepEqual(got, exchange.JSON) {
 						t.Errorf("the body is %s, not %v", body, exchange.JSON)
@@ -186,6 +190,15 @@ func TestProvidersAndFailover(t *testing.T) {
 			}
 		})
 	}
+}
+
+func formOf(fields map[string]string) url.Values {
+	form := url.Values{}
+	for name, value := range fields {
+		form.Set(name, value)
+	}
+
+	return form
 }
 
 func closedPort(t *testing.T) string {

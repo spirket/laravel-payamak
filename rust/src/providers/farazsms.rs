@@ -1,8 +1,8 @@
 //! <https://docs.farazsms.com/>
 
-use serde_json::{Map, Value, json};
+use serde_json::json;
 
-use super::Included;
+use super::{Included, named};
 use crate::api::{Api, answered, read, scalar};
 use crate::provider::from_status;
 use crate::{Delivery, ProviderError};
@@ -18,17 +18,11 @@ pub const PROVIDER: Included = Included {
 
 async fn send(api: &Api, delivery: &Delivery) -> Result<String, ProviderError> {
     let (path, body) = if let Some(template) = &delivery.template {
-        let attributes: Map<String, Value> = delivery
-            .params
-            .iter()
-            .map(|param| (param.name.clone(), Value::from(param.value.as_str())))
-            .collect();
-
         (
             "/sms/pattern",
             json!({
                 "code": template,
-                "attributes": attributes,
+                "attributes": named(delivery),
                 "recipient": delivery.to,
                 "line_number": api.sender,
                 "number_format": "english",

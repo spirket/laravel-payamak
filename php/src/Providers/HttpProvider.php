@@ -2,12 +2,14 @@
 
 namespace Negahi\Payamak\Providers;
 
+use Closure;
 use GuzzleHttp\Exception\ConnectException;
 use GuzzleHttp\Exception\RequestException;
 use GuzzleHttp\Exception\TransferException;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Factory;
 use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Http\Client\Response;
 use Negahi\Payamak\Contracts\Provider;
 use Negahi\Payamak\Delivery;
 use Negahi\Payamak\Outcome;
@@ -29,6 +31,9 @@ abstract class HttpProvider implements Provider
     public const NUMERIC_SENDER = false;
 
     public const NEEDS_SENDER = true;
+
+    /** Whether the provider sends text, and not only templates. */
+    public const TEXTS = true;
 
     public const TEMPLATES = true;
 
@@ -65,6 +70,9 @@ abstract class HttpProvider implements Provider
     final public function send(Delivery $delivery): Result
     {
         $isTemplate = $delivery->template !== '';
+        if (! $isTemplate && ! static::TEXTS) {
+            return Result::rejected(static::NAME.' sends only templates');
+        }
         if ($this->account['sender'] === '' && ($isTemplate ? static::TEMPLATES_NEED_SENDER : static::NEEDS_SENDER)) {
             return Result::rejected(strtoupper(static::NAME)."_SENDER isn't set");
         }
@@ -96,12 +104,44 @@ abstract class HttpProvider implements Provider
      */
     protected function post(string $path, array $body, array $headers = [], bool $form = false): array|Result
     {
+        return $this->request(fn (PendingRequest $request) => $request
+            ->when($form, static fn (PendingRequest $request) => $request->asForm())
+            ->post($this->account['url'].$path, $body), $headers);
+    }
+
+    /**
+     * @param  array<string, string>  $query
+     * @param  array<string, string>  $headers
+     * @return array{int, array<mixed>}|Result
+     */
+    protected function get(string $path, array $query = [], array $headers = []): array|Result
+    {
+        return $this->request(fn (PendingRequest $request) => $request->get($this->account['url'].$path, $query ?: null), $headers);
+    }
+
+    /** @return array{Authorization: string} */
+    protected function basicAuth(): array
+    {
+        return ['Authorization' => 'Basic '.base64_encode($this->account['username'].':'.$this->account['key'])];
+    }
+
+    /** A template's values by their names, as an object even when it is empty. */
+    protected static function named(Delivery $delivery): object
+    {
+        return (object) array_column($delivery->params, 'value', 'name');
+    }
+
+    /**
+     * @param  Closure(PendingRequest): Response  $send
+     * @param  array<string, string>  $headers
+     * @return array{int, array<mixed>}|Result
+     */
+    private function request(Closure $send, array $headers): array|Result
+    {
         try {
-            $response = $this->http->acceptJson()
+            $response = $send($this->http->acceptJson()
                 ->withHeaders($headers)
-                ->withOptions(['timeout' => $this->timeout, 'connect_timeout' => $this->timeout, 'allow_redirects' => false])
-                ->when($form, static fn (PendingRequest $request) => $request->asForm())
-                ->post($this->account['url'].$path, $body);
+                ->withOptions(['timeout' => $this->timeout, 'connect_timeout' => $this->timeout, 'allow_redirects' => false]));
         } catch (ConnectionException|TransferException $e) {
             return self::fromException($e);
         }

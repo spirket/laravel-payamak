@@ -1,6 +1,6 @@
 # laravel-payamak
 
-Text messages for [Laravel Rust](https://github.com/laravel/rust-framework) through Kavenegar, sms.ir, Melipayamak, Farapayamak, FarazSMS, Payam Resan, and NikSMS, with failover and a fake provider for development.
+Text messages for [Laravel Rust](https://github.com/laravel/rust-framework) through Kavenegar, sms.ir, Melipayamak, Farapayamak, FarazSMS, Payam Resan, NikSMS, Ghasedak, Magfa, IPPanel, Asanak, Amoot, MsgWay, Najva, Mediana, and Raygan SMS, with failover and a fake provider for development.
 
 ```rust,no_run
 # async fn example() -> laravel::Result<()> {

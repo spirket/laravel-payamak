@@ -53,14 +53,19 @@ final class ProvidersTest extends TestCase
                 }
             }
             $exchange = $case['exchanges'][$next++] ?? $this->fail('One request too many: '.$request->url());
-            $this->assertSame('POST', $request->method());
-            $this->assertSame($exchange['url'], $request->url());
+            [$url, $query] = [...explode('?', $request->url(), 2), ''];
+            parse_str($query, $query);
+            $this->assertSame($exchange['method'] ?? 'POST', $request->method());
+            $this->assertSame($exchange['url'], $url);
+            $this->assertEquals($exchange['query'] ?? [], $query);
             foreach ($exchange['headers'] ?? [] as $name => $value) {
                 $this->assertSame([$value], $request->header($name));
             }
-            $this->assertEquals($exchange['form'] ?? $exchange['json'], isset($exchange['json']) ? json_decode($request->body(), true) : $request->data());
             if (isset($exchange['json'])) {
                 $this->assertSame(self::sorted($exchange['json']), self::sorted(json_decode($request->body(), true)));
+            } else {
+                parse_str($request->body(), $form);
+                $this->assertEquals($exchange['form'] ?? [], $form);
             }
             if ($exchange['lost'] ?? false) {
                 return Create::rejectionFor(new ConnectException('timed out', $request->toPsrRequest(), null, ['errno' => 28, 'pretransfer_time' => 0.1]));

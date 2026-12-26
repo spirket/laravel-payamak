@@ -26,13 +26,9 @@ func farazsmsSend(ctx context.Context, api api, d Delivery) result {
 		"number_format": "english",
 	}
 	if d.Template != "" {
-		attributes := map[string]string{}
-		for _, param := range d.Params {
-			attributes[param.Name] = param.Value
-		}
 		path, body = "/sms/pattern", map[string]any{
 			"code":          d.Template,
-			"attributes":    attributes,
+			"attributes":    named(d),
 			"recipient":     d.To,
 			"line_number":   api.Sender,
 			"number_format": "english",

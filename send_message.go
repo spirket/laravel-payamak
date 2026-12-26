@@ -174,6 +174,9 @@ func (s *Service) try(ctx context.Context, step step) result {
 	if d.Template != "" {
 		send, needsSender = p.template, p.templatesNeedSender
 	}
+	if send == nil {
+		return reject(p.name + " sends only templates")
+	}
 	if needsSender && api.Sender == "" {
 		return reject(strings.ToUpper(p.name) + "_SENDER isn't set")
 	}

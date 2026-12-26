@@ -9,11 +9,8 @@ import (
 	"strings"
 )
 
-// A template's values, and how many spaces Kavenegar takes in each.
-var (
-	kavenegarTokens = []string{"token", "token2", "token3", "token10", "token20"}
-	kavenegarSpaces = []int{0, 0, 0, 5, 8}
-)
+// kavenegarTokens has the names of a template's values, for Najva too.
+var kavenegarTokens = []string{"token", "token2", "token3", "token10", "token20"}
 
 // https://kavenegar.com/rest.html
 var kavenegar = provider{
@@ -23,14 +20,9 @@ var kavenegar = provider{
 	positional: true,
 	text:       kavenegarText,
 	template: func(ctx context.Context, api api, d Delivery) result {
-		form := url.Values{"receptor": {d.To}, "template": {d.Template}}
-		for i, param := range d.Params {
-			if own := slices.Index(kavenegarTokens, param.Name); own >= 0 {
-				i = own
-			} else if i > 2 {
-				return reject("the template's values after the third need the names token10 and token20")
-			}
-			form.Set(kavenegarTokens[i], kavenegarValue(param.Value, kavenegarSpaces[i]))
+		form, failure := kavenegarTemplate(d, []int{0, 0, 0, 5, 8})
+		if failure != nil {
+			return *failure
 		}
 
 		return kavenegarSend(ctx, api, "/verify/lookup.json", form)
@@ -54,7 +46,25 @@ func kavenegarText(ctx context.Context, api api, d Delivery) result {
 	return kavenegarSend(ctx, api, "/sms/send.json", form)
 }
 
-// kavenegarValue puts no-break spaces in a value with more spaces than Kavenegar
+// kavenegarTemplate has a template's request. spaces says how many spaces the
+// provider takes in each of kavenegarTokens.
+func kavenegarTemplate(d Delivery, spaces []int) (url.Values, *result) {
+	form := url.Values{"receptor": {d.To}, "template": {d.Template}}
+	for i, param := range d.Params {
+		if own := slices.Index(kavenegarTokens, param.Name); own >= 0 {
+			i = own
+		} else if i > 2 {
+			failure := reject("the template's values after the third need the names token10 and token20")
+
+			return nil, &failure
+		}
+		form.Set(kavenegarTokens[i], kavenegarValue(param.Value, spaces[i]))
+	}
+
+	return form, nil
+}
+
+// kavenegarValue puts no-break spaces in a value with more spaces than the provider
 // takes. They look the same on a phone, and with normal ones the message is
 // sure to be refused.
 func kavenegarValue(value string, spaces int) string {
@@ -67,17 +77,22 @@ func kavenegarValue(value string, spaces int) string {
 }
 
 func kavenegarSend(ctx context.Context, api api, path string, form url.Values) result {
-	answer, status, failure := api.form[struct {
-		Return *struct {
-			Status  int    `json:"status"`
-			Message scalar `json:"message"`
-		} `json:"return"`
-		Entries []struct {
-			MessageID  scalar `json:"messageid"`
-			Status     int    `json:"status"`
-			StatusText scalar `json:"statustext"`
-		} `json:"entries"`
-	}](ctx, "/"+url.PathEscape(api.Key)+path, form)
+	return kavenegarResult(api.form[kavenegarAnswer](ctx, "/"+url.PathEscape(api.Key)+path, form))
+}
+
+type kavenegarAnswer struct {
+	Return *struct {
+		Status  int    `json:"status"`
+		Message scalar `json:"message"`
+	} `json:"return"`
+	Entries []struct {
+		MessageID  scalar `json:"messageid"`
+		Status     int    `json:"status"`
+		StatusText scalar `json:"statustext"`
+	} `json:"entries"`
+}
+
+func kavenegarResult(answer kavenegarAnswer, status int, failure *result) result {
 	if failure != nil {
 		return *failure
 	}
@@ -102,6 +117,9 @@ func kavenegarSend(ctx context.Context, api api, path string, form url.Values) r
 
 	entry := answer.Entries[0]
 	reason = answered(string(entry.StatusText), strconv.Itoa(entry.Status))
+	if entry.MessageID == "0" {
+		return refuse(reason)
+	}
 	switch entry.Status {
 	case 6, 11, 13, 100:
 		return reject(reason)

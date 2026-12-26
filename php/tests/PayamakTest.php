@@ -75,14 +75,14 @@ final class PayamakTest extends TestCase
 
     public function test_storing_is_off_for_other_providers_until_it_is_turned_on(): void
     {
-        Payamak::extend('ghasedak', fn () => new class implements Provider
+        Payamak::extend('mypanel', fn () => new class implements Provider
         {
             public function send(Delivery $delivery): Result
             {
                 return $delivery->text === 'throw' ? throw new RuntimeException('broken') : Result::sent("g-$delivery->to");
             }
         });
-        $this->settings(['provider' => 'ghasedak']);
+        $this->settings(['provider' => 'mypanel']);
         $this->assertSame('g-09121234567', Payamak::to('09121234567')->send('hi')->id);
         $this->assertSame(0, DB::table('payamak_messages')->count());
 
@@ -227,6 +227,7 @@ final class PayamakTest extends TestCase
             "isn't a provider" => ['templates' => ['login' => ['kavengar' => ['id' => 'a']]]],
             'must be a number' => ['templates' => ['login' => ['smsir' => ['id' => 'login']]]],
             'has no templates' => ['templates' => ['login' => ['niksms' => ['id' => 'login']]]],
+            'sends only templates' => ['templates' => ['login' => ['msgway' => ['text' => '{code}']]]],
             'either an id or a text' => ['templates' => ['login' => ['kavenegar' => []]]],
         ];
         $config = config('payamak');

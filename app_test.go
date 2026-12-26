@@ -96,16 +96,16 @@ func TestTheFakeProviderCanFail(t *testing.T) {
 func TestStoringIsOffForRealProvidersUntilItIsTurnedOn(t *testing.T) {
 	custom := func(cfg *payamak.Config) {
 		cfg.Providers = map[string]payamak.Provider{
-			"ghasedak": payamak.ProviderFunc(func(_ context.Context, d payamak.Delivery) (string, error) {
+			"mypanel": payamak.ProviderFunc(func(_ context.Context, d payamak.Delivery) (string, error) {
 				return "g-" + d.To + "-" + d.Text, nil
 			}),
 		}
-		cfg.Provider = "ghasedak"
+		cfg.Provider = "mypanel"
 	}
-	for stored, vars := range map[int]env{0: {"PAYAMAK_PROVIDER": "ghasedak"}, 1: {"PAYAMAK_PROVIDER": "ghasedak", "PAYAMAK_STORE": "true"}} {
+	for stored, vars := range map[int]env{0: {"PAYAMAK_PROVIDER": "mypanel"}, 1: {"PAYAMAK_PROVIDER": "mypanel", "PAYAMAK_STORE": "true"}} {
 		client := boot(t, vars, laravel.Options{}, custom)
 		receipt, err := payamak.To("09121234567").Send(client.Context(), "hi")
-		if err != nil || receipt != (payamak.Receipt{Provider: "ghasedak", ID: "g-09121234567-hi"}) {
+		if err != nil || receipt != (payamak.Receipt{Provider: "mypanel", ID: "g-09121234567-hi"}) {
 			t.Fatalf("got %+v and %v", receipt, err)
 		}
 		if got := rows(t, client); len(got) != stored {
@@ -290,6 +290,7 @@ func TestWrongSettingsStopTheApplication(t *testing.T) {
 		"isn't a provider":       {"kavengar": {ID: "a"}},
 		"must be a number":       {payamak.SMSIR: {ID: "login"}},
 		"has no templates":       {payamak.NikSMS: {ID: "login"}},
+		"sends only templates":   {payamak.MsgWay: {Text: "{code}"}},
 		"either an ID or a text": {payamak.Kavenegar: {}},
 	} {
 		_, err := laravel.New(laravel.Options{Env: config.NewEnv(env{}), Packages: []laravel.Package{payamak.New(func(cfg *payamak.Config) {

@@ -10,7 +10,7 @@ use Negahi\Payamak\Result;
  *
  * @see https://kavenegar.com/rest.html
  */
-final class Kavenegar extends HttpProvider
+class Kavenegar extends HttpProvider
 {
     public const NAME = 'kavenegar';
 
@@ -20,8 +20,12 @@ final class Kavenegar extends HttpProvider
 
     public const POSITIONAL = true;
 
-    /** A template's values, and how many spaces Kavenegar takes in each. */
-    private const SPACES = ['token' => 0, 'token2' => 0, 'token3' => 0, 'token10' => 5, 'token20' => 8];
+    /**
+     * A template's values, and how many spaces the provider takes in each.
+     *
+     * @var array<string, int>
+     */
+    protected const SPACES = ['token' => 0, 'token2' => 0, 'token3' => 0, 'token10' => 5, 'token20' => 8];
 
     protected function text(Delivery $delivery): Result
     {
@@ -38,21 +42,21 @@ final class Kavenegar extends HttpProvider
         $form = ['receptor' => $delivery->to, 'template' => $delivery->template];
         foreach ($delivery->params as $i => $param) {
             $name = $param['name'];
-            if (! isset(self::SPACES[$name])) {
+            if (! isset(static::SPACES[$name])) {
                 if ($i > 2) {
                     return Result::rejected("the template's values after the third need the names token10 and token20");
                 }
-                $name = array_keys(self::SPACES)[$i];
+                $name = array_keys(static::SPACES)[$i];
             }
-            $form[$name] = self::value($param['value'], self::SPACES[$name]);
+            $form[$name] = self::value($param['value'], static::SPACES[$name]);
         }
 
         return $this->call('/verify/lookup.json', $form);
     }
 
     /**
-     * Puts no-break spaces in a value with more spaces than Kavenegar takes. They look the same on a phone, and with normal
-     * ones the message is sure to be refused.
+     * Puts no-break spaces in a value with more spaces than the provider takes. They look the same on a phone, and with
+     * normal ones the message is sure to be refused.
      */
     private static function value(string $value, int $spaces): string
     {
@@ -68,9 +72,14 @@ final class Kavenegar extends HttpProvider
     }
 
     /** @param array<string, string> $form */
-    private function call(string $path, array $form): Result
+    protected function call(string $path, array $form): Result
     {
-        $answer = $this->post('/'.rawurlencode($this->account['key']).$path, $form, form: true);
+        return $this->read($this->post('/'.rawurlencode($this->account['key']).$path, $form, form: true));
+    }
+
+    /** @param array{int, array<mixed>}|Result $answer */
+    final protected function read(array|Result $answer): Result
+    {
         if ($answer instanceof Result) {
             return $answer;
         }
@@ -97,6 +106,10 @@ final class Kavenegar extends HttpProvider
         }
         $code = (int) ($entry['status'] ?? 0);
         $reason = self::answered($entry['statustext'] ?? '', $code);
+
+        if ($id === '0') {
+            return Result::refused($reason);
+        }
 
         return match ($code) {
             6, 11, 13, 100 => Result::rejected($reason),
