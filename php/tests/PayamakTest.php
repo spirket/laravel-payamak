@@ -1,0 +1,277 @@
+<?php
+
+namespace Negahi\Payamak\Tests;
+
+use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Notifications\Notifiable;
+use Illuminate\Notifications\Notification;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Notification as Notifications;
+use Illuminate\Support\Facades\Schema;
+use Negahi\Payamak\Contracts\Provider;
+use Negahi\Payamak\Delivery;
+use Negahi\Payamak\Events\MessageFailed;
+use Negahi\Payamak\Events\MessageSent;
+use Negahi\Payamak\Exceptions\InvalidMessage;
+use Negahi\Payamak\Exceptions\InvalidSettings;
+use Negahi\Payamak\Exceptions\PayamakException;
+use Negahi\Payamak\Exceptions\SendFailed;
+use Negahi\Payamak\Exceptions\SendUnconfirmed;
+use Negahi\Payamak\Facades\Payamak;
+use Negahi\Payamak\Message;
+use Negahi\Payamak\Result;
+use Negahi\Payamak\Testing\SentMessage;
+use RuntimeException;
+
+final class PayamakTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function withFailover(): void
+    {
+        $this->settings(['provider' => 'kavenegar', 'failover' => 'smsir', 'accounts.kavenegar.key' => 'a', 'accounts.smsir.key' => 'b']);
+    }
+
+    /** @param class-string<PayamakException> $class */
+    private function assertFails(string $class, callable $send, string $message = ''): PayamakException
+    {
+        try {
+            $send();
+        } catch (PayamakException $e) {
+            $this->assertInstanceOf($class, $e, $e->getMessage());
+            $this->assertStringContainsString($message, $e->getMessage());
+
+            return $e;
+        }
+        $this->fail("$class wasn't thrown.");
+    }
+
+    public function test_the_fake_provider_fills_the_inbox(): void
+    {
+        $this->get('/payamak')->assertOk()->assertSee('No messages yet');
+
+        $receipt = Payamak::to('۰۹۱۲ ۱۲۳ ۴۵۶۷')->send('سلام <b>علی</b>');
+        $this->assertSame('fake', $receipt->provider);
+        $this->assertNotSame('', $receipt->id);
+        Payamak::to('09351234567')->template('login', ['code' => 4821]);
+
+        $response = $this->get('/payamak')->assertOk()->assertSee('09121234567')->assertSee('سلام <b>علی</b>')->assertSee('login')->assertSee('4821');
+        $this->assertStringContainsString('no-store', (string) $response->headers->get('Cache-Control'));
+    }
+
+    public function test_the_fake_provider_can_fail(): void
+    {
+        $this->settings(['fake_result' => 'failed']);
+        $this->assertFails(SendFailed::class, fn () => Payamak::to('09121234567')->send('سلام'));
+        $this->settings(['fake_result' => 'unconfirmed']);
+        $this->assertFails(SendUnconfirmed::class, fn () => Payamak::to('09121234567')->send('سلام'));
+
+        $this->assertSame(['failed', 'unconfirmed'], DB::table('payamak_messages')->orderBy('id')->pluck('status')->all());
+    }
+
+    public function test_storing_is_off_for_other_providers_until_it_is_turned_on(): void
+    {
+        Payamak::extend('ghasedak', fn () => new class implements Provider
+        {
+            public function send(Delivery $delivery): Result
+            {
+                return $delivery->text === 'throw' ? throw new RuntimeException('broken') : Result::sent("g-$delivery->to");
+            }
+        });
+        $this->settings(['provider' => 'ghasedak']);
+        $this->assertSame('g-09121234567', Payamak::to('09121234567')->send('hi')->id);
+        $this->assertSame(0, DB::table('payamak_messages')->count());
+
+        $this->settings(['store' => true]);
+        Payamak::to('09121234567')->send('hi');
+        $this->assertFails(SendUnconfirmed::class, fn () => Payamak::to('09121234567')->send('throw'), 'broken');
+        $this->assertSame(['sent', 'unconfirmed'], DB::table('payamak_messages')->orderBy('id')->pluck('status')->all());
+
+        $this->assertFails(InvalidSettings::class, fn () => Payamak::extend('kavenegar', fn () => throw new RuntimeException));
+    }
+
+    public function test_a_missing_table_or_a_wrong_listener_does_not_fail_a_message(): void
+    {
+        Schema::drop('payamak_messages');
+        Event::listen(MessageSent::class, fn () => throw new RuntimeException('a mistake'));
+
+        $this->assertSame('fake', DB::transaction(fn () => Payamak::to('09121234567')->send('سلام'))->provider);
+    }
+
+    public function test_events(): void
+    {
+        Event::fake([MessageSent::class, MessageFailed::class]);
+        Payamak::to('09121234567')->send('سلام');
+        $this->settings(['fake_result' => 'failed']);
+        $this->assertFails(SendFailed::class, fn () => Payamak::to('09121234567')->send('سلام'));
+
+        Event::assertDispatched(fn (MessageSent $event) => $event->to === '09121234567' && $event->message->text === 'سلام' && $event->receipt->provider === 'fake');
+        Event::assertDispatched(fn (MessageFailed $event) => $event->exception instanceof SendFailed);
+    }
+
+    public function test_the_test_fake_goes_through_failover(): void
+    {
+        $this->withFailover();
+        Http::preventStrayRequests();
+        $sms = Payamak::fake();
+        $sms->assertNothingSent();
+        $send = fn () => Payamak::to('09121234567')->send('سلام');
+
+        $this->assertSame('kavenegar', $send()->provider);
+        $sms->fail('kavenegar');
+        $this->assertSame('smsir', $send()->provider);
+
+        $sms->work()->loseAnswer('kavenegar');
+        $this->assertFails(SendUnconfirmed::class, $send);
+        $this->assertSame('smsir', Payamak::to('09121234567')->allowDuplicates()->send('سلام')->provider);
+        $sms->work()->refuse();
+        $refused = $this->assertFails(SendFailed::class, $send);
+        $this->assertTrue($refused instanceof SendFailed && $refused->recipient && count($refused->attempts) === 1);
+        $sms->work()->fail();
+        $failed = $this->assertFails(SendFailed::class, $send);
+        $this->assertTrue($failed instanceof SendFailed && ! $failed->recipient && count($failed->attempts) === 2);
+
+        $sms->assertSentCount(3)->assertSent(fn (SentMessage $sent) => $sent->to === '09121234567' && $sent->provider === 'smsir');
+    }
+
+    public function test_a_message_can_choose_its_providers(): void
+    {
+        $this->withFailover();
+        $sms = Payamak::fake()->fail('kavenegar');
+
+        $this->assertFails(SendFailed::class, fn () => Payamak::to('09121234567')->failover()->send('a'));
+        $this->assertSame('smsir', Payamak::to('09121234567')->via('smsir')->send('b')->provider);
+        $this->assertFails(InvalidSettings::class, fn () => Payamak::to('09121234567')->via('niksms')->send('c'), 'NIKSMS_PASSWORD');
+        $sms->assertSentCount(1);
+    }
+
+    public function test_notifications(): void
+    {
+        $this->withFailover();
+        $sms = Payamak::fake();
+        $user = new User('09121234567');
+
+        $user->notify(new OrderSent(Message::text('ارسال شد')->via('smsir')));
+        $user->notify(new OrderSent('در راه'));
+        (new User(null))->notify(new OrderSent('هیچ'));
+        Notifications::route('payamak', '09351234567')->notify(new OrderSent(Message::template('12', ['code' => '1'])));
+
+        $this->assertSame(['smsir', 'kavenegar', 'kavenegar'], array_map(fn (SentMessage $sent) => $sent->provider, $sms->sent()));
+        $sms->assertSent(fn (SentMessage $sent) => $sent->to === '09351234567' && $sent->message->template === '12');
+    }
+
+    public function test_the_queue_does_not_send_an_unconfirmed_notification_again(): void
+    {
+        $this->withFailover();
+        Payamak::fake()->loseAnswer();
+        $user = new User('09121234567');
+
+        $this->assertFails(SendUnconfirmed::class, fn () => $user->notify(new OrderSent('سلام')));
+        $user->notify(new QueuedOrderSent('سلام'));
+        Payamak::fake()->fail();
+        $this->assertFails(SendFailed::class, fn () => $user->notify(new QueuedOrderSent('سلام')));
+    }
+
+    public function test_a_queued_notification_keeps_its_id(): void
+    {
+        $this->settings(['provider' => 'kavenegar', 'accounts.kavenegar.key' => 'a']);
+        Http::fake(['*' => Http::response(['return' => ['status' => 418, 'message' => '']], 418)]);
+        $notification = new OrderSent('سلام');
+        $notification->id = 'd5f0c1f2-1111-4222-8333-444455556666';
+        foreach ([1, 2] as $_) {
+            $this->assertFails(SendFailed::class, fn () => (new User('09121234567'))->notifyNow($notification));
+        }
+
+        $ids = Http::recorded()->map(fn (array $pair) => $pair[0]['localid'])->unique();
+        $this->assertCount(1, $ids);
+    }
+
+    public function test_wrong_messages_never_reach_a_provider(): void
+    {
+        $this->withFailover();
+        $this->settings(['templates' => [
+            'order' => ['kavenegar' => ['id' => 'order'], 'smsir' => ['id' => 12, 'params' => ['NAME=name']]],
+            'nik' => ['niksms' => ['text' => '{code}']],
+            'text' => ['kavenegar' => ['text' => '{name} {code}']],
+        ]]);
+        $sms = Payamak::fake();
+        $template = fn (string $name, array $vars) => fn () => Payamak::to('09121234567')->template($name, $vars);
+
+        $this->assertFails(InvalidMessage::class, fn () => Payamak::to('02188776655')->send('سلام'), "isn't an Iranian mobile number");
+        $this->assertFails(InvalidMessage::class, fn () => Payamak::to('09121234567')->send('  '), 'has no text');
+        $this->assertFails(InvalidMessage::class, $template('order', ['name' => 'a', 'number' => 'b']), 'list them in order');
+        $this->assertFails(InvalidMessage::class, $template('order', ['number' => 'b']), 'needs the variable "name"');
+        $this->assertFails(InvalidMessage::class, $template('nik', ['code' => '1']), 'has no version for');
+        $this->assertFails(InvalidMessage::class, $template('text', ['name' => 'a']), 'needs the variable "code"');
+        $sms->assertNothingSent();
+
+        $template('text', ['name' => '{code}', 'code' => '1'])();
+        $sms->assertSentCount(1);
+    }
+
+    public function test_wrong_settings(): void
+    {
+        $wrong = [
+            'no text message provider "kavengar"' => ['provider' => 'kavengar'],
+            'needs KAVENEGAR_API_KEY' => ['provider' => 'kavenegar'],
+            'needs MELIPAYAMAK_USERNAME' => ['provider' => 'melipayamak', 'accounts.melipayamak.key' => 'a'],
+            'SMSIR_SENDER' => ['provider' => 'smsir', 'accounts.smsir' => ['key' => 'a', 'sender' => '+98']],
+            'needs FARAZSMS_API_KEY' => ['failover' => 'farazsms'],
+            "Failover can't use fake" => ['failover' => 'fake'],
+            'PAYAMAK_TIMEOUT must be' => ['timeout' => 0],
+            'PAYAMAK_FAKE_RESULT is "no"' => ['fake_result' => 'no'],
+            "isn't a provider" => ['templates' => ['login' => ['kavengar' => ['id' => 'a']]]],
+            'must be a number' => ['templates' => ['login' => ['smsir' => ['id' => 'login']]]],
+            'has no templates' => ['templates' => ['login' => ['niksms' => ['id' => 'login']]]],
+            'either an id or a text' => ['templates' => ['login' => ['kavenegar' => []]]],
+        ];
+        $config = config('payamak');
+        foreach ($wrong as $message => $settings) {
+            config(['payamak' => $config]);
+            $this->settings($settings);
+            $this->assertFails(InvalidSettings::class, fn () => Payamak::to('09121234567')->send('سلام'), $message);
+        }
+    }
+}
+
+final class User
+{
+    use Notifiable;
+
+    public function __construct(public ?string $mobile) {}
+
+    public function routeNotificationForPayamak(): ?string
+    {
+        return $this->mobile;
+    }
+
+    public function getKey(): int
+    {
+        return 1;
+    }
+}
+
+class OrderSent extends Notification
+{
+    public function __construct(public Message|string $message) {}
+
+    /** @return list<string> */
+    public function via(): array
+    {
+        return ['payamak'];
+    }
+
+    public function toPayamak(): Message|string
+    {
+        return $this->message;
+    }
+}
+
+final class QueuedOrderSent extends OrderSent implements ShouldQueue
+{
+    use Queueable;
+}

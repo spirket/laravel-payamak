@@ -1,0 +1,128 @@
+package payamak
+
+import (
+	"context"
+	"strconv"
+	"strings"
+)
+
+// Melipayamak and Farapayamak are two accounts of one API.
+//
+// https://www.melipayamak.com/api/ and https://farapayamak.ir/content/webservice/
+var (
+	melipayamak = payamakPanel(Melipayamak)
+	farapayamak = payamakPanel(Farapayamak)
+)
+
+func payamakPanel(name string) provider {
+	return provider{
+		name:            name,
+		url:             "https://rest.payamak-panel.com/api/SendSMS",
+		key:             "API_KEY",
+		username:        true,
+		numericTemplate: true,
+		needsSender:     true,
+		positional:      true,
+		text: func(ctx context.Context, api api, d Delivery) result {
+			return payamakPanelSend(ctx, api, name, "/SendSMS", map[string]any{
+				"username": api.Username,
+				"password": api.Key,
+				"to":       d.To,
+				"from":     api.Sender,
+				"text":     d.Text,
+				"isflash":  false,
+			})
+		},
+		template: func(ctx context.Context, api api, d Delivery) result {
+			text := strings.Join(values(d), ";")
+			if strings.Count(text, ";") >= max(len(d.Params), 1) {
+				return reject("a value of the template has a semicolon, which separates the values here")
+			}
+
+			return payamakPanelSend(ctx, api, name, "/BaseServiceNumber", map[string]any{
+				"username": api.Username,
+				"password": api.Key,
+				"text":     text,
+				"to":       d.To,
+				"bodyId":   number(d.Template),
+			})
+		},
+	}
+}
+
+func payamakPanelSend(ctx context.Context, api api, name, path string, body any) result {
+	answer, status, failure := api.json[struct {
+		Value  *scalar `json:"Value"`
+		Status *int    `json:"RetStatus"`
+		Text   scalar  `json:"StrRetStatus"`
+	}](ctx, path, body)
+	if failure != nil {
+		return *failure
+	}
+	if answer.Value == nil || answer.Status == nil {
+		return fromStatus(status)
+	}
+
+	value := string(*answer.Value)
+	code, err := strconv.Atoi(value)
+	isID := isNumber(value) && len(value) > 3
+	if isID && *answer.Status == 1 {
+		return sent(value)
+	}
+	if err != nil || isID {
+		code = *answer.Status
+	}
+	// Melipayamak's 35 is the blacklist. Farapayamak's is any wrong input.
+	if name == Melipayamak && (code == 35 || *answer.Status == 35) {
+		return refuse(answered("the number is on the blacklist", "35"))
+	}
+
+	message, known := payamakPanelCodes[code]
+	if !known {
+		message = string(answer.Text)
+	}
+	reason := answered(message, strconv.Itoa(code))
+	switch {
+	case code == 18:
+		return refuse(reason)
+	case code == -6, code == -100, !known && *answer.Status == 1:
+		return unsure(reason)
+	default:
+		return reject(reason)
+	}
+}
+
+// payamakPanelCodes describes the codes, which come without a text.
+var payamakPanelCodes = map[int]string{
+	-112: "the account's access is off",
+	-111: "the server's IP address isn't allowed",
+	-110: "an API key is needed in place of the password",
+	-109: "the allowed IP addresses must be set in the panel",
+	-108: "the server's IP address is blocked",
+	-100: "the provider had an internal error",
+	-10:  "a value of the template has a link, an IP address, or an email address",
+	-7:   "the sender line has a problem",
+	-6:   "the provider had an internal error",
+	-5:   "the values don't match the template",
+	-4:   "the template doesn't exist or isn't approved",
+	-3:   "the sender line isn't defined",
+	-2:   "only one number is allowed",
+	-1:   "the account can't use this web service",
+	0:    "the username or the API key is wrong",
+	2:    "the account doesn't have enough credit",
+	3:    "the daily limit is reached",
+	4:    "the volume limit is reached",
+	5:    "the sender line is wrong",
+	6:    "the provider is updating its system",
+	7:    "the text has a filtered word",
+	9:    "public lines can't send through the web service",
+	10:   "the account isn't active",
+	11:   "the message wasn't sent",
+	12:   "the account's documents aren't complete",
+	14:   "the text has a link",
+	15:   "a message to more than one number needs «لغو11» at its end",
+	16:   "the message has no recipient",
+	17:   "the text is empty",
+	18:   "the number is wrong",
+	19:   "the limit of the web service is reached",
+}

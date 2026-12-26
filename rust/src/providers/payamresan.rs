@@ -1,0 +1,80 @@
+//! <https://payam-resan.com/web-service/>
+
+use serde_json::json;
+
+use super::Included;
+use crate::api::{Api, answered, number, scalar};
+use crate::{Delivery, ProviderError};
+
+pub const PROVIDER: Included = Included {
+    numeric_sender: true,
+    positional: true,
+    confirm: Some(|api, delivery| Box::pin(find(api, delivery))),
+    ..Included::new("payamresan", "https://www.payam-resan.com/uapi/v4", |api, delivery| {
+        Box::pin(send(api, delivery))
+    })
+};
+
+async fn send(api: &Api, delivery: &Delivery) -> Result<String, ProviderError> {
+    let destination = number(&format!("98{}", &delivery.to[1..]));
+    let trace_id = delivery.id.to_string();
+    let answer = if let Some(template) = &delivery.template {
+        let recipient = json!({ "destination": destination, "userTraceId": trace_id, "parameters": delivery.values() });
+
+        api.json(
+            "/SendTokenMulti",
+            json!({ "apiKey": api.key, "templateKey": template, "recipients": [recipient] }),
+        )
+        .await?
+    } else {
+        api.json(
+            "/Send",
+            json!({
+                "apiKey": api.key,
+                "sender": number(&api.sender),
+                "text": delivery.text,
+                "recipients": [{ "destination": destination, "userTraceId": trace_id }],
+                "sendTime": null,
+            }),
+        )
+        .await?
+    };
+
+    let success = answer.body["success"].as_bool() == Some(true);
+    let id = scalar(&answer.body["result"][0]["id"]);
+    if success && !id.is_empty() {
+        return Ok(id);
+    }
+    let code = match answer.body["errorcode"].as_i64() {
+        Some(code) if !success => code,
+        _ => return Err(answer.unreadable()),
+    };
+    let reason = answered(&scalar(&answer.body["error"]), code);
+    Err(match code {
+        13 => ProviderError::Refused(reason),
+        0 | 100 => ProviderError::Unknown(reason),
+        _ => ProviderError::Rejected(reason),
+    })
+}
+
+/// Asks whether the provider got a message.
+async fn find(api: &Api, delivery: &Delivery) -> Result<String, ProviderError> {
+    let body = json!({ "apiKey": api.key, "userTraceIds": [delivery.id.to_string()] });
+    let answer = api
+        .json("/StatusByUserTraceId", body)
+        .await
+        .map_err(ProviderError::repeated)?;
+    let message = &answer.body["result"][0];
+    let code = message["statuscode"]
+        .as_i64()
+        .filter(|_| answer.body["success"].as_bool() == Some(true));
+    let id = scalar(&message["id"]);
+
+    match code {
+        Some(8) => Err(ProviderError::Rejected("the provider didn't get the message".into())),
+        Some(code @ (7 | 12)) => Err(ProviderError::Refused(answered(&scalar(&message["status"]), code))),
+        None | Some(10) => Err(answer.unreadable().repeated()),
+        Some(_) if id.is_empty() => Err(answer.unreadable().repeated()),
+        Some(_) => Ok(id),
+    }
+}

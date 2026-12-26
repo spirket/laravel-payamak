@@ -1,0 +1,2521 @@
+{
+ "id": 1234567890,
+ "to": "+98 912 123 4567",
+ "text": "سلام",
+ "accounts": {
+  "kavenegar": {
+   "key": "kavenegar-key",
+   "sender": "2000500666"
+  },
+  "smsir": {
+   "key": "smsir-key",
+   "sender": "30007732"
+  },
+  "melipayamak": {
+   "username": "melipayamak-user",
+   "key": "melipayamak-key",
+   "sender": "50004000"
+  },
+  "farapayamak": {
+   "username": "farapayamak-user",
+   "key": "farapayamak-key",
+   "sender": "50004000"
+  },
+  "farazsms": {
+   "key": "farazsms-key",
+   "sender": "90008361"
+  },
+  "payamresan": {
+   "key": "payamresan-key",
+   "sender": "50002220"
+  },
+  "niksms": {
+   "username": "niksms-user",
+   "key": "niksms-password",
+   "sender": "50004040"
+  }
+ },
+ "templates": {
+  "login": {
+   "kavenegar": {
+    "id": "login-code"
+   },
+   "smsir": {
+    "id": "123456",
+    "params": [
+     "CODE=code"
+    ]
+   },
+   "melipayamak": {
+    "id": "4455"
+   },
+   "farazsms": {
+    "id": "EbNGJ30wTX"
+   },
+   "niksms": {
+    "text": "کد ورود: {code}"
+   }
+  },
+  "order": {
+   "kavenegar": {
+    "id": "order-sent",
+    "params": [
+     "token=number",
+     "token10=name"
+    ]
+   },
+   "melipayamak": {
+    "id": "7788",
+    "params": [
+     "name",
+     "number"
+    ]
+   },
+   "payamresan": {
+    "id": "order-sent",
+    "params": [
+     "name",
+     "number"
+    ]
+   }
+  }
+ },
+ "numbers": {
+  "valid": {
+   "09121234567": "09121234567",
+   "۰۹۱۲۱۲۳۴۵۶۷": "09121234567",
+   "٠٩١٢ ١٢٣ ٤٥٦٧": "09121234567",
+   "+98 (912) 123-4567": "09121234567",
+   "00989121234567": "09121234567",
+   "989121234567": "09121234567",
+   "9121234567": "09121234567",
+   "‎0912.123.4567": "09121234567"
+  },
+  "invalid": [
+   "",
+   "02188776655",
+   "0912123456",
+   "091212345678",
+   "+15555550123",
+   "0912123456a",
+   "سلام",
+   "+98"
+  ]
+ },
+ "cases": [
+  {
+   "name": "kavenegar accepts a text",
+   "providers": [
+    "kavenegar"
+   ],
+   "exchanges": [
+    {
+     "url": "https://api.kavenegar.com/v1/kavenegar-key/sms/send.json",
+     "form": {
+      "receptor": "09121234567",
+      "message": "سلام",
+      "localid": "1234567890",
+      "sender": "2000500666"
+     },
+     "status": 200,
+     "body": {
+      "return": {
+       "status": 200,
+       "message": "تایید شد"
+      },
+      "entries": [
+       {
+        "messageid": 8792343,
+        "message": "سلام",
+        "status": 1,
+        "statustext": "در صف ارسال",
+        "sender": "2000500666",
+        "receptor": "09121234567",
+        "date": 1766790000,
+        "cost": 120
+       }
+      ]
+     }
+    }
+   ],
+   "result": {
+    "sent": {
+     "provider": "kavenegar",
+     "id": "8792343"
+    }
+   }
+  },
+  {
+   "name": "kavenegar has no credit",
+   "providers": [
+    "kavenegar"
+   ],
+   "exchanges": [
+    {
+     "url": "https://api.kavenegar.com/v1/kavenegar-key/sms/send.json",
+     "form": {
+      "receptor": "09121234567",
+      "message": "سلام",
+      "localid": "1234567890",
+      "sender": "2000500666"
+     },
+     "status": 418,
+     "body": {
+      "return": {
+       "status": 418,
+       "message": "اعتبار حساب شما کافی نیست"
+      },
+      "entries": null
+     }
+    }
+   ],
+   "result": {
+    "failed": [
+     {
+      "provider": "kavenegar",
+      "reason": "اعتبار حساب شما کافی نیست (code 418)"
+     }
+    ]
+   }
+  },
+  {
+   "name": "kavenegar says that the number is wrong",
+   "providers": [
+    "kavenegar"
+   ],
+   "exchanges": [
+    {
+     "url": "https://api.kavenegar.com/v1/kavenegar-key/sms/send.json",
+     "form": {
+      "receptor": "09121234567",
+      "message": "سلام",
+      "localid": "1234567890",
+      "sender": "2000500666"
+     },
+     "status": 411,
+     "body": {
+      "return": {
+       "status": 411,
+       "message": "دریافت کننده نامعتبر است"
+      },
+      "entries": null
+     }
+    }
+   ],
+   "result": {
+    "failed": [
+     {
+      "provider": "kavenegar",
+      "reason": "دریافت کننده نامعتبر است (code 411)"
+     }
+    ],
+    "recipient": true
+   }
+  },
+  {
+   "name": "kavenegar's receiver blocked messages",
+   "providers": [
+    "kavenegar"
+   ],
+   "exchanges": [
+    {
+     "url": "https://api.kavenegar.com/v1/kavenegar-key/sms/send.json",
+     "form": {
+      "receptor": "09121234567",
+      "message": "سلام",
+      "localid": "1234567890",
+      "sender": "2000500666"
+     },
+     "status": 200,
+     "body": {
+      "return": {
+       "status": 200,
+       "message": "تایید شد"
+      },
+      "entries": [
+       {
+        "messageid": 8792343,
+        "status": 14,
+        "statustext": "بلاک شده است"
+       }
+      ]
+     }
+    }
+   ],
+   "result": {
+    "failed": [
+     {
+      "provider": "kavenegar",
+      "reason": "بلاک شده است (code 14)"
+     }
+    ],
+    "recipient": true
+   }
+  },
+  {
+   "name": "kavenegar sends a login code",
+   "providers": [
+    "kavenegar"
+   ],
+   "template": "login",
+   "vars": {
+    "code": "4821"
+   },
+   "exchanges": [
+    {
+     "url": "https://api.kavenegar.com/v1/kavenegar-key/verify/lookup.json",
+     "form": {
+      "receptor": "09121234567",
+      "template": "login-code",
+      "token": "4821"
+     },
+     "status": 200,
+     "body": {
+      "return": {
+       "status": 200,
+       "message": "تایید شد"
+      },
+      "entries": [
+       {
+        "messageid": 8792343,
+        "message": "سلام",
+        "status": 1,
+        "statustext": "در صف ارسال",
+        "sender": "2000500666",
+        "receptor": "09121234567",
+        "date": 1766790000,
+        "cost": 120
+       }
+      ]
+     }
+    }
+   ],
+   "result": {
+    "sent": {
+     "provider": "kavenegar",
+     "id": "8792343"
+    }
+   }
+  },
+  {
+   "name": "kavenegar gets template values under its own names",
+   "providers": [
+    "kavenegar"
+   ],
+   "template": "order",
+   "vars": {
+    "name": "علی رضایی",
+    "number": "1405"
+   },
+   "exchanges": [
+    {
+     "url": "https://api.kavenegar.com/v1/kavenegar-key/verify/lookup.json",
+     "form": {
+      "receptor": "09121234567",
+      "template": "order-sent",
+      "token": "1405",
+      "token10": "علی رضایی"
+     },
+     "status": 200,
+     "body": {
+      "return": {
+       "status": 200,
+       "message": "تایید شد"
+      },
+      "entries": [
+       {
+        "messageid": 8792343,
+        "message": "سلام",
+        "status": 1,
+        "statustext": "در صف ارسال",
+        "sender": "2000500666",
+        "receptor": "09121234567",
+        "date": 1766790000,
+        "cost": 120
+       }
+      ]
+     }
+    }
+   ],
+   "result": {
+    "sent": {
+     "provider": "kavenegar",
+     "id": "8792343"
+    }
+   }
+  },
+  {
+   "name": "kavenegar gets no-break spaces where it refuses normal ones",
+   "providers": [
+    "kavenegar"
+   ],
+   "template": "login",
+   "vars": {
+    "code": "سلام \n چطوری"
+   },
+   "exchanges": [
+    {
+     "url": "https://api.kavenegar.com/v1/kavenegar-key/verify/lookup.json",
+     "form": {
+      "receptor": "09121234567",
+      "template": "login-code",
+      "token": "سلام چطوری"
+     },
+     "status": 200,
+     "body": {
+      "return": {
+       "status": 200,
+       "message": "تایید شد"
+      },
+      "entries": [
+       {
+        "messageid": 8792343,
+        "message": "سلام",
+        "status": 1,
+        "statustext": "در صف ارسال",
+        "sender": "2000500666",
+        "receptor": "09121234567",
+        "date": 1766790000,
+        "cost": 120
+       }
+      ]
+     }
+    }
+   ],
+   "result": {
+    "sent": {
+     "provider": "kavenegar",
+     "id": "8792343"
+    }
+   }
+  },
+  {
+   "name": "kavenegar gets no-break spaces after the fifth space",
+   "providers": [
+    "kavenegar"
+   ],
+   "template": "order",
+   "vars": {
+    "name": "یک دو سه چهار پنج شش هفت",
+    "number": "1405"
+   },
+   "exchanges": [
+    {
+     "url": "https://api.kavenegar.com/v1/kavenegar-key/verify/lookup.json",
+     "form": {
+      "receptor": "09121234567",
+      "template": "order-sent",
+      "token": "1405",
+      "token10": "یک دو سه چهار پنج شش هفت"
+     },
+     "status": 200,
+     "body": {
+      "return": {
+       "status": 200,
+       "message": "تایید شد"
+      },
+      "entries": [
+       {
+        "messageid": 8792343,
+        "message": "سلام",
+        "status": 1,
+        "statustext": "در صف ارسال",
+        "sender": "2000500666",
+        "receptor": "09121234567",
+        "date": 1766790000,
+        "cost": 120
+       }
+      ]
+     }
+    }
+   ],
+   "result": {
+    "sent": {
+     "provider": "kavenegar",
+     "id": "8792343"
+    }
+   }
+  },
+  {
+   "name": "kavenegar says which values it refuses",
+   "providers": [
+    "kavenegar"
+   ],
+   "template": "login",
+   "vars": {
+    "code": "a_b"
+   },
+   "exchanges": [
+    {
+     "url": "https://api.kavenegar.com/v1/kavenegar-key/verify/lookup.json",
+     "form": {
+      "receptor": "09121234567",
+      "template": "login-code",
+      "token": "a_b"
+     },
+     "status": 431,
+     "body": {
+      "return": {
+       "status": 431,
+       "message": "ساختار کد صحیح نمی‌باشد"
+      },
+      "entries": null
+     }
+    }
+   ],
+   "result": {
+    "failed": [
+     {
+      "provider": "kavenegar",
+      "reason": "a value of the template has a space, a line break, or an underscore. A value with spaces needs %token10 or %token20 in the template (code 431)"
+     }
+    ]
+   }
+  },
+  {
+   "name": "smsir refuses a long template value",
+   "providers": [
+    "smsir"
+   ],
+   "template": "login",
+   "vars": {
+    "code": "aaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "exchanges": [
+    {
+     "url": "https://api.sms.ir/v1/send/verify",
+     "headers": {
+      "X-API-KEY": "smsir-key"
+     },
+     "json": {
+      "mobile": "09121234567",
+      "templateId": 123456,
+      "parameters": [
+       {
+        "name": "CODE",
+        "value": "aaaaaaaaaaaaaaaaaaaaaaaaaa"
+       }
+      ]
+     },
+     "status": 400,
+     "body": {
+      "status": 114,
+      "message": "طول رشته مقدار پارامتر، بیش از حد مجاز (25 کاراکتر) می‌باشد",
+      "data": null
+     }
+    }
+   ],
+   "result": {
+    "failed": [
+     {
+      "provider": "smsir",
+      "reason": "طول رشته مقدار پارامتر، بیش از حد مجاز (25 کاراکتر) می‌باشد (code 114)"
+     }
+    ]
+   }
+  },
+  {
+   "name": "kavenegar's lost answer is found by the message's ID",
+   "providers": [
+    "kavenegar"
+   ],
+   "exchanges": [
+    {
+     "url": "https://api.kavenegar.com/v1/kavenegar-key/sms/send.json",
+     "form": {
+      "receptor": "09121234567",
+      "message": "سلام",
+      "localid": "1234567890",
+      "sender": "2000500666"
+     },
+     "lost": true
+    },
+    {
+     "url": "https://api.kavenegar.com/v1/kavenegar-key/sms/send.json",
+     "form": {
+      "receptor": "09121234567",
+      "message": "سلام",
+      "localid": "1234567890",
+      "sender": "2000500666"
+     },
+     "status": 200,
+     "body": {
+      "return": {
+       "status": 200,
+       "message": "تایید شد"
+      },
+      "entries": [
+       {
+        "messageid": 8792343,
+        "message": "سلام",
+        "status": 1,
+        "statustext": "در صف ارسال",
+        "sender": "2000500666",
+        "receptor": "09121234567",
+        "date": 1766790000,
+        "cost": 120
+       }
+      ]
+     }
+    }
+   ],
+   "result": {
+    "sent": {
+     "provider": "kavenegar",
+     "id": "8792343"
+    }
+   }
+  },
+  {
+   "name": "kavenegar's lost answer stays unknown when it refuses the second request",
+   "providers": [
+    "kavenegar"
+   ],
+   "exchanges": [
+    {
+     "url": "https://api.kavenegar.com/v1/kavenegar-key/sms/send.json",
+     "form": {
+      "receptor": "09121234567",
+      "message": "سلام",
+      "localid": "1234567890",
+      "sender": "2000500666"
+     },
+     "lost": true
+    },
+    {
+     "url": "https://api.kavenegar.com/v1/kavenegar-key/sms/send.json",
+     "form": {
+      "receptor": "09121234567",
+      "message": "سلام",
+      "localid": "1234567890",
+      "sender": "2000500666"
+     },
+     "status": 409,
+     "body": {
+      "return": {
+       "status": 409,
+       "message": "سرور قادر به پاسخگوئی نیست"
+      },
+      "entries": null
+     }
+    }
+   ],
+   "result": {
+    "unconfirmed": [
+     {
+      "provider": "kavenegar",
+      "reason": "the provider didn't answer in time"
+     }
+    ]
+   }
+  },
+  {
+   "name": "kavenegar's lost answer to a template can't be found",
+   "providers": [
+    "kavenegar"
+   ],
+   "template": "login",
+   "vars": {
+    "code": "4821"
+   },
+   "exchanges": [
+    {
+     "url": "https://api.kavenegar.com/v1/kavenegar-key/verify/lookup.json",
+     "form": {
+      "receptor": "09121234567",
+      "template": "login-code",
+      "token": "4821"
+     },
+     "lost": true
+    }
+   ],
+   "result": {
+    "unconfirmed": [
+     {
+      "provider": "kavenegar",
+      "reason": "the provider didn't answer in time"
+     }
+    ]
+   }
+  },
+  {
+   "name": "smsir accepts a text",
+   "providers": [
+    "smsir"
+   ],
+   "exchanges": [
+    {
+     "url": "https://api.sms.ir/v1/send/bulk",
+     "headers": {
+      "X-API-KEY": "smsir-key"
+     },
+     "json": {
+      "lineNumber": 30007732,
+      "messageText": "سلام",
+      "mobiles": [
+       "09121234567"
+      ]
+     },
+     "status": 200,
+     "body": {
+      "status": 1,
+      "message": "موفق",
+      "data": {
+       "packId": "2b99e63d",
+       "messageIds": [
+        89545112
+       ],
+       "cost": 1.0
+      }
+     }
+    }
+   ],
+   "result": {
+    "sent": {
+     "provider": "smsir",
+     "id": "89545112"
+    }
+   }
+  },
+  {
+   "name": "smsir's blacklist has the number",
+   "providers": [
+    "smsir"
+   ],
+   "exchanges": [
+    {
+     "url": "https://api.sms.ir/v1/send/bulk",
+     "headers": {
+      "X-API-KEY": "smsir-key"
+     },
+     "json": {
+      "lineNumber": 30007732,
+      "messageText": "سلام",
+      "mobiles": [
+       "09121234567"
+      ]
+     },
+     "status": 200,
+     "body": {
+      "status": 1,
+      "message": "موفق",
+      "data": {
+       "packId": "2b99e63d",
+       "messageIds": [
+        0
+       ],
+       "cost": 1.0
+      }
+     }
+    }
+   ],
+   "result": {
+    "failed": [
+     {
+      "provider": "smsir",
+      "reason": "the number is on the blacklist"
+     }
+    ],
+    "recipient": true
+   }
+  },
+  {
+   "name": "smsir gives no ID",
+   "providers": [
+    "smsir"
+   ],
+   "exchanges": [
+    {
+     "url": "https://api.sms.ir/v1/send/bulk",
+     "headers": {
+      "X-API-KEY": "smsir-key"
+     },
+     "json": {
+      "lineNumber": 30007732,
+      "messageText": "سلام",
+      "mobiles": [
+       "09121234567"
+      ]
+     },
+     "status": 200,
+     "body": {
+      "status": 1,
+      "message": "موفق",
+      "data": {
+       "packId": "2b99e63d",
+       "messageIds": [
+        null
+       ],
+       "cost": 1.0
+      }
+     }
+    }
+   ],
+   "result": {
+    "failed": [
+     {
+      "provider": "smsir",
+      "reason": "the number is wrong or the message is too long"
+     }
+    ]
+   }
+  },
+  {
+   "name": "smsir has no credit",
+   "providers": [
+    "smsir"
+   ],
+   "exchanges": [
+    {
+     "url": "https://api.sms.ir/v1/send/bulk",
+     "headers": {
+      "X-API-KEY": "smsir-key"
+     },
+     "json": {
+      "lineNumber": 30007732,
+      "messageText": "سلام",
+      "mobiles": [
+       "09121234567"
+      ]
+     },
+     "status": 400,
+     "body": {
+      "status": 102,
+      "message": "اعتبار کافی نمی باشد",
+      "data": null
+     }
+    }
+   ],
+   "result": {
+    "failed": [
+     {
+      "provider": "smsir",
+      "reason": "اعتبار کافی نمی باشد (code 102)"
+     }
+    ]
+   }
+  },
+  {
+   "name": "smsir has a wrong key",
+   "providers": [
+    "smsir"
+   ],
+   "exchanges": [
+    {
+     "url": "https://api.sms.ir/v1/send/bulk",
+     "headers": {
+      "X-API-KEY": "smsir-key"
+     },
+     "json": {
+      "lineNumber": 30007732,
+      "messageText": "سلام",
+      "mobiles": [
+       "09121234567"
+      ]
+     },
+     "status": 401,
+     "body": {
+      "status": 10,
+      "message": "کلید وب سرویس نامعتبر است",
+      "data": null
+     }
+    }
+   ],
+   "result": {
+    "failed": [
+     {
+      "provider": "smsir",
+      "reason": "کلید وب سرویس نامعتبر است (code 10)"
+     }
+    ]
+   }
+  },
+  {
+   "name": "smsir has an internal problem",
+   "providers": [
+    "smsir"
+   ],
+   "exchanges": [
+    {
+     "url": "https://api.sms.ir/v1/send/bulk",
+     "headers": {
+      "X-API-KEY": "smsir-key"
+     },
+     "json": {
+      "lineNumber": 30007732,
+      "messageText": "سلام",
+      "mobiles": [
+       "09121234567"
+      ]
+     },
+     "status": 500,
+     "body": {
+      "status": 0,
+      "message": "مشکلی در سامانه رخ داده است",
+      "data": null
+     }
+    }
+   ],
+   "result": {
+    "unconfirmed": [
+     {
+      "provider": "smsir",
+      "reason": "مشکلی در سامانه رخ داده است (code 0)"
+     }
+    ]
+   }
+  },
+  {
+   "name": "smsir sends a login code",
+   "providers": [
+    "smsir"
+   ],
+   "template": "login",
+   "vars": {
+    "code": "4821"
+   },
+   "exchanges": [
+    {
+     "url": "https://api.sms.ir/v1/send/verify",
+     "headers": {
+      "X-API-KEY": "smsir-key"
+     },
+     "json": {
+      "mobile": "09121234567",
+      "templateId": 123456,
+      "parameters": [
+       {
+        "name": "CODE",
+        "value": "4821"
+       }
+      ]
+     },
+     "status": 200,
+     "body": {
+      "status": 1,
+      "message": "موفق",
+      "data": {
+       "messageId": 89545112,
+       "cost": 1.0
+      }
+     }
+    }
+   ],
+   "result": {
+    "sent": {
+     "provider": "smsir",
+     "id": "89545112"
+    }
+   }
+  },
+  {
+   "name": "melipayamak accepts a text",
+   "providers": [
+    "melipayamak"
+   ],
+   "exchanges": [
+    {
+     "url": "https://rest.payamak-panel.com/api/SendSMS/SendSMS",
+     "json": {
+      "username": "melipayamak-user",
+      "password": "melipayamak-key",
+      "to": "09121234567",
+      "from": "50004000",
+      "text": "سلام",
+      "isflash": false
+     },
+     "status": 200,
+     "body": {
+      "Value": "1234567890123456",
+      "RetStatus": 1,
+      "StrRetStatus": "Ok"
+     }
+    }
+   ],
+   "result": {
+    "sent": {
+     "provider": "melipayamak",
+     "id": "1234567890123456"
+    }
+   }
+  },
+  {
+   "name": "melipayamak has a wrong key",
+   "providers": [
+    "melipayamak"
+   ],
+   "exchanges": [
+    {
+     "url": "https://rest.payamak-panel.com/api/SendSMS/SendSMS",
+     "json": {
+      "username": "melipayamak-user",
+      "password": "melipayamak-key",
+      "to": "09121234567",
+      "from": "50004000",
+      "text": "سلام",
+      "isflash": false
+     },
+     "status": 200,
+     "body": {
+      "Value": "0",
+      "RetStatus": 0,
+      "StrRetStatus": "InvalidData"
+     }
+    }
+   ],
+   "result": {
+    "failed": [
+     {
+      "provider": "melipayamak",
+      "reason": "the username or the API key is wrong (code 0)"
+     }
+    ]
+   }
+  },
+  {
+   "name": "melipayamak's blacklist has the number",
+   "providers": [
+    "melipayamak"
+   ],
+   "exchanges": [
+    {
+     "url": "https://rest.payamak-panel.com/api/SendSMS/SendSMS",
+     "json": {
+      "username": "melipayamak-user",
+      "password": "melipayamak-key",
+      "to": "09121234567",
+      "from": "50004000",
+      "text": "سلام",
+      "isflash": false
+     },
+     "status": 200,
+     "body": {
+      "Value": "-1",
+      "RetStatus": 35,
+      "StrRetStatus": "InvalidData"
+     }
+    }
+   ],
+   "result": {
+    "failed": [
+     {
+      "provider": "melipayamak",
+      "reason": "the number is on the blacklist (code 35)"
+     }
+    ],
+    "recipient": true
+   }
+  },
+  {
+   "name": "melipayamak has an internal problem",
+   "providers": [
+    "melipayamak"
+   ],
+   "template": "login",
+   "vars": {
+    "code": "4821"
+   },
+   "exchanges": [
+    {
+     "url": "https://rest.payamak-panel.com/api/SendSMS/BaseServiceNumber",
+     "json": {
+      "username": "melipayamak-user",
+      "password": "melipayamak-key",
+      "text": "4821",
+      "to": "09121234567",
+      "bodyId": 4455
+     },
+     "status": 200,
+     "body": {
+      "Value": "-6",
+      "RetStatus": 1,
+      "StrRetStatus": "Ok"
+     }
+    }
+   ],
+   "result": {
+    "unconfirmed": [
+     {
+      "provider": "melipayamak",
+      "reason": "the provider had an internal error (code -6)"
+     }
+    ]
+   }
+  },
+  {
+   "name": "melipayamak gets template values in order",
+   "providers": [
+    "melipayamak"
+   ],
+   "template": "order",
+   "vars": {
+    "name": "علی رضایی",
+    "number": "1405"
+   },
+   "exchanges": [
+    {
+     "url": "https://rest.payamak-panel.com/api/SendSMS/BaseServiceNumber",
+     "json": {
+      "username": "melipayamak-user",
+      "password": "melipayamak-key",
+      "text": "علی رضایی;1405",
+      "to": "09121234567",
+      "bodyId": 7788
+     },
+     "status": 200,
+     "body": {
+      "Value": "1234567890123456",
+      "RetStatus": 1,
+      "StrRetStatus": "Ok"
+     }
+    }
+   ],
+   "result": {
+    "sent": {
+     "provider": "melipayamak",
+     "id": "1234567890123456"
+    }
+   }
+  },
+  {
+   "name": "a semicolon would break melipayamak's template",
+   "providers": [
+    "melipayamak"
+   ],
+   "template": "order",
+   "vars": {
+    "name": "علی;رضا",
+    "number": "1405"
+   },
+   "exchanges": [],
+   "result": {
+    "failed": [
+     {
+      "provider": "melipayamak",
+      "reason": "a value of the template has a semicolon, which separates the values here"
+     }
+    ]
+   }
+  },
+  {
+   "name": "farapayamak accepts a text",
+   "providers": [
+    "farapayamak"
+   ],
+   "exchanges": [
+    {
+     "url": "https://rest.payamak-panel.com/api/SendSMS/SendSMS",
+     "json": {
+      "username": "farapayamak-user",
+      "password": "farapayamak-key",
+      "to": "09121234567",
+      "from": "50004000",
+      "text": "سلام",
+      "isflash": false
+     },
+     "status": 200,
+     "body": {
+      "Value": "1234567890123456",
+      "RetStatus": 1,
+      "StrRetStatus": "Ok"
+     }
+    }
+   ],
+   "result": {
+    "sent": {
+     "provider": "farapayamak",
+     "id": "1234567890123456"
+    }
+   }
+  },
+  {
+   "name": "farapayamak gets a wrong input",
+   "providers": [
+    "farapayamak"
+   ],
+   "exchanges": [
+    {
+     "url": "https://rest.payamak-panel.com/api/SendSMS/SendSMS",
+     "json": {
+      "username": "farapayamak-user",
+      "password": "farapayamak-key",
+      "to": "09121234567",
+      "from": "50004000",
+      "text": "سلام",
+      "isflash": false
+     },
+     "status": 200,
+     "body": {
+      "Value": "5",
+      "RetStatus": 35,
+      "StrRetStatus": "InvalidData"
+     }
+    }
+   ],
+   "result": {
+    "failed": [
+     {
+      "provider": "farapayamak",
+      "reason": "the sender line is wrong (code 5)"
+     }
+    ]
+   }
+  },
+  {
+   "name": "farapayamak says that the number is wrong",
+   "providers": [
+    "farapayamak"
+   ],
+   "exchanges": [
+    {
+     "url": "https://rest.payamak-panel.com/api/SendSMS/SendSMS",
+     "json": {
+      "username": "farapayamak-user",
+      "password": "farapayamak-key",
+      "to": "09121234567",
+      "from": "50004000",
+      "text": "سلام",
+      "isflash": false
+     },
+     "status": 200,
+     "body": {
+      "Value": "18",
+      "RetStatus": 35,
+      "StrRetStatus": "InvalidData"
+     }
+    }
+   ],
+   "result": {
+    "failed": [
+     {
+      "provider": "farapayamak",
+      "reason": "the number is wrong (code 18)"
+     }
+    ],
+    "recipient": true
+   }
+  },
+  {
+   "name": "farazsms accepts a text",
+   "providers": [
+    "farazsms"
+   ],
+   "exchanges": [
+    {
+     "url": "https://api.iranpayamak.com/ws/v1/sms/simple",
+     "headers": {
+      "Api-Key": "farazsms-key",
+      "Idempotency-Key": "payamak-1234567890"
+     },
+     "json": {
+      "text": "سلام",
+      "recipients": [
+       "09121234567"
+      ],
+      "line_number": "90008361",
+      "number_format": "english"
+     },
+     "status": 200,
+     "body": {
+      "status": "success",
+      "message": "",
+      "data": {
+       "id": 6976329,
+       "type": "simple",
+       "status": "in-queue",
+       "metadata": {},
+       "schedule": null
+      }
+     }
+    }
+   ],
+   "result": {
+    "sent": {
+     "provider": "farazsms",
+     "id": "6976329"
+    }
+   }
+  },
+  {
+   "name": "farazsms has no credit",
+   "providers": [
+    "farazsms"
+   ],
+   "exchanges": [
+    {
+     "url": "https://api.iranpayamak.com/ws/v1/sms/simple",
+     "headers": {
+      "Api-Key": "farazsms-key",
+      "Idempotency-Key": "payamak-1234567890"
+     },
+     "json": {
+      "text": "سلام",
+      "recipients": [
+       "09121234567"
+      ],
+      "line_number": "90008361",
+      "number_format": "english"
+     },
+     "status": 200,
+     "body": {
+      "status": "success",
+      "message": "",
+      "data": {
+       "id": 6976329,
+       "type": "simple",
+       "status": "insufficient-balance",
+       "metadata": {},
+       "schedule": null
+      }
+     }
+    }
+   ],
+   "result": {
+    "failed": [
+     {
+      "provider": "farazsms",
+      "reason": "the message's status is insufficient-balance"
+     }
+    ]
+   }
+  },
+  {
+   "name": "farazsms has a wrong key",
+   "providers": [
+    "farazsms"
+   ],
+   "exchanges": [
+    {
+     "url": "https://api.iranpayamak.com/ws/v1/sms/simple",
+     "headers": {
+      "Api-Key": "farazsms-key",
+      "Idempotency-Key": "payamak-1234567890"
+     },
+     "json": {
+      "text": "سلام",
+      "recipients": [
+       "09121234567"
+      ],
+      "line_number": "90008361",
+      "number_format": "english"
+     },
+     "status": 401,
+     "body": {
+      "status": "error",
+      "message": "کلید API نامعتبر است",
+      "data": null
+     }
+    }
+   ],
+   "result": {
+    "failed": [
+     {
+      "provider": "farazsms",
+      "reason": "کلید API نامعتبر است (code 401)"
+     }
+    ]
+   }
+  },
+  {
+   "name": "farazsms sends a login code",
+   "providers": [
+    "farazsms"
+   ],
+   "template": "login",
+   "vars": {
+    "code": "4821"
+   },
+   "exchanges": [
+    {
+     "url": "https://api.iranpayamak.com/ws/v1/sms/pattern",
+     "headers": {
+      "Api-Key": "farazsms-key",
+      "Idempotency-Key": "payamak-1234567890"
+     },
+     "json": {
+      "code": "EbNGJ30wTX",
+      "attributes": {
+       "code": "4821"
+      },
+      "recipient": "09121234567",
+      "line_number": "90008361",
+      "number_format": "english"
+     },
+     "status": 200,
+     "body": {
+      "status": "success",
+      "message": "",
+      "data": {
+       "id": 6976330,
+       "type": "pattern",
+       "status": "sent"
+      }
+     }
+    }
+   ],
+   "result": {
+    "sent": {
+     "provider": "farazsms",
+     "id": "6976330"
+    }
+   }
+  },
+  {
+   "name": "farazsms repeats its answer for the same key",
+   "providers": [
+    "farazsms"
+   ],
+   "exchanges": [
+    {
+     "url": "https://api.iranpayamak.com/ws/v1/sms/simple",
+     "headers": {
+      "Api-Key": "farazsms-key",
+      "Idempotency-Key": "payamak-1234567890"
+     },
+     "json": {
+      "text": "سلام",
+      "recipients": [
+       "09121234567"
+      ],
+      "line_number": "90008361",
+      "number_format": "english"
+     },
+     "lost": true
+    },
+    {
+     "url": "https://api.iranpayamak.com/ws/v1/sms/simple",
+     "headers": {
+      "Api-Key": "farazsms-key",
+      "Idempotency-Key": "payamak-1234567890"
+     },
+     "json": {
+      "text": "سلام",
+      "recipients": [
+       "09121234567"
+      ],
+      "line_number": "90008361",
+      "number_format": "english"
+     },
+     "status": 200,
+     "body": {
+      "status": "success",
+      "message": "",
+      "data": {
+       "id": 6976329,
+       "type": "simple",
+       "status": "in-queue",
+       "metadata": {},
+       "schedule": null
+      }
+     }
+    }
+   ],
+   "result": {
+    "sent": {
+     "provider": "farazsms",
+     "id": "6976329"
+    }
+   }
+  },
+  {
+   "name": "farazsms stays unknown after two bad answers",
+   "providers": [
+    "farazsms"
+   ],
+   "exchanges": [
+    {
+     "url": "https://api.iranpayamak.com/ws/v1/sms/simple",
+     "headers": {
+      "Api-Key": "farazsms-key",
+      "Idempotency-Key": "payamak-1234567890"
+     },
+     "json": {
+      "text": "سلام",
+      "recipients": [
+       "09121234567"
+      ],
+      "line_number": "90008361",
+      "number_format": "english"
+     },
+     "status": 502,
+     "body": "<html>Bad gateway</html>"
+    },
+    {
+     "url": "https://api.iranpayamak.com/ws/v1/sms/simple",
+     "headers": {
+      "Api-Key": "farazsms-key",
+      "Idempotency-Key": "payamak-1234567890"
+     },
+     "json": {
+      "text": "سلام",
+      "recipients": [
+       "09121234567"
+      ],
+      "line_number": "90008361",
+      "number_format": "english"
+     },
+     "status": 502,
+     "body": "<html>Bad gateway</html>"
+    }
+   ],
+   "result": {
+    "unconfirmed": [
+     {
+      "provider": "farazsms",
+      "reason": "the provider answered with HTTP 502"
+     }
+    ]
+   }
+  },
+  {
+   "name": "payamresan accepts a text",
+   "providers": [
+    "payamresan"
+   ],
+   "exchanges": [
+    {
+     "url": "https://www.payam-resan.com/uapi/v4/Send",
+     "json": {
+      "apiKey": "payamresan-key",
+      "sender": 50002220,
+      "text": "سلام",
+      "recipients": [
+       {
+        "destination": 989121234567,
+        "userTraceId": "1234567890"
+       }
+      ],
+      "sendTime": null
+     },
+     "status": 200,
+     "body": {
+      "success": true,
+      "errorCode": 0,
+      "error": "",
+      "result": [
+       {
+        "id": "516000000000001",
+        "userTraceId": "1234567890",
+        "parts": 1,
+        "credit": 120
+       }
+      ],
+      "moreInfo": ""
+     }
+    }
+   ],
+   "result": {
+    "sent": {
+     "provider": "payamresan",
+     "id": "516000000000001"
+    }
+   }
+  },
+  {
+   "name": "payamresan has no credit",
+   "providers": [
+    "payamresan"
+   ],
+   "exchanges": [
+    {
+     "url": "https://www.payam-resan.com/uapi/v4/Send",
+     "json": {
+      "apiKey": "payamresan-key",
+      "sender": 50002220,
+      "text": "سلام",
+      "recipients": [
+       {
+        "destination": 989121234567,
+        "userTraceId": "1234567890"
+       }
+      ],
+      "sendTime": null
+     },
+     "status": 200,
+     "body": {
+      "success": false,
+      "errorCode": 19,
+      "error": "اعتبار کافی نیست",
+      "result": null,
+      "moreInfo": ""
+     }
+    }
+   ],
+   "result": {
+    "failed": [
+     {
+      "provider": "payamresan",
+      "reason": "اعتبار کافی نیست (code 19)"
+     }
+    ]
+   }
+  },
+  {
+   "name": "payamresan says that the number is wrong",
+   "providers": [
+    "payamresan"
+   ],
+   "exchanges": [
+    {
+     "url": "https://www.payam-resan.com/uapi/v4/Send",
+     "json": {
+      "apiKey": "payamresan-key",
+      "sender": 50002220,
+      "text": "سلام",
+      "recipients": [
+       {
+        "destination": 989121234567,
+        "userTraceId": "1234567890"
+       }
+      ],
+      "sendTime": null
+     },
+     "status": 200,
+     "body": {
+      "success": false,
+      "errorCode": 13,
+      "error": "شماره گیرنده نامعتبر است",
+      "result": null,
+      "moreInfo": ""
+     }
+    }
+   ],
+   "result": {
+    "failed": [
+     {
+      "provider": "payamresan",
+      "reason": "شماره گیرنده نامعتبر است (code 13)"
+     }
+    ],
+    "recipient": true
+   }
+  },
+  {
+   "name": "payamresan sends a template",
+   "providers": [
+    "payamresan"
+   ],
+   "template": "order",
+   "vars": {
+    "name": "علی رضایی",
+    "number": "1405"
+   },
+   "exchanges": [
+    {
+     "url": "https://www.payam-resan.com/uapi/v4/SendTokenMulti",
+     "json": {
+      "apiKey": "payamresan-key",
+      "templateKey": "order-sent",
+      "recipients": [
+       {
+        "destination": 989121234567,
+        "userTraceId": "1234567890",
+        "parameters": [
+         "علی رضایی",
+         "1405"
+        ]
+       }
+      ]
+     },
+     "status": 200,
+     "body": {
+      "success": true,
+      "errorCode": 0,
+      "error": "",
+      "result": [
+       {
+        "id": "516000000000001",
+        "userTraceId": "1234567890",
+        "parts": 1,
+        "credit": 120
+       }
+      ],
+      "moreInfo": ""
+     }
+    }
+   ],
+   "result": {
+    "sent": {
+     "provider": "payamresan",
+     "id": "516000000000001"
+    }
+   }
+  },
+  {
+   "name": "payamresan's lost answer is found",
+   "providers": [
+    "payamresan"
+   ],
+   "exchanges": [
+    {
+     "url": "https://www.payam-resan.com/uapi/v4/Send",
+     "json": {
+      "apiKey": "payamresan-key",
+      "sender": 50002220,
+      "text": "سلام",
+      "recipients": [
+       {
+        "destination": 989121234567,
+        "userTraceId": "1234567890"
+       }
+      ],
+      "sendTime": null
+     },
+     "lost": true
+    },
+    {
+     "url": "https://www.payam-resan.com/uapi/v4/StatusByUserTraceId",
+     "json": {
+      "apiKey": "payamresan-key",
+      "userTraceIds": [
+       "1234567890"
+      ]
+     },
+     "status": 200,
+     "body": {
+      "success": true,
+      "errorCode": 0,
+      "error": "",
+      "result": [
+       {
+        "id": "516000000000001",
+        "userTraceId": "1234567890",
+        "statusCode": 1,
+        "status": "در صف ارسال",
+        "rejectionReason": null
+       }
+      ]
+     }
+    }
+   ],
+   "result": {
+    "sent": {
+     "provider": "payamresan",
+     "id": "516000000000001"
+    }
+   }
+  },
+  {
+   "name": "payamresan's internal error isn't resolved",
+   "providers": [
+    "payamresan"
+   ],
+   "exchanges": [
+    {
+     "url": "https://www.payam-resan.com/uapi/v4/Send",
+     "json": {
+      "apiKey": "payamresan-key",
+      "sender": 50002220,
+      "text": "سلام",
+      "recipients": [
+       {
+        "destination": 989121234567,
+        "userTraceId": "1234567890"
+       }
+      ],
+      "sendTime": null
+     },
+     "status": 200,
+     "body": {
+      "success": false,
+      "errorCode": 100,
+      "error": "خطای داخلی",
+      "result": null,
+      "moreInfo": ""
+     }
+    },
+    {
+     "url": "https://www.payam-resan.com/uapi/v4/StatusByUserTraceId",
+     "json": {
+      "apiKey": "payamresan-key",
+      "userTraceIds": [
+       "1234567890"
+      ]
+     },
+     "status": 200,
+     "body": {
+      "success": false,
+      "errorCode": 100,
+      "error": "خطای داخلی",
+      "result": null,
+      "moreInfo": ""
+     }
+    }
+   ],
+   "result": {
+    "unconfirmed": [
+     {
+      "provider": "payamresan",
+      "reason": "خطای داخلی (code 100)"
+     }
+    ]
+   }
+  },
+  {
+   "name": "niksms accepts a text",
+   "providers": [
+    "niksms"
+   ],
+   "exchanges": [
+    {
+     "url": "https://niksms.com/api/v2/send/one",
+     "form": {
+      "username": "niksms-user",
+      "password": "niksms-password",
+      "message": "سلام",
+      "senderNumber": "50004040",
+      "recipient": "09121234567",
+      "localId": "1234567890"
+     },
+     "status": 200,
+     "body": {
+      "Status": 1,
+      "Id": 7001,
+      "NikId": 99001,
+      "WarningMessage": null
+     }
+    }
+   ],
+   "result": {
+    "sent": {
+     "provider": "niksms",
+     "id": "99001"
+    }
+   }
+  },
+  {
+   "name": "niksms answers inside data",
+   "providers": [
+    "niksms"
+   ],
+   "exchanges": [
+    {
+     "url": "https://niksms.com/api/v2/send/one",
+     "form": {
+      "username": "niksms-user",
+      "password": "niksms-password",
+      "message": "سلام",
+      "senderNumber": "50004040",
+      "recipient": "09121234567",
+      "localId": "1234567890"
+     },
+     "status": 200,
+     "body": {
+      "data": {
+       "status": 13,
+       "nikId": "99002"
+      }
+     }
+    }
+   ],
+   "result": {
+    "sent": {
+     "provider": "niksms",
+     "id": "99002"
+    }
+   }
+  },
+  {
+   "name": "niksms has a wrong password",
+   "providers": [
+    "niksms"
+   ],
+   "exchanges": [
+    {
+     "url": "https://niksms.com/api/v2/send/one",
+     "form": {
+      "username": "niksms-user",
+      "password": "niksms-password",
+      "message": "سلام",
+      "senderNumber": "50004040",
+      "recipient": "09121234567",
+      "localId": "1234567890"
+     },
+     "status": 200,
+     "body": {
+      "Status": 19
+     }
+    }
+   ],
+   "result": {
+    "failed": [
+     {
+      "provider": "niksms",
+      "reason": "the username or the password is wrong (code 19)"
+     }
+    ]
+   }
+  },
+  {
+   "name": "niksms says that the number is wrong",
+   "providers": [
+    "niksms"
+   ],
+   "exchanges": [
+    {
+     "url": "https://niksms.com/api/v2/send/one",
+     "form": {
+      "username": "niksms-user",
+      "password": "niksms-password",
+      "message": "سلام",
+      "senderNumber": "50004040",
+      "recipient": "09121234567",
+      "localId": "1234567890"
+     },
+     "status": 200,
+     "body": {
+      "Status": 11
+     }
+    }
+   ],
+   "result": {
+    "failed": [
+     {
+      "provider": "niksms",
+      "reason": "the number is wrong (code 11)"
+     }
+    ],
+    "recipient": true
+   }
+  },
+  {
+   "name": "niksms answers something else",
+   "providers": [
+    "niksms"
+   ],
+   "exchanges": [
+    {
+     "url": "https://niksms.com/api/v2/send/one",
+     "form": {
+      "username": "niksms-user",
+      "password": "niksms-password",
+      "message": "سلام",
+      "senderNumber": "50004040",
+      "recipient": "09121234567",
+      "localId": "1234567890"
+     },
+     "status": 200,
+     "body": {
+      "Result": "Ok"
+     }
+    }
+   ],
+   "result": {
+    "unconfirmed": [
+     {
+      "provider": "niksms",
+      "reason": "the provider answered with HTTP 200 and something that this package can't read"
+     }
+    ]
+   }
+  },
+  {
+   "name": "niksms gets a template as text",
+   "providers": [
+    "niksms"
+   ],
+   "template": "login",
+   "vars": {
+    "code": "4821"
+   },
+   "exchanges": [
+    {
+     "url": "https://niksms.com/api/v2/send/one",
+     "form": {
+      "username": "niksms-user",
+      "password": "niksms-password",
+      "message": "کد ورود: 4821",
+      "senderNumber": "50004040",
+      "recipient": "09121234567",
+      "localId": "1234567890"
+     },
+     "status": 200,
+     "body": {
+      "Status": 1,
+      "NikId": 99003
+     }
+    }
+   ],
+   "result": {
+    "sent": {
+     "provider": "niksms",
+     "id": "99003"
+    }
+   }
+  },
+  {
+   "name": "failover after a refusal",
+   "providers": [
+    "kavenegar",
+    "smsir"
+   ],
+   "exchanges": [
+    {
+     "url": "https://api.kavenegar.com/v1/kavenegar-key/sms/send.json",
+     "form": {
+      "receptor": "09121234567",
+      "message": "سلام",
+      "localid": "1234567890",
+      "sender": "2000500666"
+     },
+     "status": 418,
+     "body": {
+      "return": {
+       "status": 418,
+       "message": "اعتبار حساب شما کافی نیست"
+      },
+      "entries": null
+     }
+    },
+    {
+     "url": "https://api.sms.ir/v1/send/bulk",
+     "headers": {
+      "X-API-KEY": "smsir-key"
+     },
+     "json": {
+      "lineNumber": 30007732,
+      "messageText": "سلام",
+      "mobiles": [
+       "09121234567"
+      ]
+     },
+     "status": 200,
+     "body": {
+      "status": 1,
+      "message": "موفق",
+      "data": {
+       "packId": "2b99e63d",
+       "messageIds": [
+        89545112
+       ],
+       "cost": 1.0
+      }
+     }
+    }
+   ],
+   "result": {
+    "sent": {
+     "provider": "smsir",
+     "id": "89545112"
+    }
+   }
+  },
+  {
+   "name": "failover when a provider can't be reached",
+   "providers": [
+    "kavenegar",
+    "smsir"
+   ],
+   "unreachable": [
+    "kavenegar"
+   ],
+   "exchanges": [
+    {
+     "url": "https://api.sms.ir/v1/send/bulk",
+     "headers": {
+      "X-API-KEY": "smsir-key"
+     },
+     "json": {
+      "lineNumber": 30007732,
+      "messageText": "سلام",
+      "mobiles": [
+       "09121234567"
+      ]
+     },
+     "status": 200,
+     "body": {
+      "status": 1,
+      "message": "موفق",
+      "data": {
+       "packId": "2b99e63d",
+       "messageIds": [
+        89545112
+       ],
+       "cost": 1.0
+      }
+     }
+    }
+   ],
+   "result": {
+    "sent": {
+     "provider": "smsir",
+     "id": "89545112"
+    }
+   }
+  },
+  {
+   "name": "failover after HTTP 503 and HTTP 429",
+   "providers": [
+    "smsir",
+    "melipayamak",
+    "kavenegar"
+   ],
+   "exchanges": [
+    {
+     "url": "https://api.sms.ir/v1/send/bulk",
+     "headers": {
+      "X-API-KEY": "smsir-key"
+     },
+     "json": {
+      "lineNumber": 30007732,
+      "messageText": "سلام",
+      "mobiles": [
+       "09121234567"
+      ]
+     },
+     "status": 503,
+     "body": ""
+    },
+    {
+     "url": "https://rest.payamak-panel.com/api/SendSMS/SendSMS",
+     "json": {
+      "username": "melipayamak-user",
+      "password": "melipayamak-key",
+      "to": "09121234567",
+      "from": "50004000",
+      "text": "سلام",
+      "isflash": false
+     },
+     "status": 429,
+     "body": ""
+    },
+    {
+     "url": "https://api.kavenegar.com/v1/kavenegar-key/sms/send.json",
+     "form": {
+      "receptor": "09121234567",
+      "message": "سلام",
+      "localid": "1234567890",
+      "sender": "2000500666"
+     },
+     "status": 200,
+     "body": {
+      "return": {
+       "status": 200,
+       "message": "تایید شد"
+      },
+      "entries": [
+       {
+        "messageid": 8792343,
+        "message": "سلام",
+        "status": 1,
+        "statustext": "در صف ارسال",
+        "sender": "2000500666",
+        "receptor": "09121234567",
+        "date": 1766790000,
+        "cost": 120
+       }
+      ]
+     }
+    }
+   ],
+   "result": {
+    "sent": {
+     "provider": "kavenegar",
+     "id": "8792343"
+    }
+   }
+  },
+  {
+   "name": "failover when the provider says that it didn't get the message",
+   "providers": [
+    "payamresan",
+    "kavenegar"
+   ],
+   "exchanges": [
+    {
+     "url": "https://www.payam-resan.com/uapi/v4/Send",
+     "json": {
+      "apiKey": "payamresan-key",
+      "sender": 50002220,
+      "text": "سلام",
+      "recipients": [
+       {
+        "destination": 989121234567,
+        "userTraceId": "1234567890"
+       }
+      ],
+      "sendTime": null
+     },
+     "lost": true
+    },
+    {
+     "url": "https://www.payam-resan.com/uapi/v4/StatusByUserTraceId",
+     "json": {
+      "apiKey": "payamresan-key",
+      "userTraceIds": [
+       "1234567890"
+      ]
+     },
+     "status": 200,
+     "body": {
+      "success": true,
+      "errorCode": 0,
+      "error": "",
+      "result": [
+       {
+        "id": "",
+        "userTraceId": "1234567890",
+        "statusCode": 8,
+        "status": "یافت نشد",
+        "rejectionReason": null
+       }
+      ]
+     }
+    },
+    {
+     "url": "https://api.kavenegar.com/v1/kavenegar-key/sms/send.json",
+     "form": {
+      "receptor": "09121234567",
+      "message": "سلام",
+      "localid": "1234567890",
+      "sender": "2000500666"
+     },
+     "status": 200,
+     "body": {
+      "return": {
+       "status": 200,
+       "message": "تایید شد"
+      },
+      "entries": [
+       {
+        "messageid": 8792343,
+        "message": "سلام",
+        "status": 1,
+        "statustext": "در صف ارسال",
+        "sender": "2000500666",
+        "receptor": "09121234567",
+        "date": 1766790000,
+        "cost": 120
+       }
+      ]
+     }
+    }
+   ],
+   "result": {
+    "sent": {
+     "provider": "kavenegar",
+     "id": "8792343"
+    }
+   }
+  },
+  {
+   "name": "no failover after a lost answer",
+   "providers": [
+    "smsir",
+    "kavenegar"
+   ],
+   "exchanges": [
+    {
+     "url": "https://api.sms.ir/v1/send/bulk",
+     "headers": {
+      "X-API-KEY": "smsir-key"
+     },
+     "json": {
+      "lineNumber": 30007732,
+      "messageText": "سلام",
+      "mobiles": [
+       "09121234567"
+      ]
+     },
+     "lost": true
+    }
+   ],
+   "result": {
+    "unconfirmed": [
+     {
+      "provider": "smsir",
+      "reason": "the provider didn't answer in time"
+     }
+    ]
+   }
+  },
+  {
+   "name": "no failover after HTTP 500",
+   "providers": [
+    "smsir",
+    "kavenegar"
+   ],
+   "exchanges": [
+    {
+     "url": "https://api.sms.ir/v1/send/bulk",
+     "headers": {
+      "X-API-KEY": "smsir-key"
+     },
+     "json": {
+      "lineNumber": 30007732,
+      "messageText": "سلام",
+      "mobiles": [
+       "09121234567"
+      ]
+     },
+     "status": 500,
+     "body": ""
+    }
+   ],
+   "result": {
+    "unconfirmed": [
+     {
+      "provider": "smsir",
+      "reason": "the provider answered with HTTP 500"
+     }
+    ]
+   }
+  },
+  {
+   "name": "no failover for a number on the blacklist",
+   "providers": [
+    "smsir",
+    "kavenegar"
+   ],
+   "exchanges": [
+    {
+     "url": "https://api.sms.ir/v1/send/bulk",
+     "headers": {
+      "X-API-KEY": "smsir-key"
+     },
+     "json": {
+      "lineNumber": 30007732,
+      "messageText": "سلام",
+      "mobiles": [
+       "09121234567"
+      ]
+     },
+     "status": 200,
+     "body": {
+      "status": 1,
+      "message": "موفق",
+      "data": {
+       "packId": "2b99e63d",
+       "messageIds": [
+        0
+       ],
+       "cost": 1.0
+      }
+     }
+    }
+   ],
+   "result": {
+    "failed": [
+     {
+      "provider": "smsir",
+      "reason": "the number is on the blacklist"
+     }
+    ],
+    "recipient": true
+   }
+  },
+  {
+   "name": "failover after a lost answer when duplicates are allowed",
+   "providers": [
+    "smsir",
+    "kavenegar"
+   ],
+   "allowDuplicates": true,
+   "exchanges": [
+    {
+     "url": "https://api.sms.ir/v1/send/bulk",
+     "headers": {
+      "X-API-KEY": "smsir-key"
+     },
+     "json": {
+      "lineNumber": 30007732,
+      "messageText": "سلام",
+      "mobiles": [
+       "09121234567"
+      ]
+     },
+     "lost": true
+    },
+    {
+     "url": "https://api.kavenegar.com/v1/kavenegar-key/sms/send.json",
+     "form": {
+      "receptor": "09121234567",
+      "message": "سلام",
+      "localid": "1234567890",
+      "sender": "2000500666"
+     },
+     "status": 200,
+     "body": {
+      "return": {
+       "status": 200,
+       "message": "تایید شد"
+      },
+      "entries": [
+       {
+        "messageid": 8792343,
+        "message": "سلام",
+        "status": 1,
+        "statustext": "در صف ارسال",
+        "sender": "2000500666",
+        "receptor": "09121234567",
+        "date": 1766790000,
+        "cost": 120
+       }
+      ]
+     }
+    }
+   ],
+   "result": {
+    "sent": {
+     "provider": "kavenegar",
+     "id": "8792343"
+    }
+   }
+  },
+  {
+   "name": "a lost answer keeps the message unconfirmed after the next provider fails",
+   "providers": [
+    "smsir",
+    "kavenegar"
+   ],
+   "allowDuplicates": true,
+   "exchanges": [
+    {
+     "url": "https://api.sms.ir/v1/send/bulk",
+     "headers": {
+      "X-API-KEY": "smsir-key"
+     },
+     "json": {
+      "lineNumber": 30007732,
+      "messageText": "سلام",
+      "mobiles": [
+       "09121234567"
+      ]
+     },
+     "lost": true
+    },
+    {
+     "url": "https://api.kavenegar.com/v1/kavenegar-key/sms/send.json",
+     "form": {
+      "receptor": "09121234567",
+      "message": "سلام",
+      "localid": "1234567890",
+      "sender": "2000500666"
+     },
+     "status": 418,
+     "body": {
+      "return": {
+       "status": 418,
+       "message": "اعتبار حساب شما کافی نیست"
+      },
+      "entries": null
+     }
+    }
+   ],
+   "result": {
+    "unconfirmed": [
+     {
+      "provider": "smsir",
+      "reason": "the provider didn't answer in time"
+     },
+     {
+      "provider": "kavenegar",
+      "reason": "اعتبار حساب شما کافی نیست (code 418)"
+     }
+    ]
+   }
+  },
+  {
+   "name": "every provider fails",
+   "providers": [
+    "melipayamak",
+    "niksms"
+   ],
+   "exchanges": [
+    {
+     "url": "https://rest.payamak-panel.com/api/SendSMS/SendSMS",
+     "json": {
+      "username": "melipayamak-user",
+      "password": "melipayamak-key",
+      "to": "09121234567",
+      "from": "50004000",
+      "text": "سلام",
+      "isflash": false
+     },
+     "status": 200,
+     "body": {
+      "Value": "2",
+      "RetStatus": 2,
+      "StrRetStatus": "InvalidData"
+     }
+    },
+    {
+     "url": "https://niksms.com/api/v2/send/one",
+     "form": {
+      "username": "niksms-user",
+      "password": "niksms-password",
+      "message": "سلام",
+      "senderNumber": "50004040",
+      "recipient": "09121234567",
+      "localId": "1234567890"
+     },
+     "status": 200,
+     "body": {
+      "Status": 3
+     }
+    }
+   ],
+   "result": {
+    "failed": [
+     {
+      "provider": "melipayamak",
+      "reason": "the account doesn't have enough credit (code 2)"
+     },
+     {
+      "provider": "niksms",
+      "reason": "the account doesn't have enough credit (code 3)"
+     }
+    ]
+   }
+  },
+  {
+   "name": "failover skips a provider without the template",
+   "providers": [
+    "farazsms",
+    "smsir",
+    "kavenegar"
+   ],
+   "template": "order",
+   "vars": {
+    "name": "علی رضایی",
+    "number": "1405"
+   },
+   "exchanges": [
+    {
+     "url": "https://api.kavenegar.com/v1/kavenegar-key/verify/lookup.json",
+     "form": {
+      "receptor": "09121234567",
+      "template": "order-sent",
+      "token": "1405",
+      "token10": "علی رضایی"
+     },
+     "status": 200,
+     "body": {
+      "return": {
+       "status": 200,
+       "message": "تایید شد"
+      },
+      "entries": [
+       {
+        "messageid": 8792343,
+        "message": "سلام",
+        "status": 1,
+        "statustext": "در صف ارسال",
+        "sender": "2000500666",
+        "receptor": "09121234567",
+        "date": 1766790000,
+        "cost": 120
+       }
+      ]
+     }
+    }
+   ],
+   "result": {
+    "sent": {
+     "provider": "kavenegar",
+     "id": "8792343"
+    }
+   }
+  }
+ ]
+}

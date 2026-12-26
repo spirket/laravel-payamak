@@ -1,0 +1,317 @@
+use std::collections::BTreeMap;
+use std::fmt;
+use std::sync::Arc;
+
+use laravel::config::{Config, Env, Section};
+use laravel::container::{Container, Registrar};
+use laravel::foundation::ServiceProvider;
+use laravel::time::ExactDuration;
+
+use crate::api::Api;
+use crate::payamak::Service;
+use crate::provider::{AnyProvider, Provider};
+use crate::providers::{FAKE, Included, PROVIDERS, included};
+use crate::{Error, inbox};
+
+/// The package's settings, which [`PayamakServiceProvider`] reads from the environment. To set them in code, change the
+/// section in the application's `with_config`.
+#[derive(Clone, PartialEq, Section)]
+pub struct PayamakConfig {
+    /// Who sends the messages: `kavenegar`, `smsir`, `melipayamak`, `farapayamak`, `farazsms`, `payamresan`, `niksms`,
+    /// or a provider of your own. `fake` sends nothing, and writes messages to the log and to the inbox at `/payamak`.
+    #[env("PAYAMAK_PROVIDER", default = "fake")]
+    pub provider: String,
+    /// The providers to try, in order, when the first one refuses a message or can't be reached. Failover is off when
+    /// this is empty.
+    #[env("PAYAMAK_FAILOVER", separator = ",")]
+    pub failover: Vec<String>,
+    /// Goes on to the next provider even when the message may have been sent already, so someone can get it twice. It
+    /// suits login codes, where a second message is better than none.
+    #[env("PAYAMAK_ALLOW_DUPLICATES", default = false)]
+    pub allow_duplicates: bool,
+    /// How long one request to a provider can take.
+    #[env("PAYAMAK_TIMEOUT", seconds, default = 10)]
+    pub timeout: ExactDuration,
+    /// What the fake provider answers: `sent`, `failed`, or `unconfirmed`.
+    #[env("PAYAMAK_FAKE_RESULT", default = "sent")]
+    pub fake_result: String,
+    /// Keeps every message and its result in the `payamak_messages` table. Without a value, only the fake provider's are
+    /// kept, because messages can have login codes.
+    #[env("PAYAMAK_STORE")]
+    pub store: Option<bool>,
+    /// Shows the newest stored messages at `/payamak` to anyone who opens it. Without a value, it is on when `APP_ENV` is
+    /// `local`.
+    #[env("PAYAMAK_INBOX")]
+    pub inbox: Option<bool>,
+    /// The templates that you made in the providers' panels, by a name that you choose and then by provider.
+    #[section(default = BTreeMap::new())]
+    pub templates: BTreeMap<String, BTreeMap<String, Template>>,
+    /// Your account at each provider, by the provider's name. They come from variables such as `KAVENEGAR_API_KEY` and
+    /// `KAVENEGAR_SENDER`.
+    #[section(default = BTreeMap::new())]
+    pub accounts: BTreeMap<String, Account>,
+}
+
+/// Leaves out the accounts, so a log never has a key.
+impl fmt::Debug for PayamakConfig {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("PayamakConfig")
+            .field("provider", &self.provider)
+            .field("failover", &self.failover)
+            .field("allow_duplicates", &self.allow_duplicates)
+            .field("timeout", &self.timeout)
+            .finish_non_exhaustive()
+    }
+}
+
+/// An account at a provider.
+#[derive(Clone, Default, PartialEq, Eq)]
+pub struct Account {
+    /// The username, for Melipayamak, Farapayamak, and NikSMS.
+    pub username: String,
+    /// The API key, or the password for NikSMS.
+    pub key: String,
+    /// The line that text goes out from. Templates don't need it, except at FarazSMS. Kavenegar uses the account's default
+    /// line without it.
+    pub sender: String,
+    /// Replaces the address of the provider's API, such as with its sandbox.
+    pub url: String,
+}
+
+/// Leaves out the key and the username, so a log never has them.
+impl fmt::Debug for Account {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("Account")
+            .field("sender", &self.sender)
+            .finish_non_exhaustive()
+    }
+}
+
+/// One provider's version of a template.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Template {
+    pub(crate) id: String,
+    pub(crate) params: Vec<String>,
+    pub(crate) text: String,
+}
+
+impl Template {
+    /// The template's name, number, or code in the provider's panel.
+    pub fn id(id: impl Into<String>) -> Self {
+        Self {
+            id: id.into(),
+            ..Self::default()
+        }
+    }
+
+    /// Sends normal text in place of a template, with each variable in braces, such as `کد ورود: {code}`.
+    pub fn text(text: impl Into<String>) -> Self {
+        Self {
+            text: text.into(),
+            ..Self::default()
+        }
+    }
+
+    /// Lists the values that the provider gets, each as the name of a variable, such as `code`, or as `CODE=code` when the
+    /// provider calls it something else. Kavenegar, Melipayamak, Farapayamak, and Payam Resan go by the order. Without
+    /// params, every variable goes under its own name.
+    #[must_use]
+    pub fn params<S: Into<String>>(mut self, params: impl IntoIterator<Item = S>) -> Self {
+        self.params = params.into_iter().map(Into::into).collect();
+        self
+    }
+}
+
+impl PayamakConfig {
+    pub(crate) fn stores(&self) -> bool {
+        self.store.unwrap_or(self.provider == FAKE)
+    }
+
+    pub(crate) fn api(&self, provider: &Included) -> Api {
+        let account = self.accounts.get(provider.name).cloned().unwrap_or_default();
+        let url = if account.url.is_empty() {
+            provider.url
+        } else {
+            &account.url
+        };
+
+        Api {
+            url: url.trim_end_matches('/').into(),
+            username: account.username,
+            key: account.key,
+            sender: account.sender,
+            timeout: self.timeout,
+        }
+    }
+
+    /// Finds settings that would stop messages later.
+    fn check(&self, service: &Service) -> Result<(), Error> {
+        let invalid = |reason: String| Err(Error::Invalid(reason));
+        if self.timeout <= std::time::Duration::ZERO {
+            return invalid("PAYAMAK_TIMEOUT must be 1 or more".into());
+        }
+        if !["sent", "failed", "unconfirmed"].contains(&self.fake_result.as_str()) {
+            return invalid(format!(
+                "PAYAMAK_FAKE_RESULT is `{}`, but it can only be sent, failed, or unconfirmed",
+                self.fake_result
+            ));
+        }
+        for name in service.custom.keys() {
+            if name.is_empty() || name == FAKE || included(name).is_some() {
+                return invalid(format!("your own provider can't have the name `{name}`"));
+            }
+        }
+        self.check_provider(service, &self.provider)?;
+        for name in &self.failover {
+            if name == FAKE {
+                return invalid("failover can't use fake, because it sends nothing".into());
+            }
+            self.check_provider(service, name)?;
+        }
+        for (name, versions) in &self.templates {
+            for (provider, version) in versions {
+                check_template(service, name, provider, version)?;
+            }
+        }
+
+        Ok(())
+    }
+
+    pub(crate) fn check_provider(&self, service: &Service, name: &str) -> Result<(), Error> {
+        if name == FAKE || service.custom.contains_key(name) {
+            return Ok(());
+        }
+        let Some(provider) = included(name) else {
+            let mut names: Vec<&str> = PROVIDERS.iter().map(|provider| provider.name).chain([FAKE]).collect();
+            names.extend(service.custom.keys().map(String::as_str));
+            names.sort_unstable();
+
+            return Err(Error::Invalid(format!(
+                "there is no text message provider `{name}`. The providers are {}",
+                names.join(", ")
+            )));
+        };
+
+        let api = self.api(provider);
+        let prefix = name.to_uppercase();
+        if api.key.is_empty() {
+            return Err(Error::Invalid(format!("{name} needs {prefix}_{}", provider.key)));
+        }
+        if provider.username && api.username.is_empty() {
+            return Err(Error::Invalid(format!("{name} needs {prefix}_USERNAME")));
+        }
+        if provider.numeric_sender && !api.sender.is_empty() && !is_number(&api.sender) {
+            return Err(Error::Invalid(format!(
+                "{prefix}_SENDER is `{}`, but it can only have digits",
+                api.sender
+            )));
+        }
+
+        Ok(())
+    }
+}
+
+pub(crate) fn check_template(service: &Service, name: &str, provider: &str, version: &Template) -> Result<(), Error> {
+    let included = included(provider);
+    let reason = if included.is_none() && provider != FAKE && !service.custom.contains_key(provider) {
+        format!("the template `{name}` is for `{provider}`, which isn't a provider")
+    } else if version.id.is_empty() == version.text.is_empty() {
+        format!("the template `{name}` needs either an id or a text for {provider}")
+    } else if !version.id.is_empty() && included.is_some_and(|provider| !provider.templates) {
+        format!("{provider} has no templates, so give the template `{name}` a text for it")
+    } else if !version.id.is_empty()
+        && included.is_some_and(|provider| provider.numeric_templates)
+        && !is_number(&version.id)
+    {
+        format!(
+            "the template `{name}` has the id `{}` for {provider}, but it must be a number",
+            version.id
+        )
+    } else {
+        return Ok(());
+    };
+
+    Err(Error::Invalid(reason))
+}
+
+fn is_number(text: &str) -> bool {
+    (1..=18).contains(&text.len()) && text.bytes().all(|byte| byte.is_ascii_digit())
+}
+
+laravel::db::migrations!(fn migrations = "database/migrations");
+
+/// Installs the package in a Laravel application:
+///
+/// ```
+/// use laravel::Application;
+/// use laravel_payamak::PayamakServiceProvider;
+///
+/// # fn configure() -> laravel::foundation::ApplicationBuilder {
+/// Application::configure().with_providers(|providers| {
+///     providers.add(PayamakServiceProvider::new());
+/// })
+/// # }
+/// ```
+#[derive(Default)]
+pub struct PayamakServiceProvider {
+    custom: BTreeMap<String, Arc<dyn AnyProvider>>,
+}
+
+impl PayamakServiceProvider {
+    /// The package with the included providers.
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// Adds a provider of your own. Failover, templates, and tests treat it like the included ones.
+    #[must_use]
+    pub fn with_provider(mut self, name: impl Into<String>, provider: impl Provider) -> Self {
+        self.custom.insert(name.into(), Arc::new(provider));
+        self
+    }
+}
+
+impl ServiceProvider for PayamakServiceProvider {
+    fn config(&self, config: &mut Config, env: &Env) {
+        config.discover(env!("CARGO_CRATE_NAME"), env);
+        config.section_mut::<PayamakConfig>().accounts = PROVIDERS
+            .iter()
+            .map(|provider| {
+                let prefix = provider.name.to_uppercase();
+                let read = |name: &str| env.get(&format!("{prefix}_{name}")).unwrap_or_default();
+                let account = Account {
+                    username: if provider.username {
+                        read("USERNAME")
+                    } else {
+                        String::new()
+                    },
+                    key: read(provider.key),
+                    sender: read("SENDER"),
+                    url: String::new(),
+                };
+
+                (provider.name.to_owned(), account)
+            })
+            .collect();
+    }
+
+    fn register(&self, app: &mut Registrar) {
+        app.instance(Service::new(self.custom.clone()));
+        app.migrations().add(migrations());
+
+        let is_local = app.config().app.env.is_local();
+        let config = app.config().section::<PayamakConfig>();
+        if config.stores() && config.inbox.unwrap_or(is_local) {
+            app.routing().web(|route| {
+                route.get("/payamak", inbox);
+            });
+        }
+    }
+
+    async fn boot(&self, app: &Container) -> laravel::Result<()> {
+        let service = app.resolve::<Service>().await?;
+        laravel::config().section::<PayamakConfig>().check(&service)?;
+
+        Ok(())
+    }
+}

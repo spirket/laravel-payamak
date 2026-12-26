@@ -1,0 +1,175 @@
+<?php
+
+namespace Negahi\Payamak\Providers;
+
+use GuzzleHttp\Exception\ConnectException;
+use GuzzleHttp\Exception\RequestException;
+use GuzzleHttp\Exception\TransferException;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\Factory;
+use Illuminate\Http\Client\PendingRequest;
+use Negahi\Payamak\Contracts\Provider;
+use Negahi\Payamak\Delivery;
+use Negahi\Payamak\Outcome;
+use Negahi\Payamak\Result;
+use Throwable;
+
+/** @internal */
+abstract class HttpProvider implements Provider
+{
+    public const NAME = '';
+
+    public const URL = '';
+
+    /** The end of the name of the variable that has the key. */
+    public const KEY = 'API_KEY';
+
+    public const USERNAME = false;
+
+    public const NUMERIC_SENDER = false;
+
+    public const NEEDS_SENDER = true;
+
+    public const TEMPLATES = true;
+
+    public const NUMERIC_TEMPLATES = false;
+
+    /** Whether templates need the sender too. */
+    public const TEMPLATES_NEED_SENDER = false;
+
+    /** Whether the provider gets a template's values by their order, without names. */
+    public const POSITIONAL = false;
+
+    /** libcurl's codes for a name that wasn't found, a refused connection, and a failed handshake. */
+    private const NEVER_CONNECTED = [5, 6, 7, 35, 60];
+
+    private const TIMED_OUT = 28;
+
+    /** @param array{username: string, key: string, sender: string, url: string} $account */
+    final public function __construct(
+        private readonly Factory $http,
+        protected readonly array $account,
+        private readonly float $timeout,
+    ) {}
+
+    abstract protected function text(Delivery $delivery): Result;
+
+    abstract protected function template(Delivery $delivery): Result;
+
+    /** Asks what became of a message whose answer is missing. */
+    protected function confirm(Delivery $delivery): Result
+    {
+        return Result::unknown('');
+    }
+
+    final public function send(Delivery $delivery): Result
+    {
+        $isTemplate = $delivery->template !== '';
+        if ($this->account['sender'] === '' && ($isTemplate ? static::TEMPLATES_NEED_SENDER : static::NEEDS_SENDER)) {
+            return Result::rejected(strtoupper(static::NAME)."_SENDER isn't set");
+        }
+
+        $result = $isTemplate ? $this->template($delivery) : $this->text($delivery);
+        if ($result->outcome !== Outcome::Unknown) {
+            return $result;
+        }
+        $confirmed = $this->confirm($delivery);
+
+        return $confirmed->outcome === Outcome::Unknown ? $result : $confirmed;
+    }
+
+    /**
+     * What the answer to a repeated request means for the message. The provider can refuse the second request and still
+     * have sent the first.
+     */
+    protected static function repeated(Result $result): Result
+    {
+        return $result->outcome === Outcome::Rejected ? Result::unknown($result->reason) : $result;
+    }
+
+    /**
+     * Returns the answer's status and its JSON with lowercase names, or what it means that there is no such answer.
+     *
+     * @param  array<string, mixed>  $body
+     * @param  array<string, string>  $headers
+     * @return array{int, array<mixed>}|Result
+     */
+    protected function post(string $path, array $body, array $headers = [], bool $form = false): array|Result
+    {
+        try {
+            $response = $this->http->acceptJson()
+                ->withHeaders($headers)
+                ->withOptions(['timeout' => $this->timeout, 'connect_timeout' => $this->timeout, 'allow_redirects' => false])
+                ->when($form, static fn (PendingRequest $request) => $request->asForm())
+                ->post($this->account['url'].$path, $body);
+        } catch (ConnectionException|TransferException $e) {
+            return self::fromException($e);
+        }
+
+        $answer = json_decode($response->body(), true, 64, JSON_BIGINT_AS_STRING);
+
+        return is_array($answer) ? [$response->status(), self::lowercase($answer)] : self::fromStatus($response->status());
+    }
+
+    /** The exception's own message can have the key, so it isn't in the reason. */
+    private static function fromException(Throwable $e): Result
+    {
+        $cause = $e instanceof ConnectionException ? $e->getPrevious() : $e;
+        $context = $cause instanceof ConnectException || $cause instanceof RequestException ? $cause->getHandlerContext() : [];
+        $code = $context['errno'] ?? null;
+
+        // Nothing was sent before this time, and it is 0 when the connection was never ready.
+        $neverReady = isset($context['pretransfer_time']) && (float) $context['pretransfer_time'] === 0.0;
+        if ($neverReady || in_array($code, self::NEVER_CONNECTED, true)) {
+            return Result::rejected("couldn't connect to the provider");
+        }
+
+        return Result::unknown($code === self::TIMED_OUT
+            ? "the provider didn't answer in time"
+            : 'the connection broke before the provider answered');
+    }
+
+    /** What an answer means when only its status can be read. */
+    protected static function fromStatus(int $status): Result
+    {
+        $reason = "the provider answered with HTTP $status";
+
+        return match (true) {
+            $status < 300 => Result::unknown("$reason and something that this package can't read"),
+            $status === 503 => Result::rejected($reason),
+            $status === 408, $status >= 500 => Result::unknown($reason),
+            default => Result::rejected($reason),
+        };
+    }
+
+    /** Describes a provider's own message and code. */
+    protected static function answered(mixed $message, int $code): string
+    {
+        $message = trim((string) preg_replace('/\s+/u', ' ', self::scalar($message)));
+        if (mb_strlen($message) > 200) {
+            $message = mb_substr($message, 0, 200).'…';
+        }
+
+        return $message === '' ? "code $code" : "$message (code $code)";
+    }
+
+    /** Reads a string or a number, because the providers mix them. */
+    protected static function scalar(mixed $value): string
+    {
+        return is_string($value) || is_int($value) || is_float($value) ? (string) $value : '';
+    }
+
+    /**
+     * @param  array<mixed>  $values
+     * @return array<mixed>
+     */
+    private static function lowercase(array $values): array
+    {
+        $lower = [];
+        foreach ($values as $name => $value) {
+            $lower[is_string($name) ? strtolower($name) : $name] = is_array($value) ? self::lowercase($value) : $value;
+        }
+
+        return $lower;
+    }
+}

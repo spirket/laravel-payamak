@@ -1,0 +1,142 @@
+<?php
+
+namespace Negahi\Payamak\Tests;
+
+use GuzzleHttp\Exception\ConnectException;
+use GuzzleHttp\Promise\Create;
+use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\Http;
+use Negahi\Payamak\Attempt;
+use Negahi\Payamak\Exceptions\InvalidMessage;
+use Negahi\Payamak\Exceptions\SendFailed;
+use Negahi\Payamak\Exceptions\SendUnconfirmed;
+use Negahi\Payamak\Message;
+use Negahi\Payamak\Number;
+use Negahi\Payamak\PayamakManager;
+use Negahi\Payamak\Settings;
+use PHPUnit\Framework\Attributes\DataProvider;
+
+/** Tests testdata/cases.json, which the Go and Rust packages test too. */
+final class ProvidersTest extends TestCase
+{
+    /** @return array<string, mixed> */
+    private static function contract(): array
+    {
+        return json_decode((string) file_get_contents(dirname(__DIR__, 2).'/testdata/cases.json'), true, 64, JSON_THROW_ON_ERROR);
+    }
+
+    /** @return iterable<string, array{array<string, mixed>}> */
+    public static function cases(): iterable
+    {
+        foreach (self::contract()['cases'] as $case) {
+            yield $case['name'] => [$case];
+        }
+    }
+
+    /** @param array<string, mixed> $case */
+    #[DataProvider('cases')]
+    public function test_providers_and_failover(array $case): void
+    {
+        $contract = self::contract();
+        $this->settings([
+            'accounts' => $contract['accounts'],
+            'templates' => $contract['templates'],
+            'provider' => $case['providers'][0],
+            'failover' => implode(', ', array_slice($case['providers'], 1)),
+        ]);
+        $unreachable = array_map(static fn (string $name): string => Settings::PROVIDERS[$name]::URL, $case['unreachable'] ?? []);
+        $next = 0;
+        Http::fake(function (Request $request) use ($case, $unreachable, &$next) {
+            foreach ($unreachable as $url) {
+                if (str_starts_with($request->url(), $url)) {
+                    return Create::rejectionFor(new ConnectException('refused', $request->toPsrRequest(), null, ['errno' => 7]));
+                }
+            }
+            $exchange = $case['exchanges'][$next++] ?? $this->fail('One request too many: '.$request->url());
+            $this->assertSame('POST', $request->method());
+            $this->assertSame($exchange['url'], $request->url());
+            foreach ($exchange['headers'] ?? [] as $name => $value) {
+                $this->assertSame([$value], $request->header($name));
+            }
+            $this->assertEquals($exchange['form'] ?? $exchange['json'], isset($exchange['json']) ? json_decode($request->body(), true) : $request->data());
+            if (isset($exchange['json'])) {
+                $this->assertSame(self::sorted($exchange['json']), self::sorted(json_decode($request->body(), true)));
+            }
+            if ($exchange['lost'] ?? false) {
+                return Create::rejectionFor(new ConnectException('timed out', $request->toPsrRequest(), null, ['errno' => 28, 'pretransfer_time' => 0.1]));
+            }
+
+            return Http::response($exchange['body'], $exchange['status']);
+        });
+
+        $message = isset($case['template']) ? Message::template($case['template'], $case['vars']) : Message::text($contract['text']);
+        $result = $case['result'];
+        $attempts = static fn (array $expected): array => array_map(static fn (array $attempt): Attempt => new Attempt(...$attempt), $expected);
+        try {
+            $receipt = $this->app->make(PayamakManager::class)->deliver($contract['to'], $message, null, $case['allowDuplicates'] ?? null, $contract['id']);
+            $this->assertSame($result['sent'] ?? null, ['provider' => $receipt->provider, 'id' => $receipt->id]);
+        } catch (SendFailed $e) {
+            $this->assertEquals($attempts($result['failed'] ?? []), $e->attempts, $e->getMessage());
+            $this->assertSame($result['recipient'] ?? false, $e->recipient);
+        } catch (SendUnconfirmed $e) {
+            $this->assertEquals($attempts($result['unconfirmed'] ?? []), $e->attempts, $e->getMessage());
+        }
+        $this->assertSame(count($case['exchanges']), $next);
+    }
+
+    private static function sorted(mixed $value): mixed
+    {
+        if (is_array($value)) {
+            if (! array_is_list($value)) {
+                ksort($value);
+            }
+            $value = array_map(self::sorted(...), $value);
+        }
+
+        return $value;
+    }
+
+    public function test_numbers(): void
+    {
+        $numbers = self::contract()['numbers'];
+        foreach ($numbers['valid'] as $number => $expected) {
+            $this->assertSame($expected, Number::normalize((string) $number));
+        }
+        foreach ($numbers['invalid'] as $number) {
+            try {
+                Number::normalize($number);
+                $this->fail("$number isn't a mobile number.");
+            } catch (InvalidMessage) {
+            }
+        }
+    }
+
+    /** Uses real sockets, because the answers above are not libcurl's own. */
+    public function test_a_refused_connection_and_a_timeout_are_different(): void
+    {
+        $server = stream_socket_server('tcp://127.0.0.1:0');
+        $this->assertNotFalse($server);
+        $silent = 'http://'.stream_socket_get_name($server, false);
+        $closed = stream_socket_server('tcp://127.0.0.1:0');
+        $this->assertNotFalse($closed);
+        $refused = 'http://'.stream_socket_get_name($closed, false);
+        fclose($closed);
+
+        $attempts = function (string $url): SendFailed|SendUnconfirmed {
+            $this->settings(['provider' => 'smsir', 'timeout' => 0.3, 'accounts.smsir' => ['key' => 'a', 'sender' => '3000', 'url' => $url]]);
+            try {
+                $this->app->make(PayamakManager::class)->to('09121234567')->send('سلام');
+            } catch (SendFailed|SendUnconfirmed $e) {
+                return $e;
+            }
+            $this->fail('The message was sent.');
+        };
+
+        $this->assertEquals(new SendFailed([new Attempt('smsir', "couldn't connect to the provider")], false), $attempts($refused));
+        $this->assertInstanceOf(SendFailed::class, $attempts('http://payamak.invalid'));
+        $unconfirmed = $attempts($silent);
+        $this->assertInstanceOf(SendUnconfirmed::class, $unconfirmed);
+        $this->assertSame("the provider didn't answer in time", $unconfirmed->attempts[0]->reason);
+        fclose($server);
+    }
+}

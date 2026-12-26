@@ -1,0 +1,45 @@
+# laravel-payamak
+
+Text messages through Iranian providers for Laravel in Go, Rust, and PHP. One repository has three packages with the same features: a Go module at the root, a Rust crate in `rust/`, and a Composer package in `php/`.
+
+To use the package in an application, read `resources/boost/skills/laravel-payamak/SKILL.md` instead. This file is for changing the package.
+
+## Layout
+
+| Path | Has |
+| --- | --- |
+| `payamak.go`, `rust/src/payamak.rs`, `php/src/PayamakManager.php` | The order of the providers, failover, events, and storing |
+| `kavenegar.go` and the like, `rust/src/providers/`, `php/src/Providers/` | One provider's requests and answers each |
+| `provider.go`, `rust/src/{api,provider}.rs`, `php/src/Providers/HttpProvider.php` | What a missing or unreadable answer means |
+| `message.*`, `php/src/{Number,TemplateVersion}.php` | Numbers and templates |
+| `inbox.*`, `php/resources/views/` | The table and the page at `/payamak` |
+| `payamaktest/`, `rust/src/fake.rs`, `php/src/Testing/` | The fake for tests |
+| `testdata/cases.json` | Requests, answers, and results that all three packages test. `rust/testdata/` has a copy, and a test compares them |
+
+## Adding a provider
+
+The core knows no provider by name, so a new one doesn't change it:
+
+1. Write its module: `ghasedak.go`, `rust/src/providers/ghasedak.rs`, and `php/src/Providers/Ghasedak.php`. It has the address, what it needs, its requests, and what each answer means. The shared HTTP, timeouts, and mapping of missing answers stay in the files above.
+2. Add its line to the list in `provider.go`, `rust/src/providers.rs`, and `php/src/Settings.php`, its name to `config.go`, and its account to `php/config/payamak.php`.
+3. Add its cases to `testdata/cases.json`: text, template, each kind of refusal, and a lost answer. Add its address to `URLS` in `rust/tests/cases.rs`.
+4. Add it to the tables in both READMEs.
+
+## Checks
+
+```shell
+gofmt -l . && go vet ./... && go test -race ./...
+cd rust && cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test
+composer install && composer test && composer analyse && composer format -- --test
+```
+
+## Rules
+
+- Change Go, Rust, and PHP together. Add a case to `testdata/cases.json` for each change in a provider, and copy the file to `rust/testdata/`.
+- Every answer is one of four: sent, rejected, refused, or unknown. Only rejected goes on to the next provider. When it isn't certain that a message wasn't sent, the answer is unknown, because a person could get it twice.
+- A provider's documentation decides what a code means, not another package. An unknown code is unknown.
+- Keys, passwords, and Kavenegar's address never go into an error or the log. Neither does the number, except from the fake provider.
+- Nothing that happens after a message is sent can fail it: storing and events only report their mistakes.
+- Tests never use a real account.
+- Write each change of the guide in `README.md` and `README.fa.md`.
+- Don't publish, tag, or change a version. The maintainer does that.

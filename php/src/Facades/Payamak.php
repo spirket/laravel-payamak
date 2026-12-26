@@ -1,0 +1,21 @@
+<?php
+
+namespace Negahi\Payamak\Facades;
+
+use Illuminate\Support\Facades\Facade;
+use Negahi\Payamak\PayamakManager;
+
+/**
+ * @method static \Negahi\Payamak\PendingMessage to(string $number)
+ * @method static \Negahi\Payamak\PayamakManager extend(string $name, \Closure $make)
+ * @method static \Negahi\Payamak\Testing\PayamakFake fake()
+ *
+ * @see PayamakManager
+ */
+final class Payamak extends Facade
+{
+    protected static function getFacadeAccessor(): string
+    {
+        return PayamakManager::class;
+    }
+}

@@ -1,0 +1,210 @@
+package payamak
+
+import (
+	"context"
+	"encoding/json/v2"
+	"errors"
+	"net/http"
+	"net/http/httptrace"
+	"net/url"
+	"strconv"
+	"strings"
+	"sync/atomic"
+
+	"go.laravel.com/httpclient"
+)
+
+// outcome is what became of a message at one provider.
+type outcome int
+
+const (
+	// unknown means that the message may have been sent.
+	unknown outcome = iota
+	accepted
+	// rejected means that the message wasn't sent, and another provider can.
+	rejected
+	// refused means that the number is the problem, for every provider.
+	refused
+)
+
+type result struct {
+	outcome outcome
+	id      string
+	reason  string
+}
+
+func sent(id string) result { return result{outcome: accepted, id: id} }
+
+func reject(reason string) result { return result{outcome: rejected, reason: reason} }
+
+func refuse(reason string) result { return result{outcome: refused, reason: reason} }
+
+func unsure(reason string) result { return result{reason: reason} }
+
+// repeated is what the answer to a repeated request means for the message. The
+// provider can refuse the second request and still have sent the first.
+func repeated(r result) result {
+	if r.outcome == rejected {
+		r.outcome = unknown
+	}
+
+	return r
+}
+
+// provider describes one provider's API. A new one needs its own file, a line in
+// init, and a name in config.go.
+type provider struct {
+	name string
+	// custom sends the messages of a provider that this package doesn't have. The
+	// other fields are then empty.
+	custom Provider
+	url    string
+	// key ends the name of the variable that has the key.
+	key             string
+	username        bool
+	numericSender   bool
+	numericTemplate bool
+	// needsSender says whether text needs the sender.
+	needsSender         bool
+	templatesNeedSender bool
+	// positional says whether a template's values go by their order, without names.
+	positional bool
+	text       func(ctx context.Context, api api, d Delivery) result
+	// template is nil when the provider has no templates.
+	template func(ctx context.Context, api api, d Delivery) result
+	// confirm asks what became of a message whose answer is missing. It is nil
+	// when the provider can't tell.
+	confirm func(ctx context.Context, api api, d Delivery) result
+}
+
+var providers map[string]provider
+
+func init() {
+	providers = map[string]provider{}
+	for _, p := range []provider{kavenegar, smsir, melipayamak, farapayamak, farazsms, payamresan, niksms} {
+		providers[p.name] = p
+	}
+}
+
+// api makes the requests of one provider's account.
+type api struct {
+	Account
+	client *httpclient.Client
+}
+
+func (p provider) api(cfg *Config) api {
+	account := cfg.account(p.name)
+	if account.URL == "" {
+		account.URL = p.url
+	}
+	account.URL = strings.TrimSuffix(account.URL, "/")
+
+	return api{
+		Account: account,
+		client: httpclient.Timeout(cfg.Timeout).RedactURL().AcceptJSON().
+			CheckRedirect(func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }),
+	}
+}
+
+func (a api) header(name, value string) api {
+	a.client = a.client.Header(name, value)
+
+	return a
+}
+
+// json posts body and reads the answer as a T. When there is no such answer, it
+// returns what that means for the message.
+func (a api) json[T any](ctx context.Context, path string, body any) (T, int, *result) {
+	return post[T](ctx, a.client.JSON(body), a.URL+path)
+}
+
+func (a api) form[T any](ctx context.Context, path string, values url.Values) (T, int, *result) {
+	return post[T](ctx, a.client.Form(values), a.URL+path)
+}
+
+func post[T any](ctx context.Context, client *httpclient.Client, url string) (T, int, *result) {
+	var answer T
+	// A request that never got a connection can't have reached the provider.
+	var connected atomic.Bool
+	ctx = httptrace.WithClientTrace(ctx, &httptrace.ClientTrace{
+		GotConn: func(httptrace.GotConnInfo) { connected.Store(true) },
+	})
+
+	res, err := client.Post(ctx, url)
+	if err != nil {
+		failure := unsure("the connection broke before the provider answered")
+		connection, isConnection := errors.AsType[*httpclient.ConnectionError](err)
+		switch {
+		case !isConnection:
+			failure = reject("the request couldn't be made")
+		case !connected.Load():
+			failure = reject("couldn't connect to the provider")
+		case connection.Timeout():
+			failure = unsure("the provider didn't answer in time")
+		}
+
+		return answer, 0, &failure
+	}
+	if err := json.Unmarshal(res.Body, &answer, json.MatchCaseInsensitiveNames(true)); err != nil {
+		failure := fromStatus(res.Status)
+
+		return answer, res.Status, &failure
+	}
+
+	return answer, res.Status, nil
+}
+
+// fromStatus is what an answer means when only its status can be read.
+func fromStatus(status int) result {
+	reason := "the provider answered with HTTP " + strconv.Itoa(status)
+	switch {
+	case status < 300:
+		return unsure(reason + " and something that this package can't read")
+	case status == http.StatusServiceUnavailable:
+		return reject(reason)
+	case status == http.StatusRequestTimeout, status >= 500:
+		return unsure(reason)
+	default:
+		return reject(reason)
+	}
+}
+
+// scalar reads a string or a number, because the providers mix them.
+type scalar string
+
+// UnmarshalJSON implements [json.Unmarshaler].
+func (s *scalar) UnmarshalJSON(data []byte) error {
+	var text string
+	switch {
+	case string(data) == "null":
+	case data[0] == '"':
+		if err := json.Unmarshal(data, &text); err != nil {
+			return err
+		}
+	default:
+		text = string(data)
+	}
+	*s = scalar(text)
+
+	return nil
+}
+
+// answered describes a provider's own message and code.
+func answered(message, code string) string {
+	message = strings.Join(strings.Fields(message), " ")
+	if runes := []rune(message); len(runes) > 200 {
+		message = string(runes[:200]) + "…"
+	}
+	if message == "" {
+		return "code " + code
+	}
+
+	return message + " (code " + code + ")"
+}
+
+// number returns a setting that check already found to be a number.
+func number(text string) int64 {
+	n, _ := strconv.ParseInt(text, 10, 64)
+
+	return n
+}
