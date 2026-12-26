@@ -6,13 +6,18 @@ To use the package in an application, read `resources/boost/skills/laravel-payam
 
 ## Layout
 
+The packages have a light CQRS. An action changes something and has the rules, a query only reads, and the facade, the notification channel, and the page only call them.
+
 | Path | Has |
 | --- | --- |
-| `payamak.go`, `rust/src/payamak.rs`, `php/src/PayamakManager.php` | The order of the providers, failover, events, and storing |
+| `payamak.go`, `rust/src/payamak.rs`, `php/src/{PayamakManager,PendingMessage}.php` | What an application calls |
+| `send_message.go`, `rust/src/actions/send_message.rs`, `php/src/Actions/SendMessage.php` | The action that sends: the order of the providers, templates, and failover |
+| `record_message.go`, `rust/src/actions/record_message.rs`, `php/src/Actions/RecordMessage.php` | The action that stores a message and dispatches its event |
+| `latest_messages.go`, `rust/src/queries.rs`, `php/src/Queries/LatestMessages.php` | The query for the stored messages |
 | `kavenegar.go` and the like, `rust/src/providers/`, `php/src/Providers/` | One provider's requests and answers each |
 | `provider.go`, `rust/src/{api,provider}.rs`, `php/src/Providers/HttpProvider.php` | What a missing or unreadable answer means |
 | `message.*`, `php/src/{Number,TemplateVersion}.php` | Numbers and templates |
-| `inbox.*`, `php/resources/views/` | The table and the page at `/payamak` |
+| `inbox.*`, `rust/src/inbox.*`, `php/src/Http/`, `php/resources/views/` | The page at `/payamak` |
 | `payamaktest/`, `rust/src/fake.rs`, `php/src/Testing/` | The fake for tests |
 | `testdata/cases.json` | Requests, answers, and results that all three packages test. `rust/testdata/` has a copy, and a test compares them |
 
@@ -35,6 +40,7 @@ composer install && composer test && composer analyse && composer format -- --te
 
 ## Rules
 
+- Keep it light: no command bus, no handler classes, and no layer that has only one caller and adds nothing.
 - Change Go, Rust, and PHP together. Add a case to `testdata/cases.json` for each change in a provider, and copy the file to `rust/testdata/`.
 - Every answer is one of four: sent, rejected, refused, or unknown. Only rejected goes on to the next provider. When it isn't certain that a message wasn't sent, the answer is unknown, because a person could get it twice.
 - A provider's documentation decides what a code means, not another package. An unknown code is unknown.

@@ -1,6 +1,7 @@
 #![doc = include_str!("../README.md")]
 #![warn(missing_docs)]
 
+mod actions;
 mod api;
 mod channel;
 mod config;
@@ -11,6 +12,7 @@ mod message;
 mod payamak;
 mod provider;
 mod providers;
+mod queries;
 
 pub use channel::Payamak;
 pub use config::{Account, PayamakConfig, PayamakServiceProvider, Template};
