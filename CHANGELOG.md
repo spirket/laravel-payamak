@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.5.0
 
 - Accounts from your own place, such as a table that an admin can change: `Config.FindAccounts` in Go, `with_accounts` in Rust, and `Payamak::accountsUsing` in PHP. They are read for each message and never kept, so a change works without a restart, also under Octane and in queue workers.
 - A code for each failed attempt, such as `no_credit` or `invalid_key`: `Attempt.Failure` in Go, and `attempt.failure` in Rust and PHP. The log and the fake for tests have it too.
