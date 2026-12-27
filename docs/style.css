@@ -662,3 +662,6 @@ th { font-size: .9375rem; }
   .docs main > .lead, .text > :is(p, ul, ol, blockquote, h2, h3) { max-inline-size: 46rem; }
   pre { font-size: .8125rem; }
 }
+
+/* What a service doesn't have is a quiet cross. */
+.ticks .no .tick .icon { inline-size: .9rem; block-size: .9rem; stroke-width: 1.8; }

@@ -463,7 +463,7 @@ function ticks(table, text, theirs) {
       const label = ` data-label="${escape(labels[at + 1])}"`;
       const more = cell.replace(/^[✓—]\s*/, "");
       if (cell.startsWith("✓")) return `<td class="yes"${label}><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">${text.yes}</span></span>${more ? `<span class="more">${more}</span>` : ""}</td>`;
-      if (cell.startsWith("—")) return `<td class="no"${label}><span class="tick" aria-hidden="true">—</span><span class="unseen">${text.no}</span></td>`;
+      if (cell.startsWith("—")) return `<td class="no"${label}><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9"/></svg></span><span class="unseen">${text.no}</span></td>`;
       return `<td class="some"${label}><span class="more">${cell}</span></td>`;
     });
     return `<tr>${head}${rest.join("")}</tr>`;
