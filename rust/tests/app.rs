@@ -715,6 +715,142 @@ async fn many_numbers_are_stored(_app: Application) -> laravel::Result<()> {
     Ok(())
 }
 
+/// Keeps how many messages were stored when each number got the text.
+struct CountsRows(Arc<Mutex<Vec<u64>>>);
+
+impl Provider for CountsRows {
+    async fn send(&self, delivery: &Delivery) -> Result<String, ProviderError> {
+        let count = db::table("payamak_messages").count().await.unwrap();
+        self.0.lock().unwrap().push(count);
+
+        Ok(delivery.to.clone())
+    }
+}
+
+fn many_numbers() -> Vec<String> {
+    (0..250).map(|i| format!("0912{i:07}")).collect()
+}
+
+#[tokio::test]
+async fn a_long_list_is_stored_while_it_goes_out() {
+    let stored = Arc::new(Mutex::new(Vec::new()));
+    let counts = CountsRows(Arc::clone(&stored));
+    let app = Application::configure()
+        .for_testing(env!("CARGO_MANIFEST_DIR"))
+        .with_envs([
+            ("DATABASE_URL", "sqlite::memory:"),
+            ("PAYAMAK_PROVIDER", "panel"),
+            ("PAYAMAK_STORE", "true"),
+        ])
+        .with_providers(|providers| {
+            providers.add(PayamakServiceProvider::new().with_provider("panel", counts));
+        })
+        .with_migrations(migrations())
+        .refresh_database()
+        .create();
+    app.scope(async || {
+        to_many(many_numbers()).send_each("سلام").await.unwrap();
+        assert_eq!(db::table("payamak_messages").count().await.unwrap(), 250);
+    })
+    .await;
+    let stored = stored.lock().unwrap();
+    assert_eq!([stored[99], stored[100], stored[199], stored[249]], [0, 100, 100, 200]);
+}
+
+#[tokio::test]
+async fn a_missing_table_has_two_reports() {
+    let reports = Arc::new(Mutex::new(Vec::new()));
+    let seen = Arc::clone(&reports);
+    let app = configure(&[("PAYAMAK_STORE", "true")])
+        .with_errors(move |errors, _| {
+            let seen = Arc::clone(&seen);
+            errors.report_all(move |error| seen.lock().unwrap().push(error.to_string()));
+        })
+        .create();
+    app.scope(async || {
+        let results = to_many(many_numbers()).send_each("سلام").await.unwrap();
+        assert!(results.iter().all(|sent| sent.result.is_ok()));
+    })
+    .await;
+    let reports = reports.lock().unwrap();
+    assert_eq!(reports.len(), 2, "{reports:?}");
+    assert!(reports[0].starts_with("a text message couldn't"), "{reports:?}");
+    assert!(reports[1].starts_with("249 more text messages couldn't"), "{reports:?}");
+}
+
+/// Rejects the first two texts.
+struct FailsTwice(Arc<Mutex<usize>>);
+
+impl Provider for FailsTwice {
+    async fn send(&self, _: &Delivery) -> Result<String, ProviderError> {
+        let mut tries = self.0.lock().unwrap();
+        *tries += 1;
+        if *tries <= 2 {
+            return Err(ProviderError::Rejected(
+                Failure::RateLimited,
+                "too many requests".into(),
+            ));
+        }
+
+        Ok("1".into())
+    }
+}
+
+#[tokio::test]
+async fn a_low_credit_text_that_failed_is_tried_again() {
+    // The answer to the credit's request is the same for every check.
+    let server = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let url = format!("http://{}", server.local_addr().unwrap());
+    std::thread::spawn(move || {
+        use std::io::{Read, Write};
+        for stream in server.incoming() {
+            let mut stream = stream.unwrap();
+            let _ = stream.read(&mut [0; 4096]);
+            let body = r#"{"status":1,"message":"ok","data":100}"#;
+            let _ = write!(
+                stream,
+                "HTTP/1.1 200 OK\r\ncontent-type: application/json\r\ncontent-length: {}\r\nconnection: close\r\n\r\n{body}",
+                body.len()
+            );
+        }
+    });
+
+    let tries = Arc::new(Mutex::new(0));
+    let events = Arc::new(Mutex::new(0));
+    let (panel, seen) = (FailsTwice(Arc::clone(&tries)), Arc::clone(&events));
+    let app = Application::configure()
+        .for_testing(env!("CARGO_MANIFEST_DIR"))
+        .with_envs([
+            ("PAYAMAK_PROVIDER", "panel"),
+            ("SMSIR_API_KEY", "a"),
+            ("SMSIR_LOW_CREDIT", "500"),
+            ("PAYAMAK_LOW_CREDIT_NUMBERS", "09121234567"),
+        ])
+        .with_providers(|providers| {
+            providers.add(PayamakServiceProvider::new().with_provider("panel", panel));
+        })
+        .with_config(move |config, _| {
+            config
+                .section_mut::<PayamakConfig>()
+                .accounts
+                .get_mut("smsir")
+                .unwrap()
+                .url = url;
+        })
+        .with_events(move |registrar, _| {
+            let seen = Arc::clone(&seen);
+            registrar.listen(move |_: Event<CreditLow>| {
+                *seen.lock().unwrap() += 1;
+                async {}
+            });
+        })
+        .create();
+    for _ in 0..5 {
+        app.command("payamak:credit --alert").await.assert_successful();
+    }
+    assert_eq!((*tries.lock().unwrap(), *events.lock().unwrap()), (3, 1));
+}
+
 #[laravel::test(app = with_accounts)]
 async fn a_text_goes_to_many_numbers(_app: Application) -> laravel::Result<()> {
     let sms = fake().await;

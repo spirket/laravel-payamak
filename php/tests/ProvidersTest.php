@@ -223,4 +223,59 @@ final class ProvidersTest extends TestCase
         $this->assertSame("the provider didn't answer in time", $unconfirmed->attempts[0]->reason);
         fclose($server);
     }
+
+    /**
+     * On a connection that it keeps, libcurl repeats a request by itself when the server closes it without an answer, and
+     * the person would get the text twice. Uses a real server, because Http::fake() never connects.
+     */
+    public function test_a_request_without_an_answer_is_never_repeated(): void
+    {
+        if (! function_exists('pcntl_fork')) {
+            $this->markTestSkipped('This test needs a second process.');
+        }
+        $server = stream_socket_server('tcp://127.0.0.1:0');
+        $this->assertNotFalse($server);
+        $url = 'http://'.stream_socket_get_name($server, false);
+        $log = (string) tempnam(sys_get_temp_dir(), 'payamak');
+        $child = pcntl_fork();
+        if ($child === 0) {
+            // Answers the first request and keeps its connection, and closes the others after it read them.
+            try {
+                $body = '{"meta":{"code":"OK"},"data":{"succeed":true,"requestId":"1"}}';
+                while ($connection = stream_socket_accept($server, 5)) {
+                    while (true) {
+                        $length = 0;
+                        $request = '';
+                        while (($line = fgets($connection)) !== false && trim($line) !== '') {
+                            $length = preg_match('/^content-length: (\d+)/i', $line, $match) ? (int) $match[1] : $length;
+                            $request .= $line;
+                        }
+                        if ($request === '') {
+                            break;
+                        }
+                        fread($connection, max($length, 1));
+                        file_put_contents($log, 'x', FILE_APPEND);
+                        clearstatcache();
+                        if (filesize($log) > 1) {
+                            break;
+                        }
+                        fwrite($connection, "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: ".strlen($body)."\r\n\r\n$body");
+                    }
+                    fclose($connection);
+                }
+            } finally {
+                posix_kill((int) getmypid(), SIGKILL);
+            }
+        }
+        $this->settings(['provider' => 'mediana', 'timeout' => 2, 'accounts.mediana' => ['key' => 'a', 'sender' => '3000', 'url' => $url]]);
+        $results = $this->app->make(PayamakManager::class)->to('09121234567', '09351234567')->sendEach('سلام');
+        posix_kill($child, SIGKILL);
+        pcntl_waitpid($child, $status);
+        fclose($server);
+        $requests = strlen((string) file_get_contents($log));
+        unlink($log);
+        $this->assertNotNull($results[0]->receipt);
+        $this->assertInstanceOf(SendUnconfirmed::class, $results[1]->error);
+        $this->assertSame(2, $requests);
+    }
 }

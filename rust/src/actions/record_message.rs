@@ -1,3 +1,5 @@
+use std::time::{Duration, Instant};
+
 use laravel::db::{self, Values, values};
 
 use crate::{Attempt, Error, Message, MessageFailed, MessageSent, PayamakConfig, Receipt};
@@ -12,55 +14,126 @@ pub(crate) struct Record {
     pub attempts: Vec<Attempt>,
 }
 
-/// Stores the messages and dispatches the event of each. They are out by now, so a mistake here is only reported: an
-/// error would make the queue send them again.
-pub(crate) async fn record_messages(config: &PayamakConfig, records: Vec<Record>) {
-    if config.store {
-        for some in records.chunks(100) {
-            let Err(error) = store(some).await else { continue };
-            if some.len() == 1 {
-                report(error);
-                continue;
-            }
-            // One row that the database refuses must not lose the others.
-            for one in some.chunks(1) {
-                if let Err(error) = store(one).await {
-                    report(error);
+/// Stores messages and dispatches the event of each. They are out by now, so a mistake here is only reported: an error
+/// would make the queue send them again.
+pub(crate) struct Recorder {
+    store: bool,
+    waiting: Vec<Record>,
+    /// When the first waiting message came.
+    since: Instant,
+    /// How many rows in a row weren't stored.
+    failed: usize,
+    /// How many rows weren't stored after the one that was reported, with the last error.
+    unreported: usize,
+    error: Option<laravel::Error>,
+    reported: bool,
+}
+
+impl Recorder {
+    pub fn new(config: &PayamakConfig) -> Self {
+        Self {
+            store: config.store,
+            waiting: Vec::new(),
+            since: Instant::now(),
+            failed: 0,
+            unreported: 0,
+            error: None,
+            reported: false,
+        }
+    }
+
+    /// Keeps a message until there are a hundred, or a second has passed. A long list can stop in the middle, such as
+    /// when a deploy kills the worker, and what was sent until then must be known.
+    pub async fn add(&mut self, record: Record) {
+        if self.waiting.is_empty() {
+            self.since = Instant::now();
+        }
+        self.waiting.push(record);
+        if self.waiting.len() == 100 || self.since.elapsed() >= Duration::from_secs(1) {
+            self.flush().await;
+        }
+    }
+
+    /// Records the messages that still wait.
+    pub async fn finish(mut self) {
+        self.flush().await;
+        if let Some(error) = self.error.take() {
+            report(&format!("{} more text messages", self.unreported), error);
+        }
+    }
+
+    async fn flush(&mut self) {
+        let records = std::mem::take(&mut self.waiting);
+        if self.store && !records.is_empty() {
+            self.store_all(&records).await;
+        }
+
+        for record in records {
+            let Record {
+                to,
+                message,
+                result,
+                attempts,
+            } = record;
+            let dispatched = match result {
+                Ok(receipt) => {
+                    MessageSent {
+                        to,
+                        message,
+                        receipt,
+                        attempts,
+                    }
+                    .dispatch()
+                    .await
                 }
+                Err(error) => MessageFailed { to, message, error }.dispatch().await,
+            };
+            if let Err(error) = dispatched {
+                laravel::report(error);
             }
         }
     }
 
-    for record in records {
-        let Record {
-            to,
-            message,
-            result,
-            attempts,
-        } = record;
-        let dispatched = match result {
-            Ok(receipt) => {
-                MessageSent {
-                    to,
-                    message,
-                    receipt,
-                    attempts,
-                }
-                .dispatch()
-                .await
-            }
-            Err(error) => MessageFailed { to, message, error }.dispatch().await,
+    /// Stores the messages together, or one by one when the database refuses one of them. After three refused rows in a
+    /// row, the table is the problem, so the rest aren't tried one by one. Only the first mistake has its own report.
+    async fn store_all(&mut self, records: &[Record]) {
+        let Err(error) = store(records).await else {
+            self.failed = 0;
+            return;
         };
-        if let Err(error) = dispatched {
-            laravel::report(error);
+        if records.len() == 1 {
+            self.fail(error);
+            return;
+        }
+        for (i, one) in records.chunks(1).enumerate() {
+            if self.failed >= 3 {
+                self.unreported += records.len() - i;
+                self.error.get_or_insert(error);
+                return;
+            }
+            match store(one).await {
+                Ok(()) => self.failed = 0,
+                Err(error) => self.fail(error),
+            }
+        }
+    }
+
+    fn fail(&mut self, error: laravel::Error) {
+        self.failed += 1;
+        if self.reported {
+            self.unreported += 1;
+            self.error = Some(error);
+        } else {
+            self.reported = true;
+            report("a text message", error);
         }
     }
 }
 
-fn report(error: laravel::Error) {
-    laravel::report(error.context(
-        "a text message couldn't be stored in payamak_messages. Run payamak:publish migrations and then migrate, or set PAYAMAK_STORE=false",
-    ));
+fn report(what: &str, error: laravel::Error) {
+    laravel::report(error.context(format!(
+        "{what} couldn't be stored in payamak_messages. Run payamak:publish migrations and then migrate, or set PAYAMAK_STORE=false",
+    )));
 }
 
 /// Adds a row for each message, in one query. It has its own savepoint, so a mistake here doesn't break a transaction

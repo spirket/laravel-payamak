@@ -172,7 +172,7 @@ smsir       120           200       Low</code></pre><button type="button" class=
 <li>یک هشدار در لاگ نوشته می‌شود. برای خاموش کردن آن، <code dir="ltr">PAYAMAK_LOW_CREDIT_LOG=false</code> را تنظیم کنید.</li>
 <li>شماره‌های <code dir="ltr">PAYAMAK_LOW_CREDIT_NUMBERS</code> پیامک می‌گیرند. حساب بدون اعتبار نمی‌تواند این پیامک را ارسال کند، پس <a href="../failover/">جایگزین خودکار</a> را روشن کنید.</li>
 </ul>
-<p>هر هشدار یک بار ارسال می‌شود و فقط زمانی تکرار می‌شود که اعتبار در این فاصله از آن مقدار بالاتر رفته باشد. این وضعیت در کش می‌ماند، بنابراین از کشی استفاده کنید که بین همه‌ی پردازش‌ها مشترک است و نه کش داخل حافظه.</p>
+<p>اگر پیامک به هیچ‌کدام از شماره‌ها ارسال نشود، بررسی بعدی دوباره آن را می‌فرستد. در غیر این صورت، هر هشدار یک بار ارسال می‌شود و فقط زمانی تکرار می‌شود که اعتبار در این فاصله از آن مقدار بالاتر رفته باشد. این وضعیت در کش می‌ماند، بنابراین از کشی استفاده کنید که بین همه‌ی پردازش‌ها مشترک است و نه کش داخل حافظه.</p>
 <p>برای ارسال ایمیل یا نوتیفیکیشن دیگر، به ایونت <code dir="ltr">CreditLow</code> گوش دهید و <a href="../notifications/#write">نوتیفیکیشن خودتان</a> را ارسال کنید:</p>
 <figure class="code" dir="ltr"><div class="head" role="group" aria-label="زبان کد"><button type="button" data-code="rust">Rust</button><button type="button" data-code="go">Go</button><button type="button" data-code="php">PHP</button></div><pre class="rust" tabindex="0" data-file="src/listeners/tell_about_credit.rs"><code dir="ltr"><span class="hljs-keyword">use</span> laravel::event::{Event, listener};
 <span class="hljs-keyword">use</span> laravel_payamak::CreditLow;

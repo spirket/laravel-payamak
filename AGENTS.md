@@ -12,7 +12,7 @@ The packages have a light CQRS. An action changes something and has the rules, a
 | --- | --- |
 | `payamak.go`, `rust/src/payamak.rs`, `php/src/{PayamakManager,PendingMessage}.php` | What an application calls |
 | `send_message.go`, `rust/src/actions/send_message.rs`, `php/src/Actions/SendMessage.php` | The action that sends: the order of the providers, templates, and failover |
-| `send_each.go`, `rust/src/actions/send_each.rs`, `SendMessage::handleEach()` | The action that sends one text to many numbers. Only the numbers that weren't sent go on to the next provider |
+| `send_each.go`, `rust/src/actions/send_each.rs`, `SendMessage::handleEach()`, `php/src/Actions/Streak.php` | The action that sends one text to many numbers. Only the numbers that weren't sent go on to the next provider. A provider gets no more requests after several failures in a row |
 | `record_message.go`, `rust/src/actions/record_message.rs`, `php/src/Actions/RecordMessage.php` | The action that stores a message and dispatches its event |
 | `ask_provider.go`, `rust/src/ask_provider.rs`, `php/src/Queries/AskProvider.php` | The queries that ask a provider for a delivery report, the credit, and received messages |
 | `credits.go`, `rust/src/credits.rs`, `php/src/{Actions/AlertLowCredit,Console/CreditCommand}.php` | The credit of all the providers, the command, and the alerts |

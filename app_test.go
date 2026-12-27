@@ -25,6 +25,7 @@ import (
 	"go.laravel.com/notification"
 	"go.laravel.com/routing"
 	"go.laravel.com/schema"
+	"go.laravel.com/web"
 )
 
 type env = map[string]string
@@ -623,6 +624,88 @@ func TestManyNumbersAreStored(t *testing.T) {
 	if !slices.Equal(stored, slices.Delete(slices.Clone(numbers), 120, 121)) {
 		t.Errorf("stored %d messages", len(stored))
 	}
+}
+
+func TestALongListIsStoredWhileItGoesOut(t *testing.T) {
+	var stored []int
+	client := boot(t, env{"PAYAMAK_STORE": "true", "PAYAMAK_PROVIDER": "panel"}, laravel.Options{}, func(cfg *payamak.Config) {
+		cfg.Providers = map[string]payamak.Provider{"panel": payamak.ProviderFunc(func(ctx context.Context, d payamak.Delivery) (string, error) {
+			count, err := db.Table("payamak_messages").Count(ctx)
+			if err != nil {
+				t.Error(err)
+			}
+			stored = append(stored, count)
+
+			return d.To, nil
+		})}
+	})
+	numbers := make([]string, 250)
+	for i := range numbers {
+		numbers[i] = fmt.Sprintf("0912%07d", i)
+	}
+	if _, err := payamak.To(numbers...).SendEach(client.Context(), "سلام"); err != nil {
+		t.Fatal(err)
+	}
+	if len(stored) != 250 || stored[99] != 0 || stored[100] != 100 || stored[249] != 200 || len(rows(t, client)) != 250 {
+		t.Errorf("got %v", stored)
+	}
+}
+
+func TestAMissingTableHasTwoReports(t *testing.T) {
+	var reports []string
+	client := boot(t, env{"PAYAMAK_STORE": "true"}, laravel.Options{Errors: web.Errors{
+		Report: func(_ context.Context, err error) { reports = append(reports, err.Error()) },
+	}})
+	if _, err := db.Unprepared(client.Context(), "drop table payamak_messages"); err != nil {
+		t.Fatal(err)
+	}
+	numbers := make([]string, 250)
+	for i := range numbers {
+		numbers[i] = fmt.Sprintf("0912%07d", i)
+	}
+	if results, err := payamak.To(numbers...).SendEach(client.Context(), "سلام"); err != nil || results[249].Err != nil {
+		t.Fatalf("got %v", err)
+	}
+	if len(reports) != 2 || !strings.Contains(reports[0], "a message couldn't be stored") || !strings.Contains(reports[1], "249 more messages") {
+		t.Errorf("got %d reports: %v", len(reports), reports)
+	}
+}
+
+func TestALowCreditTextThatFailedIsTriedAgain(t *testing.T) {
+	vars := accounts()
+	vars["PAYAMAK_PROVIDER"], vars["PAYAMAK_FAILOVER"] = "smsir", ""
+	vars["SMSIR_LOW_CREDIT"], vars["PAYAMAK_LOW_CREDIT_NUMBERS"] = "500", "09121234567"
+	events := 0
+	client := boot(t, vars, laravel.Options{Listeners: []laravel.Listener{
+		laravel.Listen(func(context.Context, payamak.CreditLow) error {
+			events++
+
+			return nil
+		}),
+	}})
+	var tries, works int
+	service := laravel.ServicesOf[*payamak.Service](client.Context())
+	service.FakeReads(lowCredit{})
+	service.Fake(func(string, payamak.Message, payamak.Delivery) (string, error) {
+		if tries++; tries < 3 {
+			return "", payamak.Rejected("too many requests", payamak.FailureRateLimited)
+		}
+		works++
+
+		return "1", nil
+	})
+	for range 5 {
+		client.Command("payamak:credit --alert").AssertSuccessful()
+	}
+	if tries != 3 || works != 1 || events != 1 {
+		t.Errorf("%d tries, %d texts, and %d events", tries, works, events)
+	}
+}
+
+type lowCredit struct{ payamak.FakeReader }
+
+func (lowCredit) Credit(string) (payamak.Balance, error) {
+	return payamak.Balance{Amount: 100, Unit: "rial"}, nil
 }
 
 func TestLowCreditAlertsOnce(t *testing.T) {

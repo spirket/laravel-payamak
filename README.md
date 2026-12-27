@@ -156,10 +156,21 @@ Each number also has its own row in the [stored messages](#stored-messages) and 
 
 Seven providers accept many numbers in one request, up to 200 at a time. For the others, the package makes one request for each number. The [table of features](#reports-credit-and-more) shows the limit of each provider. With [failover](#failover) on, the next provider gets only the numbers that weren't sent.
 
+If the provider fails for one number, the others still get the text. The package stops asking the provider when the provider itself has the problem:
+
+- after one answer that says that the account has no credit or that the key is wrong
+- after 3 requests in a row that didn't connect or got no clear answer
+- after 5 requests in a row that got the answer "too many requests"
+- after 20 requests in a row that were rejected for another reason
+
+The numbers that are left go to the next provider. Without one they fail, and it is safe to send to them again.
+
 This method sends text only. To send a template to many people, queue a [notification](#notifications-and-queues) for each of them.
 
 > [!WARNING]
 > For thousands of numbers, call this method in a queued job, and turn off retries for that job. A job that runs again sends the text to every number again.
+
+A provider that gets one number at a time can need minutes for a long list, and a job has a time limit. Split the list into jobs of about 1,000 numbers, and give them enough time. With [stored messages](#storing-messages) on, the rows are written during the sending. If a worker stops in the middle, the table shows who has the text, except for about the last second.
 
 ## Providers
 
@@ -990,7 +1001,7 @@ When the credit reaches the amount, two things happen:
 - A warning goes to the log. To turn this off, set `PAYAMAK_LOW_CREDIT_LOG=false`.
 - The numbers in `PAYAMAK_LOW_CREDIT_NUMBERS` get a text message. An empty account can't send it, so turn on [failover](#failover).
 
-Each alert is sent once, and again only after the credit has been above the amount in between. The cache remembers this, so use a cache that all processes share and not an in-memory one.
+If none of the numbers gets the text, the next check sends it again. Otherwise, each alert is sent once, and again only after the credit has been above the amount in between. The cache remembers this, so use a cache that all processes share and not an in-memory one.
 
 To send an email or another notification, listen for the `CreditLow` event and send [your own notification](#writing-the-notification):
 
@@ -1662,6 +1673,43 @@ The table has these columns:
 
 > [!WARNING]
 > The table has your users' numbers and login codes. Delete old rows on a schedule.
+
+For example, this deletes the rows that are older than 90 days. It runs every hour, so there are only a few to delete each time:
+
+```go
+// In laravel.Options of your main.go. It needs "go.laravel.com/schedule" and "go.laravel.com/db".
+Schedule: func(_ context.Context, s *schedule.Schedule) {
+	s.Call("delete-old-messages", func(ctx context.Context) error {
+		_, err := db.Table("payamak_messages").Where("created_at", "<", time.Now().UTC().AddDate(0, 0, -90)).Delete(ctx)
+
+		return err
+	}).Hourly()
+},
+```
+
+```rust
+use laravel::db::{self, col};
+use laravel::time::ToSpan;
+
+// In the ApplicationBuilder of your application:
+.with_schedule(|schedule, _| {
+    schedule.call(|| async {
+        let old = (laravel::now() - 90.days()).timestamp();
+        db::table("payamak_messages").filter(col("created_at").lt(old)).delete().await?;
+
+        laravel::Result::Ok(())
+    }).hourly();
+})
+```
+
+```php
+// routes/console.php
+Schedule::call(fn () => DB::table('payamak_messages')->where('created_at', '<', now('UTC')->subDays(90))->delete())->hourly();
+```
+
+`created_at` has an index, so this stays fast in a large table. If the table already has millions of old rows, first delete them in parts, such as one month at a time.
+
+If you look for a message by `provider_id`, for example to save its [delivery report](#delivery-reports), add an index on that column in a migration of your own.
 
 ### Messages as JSON
 

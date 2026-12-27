@@ -116,44 +116,55 @@ async fn alert(config: &PayamakConfig, credits: &[ProviderCredit]) -> laravel::R
             continue;
         }
         let key = format!("payamak:low-credit:{provider}");
+        // Marks an alert whose text no number got yet, so the next check tries it again.
+        let unsent = format!("payamak:low-credit-unsent:{provider}");
         let Some(low) = credit.low() else {
             cache::forget(&key).await?;
+            cache::forget(&unsent).await?;
             continue;
         };
-        // The mark goes away earlier when the credit is above the limit again.
-        if !cache::add(&key, true, 365.days()).await? {
-            continue;
-        }
-
         let Balance { amount, unit } = low.balance.clone();
-        if config.low_credit_log {
-            tracing::warn!(%provider, credit = amount, %unit, limit = low.limit, "A text message provider's credit is low.");
+        // The mark goes away earlier when the credit is above the limit again.
+        if cache::add(&key, true, 365.days()).await? {
+            cache::put(&unsent, true, 365.days()).await?;
+            if config.low_credit_log {
+                tracing::warn!(%provider, credit = amount, %unit, limit = low.limit, "A text message provider's credit is low.");
+            }
+            if let Err(error) = low.dispatch().await {
+                laravel::report(error);
+            }
         }
-        if let Err(error) = low.dispatch().await {
-            laravel::report(error);
-        }
-        if !config.low_credit_numbers.is_empty() {
-            text(&config.low_credit_numbers, provider, amount, unit).await;
+        if cache::has(&unsent).await?
+            && (config.low_credit_numbers.is_empty() || text(&config.low_credit_numbers, provider, amount, unit).await)
+        {
+            cache::forget(&unsent).await?;
         }
     }
 
     Ok(())
 }
 
-async fn text(numbers: &[String], provider: &str, amount: i64, unit: &str) {
+/// Says whether a number got the text, or may have got it.
+async fn text(numbers: &[String], provider: &str, amount: i64, unit: &str) -> bool {
     let unit = match unit {
         "rial" => " ریال",
         "messages" => " پیامک",
         _ => "",
     };
     let text = format!("اعتبار پنل پیامک {provider} کم شده است: {amount}{unit}");
-    let errors: Vec<Error> = match to_many(numbers).send_each(text).await {
-        Ok(results) => results.into_iter().filter_map(|sent| sent.result.err()).collect(),
-        Err(error) => vec![error],
+    let results = match to_many(numbers).send_each(text).await {
+        Ok(results) => results.into_iter().map(|sent| sent.result).collect(),
+        Err(error) => vec![Err(error)],
     };
-    for error in errors {
-        tracing::warn!(%provider, %error, "The text message about low credit wasn't sent to a number.");
+    let mut got = false;
+    for result in results {
+        got |= matches!(result, Ok(_) | Err(Error::Unconfirmed { .. }));
+        if let Err(error) = result {
+            tracing::warn!(%provider, %error, "The text message about low credit wasn't sent to a number.");
+        }
     }
+
+    got
 }
 
 /// Show the credit of your text message providers.

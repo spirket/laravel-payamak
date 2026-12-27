@@ -172,7 +172,7 @@ smsir       120           200       Low</code></pre><button type="button" class=
 <li>A warning goes to the log. To turn this off, set <code dir="ltr">PAYAMAK_LOW_CREDIT_LOG=false</code>.</li>
 <li>The numbers in <code dir="ltr">PAYAMAK_LOW_CREDIT_NUMBERS</code> get a text message. An empty account can&#39;t send it, so turn on <a href="../failover/">failover</a>.</li>
 </ul>
-<p>Each alert is sent once, and again only after the credit has been above the amount in between. The cache remembers this, so use a cache that all processes share and not an in-memory one.</p>
+<p>If none of the numbers gets the text, the next check sends it again. Otherwise, each alert is sent once, and again only after the credit has been above the amount in between. The cache remembers this, so use a cache that all processes share and not an in-memory one.</p>
 <p>To send an email or another notification, listen for the <code dir="ltr">CreditLow</code> event and send <a href="../notifications/#write">your own notification</a>:</p>
 <figure class="code" dir="ltr"><div class="head" role="group" aria-label="Code in"><button type="button" data-code="rust">Rust</button><button type="button" data-code="go">Go</button><button type="button" data-code="php">PHP</button></div><pre class="rust" tabindex="0" data-file="src/listeners/tell_about_credit.rs"><code dir="ltr"><span class="hljs-keyword">use</span> laravel::event::{Event, listener};
 <span class="hljs-keyword">use</span> laravel_payamak::CreditLow;

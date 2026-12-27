@@ -144,7 +144,7 @@ When the credit reaches the amount, two things happen:
 - A warning goes to the log. To turn this off, set `PAYAMAK_LOW_CREDIT_LOG=false`.
 - The numbers in `PAYAMAK_LOW_CREDIT_NUMBERS` get a text message. An empty account can't send it, so turn on [failover](../failover/index.md).
 
-Each alert is sent once, and again only after the credit has been above the amount in between. The cache remembers this, so use a cache that all processes share and not an in-memory one.
+If none of the numbers gets the text, the next check sends it again. Otherwise, each alert is sent once, and again only after the credit has been above the amount in between. The cache remembers this, so use a cache that all processes share and not an in-memory one.
 
 To send an email or another notification, listen for the `CreditLow` event and send [your own notification](../notifications/#write):
 

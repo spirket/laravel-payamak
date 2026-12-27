@@ -11199,6 +11199,186 @@
    }
   },
   {
+   "name": "a number after one that the provider rejects still gets the text",
+   "providers": [
+    "mediana"
+   ],
+   "each": [
+    "09121234567",
+    "09351234567"
+   ],
+   "exchanges": [
+    {
+     "url": "https://api.mediana.ir/sms/v1/send/sms",
+     "headers": {
+      "X-API-KEY": "mediana-key"
+     },
+     "json": {
+      "recipients": [
+       "09121234567"
+      ],
+      "messageText": "سلام",
+      "sendingNumber": "9890009999"
+     },
+     "status": 429,
+     "body": ""
+    },
+    {
+     "url": "https://api.mediana.ir/sms/v1/send/sms",
+     "headers": {
+      "X-API-KEY": "mediana-key"
+     },
+     "json": {
+      "recipients": [
+       "09351234567"
+      ],
+      "messageText": "سلام",
+      "sendingNumber": "9890009999"
+     },
+     "status": 200,
+     "body": {
+      "meta": {
+       "requestId": "929de9cf",
+       "code": "OK",
+       "errorMessage": null,
+       "errors": null
+      },
+      "data": {
+       "succeed": true,
+       "requestId": "2",
+       "message": "در حال ساخت",
+       "status": "PendingApproval",
+       "smsItems": [
+        {
+         "smsItemId": "989121234567_187484315",
+         "recipient": "989121234567",
+         "isInBlackList": false
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "result": {
+    "each": [
+     {
+      "failed": [
+       {
+        "provider": "mediana",
+        "reason": "the provider answered with HTTP 429",
+        "failure": "rate_limited"
+       }
+      ]
+     },
+     {
+      "sent": {
+       "provider": "mediana",
+       "id": "2"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "a provider that doesn't answer three times in a row isn't asked again",
+   "providers": [
+    "mediana"
+   ],
+   "each": [
+    "09121234567",
+    "09351234567",
+    "09361234567",
+    "09371234567"
+   ],
+   "exchanges": [
+    {
+     "url": "https://api.mediana.ir/sms/v1/send/sms",
+     "headers": {
+      "X-API-KEY": "mediana-key"
+     },
+     "json": {
+      "recipients": [
+       "09121234567"
+      ],
+      "messageText": "سلام",
+      "sendingNumber": "9890009999"
+     },
+     "status": 500,
+     "body": ""
+    },
+    {
+     "url": "https://api.mediana.ir/sms/v1/send/sms",
+     "headers": {
+      "X-API-KEY": "mediana-key"
+     },
+     "json": {
+      "recipients": [
+       "09351234567"
+      ],
+      "messageText": "سلام",
+      "sendingNumber": "9890009999"
+     },
+     "status": 500,
+     "body": ""
+    },
+    {
+     "url": "https://api.mediana.ir/sms/v1/send/sms",
+     "headers": {
+      "X-API-KEY": "mediana-key"
+     },
+     "json": {
+      "recipients": [
+       "09361234567"
+      ],
+      "messageText": "سلام",
+      "sendingNumber": "9890009999"
+     },
+     "status": 500,
+     "body": ""
+    }
+   ],
+   "result": {
+    "each": [
+     {
+      "unconfirmed": [
+       {
+        "provider": "mediana",
+        "reason": "the provider answered with HTTP 500",
+        "failure": "no_answer"
+       }
+      ]
+     },
+     {
+      "unconfirmed": [
+       {
+        "provider": "mediana",
+        "reason": "the provider answered with HTTP 500",
+        "failure": "no_answer"
+       }
+      ]
+     },
+     {
+      "unconfirmed": [
+       {
+        "provider": "mediana",
+        "reason": "the provider answered with HTTP 500",
+        "failure": "no_answer"
+       }
+      ]
+     },
+     {
+      "failed": [
+       {
+        "provider": "mediana",
+        "reason": "not tried, because the provider failed for the numbers before this one: the provider answered with HTTP 500",
+        "failure": "unreachable"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
    "name": "a provider that rejects the first number isn't asked about the next",
    "providers": [
     "mediana"

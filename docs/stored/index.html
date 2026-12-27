@@ -144,6 +144,28 @@ Column"><code dir="ltr">created_at</code></td>
 </tbody></table></div>
 <div class="callout warning" role="note"><strong>Warning</strong><p>The table has your users&#39; numbers and login codes. Delete old rows on a schedule.</p>
 </div>
+<p>For example, this deletes the rows that are older than 90 days. It runs every hour, so there are only a few to delete each time:</p>
+<figure class="code" dir="ltr"><div class="head" role="group" aria-label="Code in"><button type="button" data-code="rust">Rust</button><button type="button" data-code="go">Go</button><button type="button" data-code="php">PHP</button></div><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-keyword">use</span> laravel::db::{<span class="hljs-keyword">self</span>, col};
+<span class="hljs-keyword">use</span> laravel::time::ToSpan;
+
+<span class="hljs-comment">// In the ApplicationBuilder of your application:</span>
+.<span class="hljs-title function_ invoke__">with_schedule</span>(|schedule, _| {
+    schedule.<span class="hljs-title function_ invoke__">call</span>(|| <span class="hljs-keyword">async</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-variable">old</span> = (laravel::<span class="hljs-title function_ invoke__">now</span>() - <span class="hljs-number">90</span>.<span class="hljs-title function_ invoke__">days</span>()).<span class="hljs-title function_ invoke__">timestamp</span>();
+        db::<span class="hljs-title function_ invoke__">table</span>(<span class="hljs-string">&quot;payamak_messages&quot;</span>).<span class="hljs-title function_ invoke__">filter</span>(<span class="hljs-title function_ invoke__">col</span>(<span class="hljs-string">&quot;created_at&quot;</span>).<span class="hljs-title function_ invoke__">lt</span>(old)).<span class="hljs-title function_ invoke__">delete</span>().<span class="hljs-keyword">await</span>?;
+
+        laravel::<span class="hljs-type">Result</span>::<span class="hljs-title function_ invoke__">Ok</span>(())
+    }).<span class="hljs-title function_ invoke__">hourly</span>();
+})</code></pre><pre class="go" tabindex="0"><code dir="ltr"><span class="hljs-comment">// In laravel.Options of your main.go. It needs &quot;go.laravel.com/schedule&quot; and &quot;go.laravel.com/db&quot;.</span>
+Schedule: <span class="hljs-function"><span class="hljs-keyword">func</span><span class="hljs-params">(_ context.Context, s *schedule.Schedule)</span></span> {
+	s.Call(<span class="hljs-string">&quot;delete-old-messages&quot;</span>, <span class="hljs-function"><span class="hljs-keyword">func</span><span class="hljs-params">(ctx context.Context)</span></span> <span class="hljs-type">error</span> {
+		_, err := db.Table(<span class="hljs-string">&quot;payamak_messages&quot;</span>).Where(<span class="hljs-string">&quot;created_at&quot;</span>, <span class="hljs-string">&quot;&lt;&quot;</span>, time.Now().UTC().AddDate(<span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">-90</span>)).Delete(ctx)
+
+		<span class="hljs-keyword">return</span> err
+	}).Hourly()
+},</code></pre><pre class="php" tabindex="0" data-file="routes/console.php"><code dir="ltr"><span class="hljs-title class_">Schedule</span>::<span class="hljs-title function_ invoke__">call</span>(fn () =&gt; DB::<span class="hljs-title function_ invoke__">table</span>(<span class="hljs-string">&#x27;payamak_messages&#x27;</span>)-&gt;<span class="hljs-title function_ invoke__">where</span>(<span class="hljs-string">&#x27;created_at&#x27;</span>, <span class="hljs-string">&#x27;&lt;&#x27;</span>, <span class="hljs-title function_ invoke__">now</span>(<span class="hljs-string">&#x27;UTC&#x27;</span>)-&gt;<span class="hljs-title function_ invoke__">subDays</span>(<span class="hljs-number">90</span>))-&gt;<span class="hljs-title function_ invoke__">delete</span>())-&gt;<span class="hljs-title function_ invoke__">hourly</span>();</code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+<p><code dir="ltr">created_at</code> has an index, so this stays fast in a large table. If the table already has millions of old rows, first delete them in parts, such as one month at a time.</p>
+<p>If you look for a message by <code dir="ltr">provider_id</code>, for example to save its <a href="../reports/#status">delivery report</a>, add an index on that column in a migration of your own.</p>
 <h2 id="json"><a href="#json">Messages as JSON</a></h2>
 <p>The package has a handler that returns the newest 50 stored messages. It adds no route for the handler, so choose the address yourself:</p>
 <figure class="code" dir="ltr"><div class="head" role="group" aria-label="Code in"><button type="button" data-code="rust">Rust</button><button type="button" data-code="go">Go</button><button type="button" data-code="php">PHP</button></div><pre class="rust" tabindex="0" data-file="src/app.rs"><code dir="ltr"><span class="hljs-comment">// In with_routing(|routing, config| ...):</span>

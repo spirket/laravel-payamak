@@ -6,6 +6,7 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Config\Repository;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Console\Kernel;
+use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Notifications\Notifiable;
@@ -531,6 +532,72 @@ final class PayamakTest extends TestCase
 
         unset($numbers[120]);
         $this->assertSame(array_values($numbers), DB::table('payamak_messages')->orderBy('id')->pluck('to')->all());
+    }
+
+    public function test_a_long_list_is_stored_while_it_goes_out(): void
+    {
+        $this->settings(['store' => true, 'provider' => 'panel']);
+        $stored = [];
+        Payamak::extend('panel', static function () use (&$stored): Provider {
+            return new class($stored) implements Provider
+            {
+                /** @param list<int> $stored */
+                public function __construct(private array &$stored) {}
+
+                public function send(Delivery $delivery): Result
+                {
+                    $this->stored[] = DB::table('payamak_messages')->count();
+
+                    return Result::sent($delivery->to);
+                }
+            };
+        });
+        Payamak::to(...self::numbers(250))->sendEach('سلام');
+        $this->assertSame([0, 100, 100, 200], [$stored[99], $stored[100], $stored[199], $stored[249]]);
+        $this->assertSame(250, DB::table('payamak_messages')->count());
+    }
+
+    public function test_a_missing_table_has_two_reports(): void
+    {
+        $this->settings(['store' => true]);
+        Schema::drop('payamak_messages');
+        $reports = [];
+        $this->app->make(ExceptionHandler::class)->reportable(static function (InvalidSettings $e) use (&$reports): bool {
+            $reports[] = $e->getMessage();
+
+            return false;
+        });
+        $this->assertNotNull(Payamak::to(...self::numbers(250))->sendEach('سلام')[249]->receipt);
+        $this->assertCount(2, $reports);
+        $this->assertStringContainsString('249 more text messages', $reports[1]);
+    }
+
+    public function test_a_low_credit_text_that_failed_is_tried_again(): void
+    {
+        $this->settings([
+            'provider' => 'kavenegar', 'accounts.kavenegar.key' => 'a', 'low_credit_numbers' => '09121234567',
+            'accounts.smsir' => ['key' => 'b', 'low_credit' => '500'],
+        ]);
+        $events = 0;
+        Event::listen(function (CreditLow $event) use (&$events): void {
+            $events++;
+        });
+        $sms = Payamak::fake()->setCredit(new Balance(100, 'rial'))->fail('kavenegar');
+        $check = fn () => $this->artisan('payamak:credit', ['--alert' => true])->run();
+        $check();
+        $check();
+        $sms->assertNothingSent();
+        $sms->work();
+        $check();
+        $check();
+        $sms->assertSentCount(1);
+        $this->assertSame(1, $events);
+    }
+
+    /** @return list<string> */
+    private static function numbers(int $count): array
+    {
+        return array_map(static fn (int $i): string => sprintf('0912%07d', $i), range(0, $count - 1));
     }
 
     public function test_a_text_goes_to_many_numbers(): void

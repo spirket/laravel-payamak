@@ -4,6 +4,7 @@ namespace Negahi\Payamak\Actions;
 
 use Closure;
 use DateTimeImmutable;
+use Generator;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Http\Client\Factory;
 use Negahi\Payamak\Attempt;
@@ -104,12 +105,14 @@ final class SendMessage
         /** @var array<string, bool> $unconfirmed */
         $unconfirmed = [];
         $names = array_keys($plan);
+        $recorder = $this->fake === null ? new RecordMessage($this->settings->store) : null;
         foreach ($names as $i => $name) {
             $next = [];
             foreach ($this->sendAll($name, $plan[$name], $message, $waiting, $ids) as $to => $result) {
                 $to = (string) $to;
                 if ($result->outcome === Outcome::Sent) {
                     $done[$to] = new Receipt($name, $result->id);
+                    $recorder?->add($to, $message, $done[$to], $attempts[$to]);
 
                     continue;
                 }
@@ -117,10 +120,15 @@ final class SendMessage
                 if ($result->outcome === Outcome::Unknown) {
                     $unconfirmed[$to] = true;
                 }
-                if ($result->outcome === Outcome::Rejected || ($result->outcome === Outcome::Unknown && $allowDuplicates)) {
+                $goesOn = $result->outcome === Outcome::Rejected || ($result->outcome === Outcome::Unknown && $allowDuplicates);
+                if ($goesOn) {
                     $next[] = $to;
                 }
+                if ($goesOn && isset($names[$i + 1])) {
+                    continue;
+                }
                 $done[$to] = isset($unconfirmed[$to]) ? new SendUnconfirmed($attempts[$to]) : new SendFailed($attempts[$to], $result->outcome === Outcome::Refused);
+                $recorder?->add($to, $message, $done[$to], $attempts[$to]);
             }
             $waiting = $next;
             if ($waiting === []) {
@@ -134,38 +142,46 @@ final class SendMessage
             }
         }
 
+        $recorder?->finish();
+
         $results = [];
-        $records = [];
         foreach (array_keys($ids) as $to) {
             $result = $done[$to];
-            $records[] = [(string) $to, $result, $attempts[$to]];
             $results[] = $result instanceof Receipt ? new SendResult((string) $to, $result, null) : new SendResult((string) $to, null, $result);
-        }
-        if ($this->fake === null) {
-            (new RecordMessage($this->settings->store))->handleEach($message, $records);
         }
 
         return $results;
     }
 
     /**
-     * Sends the text through one provider. When the provider rejects a whole request, the reason isn't in a number, so the
-     * rest of the numbers get the same result without another request.
+     * Sends the text through one provider, and gives each number's result as soon as it is there. When the provider itself
+     * seems to be the problem, the rest of the numbers get a result without a request.
      *
      * @param  list<string>  $numbers
      * @param  array<string, int>  $ids
-     * @return array<string, Result>
+     * @return Generator<string, Result>
      */
-    private function sendAll(string $name, Delivery $text, Message $message, array $numbers, array $ids): array
+    private function sendAll(string $name, Delivery $text, Message $message, array $numbers, array $ids): Generator
     {
         $provider = $this->fake === null ? $this->provider($name) : null;
-        $results = [];
-        $rejection = null;
-        foreach (array_chunk($numbers, $provider instanceof HttpProvider ? max($provider::AT_ONCE, 1) : 1) as $group) {
+        $size = $provider instanceof HttpProvider ? max($provider::AT_ONCE, 1) : 1;
+        $streak = new Streak;
+        for ($i = 0, $count = count($numbers); $i < $count; $i += $size) {
+            $group = [$numbers[$i]];
+            for ($j = $i + 1; $j < min($i + $size, $count); $j++) {
+                $group[] = $numbers[$j];
+            }
+            $untried = $streak->untried();
+            if ($untried !== null) {
+                foreach ($group as $to) {
+                    yield $to => $untried;
+                }
+
+                continue;
+            }
             $deliveries = array_map(static fn (string $to): Delivery => new Delivery($ids[$to], $to, text: $text->text, at: $text->at), $group);
             try {
                 $answers = match (true) {
-                    $rejection !== null => array_map(static fn (): Result => $rejection, $group),
                     $this->fake !== null => [$this->fake->answer($name, $deliveries[0], $message)],
                     $provider instanceof HttpProvider => $provider->sendMany($deliveries),
                     default => [$this->provider($name)->send($deliveries[0])],
@@ -173,14 +189,11 @@ final class SendMessage
             } catch (Throwable $e) {
                 $answers = array_map(static fn (): Result => Result::unknown($e->getMessage()), $group);
             }
-            $results += array_combine($group, $answers);
-            $isRejected = static fn (Result $result): bool => $result->outcome === Outcome::Rejected;
-            if (count(array_filter($answers, $isRejected)) === count($answers)) {
-                $rejection = $answers[0];
+            $streak->add($answers);
+            foreach ($group as $j => $to) {
+                yield $to => $answers[$j];
             }
         }
-
-        return $results;
     }
 
     /** JavaScript and every provider can hold a number of this size. */
@@ -198,7 +211,9 @@ final class SendMessage
     private function record(string $to, Message $message, Receipt|SendFailed|SendUnconfirmed $result, array $attempts = []): void
     {
         if ($this->fake === null) {
-            (new RecordMessage($this->settings->store))->handle($to, $message, $result, $attempts);
+            $recorder = new RecordMessage($this->settings->store);
+            $recorder->add($to, $message, $result, $attempts);
+            $recorder->finish();
         }
     }
 
