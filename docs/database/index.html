@@ -23,10 +23,10 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Keep SMS templates in your database","description":"Read templates from a table of your own, so that an admin changes them without a new release.","inLanguage":"en","url":"https://spirket.github.io/laravel-payamak/database/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-payamak/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-payamak/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-payamak","item":"https://spirket.github.io/laravel-payamak/"},{"@type":"ListItem","position":2,"name":"Keep SMS templates in your database","item":"https://spirket.github.io/laravel-payamak/database/"}]}]}</script>
   <link rel="icon" href="../images/icon.svg" type="image/svg+xml">
   <link rel="preload" href="../fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../style.css?v=6c02993a">
+  <link rel="stylesheet" href="../style.css?v=befd9bce">
   <script src="https://spirket.github.io/assets/packages-menu.js" defer></script>
   <script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") ?? ""; const code = new URLSearchParams(location.search).get("code") ?? localStorage.getItem("code"); document.documentElement.dataset.code = ['rust','go','php'].includes(code) ? code : "rust"; } catch {}</script>
-  <script src="../site.js?v=6c02993a" defer></script>
+  <script src="../site.js?v=befd9bce" defer></script>
 </head>
 <body class="docs" data-home="../">
   <a class="skip" href="#content">Skip to content</a>
@@ -58,8 +58,10 @@
       </nav>
     </aside>
     <main id="content">
+      <p class="crumb"><a href="../" dir="ltr">laravel-payamak</a><i aria-hidden="true">/</i><span>Messages</span></p>
       <h1>Keep SMS templates in your database</h1>
       <p class="lead">Read templates from a table of your own, so that an admin changes them without a new release.</p>
+      
       <div class="text">
 <p>With templates in a table, an admin can change them without a new release. The package asks your function for each template, by the name that you gave it. When your function finds nothing, the template comes from the settings, so you can keep both. No table is required, and the package doesn&#39;t make one: how you store templates is up to you.</p>
 <p>For example, make a migration for a table with the name <code dir="ltr">sms_templates</code>:</p>
