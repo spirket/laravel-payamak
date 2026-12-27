@@ -440,7 +440,13 @@ function who(id, text) {
 
 // withNames puts that in the first cell of each row of a plain table that begins with a provider's name.
 function withNames(table, text) {
-  return table.replace(/<tr>(\s*)<td([^>]*)><code>([a-z]+)<\/code><\/td>/g, (row, space, rest, id) => (who(id, text) ? `<tr>${space}<th scope="row"${rest}>${who(id, text)}</th>` : row));
+  // Each cell knows the name of its column, which a phone shows where the head of the table doesn't fit.
+  const labels = [...table.matchAll(/<th[^>]*>([^]*?)<\/th>/g)].map(([, label]) => label.replace(/<[^>]+>/g, ""));
+  const labelled = table.replace(/<tr>\s*((?:<td[^>]*>[^]*?<\/td>\s*)+)<\/tr>/g, (_, row) => {
+    let at = 0;
+    return `<tr>${row.replace(/<td([^>]*)>/g, (_, rest) => `<td${rest} data-label="${escape(labels[at++] ?? "")}">`)}</tr>`;
+  });
+  return labelled.replace(/<tr>(\s*)<td([^>]*)><code>([a-z]+)<\/code><\/td>/g, (row, space, rest, id) => (who(id, text) ? `<tr>${space}<th scope="row"${rest}>${who(id, text)}</th>` : row));
 }
 
 // ticks makes a table of providers and what each can do easy to scan: a logo and a name for each provider,

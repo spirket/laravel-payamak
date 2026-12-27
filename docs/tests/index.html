@@ -23,10 +23,10 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Test text messages in Laravel","description":"Assert what was sent, and turn failures on, one provider at a time.","inLanguage":"en","url":"https://spirket.github.io/laravel-payamak/tests/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-payamak/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-payamak/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-payamak","item":"https://spirket.github.io/laravel-payamak/"},{"@type":"ListItem","position":2,"name":"Test text messages in Laravel","item":"https://spirket.github.io/laravel-payamak/tests/"}]}]}</script>
   <link rel="icon" href="../images/icon.svg" type="image/svg+xml">
   <link rel="preload" href="../fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../style.css?v=519e8d6d">
+  <link rel="stylesheet" href="../style.css?v=3bfaa2ca">
   <script src="https://spirket.github.io/assets/packages-menu.js" defer></script>
   <script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") ?? ""; const code = new URLSearchParams(location.search).get("code") ?? localStorage.getItem("code"); document.documentElement.dataset.code = ['rust','go','php'].includes(code) ? code : "rust"; } catch {}</script>
-  <script src="../site.js?v=519e8d6d" defer></script>
+  <script src="../site.js?v=3bfaa2ca" defer></script>
 </head>
 <body class="docs" data-home="../">
   <a class="skip" href="#content">Skip to content</a>
@@ -108,35 +108,40 @@
 <th></th>
 </tr>
 </thead>
-<tbody><tr>
-<td><code dir="ltr">sms.Fail(&quot;kavenegar&quot;)</code></td>
-<td><code dir="ltr">sms.fail_at(&quot;kavenegar&quot;)</code></td>
-<td><code dir="ltr">$sms-&gt;fail(&#39;kavenegar&#39;)</code></td>
-<td>Kavenegar refuses messages, and failover goes on</td>
+<tbody><tr><td data-label="
+
+Go"><code dir="ltr">sms.Fail(&quot;kavenegar&quot;)</code></td>
+<td data-label="Rust"><code dir="ltr">sms.fail_at(&quot;kavenegar&quot;)</code></td>
+<td data-label="PHP"><code dir="ltr">$sms-&gt;fail(&#39;kavenegar&#39;)</code></td>
+<td data-label="">Kavenegar refuses messages, and failover goes on</td>
 </tr>
-<tr>
-<td><code dir="ltr">sms.Refuse(&quot;kavenegar&quot;)</code></td>
-<td><code dir="ltr">sms.refuse_at(&quot;kavenegar&quot;)</code></td>
-<td><code dir="ltr">$sms-&gt;refuse(&#39;kavenegar&#39;)</code></td>
-<td>Kavenegar says that the number is the problem</td>
+<tr><td data-label="
+
+Go"><code dir="ltr">sms.Refuse(&quot;kavenegar&quot;)</code></td>
+<td data-label="Rust"><code dir="ltr">sms.refuse_at(&quot;kavenegar&quot;)</code></td>
+<td data-label="PHP"><code dir="ltr">$sms-&gt;refuse(&#39;kavenegar&#39;)</code></td>
+<td data-label="">Kavenegar says that the number is the problem</td>
 </tr>
-<tr>
-<td><code dir="ltr">sms.LoseAnswer(&quot;kavenegar&quot;)</code></td>
-<td><code dir="ltr">sms.lose_answer_at(&quot;kavenegar&quot;)</code></td>
-<td><code dir="ltr">$sms-&gt;loseAnswer(&#39;kavenegar&#39;)</code></td>
-<td>Kavenegar&#39;s answer never comes</td>
+<tr><td data-label="
+
+Go"><code dir="ltr">sms.LoseAnswer(&quot;kavenegar&quot;)</code></td>
+<td data-label="Rust"><code dir="ltr">sms.lose_answer_at(&quot;kavenegar&quot;)</code></td>
+<td data-label="PHP"><code dir="ltr">$sms-&gt;loseAnswer(&#39;kavenegar&#39;)</code></td>
+<td data-label="">Kavenegar&#39;s answer never comes</td>
 </tr>
-<tr>
-<td><code dir="ltr">sms.Fail()</code></td>
-<td><code dir="ltr">sms.fail()</code></td>
-<td><code dir="ltr">$sms-&gt;fail()</code></td>
-<td>Every provider fails. The other two work this way too</td>
+<tr><td data-label="
+
+Go"><code dir="ltr">sms.Fail()</code></td>
+<td data-label="Rust"><code dir="ltr">sms.fail()</code></td>
+<td data-label="PHP"><code dir="ltr">$sms-&gt;fail()</code></td>
+<td data-label="">Every provider fails. The other two work this way too</td>
 </tr>
-<tr>
-<td><code dir="ltr">sms.Work()</code></td>
-<td><code dir="ltr">sms.work()</code></td>
-<td><code dir="ltr">$sms-&gt;work()</code></td>
-<td>Every provider works again</td>
+<tr><td data-label="
+
+Go"><code dir="ltr">sms.Work()</code></td>
+<td data-label="Rust"><code dir="ltr">sms.work()</code></td>
+<td data-label="PHP"><code dir="ltr">$sms-&gt;work()</code></td>
+<td data-label="">Every provider works again</td>
 </tr>
 </tbody></table></div>
 <h2 id="messages"><a href="#messages">Looking at the messages</a></h2>
@@ -149,17 +154,19 @@
 <th></th>
 </tr>
 </thead>
-<tbody><tr>
-<td><code dir="ltr">sms.Sent()</code></td>
-<td><code dir="ltr">sms.sent()</code></td>
-<td><code dir="ltr">$sms-&gt;sent()</code></td>
-<td>The messages, with the provider of each</td>
+<tbody><tr><td data-label="
+
+Go"><code dir="ltr">sms.Sent()</code></td>
+<td data-label="Rust"><code dir="ltr">sms.sent()</code></td>
+<td data-label="PHP"><code dir="ltr">$sms-&gt;sent()</code></td>
+<td data-label="">The messages, with the provider of each</td>
 </tr>
-<tr>
-<td><code dir="ltr">sms.AssertNothingSent()</code></td>
-<td><code dir="ltr">sms.assert_nothing_sent()</code></td>
-<td><code dir="ltr">$sms-&gt;assertNothingSent()</code></td>
-<td>Fails the test if a message was sent</td>
+<tr><td data-label="
+
+Go"><code dir="ltr">sms.AssertNothingSent()</code></td>
+<td data-label="Rust"><code dir="ltr">sms.assert_nothing_sent()</code></td>
+<td data-label="PHP"><code dir="ltr">$sms-&gt;assertNothingSent()</code></td>
+<td data-label="">Fails the test if a message was sent</td>
 </tr>
 </tbody></table></div>
 

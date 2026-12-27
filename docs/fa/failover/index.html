@@ -23,10 +23,10 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"جایگزین خودکار بین سرویس‌های پیامک","description":"اگر سرویسی پیام را رد کند یا قطع باشد، سرویس بعدی آن را می‌فرستد. پیامی که شاید ارسال شده باشد دوباره فرستاده نمی‌شود.","inLanguage":"fa","url":"https://spirket.github.io/laravel-payamak/fa/failover/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-payamak/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-payamak/fa/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-payamak","item":"https://spirket.github.io/laravel-payamak/fa/"},{"@type":"ListItem","position":2,"name":"جایگزین خودکار بین سرویس‌های پیامک","item":"https://spirket.github.io/laravel-payamak/fa/failover/"}]}]}</script>
   <link rel="icon" href="../../images/icon.svg" type="image/svg+xml">
   <link rel="preload" href="../../fonts/vazirmatn-arabic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../../style.css?v=519e8d6d">
+  <link rel="stylesheet" href="../../style.css?v=3bfaa2ca">
   <script src="https://spirket.github.io/assets/packages-menu.js" defer></script>
   <script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") ?? ""; const code = new URLSearchParams(location.search).get("code") ?? localStorage.getItem("code"); document.documentElement.dataset.code = ['rust','go','php'].includes(code) ? code : "rust"; } catch {}</script>
-  <script src="../../site.js?v=519e8d6d" defer></script>
+  <script src="../../site.js?v=3bfaa2ca" defer></script>
 </head>
 <body class="docs" data-home="../">
   <a class="skip" href="#content">رفتن به محتوا</a>
@@ -75,25 +75,29 @@
 <th>پکیج چه می‌کند</th>
 </tr>
 </thead>
-<tbody><tr>
-<td>سرویس پیام را رد کرد</td>
-<td>اعتبار ندارید، کلید اشتباه است، درخواست زیاد است</td>
-<td>سراغ سرویس بعدی می‌رود</td>
+<tbody><tr><td data-label="
+
+چه شد">سرویس پیام را رد کرد</td>
+<td data-label="مثال">اعتبار ندارید، کلید اشتباه است، درخواست زیاد است</td>
+<td data-label="پکیج چه می‌کند">سراغ سرویس بعدی می‌رود</td>
 </tr>
-<tr>
-<td>اتصال برقرار نشد</td>
-<td>سرویس قطع است یا آدرسش پیدا نمی‌شود</td>
-<td>سراغ سرویس بعدی می‌رود</td>
+<tr><td data-label="
+
+چه شد">اتصال برقرار نشد</td>
+<td data-label="مثال">سرویس قطع است یا آدرسش پیدا نمی‌شود</td>
+<td data-label="پکیج چه می‌کند">سراغ سرویس بعدی می‌رود</td>
 </tr>
-<tr>
-<td>مشکل از شماره است</td>
-<td>شماره اشتباه است یا در لیست سیاه است</td>
-<td>متوقف می‌شود، چون هیچ سرویسی نباید آن را بفرستد</td>
+<tr><td data-label="
+
+چه شد">مشکل از شماره است</td>
+<td data-label="مثال">شماره اشتباه است یا در لیست سیاه است</td>
+<td data-label="پکیج چه می‌کند">متوقف می‌شود، چون هیچ سرویسی نباید آن را بفرستد</td>
 </tr>
-<tr>
-<td>پاسخ نرسید</td>
-<td>تایم‌اوت، HTTP 500</td>
-<td>اگر بشود، وضعیت پیام را از سرویس می‌پرسد. اگر نشود متوقف می‌شود تا کسی پیام را دو بار نگیرد</td>
+<tr><td data-label="
+
+چه شد">پاسخ نرسید</td>
+<td data-label="مثال">تایم‌اوت، HTTP 500</td>
+<td data-label="پکیج چه می‌کند">اگر بشود، وضعیت پیام را از سرویس می‌پرسد. اگر نشود متوقف می‌شود تا کسی پیام را دو بار نگیرد</td>
 </tr>
 </tbody></table></div>
 <p>وقتی پاسخ نرسد، کاوه‌نگار (برای متن) و فراز اس‌ام‌اس پیام تکراری را می‌شناسند و پیام‌رسان، قاصدک و مگفا درخواستی برای پیدا کردن پیام دارند. بقیه‌ی سرویس‌ها این امکان را ندارند.</p>

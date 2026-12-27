@@ -23,10 +23,10 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"SMS templates and login codes in Laravel","description":"One name of your own for a template at every provider, for login codes and orders.","inLanguage":"en","url":"https://spirket.github.io/laravel-payamak/templates/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-payamak/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-payamak/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-payamak","item":"https://spirket.github.io/laravel-payamak/"},{"@type":"ListItem","position":2,"name":"SMS templates and login codes in Laravel","item":"https://spirket.github.io/laravel-payamak/templates/"}]}]}</script>
   <link rel="icon" href="../images/icon.svg" type="image/svg+xml">
   <link rel="preload" href="../fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../style.css?v=519e8d6d">
+  <link rel="stylesheet" href="../style.css?v=3bfaa2ca">
   <script src="https://spirket.github.io/assets/packages-menu.js" defer></script>
   <script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") ?? ""; const code = new URLSearchParams(location.search).get("code") ?? localStorage.getItem("code"); document.documentElement.dataset.code = ['rust','go','php'].includes(code) ? code : "rust"; } catch {}</script>
-  <script src="../site.js?v=519e8d6d" defer></script>
+  <script src="../site.js?v=3bfaa2ca" defer></script>
 </head>
 <body class="docs" data-home="../">
   <a class="skip" href="#content">Skip to content</a>
@@ -146,37 +146,45 @@ _, err = payamak.To(mobile).Template(ctx, <span class="hljs-string">&quot;order&
 <th>Its rule for a template&#39;s value</th>
 </tr>
 </thead>
-<tbody><tr>
-<td>Kavenegar</td>
-<td>100 characters. No spaces in <code dir="ltr">token</code>, <code dir="ltr">token2</code>, and <code dir="ltr">token3</code>, five in <code dir="ltr">token10</code>, and eight in <code dir="ltr">token20</code>. No line breaks or underscores</td>
+<tbody><tr><td data-label="
+
+Provider">Kavenegar</td>
+<td data-label="Its rule for a template&amp;#39;s value">100 characters. No spaces in <code dir="ltr">token</code>, <code dir="ltr">token2</code>, and <code dir="ltr">token3</code>, five in <code dir="ltr">token10</code>, and eight in <code dir="ltr">token20</code>. No line breaks or underscores</td>
 </tr>
-<tr>
-<td>sms.ir</td>
-<td>25 characters</td>
+<tr><td data-label="
+
+Provider">sms.ir</td>
+<td data-label="Its rule for a template&amp;#39;s value">25 characters</td>
 </tr>
-<tr>
-<td>Melipayamak, Farapayamak</td>
-<td>No links, IP addresses, or email addresses. No <code dir="ltr">;</code>, because it separates the values</td>
+<tr><td data-label="
+
+Provider">Melipayamak, Farapayamak</td>
+<td data-label="Its rule for a template&amp;#39;s value">No links, IP addresses, or email addresses. No <code dir="ltr">;</code>, because it separates the values</td>
 </tr>
-<tr>
-<td>FarazSMS</td>
-<td>The type and length that you chose for the variable in the panel</td>
+<tr><td data-label="
+
+Provider">FarazSMS</td>
+<td data-label="Its rule for a template&amp;#39;s value">The type and length that you chose for the variable in the panel</td>
 </tr>
-<tr>
-<td>Najva</td>
-<td>No spaces in <code dir="ltr">token</code>, <code dir="ltr">token2</code>, and <code dir="ltr">token3</code>, and 100 bytes, which is 50 Persian letters. Four spaces in <code dir="ltr">token10</code> and eight in <code dir="ltr">token20</code></td>
+<tr><td data-label="
+
+Provider">Najva</td>
+<td data-label="Its rule for a template&amp;#39;s value">No spaces in <code dir="ltr">token</code>, <code dir="ltr">token2</code>, and <code dir="ltr">token3</code>, and 100 bytes, which is 50 Persian letters. Four spaces in <code dir="ltr">token10</code> and eight in <code dir="ltr">token20</code></td>
 </tr>
-<tr>
-<td>Amoot</td>
-<td>No <code dir="ltr">,</code>, because it separates the values</td>
+<tr><td data-label="
+
+Provider">Amoot</td>
+<td data-label="Its rule for a template&amp;#39;s value">No <code dir="ltr">,</code>, because it separates the values</td>
 </tr>
-<tr>
-<td>MsgWay</td>
-<td>Ten values of 40 characters, without links. The login code has 4 to 12 digits</td>
+<tr><td data-label="
+
+Provider">MsgWay</td>
+<td data-label="Its rule for a template&amp;#39;s value">Ten values of 40 characters, without links. The login code has 4 to 12 digits</td>
 </tr>
-<tr>
-<td>Payam Resan, Ghasedak, IPPanel, Asanak, Mediana</td>
-<td>The documentation that we read has no rule</td>
+<tr><td data-label="
+
+Provider">Payam Resan, Ghasedak, IPPanel, Asanak, Mediana</td>
+<td data-label="Its rule for a template&amp;#39;s value">The documentation that we read has no rule</td>
 </tr>
 </tbody></table></div>
 <p>A refused value is never lost silently. The error has the reason, and with failover on, the next provider gets the message.</p>

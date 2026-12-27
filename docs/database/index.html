@@ -23,10 +23,10 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Keep SMS templates in your database","description":"Read templates from a table of your own, so that an admin changes them without a new release.","inLanguage":"en","url":"https://spirket.github.io/laravel-payamak/database/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-payamak/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-payamak/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-payamak","item":"https://spirket.github.io/laravel-payamak/"},{"@type":"ListItem","position":2,"name":"Keep SMS templates in your database","item":"https://spirket.github.io/laravel-payamak/database/"}]}]}</script>
   <link rel="icon" href="../images/icon.svg" type="image/svg+xml">
   <link rel="preload" href="../fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../style.css?v=519e8d6d">
+  <link rel="stylesheet" href="../style.css?v=3bfaa2ca">
   <script src="https://spirket.github.io/assets/packages-menu.js" defer></script>
   <script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") ?? ""; const code = new URLSearchParams(location.search).get("code") ?? localStorage.getItem("code"); document.documentElement.dataset.code = ['rust','go','php'].includes(code) ? code : "rust"; } catch {}</script>
-  <script src="../site.js?v=519e8d6d" defer></script>
+  <script src="../site.js?v=3bfaa2ca" defer></script>
 </head>
 <body class="docs" data-home="../">
   <a class="skip" href="#content">Skip to content</a>
@@ -74,30 +74,35 @@
 <th>Example</th>
 </tr>
 </thead>
-<tbody><tr>
-<td><code dir="ltr">name</code></td>
-<td>String</td>
-<td><code dir="ltr">order</code>, the name that your code sends</td>
+<tbody><tr><td data-label="
+
+Column"><code dir="ltr">name</code></td>
+<td data-label="Type">String</td>
+<td data-label="Example"><code dir="ltr">order</code>, the name that your code sends</td>
 </tr>
-<tr>
-<td><code dir="ltr">provider</code></td>
-<td>String</td>
-<td><code dir="ltr">kavenegar</code></td>
+<tr><td data-label="
+
+Column"><code dir="ltr">provider</code></td>
+<td data-label="Type">String</td>
+<td data-label="Example"><code dir="ltr">kavenegar</code></td>
 </tr>
-<tr>
-<td><code dir="ltr">template_id</code></td>
-<td>String, empty by default</td>
-<td><code dir="ltr">order-sent</code></td>
+<tr><td data-label="
+
+Column"><code dir="ltr">template_id</code></td>
+<td data-label="Type">String, empty by default</td>
+<td data-label="Example"><code dir="ltr">order-sent</code></td>
 </tr>
-<tr>
-<td><code dir="ltr">params</code></td>
-<td>String, empty by default</td>
-<td><code dir="ltr">token=number,token10=name</code></td>
+<tr><td data-label="
+
+Column"><code dir="ltr">params</code></td>
+<td data-label="Type">String, empty by default</td>
+<td data-label="Example"><code dir="ltr">token=number,token10=name</code></td>
 </tr>
-<tr>
-<td><code dir="ltr">text</code></td>
-<td>String, empty by default</td>
-<td><code dir="ltr">Order {number} was sent.</code> It is for a provider without templates</td>
+<tr><td data-label="
+
+Column"><code dir="ltr">text</code></td>
+<td data-label="Type">String, empty by default</td>
+<td data-label="Example"><code dir="ltr">Order {number} was sent.</code> It is for a provider without templates</td>
 </tr>
 </tbody></table></div>
 <p>Make <code dir="ltr">name</code> and <code dir="ltr">provider</code> unique together. Each row is one provider&#39;s version of a template.</p>
