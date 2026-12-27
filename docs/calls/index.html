@@ -23,10 +23,10 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Voice calls with a login code","description":"A call reads a text or a login code to the person, through the nine providers that have it.","inLanguage":"en","url":"https://spirket.github.io/laravel-payamak/calls/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-payamak/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-payamak/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-payamak","item":"https://spirket.github.io/laravel-payamak/"},{"@type":"ListItem","position":2,"name":"Voice calls with a login code","item":"https://spirket.github.io/laravel-payamak/calls/"}]}]}</script>
   <link rel="icon" href="../images/icon.svg" type="image/svg+xml">
   <link rel="preload" href="../fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../style.css?v=befd9bce">
+  <link rel="stylesheet" href="../style.css?v=78509f9c">
   <script src="https://spirket.github.io/assets/packages-menu.js" defer></script>
   <script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") ?? ""; const code = new URLSearchParams(location.search).get("code") ?? localStorage.getItem("code"); document.documentElement.dataset.code = ['rust','go','php'].includes(code) ? code : "rust"; } catch {}</script>
-  <script src="../site.js?v=befd9bce" defer></script>
+  <script src="../site.js?v=78509f9c" defer></script>
 </head>
 <body class="docs" data-home="../">
   <a class="skip" href="#content">Skip to content</a>
@@ -65,13 +65,10 @@
       <div class="text">
 <p>A call reads a text or a login code to the person who answers. Use it when a text message doesn&#39;t arrive, such as a &quot;Call me with the code&quot; button.</p>
 <h2 id="call"><a href="#call">Making a call</a></h2>
-<figure class="code" dir="ltr"><pre class="rust" tabindex="0"><code dir="ltr">laravel_payamak::<span class="hljs-title function_ invoke__">to</span>(mobile).<span class="hljs-title function_ invoke__">call</span>(<span class="hljs-string"><bdi>&quot;کد ورود شما چهار، هشت، دو، یک است.&quot;</bdi></span>).<span class="hljs-keyword">await</span>?;
-laravel_payamak::<span class="hljs-title function_ invoke__">to</span>(mobile).<span class="hljs-title function_ invoke__">call_template</span>(<span class="hljs-string">&quot;login-call&quot;</span>, [(<span class="hljs-string">&quot;code&quot;</span>, <span class="hljs-number">4821</span>)]).<span class="hljs-keyword">await</span>?;</code></pre><pre class="go" tabindex="0"><code dir="ltr">_, err := payamak.To(mobile).Call(ctx, <span class="hljs-string"><bdi>&quot;کد ورود شما چهار، هشت، دو، یک است.&quot;</bdi></span>)
-_, err = payamak.To(mobile).CallTemplate(ctx, <span class="hljs-string">&quot;login-call&quot;</span>, payamak.Vars{<span class="hljs-string">&quot;code&quot;</span>: <span class="hljs-string">&quot;4821&quot;</span>})</code></pre><pre class="php" tabindex="0"><code dir="ltr"><span class="hljs-title class_">Payamak</span>::<span class="hljs-title function_ invoke__">to</span>(<span class="hljs-variable">$mobile</span>)-&gt;<span class="hljs-title function_ invoke__">call</span>(<span class="hljs-string"><bdi>&#x27;کد ورود شما چهار، هشت، دو، یک است.&#x27;</bdi></span>);
-<span class="hljs-title class_">Payamak</span>::<span class="hljs-title function_ invoke__">to</span>(<span class="hljs-variable">$mobile</span>)-&gt;<span class="hljs-title function_ invoke__">callTemplate</span>(<span class="hljs-string">&#x27;login-call&#x27;</span>, [<span class="hljs-string">&#x27;code&#x27;</span> =&gt; <span class="hljs-number">4821</span>]);</code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+<figure class="code" dir="ltr"><pre class="rust" tabindex="0"l><code dir="ltr">a</code></pre><pre class="go" tabindex="0"_><code dir="ltr">,</code></pre><pre class="php" tabindex="0"P><code dir="ltr">a</code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
 <h2 id="reads"><a href="#reads">What each provider reads</a></h2>
 <p>Nine providers make calls, and each one takes something different:</p>
-<div class="table" tabindex="0"><table>
+<div class="table names" tabindex="0"><table>
 <thead>
 <tr>
 <th>What it reads</th>
@@ -94,36 +91,7 @@ _, err = payamak.To(mobile).CallTemplate(ctx, <span class="hljs-string">&quot;lo
 <p>The documentation of the other seven has no calls: sms.ir, Farapayamak, NikSMS, Magfa, Amoot, Najva, and Raygan SMS. A provider that can&#39;t make the call is skipped, so with failover on, the next one gets it. When none of them can, nothing is sent, and the error says why for each one.</p>
 <h2 id="code"><a href="#code">A login code for every provider</a></h2>
 <p>A login code needs a template with a version for each provider:</p>
-<figure class="code" dir="ltr"><pre class="rust" tabindex="0" data-file="src/app.rs"><code dir="ltr"><span class="hljs-comment">// In with_config:</span>
-config.section_mut::&lt;PayamakConfig&gt;().templates = [(
-    <span class="hljs-string">&quot;login-call&quot;</span>.<span class="hljs-title function_ invoke__">to_owned</span>(),
-    [
-        <span class="hljs-comment">// A template that the panel allows for calls.</span>
-        (<span class="hljs-string">&quot;kavenegar&quot;</span>.<span class="hljs-title function_ invoke__">to_owned</span>(), Template::<span class="hljs-title function_ invoke__">id</span>(<span class="hljs-string">&quot;login-call&quot;</span>)),
-        <span class="hljs-comment">// This one reads only a code.</span>
-        (<span class="hljs-string">&quot;farazsms&quot;</span>.<span class="hljs-title function_ invoke__">to_owned</span>(), Template::<span class="hljs-title function_ invoke__">text</span>(<span class="hljs-string">&quot;{code}&quot;</span>)),
-        (<span class="hljs-string">&quot;melipayamak&quot;</span>.<span class="hljs-title function_ invoke__">to_owned</span>(), Template::<span class="hljs-title function_ invoke__">text</span>(<span class="hljs-string"><bdi>&quot;کُدِ وُرودِ شُما {code} اَست.&quot;</bdi></span>)),
-    ]
-    .<span class="hljs-title function_ invoke__">into</span>(),
-)]
-.<span class="hljs-title function_ invoke__">into</span>();</code></pre><pre class="go" tabindex="0" data-file="bootstrap/app.go"><code dir="ltr"><span class="hljs-comment">// In Options:</span>
-Packages: []laravel.Package{
-	payamak.New(<span class="hljs-function"><span class="hljs-keyword">func</span><span class="hljs-params">(cfg *payamak.Config)</span></span> {
-		cfg.Templates = <span class="hljs-keyword">map</span>[<span class="hljs-type">string</span>]<span class="hljs-keyword">map</span>[<span class="hljs-type">string</span>]payamak.Template{
-			<span class="hljs-string">&quot;login-call&quot;</span>: {
-				payamak.Kavenegar:   {ID: <span class="hljs-string">&quot;login-call&quot;</span>}, <span class="hljs-comment">// a template that the panel allows for calls</span>
-				payamak.FarazSMS:    {Text: <span class="hljs-string">&quot;{code}&quot;</span>},   <span class="hljs-comment">// this one reads only a code</span>
-				payamak.Melipayamak: {Text: <span class="hljs-string"><bdi>&quot;کُدِ وُرودِ شُما {code} اَست.&quot;</bdi></span>},
-			},
-		}
-	}),
-},</code></pre><pre class="php" tabindex="0" data-file="config/payamak.php"><code dir="ltr"><span class="hljs-string">&#x27;templates&#x27;</span> =&gt; [
-    <span class="hljs-string">&#x27;login-call&#x27;</span> =&gt; [
-        <span class="hljs-string">&#x27;kavenegar&#x27;</span> =&gt; [<span class="hljs-string">&#x27;id&#x27;</span> =&gt; <span class="hljs-string">&#x27;login-call&#x27;</span>],   <span class="hljs-comment">// a template that the panel allows for calls</span>
-        <span class="hljs-string">&#x27;farazsms&#x27;</span> =&gt; [<span class="hljs-string">&#x27;text&#x27;</span> =&gt; <span class="hljs-string">&#x27;{code}&#x27;</span>],      <span class="hljs-comment">// this one reads only a code</span>
-        <span class="hljs-string">&#x27;melipayamak&#x27;</span> =&gt; [<span class="hljs-string">&#x27;text&#x27;</span> =&gt; <span class="hljs-string"><bdi>&#x27;کُدِ وُرودِ شُما {code} اَست.&#x27;</bdi></span>],
-    ],
-],</code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+<figure class="code" dir="ltr"><pre class="rust" tabindex="0"/><code dir="ltr">/</code></pre><pre class="go" tabindex="0"/><code dir="ltr">/</code></pre><pre class="php" tabindex="0"/><code dir="ltr">/</code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
 <h2 id="rules"><a href="#rules">Rules for calls</a></h2>
 <ul>
 <li>A call needs no sender.</li>

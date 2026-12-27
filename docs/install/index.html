@@ -23,10 +23,10 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Install Laravel Payamak in PHP, Go, or Rust","description":"Add the package to an application in Laravel Go, Laravel Rust, or Laravel for PHP, and choose a provider.","inLanguage":"en","url":"https://spirket.github.io/laravel-payamak/install/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-payamak/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-payamak/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-payamak","item":"https://spirket.github.io/laravel-payamak/"},{"@type":"ListItem","position":2,"name":"Install Laravel Payamak in PHP, Go, or Rust","item":"https://spirket.github.io/laravel-payamak/install/"}]}]}</script>
   <link rel="icon" href="../images/icon.svg" type="image/svg+xml">
   <link rel="preload" href="../fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../style.css?v=befd9bce">
+  <link rel="stylesheet" href="../style.css?v=78509f9c">
   <script src="https://spirket.github.io/assets/packages-menu.js" defer></script>
   <script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") ?? ""; const code = new URLSearchParams(location.search).get("code") ?? localStorage.getItem("code"); document.documentElement.dataset.code = ['rust','go','php'].includes(code) ? code : "rust"; } catch {}</script>
-  <script src="../site.js?v=befd9bce" defer></script>
+  <script src="../site.js?v=78509f9c" defer></script>
 </head>
 <body class="docs" data-home="../">
   <a class="skip" href="#content">Skip to content</a>
@@ -63,7 +63,7 @@
       <p class="lead">Add the package to an application in Laravel Go, Laravel Rust, or Laravel for PHP, and choose a provider.</p>
       
       <div class="text">
-<div class="table" tabindex="0"><table>
+<div class="table names" tabindex="0"><table>
 <thead>
 <tr>
 <th></th>
@@ -84,33 +84,10 @@
 </tr>
 </tbody></table></div>
 <p>Laravel for PHP finds the package by itself, so there is nothing more to add. In Go and Rust, add it to the application:</p>
-<figure class="code" dir="ltr"><pre class="rust" tabindex="0" data-file="src/app.rs"><code dir="ltr"><span class="hljs-keyword">use</span> laravel::Application;
-<span class="hljs-keyword">use</span> laravel::foundation::ApplicationBuilder;
-<span class="hljs-keyword">use</span> laravel_payamak::PayamakServiceProvider;
-
-<span class="hljs-keyword">pub</span> <span class="hljs-keyword">fn</span> <span class="hljs-title function_">configure</span>() <span class="hljs-punctuation">-&gt;</span> ApplicationBuilder {
-    <span class="hljs-comment">// Keep what is here already, and add the package:</span>
-    Application::<span class="hljs-title function_ invoke__">configure</span>().<span class="hljs-title function_ invoke__">with_providers</span>(|providers| {
-        providers.<span class="hljs-title function_ invoke__">add</span>(PayamakServiceProvider::<span class="hljs-title function_ invoke__">new</span>());
-    })
-}</code></pre><pre class="go" tabindex="0" data-file="bootstrap/app.go"><code dir="ltr"><span class="hljs-keyword">import</span> (
-	<span class="hljs-string">&quot;github.com/spirket/laravel-payamak&quot;</span>
-	<span class="hljs-string">&quot;go.laravel.com&quot;</span>
-)
-
-<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-title">Options</span><span class="hljs-params">()</span></span> laravel.Options {
-	<span class="hljs-keyword">return</span> laravel.Options{
-		<span class="hljs-comment">// Keep what is here already, and add the package:</span>
-		Packages: []laravel.Package{
-			payamak.New(),
-		},
-	}
-}</code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+<figure class="code" dir="ltr"><pre class="rust" tabindex="0"/><code dir="ltr">/</code></pre><pre class="go" tabindex="0"/><code dir="ltr">/</code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
 <p>Then run the application&#39;s migrations once. They make the table of the <a href="../fake/">inbox</a>.</p>
 <p>Without any setting, the provider is <code dir="ltr">fake</code> and nothing is really sent. For real messages, set a provider in <code dir="ltr">.env</code>:</p>
-<figure class="code prompt" dir="ltr"><pre tabindex="0" data-file=".env"><code dir="ltr"><span class="hljs-attr">PAYAMAK_PROVIDER</span>=kavenegar
-<span class="hljs-attr">KAVENEGAR_API_KEY</span>=your-key
-<span class="hljs-attr">KAVENEGAR_SENDER</span>=<span class="hljs-number">2000500666</span></code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+<figure class="code prompt" dir="ltr"><pre tabindex="0"#><code dir="ltr"> </code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
 
       </div>
       <nav class="steps" aria-label="Previous / Next"><span></span><a class="next" href="../send/"><span>Next</span><strong>Send a message</strong></a></nav>

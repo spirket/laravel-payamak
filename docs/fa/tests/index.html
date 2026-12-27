@@ -23,10 +23,10 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"تست پیامک در لاراول","description":"بررسی کنید چه پیامی فرستاده شده، و خطا را برای هر سرویس جدا روشن کنید.","inLanguage":"fa","url":"https://spirket.github.io/laravel-payamak/fa/tests/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-payamak/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-payamak/fa/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-payamak","item":"https://spirket.github.io/laravel-payamak/fa/"},{"@type":"ListItem","position":2,"name":"تست پیامک در لاراول","item":"https://spirket.github.io/laravel-payamak/fa/tests/"}]}]}</script>
   <link rel="icon" href="../../images/icon.svg" type="image/svg+xml">
   <link rel="preload" href="../../fonts/vazirmatn-arabic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../../style.css?v=befd9bce">
+  <link rel="stylesheet" href="../../style.css?v=78509f9c">
   <script src="https://spirket.github.io/assets/packages-menu.js" defer></script>
   <script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") ?? ""; const code = new URLSearchParams(location.search).get("code") ?? localStorage.getItem("code"); document.documentElement.dataset.code = ['rust','go','php'].includes(code) ? code : "rust"; } catch {}</script>
-  <script src="../../site.js?v=befd9bce" defer></script>
+  <script src="../../site.js?v=78509f9c" defer></script>
 </head>
 <body class="docs" data-home="../">
   <a class="skip" href="#content">رفتن به محتوا</a>
@@ -64,42 +64,11 @@
       <details class="jump"><summary>در این صفحه</summary><ul><li><a href="#sent">تست فرستادن پیام</a></li><li><a href="#failover">تست جایگزین خودکار</a></li><li><a href="#messages">دیدن پیام‌ها</a></li></ul></details>
       <div class="text">
 <h2 id="sent"><a href="#sent">تست فرستادن پیام</a></h2>
-<figure class="code" dir="ltr"><pre class="rust" tabindex="0" data-file="tests/orders.rs"><code dir="ltr"><span class="hljs-keyword">use</span> laravel::testing::prelude::*;
-
-<span class="hljs-meta">#[laravel::test]</span>
-<span class="hljs-keyword">async</span> <span class="hljs-keyword">fn</span> <span class="hljs-title function_">an_order_sends_a_message</span>(app: Application) {
-    <span class="hljs-keyword">let</span> <span class="hljs-variable">sms</span> = laravel_payamak::<span class="hljs-title function_ invoke__">fake</span>().<span class="hljs-keyword">await</span>;
-
-    app.<span class="hljs-title function_ invoke__">post</span>(<span class="hljs-string">&quot;/orders&quot;</span>).<span class="hljs-keyword">await</span>.<span class="hljs-title function_ invoke__">assert_ok</span>();
-
-    sms.<span class="hljs-title function_ invoke__">assert_sent_count</span>(<span class="hljs-number">1</span>)
-        .<span class="hljs-title function_ invoke__">assert_sent</span>(|sent| sent.to == <span class="hljs-string">&quot;09121234567&quot;</span> &amp;&amp; sent.message.template.<span class="hljs-title function_ invoke__">as_deref</span>() == <span class="hljs-title function_ invoke__">Some</span>(<span class="hljs-string">&quot;order&quot;</span>));
-}</code></pre><pre class="go" tabindex="0" data-file="tests/feature/orders_test.go"><code dir="ltr"><span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-title">TestAnOrderSendsAMessage</span><span class="hljs-params">(t *testing.T)</span></span> {
-	client := laraveltest.New(t, bootstrap.Options())
-	sms := payamaktest.New(t, client)
-
-	client.Post(<span class="hljs-string">&quot;/orders&quot;</span>, order).AssertOK()
-
-	sms.AssertSentCount(<span class="hljs-number">1</span>)
-	sms.AssertSent(<span class="hljs-function"><span class="hljs-keyword">func</span><span class="hljs-params">(sent payamaktest.Sent)</span></span> <span class="hljs-type">bool</span> {
-		<span class="hljs-keyword">return</span> sent.To == <span class="hljs-string">&quot;09121234567&quot;</span> &amp;&amp; sent.Message.Template == <span class="hljs-string">&quot;order&quot;</span>
-	})
-}</code></pre><pre class="php" tabindex="0" data-file="tests/Feature/OrdersTest.php"><code dir="ltr"><span class="hljs-keyword">use</span> <span class="hljs-title">Negahi</span>\<span class="hljs-title">Payamak</span>\<span class="hljs-title">Facades</span>\<span class="hljs-title">Payamak</span>;
-<span class="hljs-keyword">use</span> <span class="hljs-title">Negahi</span>\<span class="hljs-title">Payamak</span>\<span class="hljs-title">Testing</span>\<span class="hljs-title">SentMessage</span>;
-
-<span class="hljs-keyword">public</span> <span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">test_an_order_sends_a_message</span>(<span class="hljs-params"></span>): <span class="hljs-title">void</span>
-</span>{
-    <span class="hljs-variable">$sms</span> = <span class="hljs-title class_">Payamak</span>::<span class="hljs-title function_ invoke__">fake</span>();
-
-    <span class="hljs-variable language_">$this</span>-&gt;<span class="hljs-title function_ invoke__">post</span>(<span class="hljs-string">&#x27;/orders&#x27;</span>, <span class="hljs-variable">$order</span>)-&gt;<span class="hljs-title function_ invoke__">assertOk</span>();
-
-    <span class="hljs-variable">$sms</span>-&gt;<span class="hljs-title function_ invoke__">assertSentCount</span>(<span class="hljs-number">1</span>)
-        -&gt;<span class="hljs-title function_ invoke__">assertSent</span>(fn (SentMessage <span class="hljs-variable">$sent</span>) =&gt; <span class="hljs-variable">$sent</span>-&gt;to === <span class="hljs-string">&#x27;09121234567&#x27;</span> &amp;&amp; <span class="hljs-variable">$sent</span>-&gt;message-&gt;template === <span class="hljs-string">&#x27;order&#x27;</span>);
-}</code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+<figure class="code" dir="ltr"><pre class="rust" tabindex="0"/><code dir="ltr">/</code></pre><pre class="go" tabindex="0"/><code dir="ltr">/</code></pre><pre class="php" tabindex="0"/><code dir="ltr">/</code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
 <p>هیچ درخواستی فرستاده نمی‌شود، ولی شماره یا پترن اشتباه باز هم خطا می‌دهد. در Go پکیج <code dir="ltr">github.com/spirket/laravel-payamak/payamaktest</code> را import کنید.</p>
 <h2 id="failover"><a href="#failover">تست جایگزین خودکار</a></h2>
 <p>می‌توانید برای هر سرویس مشکل بسازید:</p>
-<div class="table" tabindex="0"><table>
+<div class="table names" tabindex="0"><table>
 <thead>
 <tr>
 <th>Go</th>
@@ -140,7 +109,7 @@
 </tr>
 </tbody></table></div>
 <h2 id="messages"><a href="#messages">دیدن پیام‌ها</a></h2>
-<div class="table" tabindex="0"><table>
+<div class="table names" tabindex="0"><table>
 <thead>
 <tr>
 <th>Go</th>

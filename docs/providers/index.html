@@ -23,10 +23,10 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Iranian SMS providers for Laravel: Kavenegar, sms.ir, Melipayamak, and 13 more","description":"The 16 providers, the variables that each one needs, and how each one takes templates.","inLanguage":"en","url":"https://spirket.github.io/laravel-payamak/providers/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-payamak/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-payamak/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-payamak","item":"https://spirket.github.io/laravel-payamak/"},{"@type":"ListItem","position":2,"name":"Iranian SMS providers for Laravel: Kavenegar, sms.ir, Melipayamak, and 13 more","item":"https://spirket.github.io/laravel-payamak/providers/"}]}]}</script>
   <link rel="icon" href="../images/icon.svg" type="image/svg+xml">
   <link rel="preload" href="../fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../style.css?v=befd9bce">
+  <link rel="stylesheet" href="../style.css?v=78509f9c">
   <script src="https://spirket.github.io/assets/packages-menu.js" defer></script>
   <script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") ?? ""; const code = new URLSearchParams(location.search).get("code") ?? localStorage.getItem("code"); document.documentElement.dataset.code = ['rust','go','php'].includes(code) ? code : "rust"; } catch {}</script>
-  <script src="../site.js?v=befd9bce" defer></script>
+  <script src="../site.js?v=78509f9c" defer></script>
 </head>
 <body class="docs" data-home="../">
   <a class="skip" href="#content">Skip to content</a>
@@ -64,7 +64,7 @@
       <details class="jump"><summary>On this page</summary><ul><li><a href="#variables">Variables of each provider</a></li><li><a href="#sender">The sender line</a></li><li><a href="#sandbox">Using a sandbox</a></li></ul></details>
       <div class="text">
 <h2 id="variables"><a href="#variables">Variables of each provider</a></h2>
-<div class="table" tabindex="0"><table>
+<div class="table names" tabindex="0"><table>
 <thead>
 <tr>
 <th>Name</th>
@@ -73,82 +73,82 @@
 </tr>
 </thead>
 <tbody><tr>
-<td><code dir="ltr">kavenegar</code></td>
+<th scope="row"><span class="who"><img src="../images/providers/kavenegar.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Kavenegar</strong><code dir="ltr">kavenegar</code></span></span></th>
 <td><code dir="ltr">KAVENEGAR_API_KEY</code>, <code dir="ltr">KAVENEGAR_SENDER</code> (optional)</td>
 <td>By name, up to five values</td>
 </tr>
 <tr>
-<td><code dir="ltr">smsir</code></td>
+<th scope="row"><span class="who"><img src="../images/providers/smsir.webp" alt="" width="32" height="32" loading="lazy"><span><strong>sms.ir</strong><code dir="ltr">smsir</code></span></span></th>
 <td><code dir="ltr">SMSIR_API_KEY</code>, <code dir="ltr">SMSIR_SENDER</code></td>
 <td>By number</td>
 </tr>
 <tr>
-<td><code dir="ltr">melipayamak</code></td>
+<th scope="row"><span class="who"><img src="../images/providers/melipayamak.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Melipayamak</strong><code dir="ltr">melipayamak</code></span></span></th>
 <td><code dir="ltr">MELIPAYAMAK_USERNAME</code>, <code dir="ltr">MELIPAYAMAK_API_KEY</code>, <code dir="ltr">MELIPAYAMAK_SENDER</code></td>
 <td>By number (<code dir="ltr">bodyId</code>)</td>
 </tr>
 <tr>
-<td><code dir="ltr">farapayamak</code></td>
+<th scope="row"><span class="who"><img src="../images/providers/farapayamak.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Farapayamak</strong><code dir="ltr">farapayamak</code></span></span></th>
 <td><code dir="ltr">FARAPAYAMAK_USERNAME</code>, <code dir="ltr">FARAPAYAMAK_API_KEY</code>, <code dir="ltr">FARAPAYAMAK_SENDER</code></td>
 <td>By number (<code dir="ltr">bodyId</code>)</td>
 </tr>
 <tr>
-<td><code dir="ltr">farazsms</code></td>
+<th scope="row"><span class="who"><img src="../images/providers/farazsms.webp" alt="" width="32" height="32" loading="lazy"><span><strong>FarazSMS</strong><code dir="ltr">farazsms</code></span></span></th>
 <td><code dir="ltr">FARAZSMS_API_KEY</code>, <code dir="ltr">FARAZSMS_SENDER</code></td>
 <td>By code</td>
 </tr>
 <tr>
-<td><code dir="ltr">payamresan</code></td>
+<th scope="row"><span class="who"><img src="../images/providers/payamresan.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Payam Resan</strong><code dir="ltr">payamresan</code></span></span></th>
 <td><code dir="ltr">PAYAMRESAN_API_KEY</code>, <code dir="ltr">PAYAMRESAN_SENDER</code></td>
 <td>By key</td>
 </tr>
 <tr>
-<td><code dir="ltr">niksms</code></td>
+<th scope="row"><span class="who"><img src="../images/providers/niksms.webp" alt="" width="32" height="32" loading="lazy"><span><strong>NikSMS</strong><code dir="ltr">niksms</code></span></span></th>
 <td><code dir="ltr">NIKSMS_USERNAME</code>, <code dir="ltr">NIKSMS_PASSWORD</code>, <code dir="ltr">NIKSMS_SENDER</code></td>
 <td>None. Use a <a href="../templates/">text</a></td>
 </tr>
 <tr>
-<td><code dir="ltr">ghasedak</code></td>
+<th scope="row"><span class="who"><img src="../images/providers/ghasedak.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Ghasedak</strong><code dir="ltr">ghasedak</code></span></span></th>
 <td><code dir="ltr">GHASEDAK_API_KEY</code>, <code dir="ltr">GHASEDAK_SENDER</code> (optional)</td>
 <td>By name</td>
 </tr>
 <tr>
-<td><code dir="ltr">magfa</code></td>
+<th scope="row"><span class="who"><img src="../images/providers/magfa.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Magfa</strong><code dir="ltr">magfa</code></span></span></th>
 <td><code dir="ltr">MAGFA_USERNAME</code> (<code dir="ltr">username/domain</code>), <code dir="ltr">MAGFA_PASSWORD</code>, <code dir="ltr">MAGFA_SENDER</code></td>
 <td>None. Use a <a href="../templates/">text</a></td>
 </tr>
 <tr>
-<td><code dir="ltr">ippanel</code></td>
+<th scope="row"><span class="who"><img src="../images/providers/ippanel.webp" alt="" width="32" height="32" loading="lazy"><span><strong>IPPanel</strong><code dir="ltr">ippanel</code></span></span></th>
 <td><code dir="ltr">IPPANEL_API_KEY</code>, <code dir="ltr">IPPANEL_SENDER</code> (such as <code dir="ltr">+983000505</code>)</td>
 <td>By code</td>
 </tr>
 <tr>
-<td><code dir="ltr">asanak</code></td>
+<th scope="row"><span class="who"><img src="../images/providers/asanak.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Asanak</strong><code dir="ltr">asanak</code></span></span></th>
 <td><code dir="ltr">ASANAK_USERNAME</code>, <code dir="ltr">ASANAK_PASSWORD</code>, <code dir="ltr">ASANAK_SENDER</code></td>
 <td>By number</td>
 </tr>
 <tr>
-<td><code dir="ltr">amoot</code></td>
+<th scope="row"><span class="who"><img src="../images/providers/amoot.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Amoot</strong><code dir="ltr">amoot</code></span></span></th>
 <td><code dir="ltr">AMOOT_API_KEY</code>, <code dir="ltr">AMOOT_SENDER</code> (<code dir="ltr">public</code> for the shared line)</td>
 <td>By number</td>
 </tr>
 <tr>
-<td><code dir="ltr">msgway</code></td>
+<th scope="row"><span class="who"><img src="../images/providers/msgway.webp" alt="" width="32" height="32" loading="lazy"><span><strong>MsgWay</strong><code dir="ltr">msgway</code></span></span></th>
 <td><code dir="ltr">MSGWAY_API_KEY</code></td>
 <td>By number. It sends only templates, and no text</td>
 </tr>
 <tr>
-<td><code dir="ltr">najva</code></td>
+<th scope="row"><span class="who"><img src="../images/providers/najva.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Najva</strong><code dir="ltr">najva</code></span></span></th>
 <td><code dir="ltr">NAJVA_API_KEY</code>, <code dir="ltr">NAJVA_SENDER</code> (optional for text)</td>
 <td>By name, up to five values</td>
 </tr>
 <tr>
-<td><code dir="ltr">mediana</code></td>
+<th scope="row"><span class="who"><img src="../images/providers/mediana.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Mediana</strong><code dir="ltr">mediana</code></span></span></th>
 <td><code dir="ltr">MEDIANA_API_KEY</code>, <code dir="ltr">MEDIANA_SENDER</code> (optional)</td>
 <td>By code</td>
 </tr>
 <tr>
-<td><code dir="ltr">raygansms</code></td>
+<th scope="row"><span class="who"><img src="../images/providers/raygansms.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Raygan SMS</strong><code dir="ltr">raygansms</code></span></span></th>
 <td><code dir="ltr">RAYGANSMS_USERNAME</code>, <code dir="ltr">RAYGANSMS_PASSWORD</code>, <code dir="ltr">RAYGANSMS_SENDER</code></td>
 <td>None. Use a <a href="../templates/">text</a></td>
 </tr>
@@ -162,26 +162,7 @@
 <p>The sender is your line&#39;s number. An application that sends only templates doesn&#39;t need one, except at FarazSMS, IPPanel, and Najva. Najva also needs your server&#39;s IP address in its panel. The application doesn&#39;t start, or in PHP doesn&#39;t send, when the chosen provider has no key.</p>
 <h2 id="sandbox"><a href="#sandbox">Using a sandbox</a></h2>
 <p>A provider&#39;s sandbox has another address:</p>
-<figure class="code" dir="ltr"><pre class="rust" tabindex="0" data-file="src/app.rs"><code dir="ltr"><span class="hljs-keyword">use</span> laravel_payamak::{PayamakConfig, PayamakServiceProvider};
-
-Application::<span class="hljs-title function_ invoke__">configure</span>()
-    .<span class="hljs-title function_ invoke__">with_providers</span>(|providers| {
-        providers.<span class="hljs-title function_ invoke__">add</span>(PayamakServiceProvider::<span class="hljs-title function_ invoke__">new</span>());
-    })
-    .<span class="hljs-title function_ invoke__">with_config</span>(|config, _env| {
-        <span class="hljs-keyword">let</span> <span class="hljs-variable">accounts</span> = &amp;<span class="hljs-keyword">mut</span> config.section_mut::&lt;PayamakConfig&gt;().accounts;
-        accounts.<span class="hljs-title function_ invoke__">entry</span>(<span class="hljs-string">&quot;payamresan&quot;</span>.<span class="hljs-title function_ invoke__">to_owned</span>()).<span class="hljs-title function_ invoke__">or_default</span>().url = <span class="hljs-string">&quot;https://www.payam-resan.com/uapi/v4/sandbox&quot;</span>.<span class="hljs-title function_ invoke__">to_owned</span>();
-    })</code></pre><pre class="go" tabindex="0" data-file="bootstrap/app.go"><code dir="ltr"><span class="hljs-comment">// In Options:</span>
-Packages: []laravel.Package{
-	payamak.New(<span class="hljs-function"><span class="hljs-keyword">func</span><span class="hljs-params">(cfg *payamak.Config)</span></span> {
-		cfg.Accounts[payamak.PayamResan].URL = <span class="hljs-string">&quot;https://www.payam-resan.com/uapi/v4/sandbox&quot;</span>
-	}),
-},</code></pre><pre class="php" tabindex="0" data-file="config/payamak.php"><code dir="ltr"><span class="hljs-string">&#x27;accounts&#x27;</span> =&gt; [
-    <span class="hljs-string">&#x27;payamresan&#x27;</span> =&gt; [
-        <span class="hljs-comment">// Keep the other lines.</span>
-        <span class="hljs-string">&#x27;url&#x27;</span> =&gt; <span class="hljs-string">&#x27;https://www.payam-resan.com/uapi/v4/sandbox&#x27;</span>,
-    ],
-],</code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+<figure class="code" dir="ltr"><pre class="rust" tabindex="0"/><code dir="ltr">/</code></pre><pre class="go" tabindex="0"/><code dir="ltr">/</code></pre><pre class="php" tabindex="0"/><code dir="ltr">/</code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
 
       </div>
       <nav class="steps" aria-label="Previous / Next"><a class="previous" href="../send/"><span>Previous</span><strong>Send a message</strong></a><a class="next" href="../features/"><span>Next</span><strong>What each provider can do</strong></a></nav>

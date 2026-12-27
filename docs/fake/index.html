@@ -23,10 +23,10 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"A fake SMS provider for development","description":"Nothing is sent during development, and a page at /payamak shows every message.","inLanguage":"en","url":"https://spirket.github.io/laravel-payamak/fake/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-payamak/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-payamak/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-payamak","item":"https://spirket.github.io/laravel-payamak/"},{"@type":"ListItem","position":2,"name":"A fake SMS provider for development","item":"https://spirket.github.io/laravel-payamak/fake/"}]}]}</script>
   <link rel="icon" href="../images/icon.svg" type="image/svg+xml">
   <link rel="preload" href="../fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../style.css?v=befd9bce">
+  <link rel="stylesheet" href="../style.css?v=78509f9c">
   <script src="https://spirket.github.io/assets/packages-menu.js" defer></script>
   <script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") ?? ""; const code = new URLSearchParams(location.search).get("code") ?? localStorage.getItem("code"); document.documentElement.dataset.code = ['rust','go','php'].includes(code) ? code : "rust"; } catch {}</script>
-  <script src="../site.js?v=befd9bce" defer></script>
+  <script src="../site.js?v=78509f9c" defer></script>
 </head>
 <body class="docs" data-home="../">
   <a class="skip" href="#content">Skip to content</a>
@@ -66,8 +66,7 @@
 <p><code dir="ltr">PAYAMAK_PROVIDER=fake</code> is the default. It sends nothing and costs nothing. Every message goes to the log, and to a page at <strong><code dir="ltr">/payamak</code></strong>, which updates by itself. Ask for a login code in your application, and read it there.</p>
 <p>The page is on only when <code dir="ltr">APP_ENV=local</code>. It has no login, so anyone who can open the application can read the codes. To see it somewhere else, such as a staging server that only your team can reach, set <code dir="ltr">PAYAMAK_INBOX=true</code>.</p>
 <p>See what your application does when a message fails:</p>
-<figure class="code prompt" dir="ltr"><pre tabindex="0" data-file=".env"><code dir="ltr"><span class="hljs-attr">PAYAMAK_FAKE_RESULT</span>=failed        <span class="hljs-comment"># no provider sent it</span>
-<span class="hljs-attr">PAYAMAK_FAKE_RESULT</span>=unconfirmed   <span class="hljs-comment"># the answer never came</span></code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+<figure class="code prompt" dir="ltr"><pre tabindex="0"#><code dir="ltr"> </code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
 
       </div>
       <nav class="steps" aria-label="Previous / Next"><a class="previous" href="../notifications/"><span>Previous</span><strong>Notifications and queues</strong></a><a class="next" href="../tests/"><span>Next</span><strong>Tests</strong></a></nav>

@@ -23,10 +23,10 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"SMS templates and login codes in Laravel","description":"One name of your own for a template at every provider, for login codes and orders.","inLanguage":"en","url":"https://spirket.github.io/laravel-payamak/templates/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-payamak/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-payamak/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-payamak","item":"https://spirket.github.io/laravel-payamak/"},{"@type":"ListItem","position":2,"name":"SMS templates and login codes in Laravel","item":"https://spirket.github.io/laravel-payamak/templates/"}]}]}</script>
   <link rel="icon" href="../images/icon.svg" type="image/svg+xml">
   <link rel="preload" href="../fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../style.css?v=befd9bce">
+  <link rel="stylesheet" href="../style.css?v=78509f9c">
   <script src="https://spirket.github.io/assets/packages-menu.js" defer></script>
   <script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") ?? ""; const code = new URLSearchParams(location.search).get("code") ?? localStorage.getItem("code"); document.documentElement.dataset.code = ['rust','go','php'].includes(code) ? code : "rust"; } catch {}</script>
-  <script src="../site.js?v=befd9bce" defer></script>
+  <script src="../site.js?v=78509f9c" defer></script>
 </head>
 <body class="docs" data-home="../">
   <a class="skip" href="#content">Skip to content</a>
@@ -66,69 +66,11 @@
 <p>Providers send templates (<span dir="rtl">پترن</span>) from their own lines, faster than normal text and to numbers that blocked advertising.</p>
 <h2 id="name"><a href="#name">Naming your templates</a></h2>
 <p>Make the template in the provider&#39;s panel, and give it a name of your own here:</p>
-<figure class="code" dir="ltr"><pre class="rust" tabindex="0" data-file="src/app.rs"><code dir="ltr"><span class="hljs-keyword">use</span> laravel_payamak::{PayamakConfig, PayamakServiceProvider, Template};
-
-Application::<span class="hljs-title function_ invoke__">configure</span>()
-    .<span class="hljs-title function_ invoke__">with_providers</span>(|providers| {
-        providers.<span class="hljs-title function_ invoke__">add</span>(PayamakServiceProvider::<span class="hljs-title function_ invoke__">new</span>());
-    })
-    .<span class="hljs-title function_ invoke__">with_config</span>(|config, _env| {
-        config.section_mut::&lt;PayamakConfig&gt;().templates = [
-            (
-                <span class="hljs-string">&quot;login&quot;</span>.<span class="hljs-title function_ invoke__">to_owned</span>(),
-                [
-                    (<span class="hljs-string">&quot;kavenegar&quot;</span>.<span class="hljs-title function_ invoke__">to_owned</span>(), Template::<span class="hljs-title function_ invoke__">id</span>(<span class="hljs-string">&quot;login-code&quot;</span>)),
-                    (<span class="hljs-string">&quot;smsir&quot;</span>.<span class="hljs-title function_ invoke__">to_owned</span>(), Template::<span class="hljs-title function_ invoke__">id</span>(<span class="hljs-string">&quot;123456&quot;</span>).<span class="hljs-title function_ invoke__">params</span>([<span class="hljs-string">&quot;CODE=code&quot;</span>])),
-                    (<span class="hljs-string">&quot;melipayamak&quot;</span>.<span class="hljs-title function_ invoke__">to_owned</span>(), Template::<span class="hljs-title function_ invoke__">id</span>(<span class="hljs-string">&quot;4455&quot;</span>)),
-                    (<span class="hljs-string">&quot;niksms&quot;</span>.<span class="hljs-title function_ invoke__">to_owned</span>(), Template::<span class="hljs-title function_ invoke__">text</span>(<span class="hljs-string"><bdi>&quot;کد ورود شما: {code}&quot;</bdi></span>)),
-                ]
-                .<span class="hljs-title function_ invoke__">into</span>(),
-            ),
-            (
-                <span class="hljs-string">&quot;order&quot;</span>.<span class="hljs-title function_ invoke__">to_owned</span>(),
-                [
-                    (<span class="hljs-string">&quot;kavenegar&quot;</span>.<span class="hljs-title function_ invoke__">to_owned</span>(), Template::<span class="hljs-title function_ invoke__">id</span>(<span class="hljs-string">&quot;order-sent&quot;</span>).<span class="hljs-title function_ invoke__">params</span>([<span class="hljs-string">&quot;token=number&quot;</span>, <span class="hljs-string">&quot;token10=name&quot;</span>])),
-                    (<span class="hljs-string">&quot;melipayamak&quot;</span>.<span class="hljs-title function_ invoke__">to_owned</span>(), Template::<span class="hljs-title function_ invoke__">id</span>(<span class="hljs-string">&quot;7788&quot;</span>).<span class="hljs-title function_ invoke__">params</span>([<span class="hljs-string">&quot;name&quot;</span>, <span class="hljs-string">&quot;number&quot;</span>])),
-                ]
-                .<span class="hljs-title function_ invoke__">into</span>(),
-            ),
-        ]
-        .<span class="hljs-title function_ invoke__">into</span>();
-    })</code></pre><pre class="go" tabindex="0" data-file="bootstrap/app.go"><code dir="ltr"><span class="hljs-comment">// In Options:</span>
-Packages: []laravel.Package{
-	payamak.New(<span class="hljs-function"><span class="hljs-keyword">func</span><span class="hljs-params">(cfg *payamak.Config)</span></span> {
-		cfg.Templates = <span class="hljs-keyword">map</span>[<span class="hljs-type">string</span>]<span class="hljs-keyword">map</span>[<span class="hljs-type">string</span>]payamak.Template{
-			<span class="hljs-string">&quot;login&quot;</span>: {
-				payamak.Kavenegar:   {ID: <span class="hljs-string">&quot;login-code&quot;</span>},
-				payamak.SMSIR:       {ID: <span class="hljs-string">&quot;123456&quot;</span>, Params: []<span class="hljs-type">string</span>{<span class="hljs-string">&quot;CODE=code&quot;</span>}},
-				payamak.Melipayamak: {ID: <span class="hljs-string">&quot;4455&quot;</span>},
-				payamak.NikSMS:      {Text: <span class="hljs-string"><bdi>&quot;کد ورود شما: {code}&quot;</bdi></span>},
-			},
-			<span class="hljs-string">&quot;order&quot;</span>: {
-				payamak.Kavenegar:   {ID: <span class="hljs-string">&quot;order-sent&quot;</span>, Params: []<span class="hljs-type">string</span>{<span class="hljs-string">&quot;token=number&quot;</span>, <span class="hljs-string">&quot;token10=name&quot;</span>}},
-				payamak.Melipayamak: {ID: <span class="hljs-string">&quot;7788&quot;</span>, Params: []<span class="hljs-type">string</span>{<span class="hljs-string">&quot;name&quot;</span>, <span class="hljs-string">&quot;number&quot;</span>}},
-			},
-		}
-	}),
-},</code></pre><pre class="php" tabindex="0" data-file="config/payamak.php"><code dir="ltr"><span class="hljs-string">&#x27;templates&#x27;</span> =&gt; [
-    <span class="hljs-string">&#x27;login&#x27;</span> =&gt; [
-        <span class="hljs-string">&#x27;kavenegar&#x27;</span> =&gt; [<span class="hljs-string">&#x27;id&#x27;</span> =&gt; <span class="hljs-string">&#x27;login-code&#x27;</span>],
-        <span class="hljs-string">&#x27;smsir&#x27;</span> =&gt; [<span class="hljs-string">&#x27;id&#x27;</span> =&gt; <span class="hljs-string">&#x27;123456&#x27;</span>, <span class="hljs-string">&#x27;params&#x27;</span> =&gt; [<span class="hljs-string">&#x27;CODE=code&#x27;</span>]],
-        <span class="hljs-string">&#x27;melipayamak&#x27;</span> =&gt; [<span class="hljs-string">&#x27;id&#x27;</span> =&gt; <span class="hljs-string">&#x27;4455&#x27;</span>],
-        <span class="hljs-string">&#x27;niksms&#x27;</span> =&gt; [<span class="hljs-string">&#x27;text&#x27;</span> =&gt; <span class="hljs-string"><bdi>&#x27;کد ورود شما: {code}&#x27;</bdi></span>],
-    ],
-    <span class="hljs-string">&#x27;order&#x27;</span> =&gt; [
-        <span class="hljs-string">&#x27;kavenegar&#x27;</span> =&gt; [<span class="hljs-string">&#x27;id&#x27;</span> =&gt; <span class="hljs-string">&#x27;order-sent&#x27;</span>, <span class="hljs-string">&#x27;params&#x27;</span> =&gt; [<span class="hljs-string">&#x27;token=number&#x27;</span>, <span class="hljs-string">&#x27;token10=name&#x27;</span>]],
-        <span class="hljs-string">&#x27;melipayamak&#x27;</span> =&gt; [<span class="hljs-string">&#x27;id&#x27;</span> =&gt; <span class="hljs-string">&#x27;7788&#x27;</span>, <span class="hljs-string">&#x27;params&#x27;</span> =&gt; [<span class="hljs-string">&#x27;name&#x27;</span>, <span class="hljs-string">&#x27;number&#x27;</span>]],
-    ],
-],</code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+<figure class="code" dir="ltr"><pre class="rust" tabindex="0"/><code dir="ltr">/</code></pre><pre class="go" tabindex="0"/><code dir="ltr">/</code></pre><pre class="php" tabindex="0"/><code dir="ltr">/</code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
 <p>In PHP, get the file with <code dir="ltr">php artisan vendor:publish --tag=payamak-config</code>.</p>
 <h2 id="send"><a href="#send">Sending a template</a></h2>
 <p>Send it by the name that you gave it:</p>
-<figure class="code" dir="ltr"><pre class="rust" tabindex="0"><code dir="ltr">laravel_payamak::<span class="hljs-title function_ invoke__">to</span>(mobile).<span class="hljs-title function_ invoke__">template</span>(<span class="hljs-string">&quot;login&quot;</span>, [(<span class="hljs-string">&quot;code&quot;</span>, <span class="hljs-number">4821</span>)]).<span class="hljs-keyword">await</span>?;
-laravel_payamak::<span class="hljs-title function_ invoke__">to</span>(mobile).<span class="hljs-title function_ invoke__">template</span>(<span class="hljs-string">&quot;order&quot;</span>, [(<span class="hljs-string">&quot;name&quot;</span>, <span class="hljs-string"><bdi>&quot;علی&quot;</bdi></span>), (<span class="hljs-string">&quot;number&quot;</span>, <span class="hljs-string">&quot;1405&quot;</span>)]).<span class="hljs-keyword">await</span>?;</code></pre><pre class="go" tabindex="0"><code dir="ltr">_, err := payamak.To(mobile).Template(ctx, <span class="hljs-string">&quot;login&quot;</span>, payamak.Vars{<span class="hljs-string">&quot;code&quot;</span>: <span class="hljs-string">&quot;4821&quot;</span>})
-_, err = payamak.To(mobile).Template(ctx, <span class="hljs-string">&quot;order&quot;</span>, payamak.Vars{<span class="hljs-string">&quot;name&quot;</span>: <span class="hljs-string"><bdi>&quot;علی&quot;</bdi></span>, <span class="hljs-string">&quot;number&quot;</span>: <span class="hljs-string">&quot;1405&quot;</span>})</code></pre><pre class="php" tabindex="0"><code dir="ltr"><span class="hljs-title class_">Payamak</span>::<span class="hljs-title function_ invoke__">to</span>(<span class="hljs-variable">$mobile</span>)-&gt;<span class="hljs-title function_ invoke__">template</span>(<span class="hljs-string">&#x27;login&#x27;</span>, [<span class="hljs-string">&#x27;code&#x27;</span> =&gt; <span class="hljs-number">4821</span>]);
-<span class="hljs-title class_">Payamak</span>::<span class="hljs-title function_ invoke__">to</span>(<span class="hljs-variable">$mobile</span>)-&gt;<span class="hljs-title function_ invoke__">template</span>(<span class="hljs-string">&#x27;order&#x27;</span>, [<span class="hljs-string">&#x27;name&#x27;</span> =&gt; <span class="hljs-string"><bdi>&#x27;علی&#x27;</bdi></span>, <span class="hljs-string">&#x27;number&#x27;</span> =&gt; <span class="hljs-string">&#x27;1405&#x27;</span>]);</code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+<figure class="code" dir="ltr"><pre class="rust" tabindex="0"l><code dir="ltr">a</code></pre><pre class="go" tabindex="0"_><code dir="ltr">,</code></pre><pre class="php" tabindex="0"P><code dir="ltr">a</code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
 <p>With one provider and no failover you can skip the settings, and send the template&#39;s own name: <code dir="ltr">template(&#39;login-code&#39;, ...)</code> at Kavenegar.</p>
 <h2 id="fields"><a href="#fields">Id, params, and text</a></h2>
 <ul>
@@ -139,7 +81,7 @@ _, err = payamak.To(mobile).Template(ctx, <span class="hljs-string">&quot;order&
 <p>Kavenegar, Melipayamak, Farapayamak, Payam Resan, Amoot, MsgWay, and Najva go by the order, so a template with two or more variables needs <code dir="ltr">params</code> for them. MsgWay has its own field for a login code: a value with the name <code dir="ltr">code</code> goes there, and the rest go by their order.</p>
 <h2 id="values"><a href="#values">What a value can have</a></h2>
 <p>Each provider refuses some values:</p>
-<div class="table" tabindex="0"><table>
+<div class="table names" tabindex="0"><table>
 <thead>
 <tr>
 <th>Provider</th>

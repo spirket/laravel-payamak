@@ -23,10 +23,10 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"ارسال پیامک در لاراول","description":"با یک خط به یک شماره‌ی موبایل ایران پیامک بفرستید.","inLanguage":"fa","url":"https://spirket.github.io/laravel-payamak/fa/send/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-payamak/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-payamak/fa/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-payamak","item":"https://spirket.github.io/laravel-payamak/fa/"},{"@type":"ListItem","position":2,"name":"ارسال پیامک در لاراول","item":"https://spirket.github.io/laravel-payamak/fa/send/"}]}]}</script>
   <link rel="icon" href="../../images/icon.svg" type="image/svg+xml">
   <link rel="preload" href="../../fonts/vazirmatn-arabic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../../style.css?v=befd9bce">
+  <link rel="stylesheet" href="../../style.css?v=78509f9c">
   <script src="https://spirket.github.io/assets/packages-menu.js" defer></script>
   <script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") ?? ""; const code = new URLSearchParams(location.search).get("code") ?? localStorage.getItem("code"); document.documentElement.dataset.code = ['rust','go','php'].includes(code) ? code : "rust"; } catch {}</script>
-  <script src="../../site.js?v=befd9bce" defer></script>
+  <script src="../../site.js?v=78509f9c" defer></script>
 </head>
 <body class="docs" data-home="../">
   <a class="skip" href="#content">رفتن به محتوا</a>
@@ -63,17 +63,7 @@
       <p class="lead">با یک خط به یک شماره‌ی موبایل ایران پیامک بفرستید.</p>
       
       <div class="text">
-<figure class="code" dir="ltr"><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-keyword">let</span> <span class="hljs-variable">receipt</span> = laravel_payamak::<span class="hljs-title function_ invoke__">to</span>(<span class="hljs-string">&quot;09121234567&quot;</span>).<span class="hljs-title function_ invoke__">send</span>(<span class="hljs-string"><bdi>&quot;سفارش شما ارسال شد.&quot;</bdi></span>).<span class="hljs-keyword">await</span>?;
-<span class="hljs-comment">// receipt.provider is &quot;kavenegar&quot;, and receipt.id is its number for the message.</span></code></pre><pre class="go" tabindex="0"><code dir="ltr"><span class="hljs-keyword">import</span> payamak <span class="hljs-string">&quot;github.com/spirket/laravel-payamak&quot;</span>
-
-receipt, err := payamak.To(<span class="hljs-string">&quot;09121234567&quot;</span>).Send(r, <span class="hljs-string"><bdi>&quot;سفارش شما ارسال شد.&quot;</bdi></span>)
-<span class="hljs-keyword">if</span> err != <span class="hljs-literal">nil</span> {
-	<span class="hljs-keyword">return</span> web.Fail(err)
-}
-<span class="hljs-comment">// receipt.Provider is &quot;kavenegar&quot;, and receipt.ID is its number for the message.</span></code></pre><pre class="php" tabindex="0"><code dir="ltr"><span class="hljs-keyword">use</span> <span class="hljs-title">Negahi</span>\<span class="hljs-title">Payamak</span>\<span class="hljs-title">Facades</span>\<span class="hljs-title">Payamak</span>;
-
-<span class="hljs-variable">$receipt</span> = <span class="hljs-title class_">Payamak</span>::<span class="hljs-title function_ invoke__">to</span>(<span class="hljs-string">&#x27;09121234567&#x27;</span>)-&gt;<span class="hljs-title function_ invoke__">send</span>(<span class="hljs-string"><bdi>&#x27;سفارش شما ارسال شد.&#x27;</bdi></span>);
-<span class="hljs-comment">// $receipt-&gt;provider is &quot;kavenegar&quot;, and $receipt-&gt;id is its number for the message.</span></code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+<figure class="code" dir="ltr"><pre class="rust" tabindex="0"l><code dir="ltr">e</code></pre><pre class="go" tabindex="0"i><code dir="ltr">m</code></pre><pre class="php" tabindex="0"u><code dir="ltr">s</code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
 <p>شماره را هر طور بنویسید قبول است: <code dir="ltr">09121234567</code>، <code dir="ltr">+98 912 123 4567</code>، <code dir="ltr">00989121234567</code> یا <code dir="rtl">۰۹۱۲۱۲۳۴۵۶۷</code>. فقط شماره‌ی موبایل ایران پشتیبانی می‌شود و هر پیام به یک شماره می‌رود.</p>
 
       </div>

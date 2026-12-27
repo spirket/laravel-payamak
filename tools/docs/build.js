@@ -432,6 +432,17 @@ function pagesOf(id) {
   return Object.entries(text.groups).flatMap(([group, members]) => members.map((member) => ({ group, ...pages.find((page) => page.id === member) })));
 }
 
+// who is a provider as a reader knows it: its logo, its name in the page's language, and the name that goes in .env.
+function who(id, text) {
+  const [, en, fa] = providers.find(([name]) => name === id) ?? [];
+  return en && `<span class="who"><img src="${text.dir === "rtl" ? "../../" : "../"}images/providers/${id}.webp" alt="" width="32" height="32" loading="lazy"><span><strong>${text.dir === "rtl" ? fa : en}</strong><code dir="ltr">${id}</code></span></span>`;
+}
+
+// named puts that in the first cell of each row of a plain table that begins with a provider's name.
+function named(table, text) {
+  return table.replace(/<tr>(\s*)<td([^>]*)><code>([a-z]+)<\/code><\/td>/g, (row, space, rest, id) => (who(id, text) ? `<tr>${space}<th scope="row"${rest}>${who(id, text)}</th>` : row));
+}
+
 // ticks makes a table of providers and what each can do easy to scan: a logo and a name for each provider,
 // a mark in place of "✓" and "—", and the column's name in each cell, which a phone shows in place of the head.
 function ticks(table, text, theirs) {
@@ -439,9 +450,8 @@ function ticks(table, text, theirs) {
   const body = table.replace(/<tr>\s*((?:<td[^>]*>[^]*?<\/td>\s*)+)<\/tr>/g, (_, row) => {
     const cells = [...row.matchAll(/<td[^>]*>([^]*?)<\/td>/g)].map(([, cell]) => cell.trim());
     const [, id] = cells[0].match(/^<code>([a-z]+)<\/code>$/) ?? [];
-    const [, en, fa] = providers.find(([name]) => name === id) ?? [];
-    const head = en
-      ? `<th scope="row"><span class="who"><img src="${text.dir === "rtl" ? "../../" : "../"}images/providers/${id}.webp" alt="" width="32" height="32" loading="lazy"><span><strong>${text.dir === "rtl" ? fa : en}</strong><code dir="ltr">${id}</code></span></span></th>`
+    const head = who(id, text)
+      ? `<th scope="row">${who(id, text)}</th>`
       : `<th scope="row">${cells[0]}</th>`;
     const rest = cells.slice(1).map((cell, at) => {
       const label = ` data-label="${escape(labels[at + 1])}"`;
@@ -468,7 +478,7 @@ function article(page, text) {
       return `<h2 id="${anchor}"><a href="#${anchor}">${title}</a></h2>`;
     })
     .replace(/<p>\{\{code (\d+)\}\}<\/p>/g, (_, at) => figure(found[at], text))
-    .replace(/<table>[^]*?<\/table>/g, (table) => (table.includes("✓") ? ticks(table, text, tables++ > 0) : `<div class="table" tabindex="0">${table}</div>`));
+    .replace(/<table>[^]*?<\/table>/g, (table) => (table.includes("✓") ? ticks(table, text, tables++ > 0) : `<div class="table names" tabindex="0">${named(table, text)}</div>`));
   if (/\{\{|\{#/.test(body)) throw new Error(`${page.id} has a mark that wasn't replaced`);
 
   return {
