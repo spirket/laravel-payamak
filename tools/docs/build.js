@@ -173,6 +173,11 @@ const languages = {
     copied: "Copied",
     markdown: "Copy as Markdown",
     onPage: "On this page",
+    edit: "Edit this page",
+    problem: "Report a problem",
+    changes: "Changelog",
+    note: "Note",
+    warning: "Warning",
     previousPage: "Previous",
     nextPage: "Next",
   },
@@ -305,6 +310,11 @@ const languages = {
     copied: "کپی شد",
     markdown: "کپی به‌صورت Markdown",
     onPage: "در این صفحه",
+    edit: "ویرایش این صفحه",
+    problem: "گزارش مشکل",
+    changes: "تغییرات نسخه‌ها",
+    note: "نکته",
+    warning: "هشدار",
     previousPage: "قبلی",
     nextPage: "بعدی",
   },
@@ -385,6 +395,10 @@ function named(code) {
   return file ? [` data-file="${file}"`, rest] : ["", code];
 }
 
+// head is the bar above a block of code, with a tab for each language that the block has.
+const head = (ids, text) =>
+  `<div class="head" role="group" aria-label="${text.language}">${ids.map((id) => `<button type="button" data-code="${id}">${codes[id]}</button>`).join("")}</div>`;
+
 function figure(members, text) {
   if (members.length === 1 && !members.tabs) {
     const [{ language, code }] = members;
@@ -397,7 +411,7 @@ function figure(members, text) {
     return `<pre class="${id}" tabindex="0"${file}><code>${highlight(rest, language)}</code></pre>`;
   });
 
-  return `<figure class="code" dir="ltr">${panels.join("")}${copyButton(text)}</figure>`;
+  return `<figure class="code" dir="ltr">${head(Object.keys(codes).filter((id) => members.some((member) => member.tab === id)), text)}${panels.join("")}${copyButton(text)}</figure>`;
 }
 
 // anchor is the name that GitHub gives a heading, which the links of the English guide use.
@@ -493,6 +507,11 @@ function article(page, text) {
   const { body: source, found } = blocks(page.body);
   const body = marked
     .parse(source)
+    // "> [!NOTE]" and "> [!WARNING]", as GitHub writes them.
+    .replace(/<blockquote>\s*<p>\[!(NOTE|WARNING|CAUTION)\]\s*([^]*?)<\/blockquote>/g, (_, mark, rest) => {
+      const kind = mark === "NOTE" ? "note" : "warning";
+      return `<div class="callout ${kind}" role="note"><strong>${text[kind]}</strong><p>${rest}</div>`;
+    })
     .replace(/<h3>(.*?) \{#([a-z-]+)\}<\/h3>/g, (_, title, anchor) => {
       contents.push({ title, anchor });
       return `<h2 id="${anchor}"><a href="#${anchor}">${title}</a></h2>`;
@@ -631,7 +650,7 @@ function layout(id, { at = "", title, headline = title, description, kind, main 
         <spirket-packages lang="${id}" current="${name}"><a href="${text.spirket}packages/">${text.menuOfPackages}</a></spirket-packages>
       </nav>
       <div class="tools">
-        <button type="button" class="search" aria-label="${text.search}">${icons.search}<span>${text.search}</span></button>
+        <button type="button" class="search" aria-label="${text.search}">${icons.search}<span>${text.search}</span><kbd aria-hidden="true">/</kbd></button>
         <div class="code-in"><span>${text.language}</span>${languageSwitch(text)}</div>
         <button type="button" class="theme" aria-label="${text.theme}">${icons.theme}</button>
         ${other}
@@ -797,6 +816,7 @@ function docsPage(id, pages, index) {
       <div class="text">
 ${body}
       </div>
+      <p class="help"><a href="${repository}/edit/main/${guides[id]}">${text.edit}</a><a href="${repository}/issues/new?title=${encodeURIComponent(`Docs: ${page.id}`)}">${text.problem}</a><a href="${repository}/blob/main/CHANGELOG.md">${text.changes}</a></p>
       <nav class="steps" aria-label="${text.previousPage} / ${text.nextPage}">${step(pages[index - 1], text.previousPage, "previous")}${step(pages[index + 1], text.nextPage, "next")}</nav>
       ${footer(id)}
     </main>

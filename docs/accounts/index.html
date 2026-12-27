@@ -23,10 +23,10 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Keep the SMS providers' accounts in your database","description":"Read the providers and their keys from a table of your own, so that a change works at once.","inLanguage":"en","url":"https://spirket.github.io/laravel-payamak/accounts/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-payamak/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-payamak/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-payamak","item":"https://spirket.github.io/laravel-payamak/"},{"@type":"ListItem","position":2,"name":"Keep the SMS providers' accounts in your database","item":"https://spirket.github.io/laravel-payamak/accounts/"}]}]}</script>
   <link rel="icon" href="../images/icon.svg" type="image/svg+xml">
   <link rel="preload" href="../fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../style.css?v=981d147e">
+  <link rel="stylesheet" href="../style.css?v=c840cb49">
   <script src="https://spirket.github.io/assets/packages-menu.js" defer></script>
   <script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") ?? ""; const code = new URLSearchParams(location.search).get("code") ?? localStorage.getItem("code"); document.documentElement.dataset.code = ['rust','go','php'].includes(code) ? code : "rust"; } catch {}</script>
-  <script src="../site.js?v=981d147e" defer></script>
+  <script src="../site.js?v=c840cb49" defer></script>
 </head>
 <body class="docs" data-home="../">
   <a class="skip" href="#content">Skip to content</a>
@@ -39,7 +39,7 @@
         <spirket-packages lang="en" current="laravel-payamak"><a href="https://spirket.github.io/packages/">Packages</a></spirket-packages>
       </nav>
       <div class="tools">
-        <button type="button" class="search" aria-label="Search"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M9 15A6 6 0 1 0 9 3a6 6 0 0 0 0 12Zm4.5-1.5L17 17"/></svg><span>Search</span></button>
+        <button type="button" class="search" aria-label="Search"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M9 15A6 6 0 1 0 9 3a6 6 0 0 0 0 12Zm4.5-1.5L17 17"/></svg><span>Search</span><kbd aria-hidden="true">/</kbd></button>
         <div class="code-in"><span>Code in</span><div class="switch" role="group" aria-label="Code in" dir="ltr"><button type="button" data-code="rust">Rust</button><button type="button" data-code="go">Go</button><button type="button" data-code="php">PHP</button></div></div>
         <button type="button" class="theme" aria-label="Switch between light and dark"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17a7 7 0 1 0 0-14v14Zm0 0a7 7 0 0 1 0-14"/></svg></button>
         <a class="other" href="../fa/accounts/" lang="fa" hreflang="fa"><svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><path fill="#239f40" d="M0 0h24v5.4H0z"/><path fill="#fff" d="M0 5.4h24v5.2H0z"/><path fill="#da0000" d="M0 10.6h24V16H0z"/><circle cx="12" cy="8" r="1.5" fill="#da0000"/></svg>فارسی</a>
@@ -119,7 +119,7 @@ Column"><code dir="ltr">disabled</code></td>
 </tbody></table></div>
 <p>Keep the keys encrypted, as below, so that a copy of the database can&#39;t send messages from your account.</p>
 <h2 id="read"><a href="#read">Reading the accounts</a></h2>
-<figure class="code" dir="ltr"><pre class="rust" tabindex="0" data-file="src/models/sms_account.rs"><code dir="ltr"><span class="hljs-keyword">use</span> laravel::crypt::Encrypted;
+<figure class="code" dir="ltr"><div class="head" role="group" aria-label="Code in"><button type="button" data-code="rust">Rust</button><button type="button" data-code="go">Go</button><button type="button" data-code="php">PHP</button></div><pre class="rust" tabindex="0" data-file="src/models/sms_account.rs"><code dir="ltr"><span class="hljs-keyword">use</span> laravel::crypt::Encrypted;
 <span class="hljs-keyword">use</span> laravel::db;
 <span class="hljs-keyword">use</span> laravel_payamak::{Account, FindAccounts};
 
@@ -180,7 +180,7 @@ Column"><code dir="ltr">disabled</code></td>
 </span>{
     <span class="hljs-keyword">protected</span> <span class="hljs-variable">$casts</span> = [<span class="hljs-string">&#x27;key&#x27;</span> =&gt; <span class="hljs-string">&#x27;encrypted&#x27;</span>, <span class="hljs-string">&#x27;disabled&#x27;</span> =&gt; <span class="hljs-string">&#x27;boolean&#x27;</span>];
 }</code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
-<figure class="code" dir="ltr"><pre class="rust" tabindex="0" data-file="src/app.rs"><code dir="ltr"><span class="hljs-comment">// In with_providers:</span>
+<figure class="code" dir="ltr"><div class="head" role="group" aria-label="Code in"><button type="button" data-code="rust">Rust</button><button type="button" data-code="go">Go</button><button type="button" data-code="php">PHP</button></div><pre class="rust" tabindex="0" data-file="src/app.rs"><code dir="ltr"><span class="hljs-comment">// In with_providers:</span>
 providers.<span class="hljs-title function_ invoke__">add</span>(PayamakServiceProvider::<span class="hljs-title function_ invoke__">new</span>().<span class="hljs-title function_ invoke__">with_accounts</span>(SmsAccounts));</code></pre><pre class="go" tabindex="0" data-file="bootstrap/app.go"><code dir="ltr"><span class="hljs-comment">// In Options:</span>
 Packages: []laravel.Package{
 	payamak.New(<span class="hljs-function"><span class="hljs-keyword">func</span><span class="hljs-params">(cfg *payamak.Config)</span></span> {
@@ -207,6 +207,7 @@ Packages: []laravel.Package{
 </ul>
 
       </div>
+      <p class="help"><a href="https://github.com/spirket/laravel-payamak/edit/main/README.md">Edit this page</a><a href="https://github.com/spirket/laravel-payamak/issues/new?title=Docs%3A%20accounts">Report a problem</a><a href="https://github.com/spirket/laravel-payamak/blob/main/CHANGELOG.md">Changelog</a></p>
       <nav class="steps" aria-label="Previous / Next"><a class="previous" href="../database/"><span>Previous</span><strong>Templates in your database</strong></a><a class="next" href="../calls/"><span>Next</span><strong>Voice calls</strong></a></nav>
       <footer><a class="family" href="https://spirket.github.io/">A Spirket package</a><span>Made by <a href="https://github.com/m-negahi" rel="author">Morteza Negahi</a></span><a href="https://spirket.github.io/packages/">All packages</a><a href="https://github.com/spirket/laravel-payamak">GitHub</a><a href="https://github.com/spirket/laravel-payamak/blob/main/LICENSE">MIT</a></footer>
     </main>

@@ -23,10 +23,10 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Errors when a text message isn't sent","description":"The three kinds of failure, which of them are safe to try again, and the code of each.","inLanguage":"en","url":"https://spirket.github.io/laravel-payamak/errors/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-payamak/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-payamak/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-payamak","item":"https://spirket.github.io/laravel-payamak/"},{"@type":"ListItem","position":2,"name":"Errors when a text message isn't sent","item":"https://spirket.github.io/laravel-payamak/errors/"}]}]}</script>
   <link rel="icon" href="../images/icon.svg" type="image/svg+xml">
   <link rel="preload" href="../fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../style.css?v=981d147e">
+  <link rel="stylesheet" href="../style.css?v=c840cb49">
   <script src="https://spirket.github.io/assets/packages-menu.js" defer></script>
   <script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") ?? ""; const code = new URLSearchParams(location.search).get("code") ?? localStorage.getItem("code"); document.documentElement.dataset.code = ['rust','go','php'].includes(code) ? code : "rust"; } catch {}</script>
-  <script src="../site.js?v=981d147e" defer></script>
+  <script src="../site.js?v=c840cb49" defer></script>
 </head>
 <body class="docs" data-home="../">
   <a class="skip" href="#content">Skip to content</a>
@@ -39,7 +39,7 @@
         <spirket-packages lang="en" current="laravel-payamak"><a href="https://spirket.github.io/packages/">Packages</a></spirket-packages>
       </nav>
       <div class="tools">
-        <button type="button" class="search" aria-label="Search"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M9 15A6 6 0 1 0 9 3a6 6 0 0 0 0 12Zm4.5-1.5L17 17"/></svg><span>Search</span></button>
+        <button type="button" class="search" aria-label="Search"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M9 15A6 6 0 1 0 9 3a6 6 0 0 0 0 12Zm4.5-1.5L17 17"/></svg><span>Search</span><kbd aria-hidden="true">/</kbd></button>
         <div class="code-in"><span>Code in</span><div class="switch" role="group" aria-label="Code in" dir="ltr"><button type="button" data-code="rust">Rust</button><button type="button" data-code="go">Go</button><button type="button" data-code="php">PHP</button></div></div>
         <button type="button" class="theme" aria-label="Switch between light and dark"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17a7 7 0 1 0 0-14v14Zm0 0a7 7 0 0 1 0-14"/></svg></button>
         <a class="other" href="../fa/errors/" lang="fa" hreflang="fa"><svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><path fill="#239f40" d="M0 0h24v5.4H0z"/><path fill="#fff" d="M0 5.4h24v5.2H0z"/><path fill="#da0000" d="M0 10.6h24V16H0z"/><circle cx="12" cy="8" r="1.5" fill="#da0000"/></svg>فارسی</a>
@@ -63,7 +63,7 @@
       <p class="lead">The three kinds of failure, which of them are safe to try again, and the code of each.</p>
       
       <div class="text">
-<figure class="code" dir="ltr"><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-keyword">use</span> laravel_payamak::Error;
+<figure class="code" dir="ltr"><div class="head" role="group" aria-label="Code in"><button type="button" data-code="rust">Rust</button><button type="button" data-code="go">Go</button><button type="button" data-code="php">PHP</button></div><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-keyword">use</span> laravel_payamak::Error;
 
 <span class="hljs-keyword">match</span> laravel_payamak::<span class="hljs-title function_ invoke__">to</span>(mobile).<span class="hljs-title function_ invoke__">send</span>(text).<span class="hljs-keyword">await</span> {
     <span class="hljs-title function_ invoke__">Ok</span>(receipt) =&gt; <span class="hljs-built_in">println!</span>(<span class="hljs-string">&quot;sent by {}&quot;</span>, receipt.provider),
@@ -149,7 +149,7 @@ Code"><code dir="ltr">rejected</code></td>
 <td data-label="What happened">Another reason, such as a wrong sender line. The <code dir="ltr">reason</code> says which</td>
 </tr>
 </tbody></table></div>
-<figure class="code" dir="ltr"><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-keyword">for</span> <span class="hljs-variable">attempt</span> <span class="hljs-keyword">in</span> &amp;attempts {
+<figure class="code" dir="ltr"><div class="head" role="group" aria-label="Code in"><button type="button" data-code="rust">Rust</button><button type="button" data-code="go">Go</button><button type="button" data-code="php">PHP</button></div><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-keyword">for</span> <span class="hljs-variable">attempt</span> <span class="hljs-keyword">in</span> &amp;attempts {
     <span class="hljs-keyword">if</span> attempt.failure == Failure::NoCredit {
         <span class="hljs-built_in">println!</span>(<span class="hljs-string">&quot;charge the account at {}&quot;</span>, attempt.provider);
     }
@@ -169,6 +169,7 @@ Code"><code dir="ltr">rejected</code></td>
 <p>The codes come from each provider&#39;s documentation. A provider that has no code of its own for something, such as an empty account, gives <code dir="ltr">rejected</code>. When a message was sent only after failover, the event <a href="../events/"><code dir="ltr">MessageSent</code></a> has the attempts before it, so you also hear about an empty account that failover hid.</p>
 
       </div>
+      <p class="help"><a href="https://github.com/spirket/laravel-payamak/edit/main/README.md">Edit this page</a><a href="https://github.com/spirket/laravel-payamak/issues/new?title=Docs%3A%20errors">Report a problem</a><a href="https://github.com/spirket/laravel-payamak/blob/main/CHANGELOG.md">Changelog</a></p>
       <nav class="steps" aria-label="Previous / Next"><a class="previous" href="../failover/"><span>Previous</span><strong>Failover</strong></a><a class="next" href="../notifications/"><span>Next</span><strong>Notifications and queues</strong></a></nav>
       <footer><a class="family" href="https://spirket.github.io/">A Spirket package</a><span>Made by <a href="https://github.com/m-negahi" rel="author">Morteza Negahi</a></span><a href="https://spirket.github.io/packages/">All packages</a><a href="https://github.com/spirket/laravel-payamak">GitHub</a><a href="https://github.com/spirket/laravel-payamak/blob/main/LICENSE">MIT</a></footer>
     </main>

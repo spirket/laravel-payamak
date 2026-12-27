@@ -23,10 +23,10 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"خطاهای ارسال پیامک","description":"سه نوع خطا، اینکه بعد از کدام‌ها تلاش دوباره بی‌خطر است، و کد هر خطا.","inLanguage":"fa","url":"https://spirket.github.io/laravel-payamak/fa/errors/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-payamak/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-payamak/fa/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-payamak","item":"https://spirket.github.io/laravel-payamak/fa/"},{"@type":"ListItem","position":2,"name":"خطاهای ارسال پیامک","item":"https://spirket.github.io/laravel-payamak/fa/errors/"}]}]}</script>
   <link rel="icon" href="../../images/icon.svg" type="image/svg+xml">
   <link rel="preload" href="../../fonts/vazirmatn-arabic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../../style.css?v=981d147e">
+  <link rel="stylesheet" href="../../style.css?v=c840cb49">
   <script src="https://spirket.github.io/assets/packages-menu.js" defer></script>
   <script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") ?? ""; const code = new URLSearchParams(location.search).get("code") ?? localStorage.getItem("code"); document.documentElement.dataset.code = ['rust','go','php'].includes(code) ? code : "rust"; } catch {}</script>
-  <script src="../../site.js?v=981d147e" defer></script>
+  <script src="../../site.js?v=c840cb49" defer></script>
 </head>
 <body class="docs" data-home="../">
   <a class="skip" href="#content">رفتن به محتوا</a>
@@ -39,7 +39,7 @@
         <spirket-packages lang="fa" current="laravel-payamak"><a href="https://spirket.github.io/fa/packages/">پکیج‌ها</a></spirket-packages>
       </nav>
       <div class="tools">
-        <button type="button" class="search" aria-label="جست‌وجو"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M9 15A6 6 0 1 0 9 3a6 6 0 0 0 0 12Zm4.5-1.5L17 17"/></svg><span>جست‌وجو</span></button>
+        <button type="button" class="search" aria-label="جست‌وجو"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M9 15A6 6 0 1 0 9 3a6 6 0 0 0 0 12Zm4.5-1.5L17 17"/></svg><span>جست‌وجو</span><kbd aria-hidden="true">/</kbd></button>
         <div class="code-in"><span>زبان کد</span><div class="switch" role="group" aria-label="زبان کد" dir="ltr"><button type="button" data-code="rust">Rust</button><button type="button" data-code="go">Go</button><button type="button" data-code="php">PHP</button></div></div>
         <button type="button" class="theme" aria-label="تغییر حالت روشن و تیره"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17a7 7 0 1 0 0-14v14Zm0 0a7 7 0 0 1 0-14"/></svg></button>
         <a class="other" href="../../errors/" lang="en" hreflang="en"><svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><path fill="#012169" d="M0 0h24v16H0z"/><path stroke="#fff" stroke-width="3.2" d="m0 0 24 16M24 0 0 16"/><path stroke="#c8102e" stroke-width="1.3" d="m0 0 24 16M24 0 0 16"/><path stroke="#fff" stroke-width="5.4" d="M12 0v16M0 8h24"/><path stroke="#c8102e" stroke-width="3.2" d="M12 0v16M0 8h24"/></svg>English</a>
@@ -69,7 +69,7 @@
 <li><strong>ارسال نشد:</strong> هیچ سرویسی پیام را نفرستاد. دلیل هر سرویس در خطا هست و تلاش دوباره مشکلی ندارد. اگر مشکل از شماره باشد، <code dir="ltr">recipient</code> روشن است.</li>
 <li><strong>معلوم نیست:</strong> شاید سرویسی پیام را فرستاده باشد. با تلاش دوباره ممکن است پیام دو بار برسد.</li>
 </ul>
-<figure class="code" dir="ltr"><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-keyword">use</span> laravel_payamak::Error;
+<figure class="code" dir="ltr"><div class="head" role="group" aria-label="زبان کد"><button type="button" data-code="rust">Rust</button><button type="button" data-code="go">Go</button><button type="button" data-code="php">PHP</button></div><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-keyword">use</span> laravel_payamak::Error;
 
 <span class="hljs-keyword">match</span> laravel_payamak::<span class="hljs-title function_ invoke__">to</span>(mobile).<span class="hljs-title function_ invoke__">send</span>(text).<span class="hljs-keyword">await</span> {
     <span class="hljs-title function_ invoke__">Ok</span>(receipt) =&gt; <span class="hljs-built_in">println!</span>(<span class="hljs-string">&quot;sent by {}&quot;</span>, receipt.provider),
@@ -155,7 +155,7 @@
 <td data-label="چه شده">دلیل دیگر، مثل خط فرستنده‌ی اشتباه. <code dir="ltr">reason</code> می‌گوید کدام</td>
 </tr>
 </tbody></table></div>
-<figure class="code" dir="ltr"><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-keyword">for</span> <span class="hljs-variable">attempt</span> <span class="hljs-keyword">in</span> &amp;attempts {
+<figure class="code" dir="ltr"><div class="head" role="group" aria-label="زبان کد"><button type="button" data-code="rust">Rust</button><button type="button" data-code="go">Go</button><button type="button" data-code="php">PHP</button></div><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-keyword">for</span> <span class="hljs-variable">attempt</span> <span class="hljs-keyword">in</span> &amp;attempts {
     <span class="hljs-keyword">if</span> attempt.failure == Failure::NoCredit {
         <span class="hljs-built_in">println!</span>(<span class="hljs-string">&quot;charge the account at {}&quot;</span>, attempt.provider);
     }
@@ -175,6 +175,7 @@
 <p>کدها از مستندات هر سرویس آمده‌اند. سرویسی که برای چیزی، مثلاً حساب خالی، کد جدا ندارد <code dir="ltr">rejected</code> می‌دهد. اگر پیام با جایگزین خودکار ارسال شود، رویداد <a href="../events/"><code dir="ltr">MessageSent</code></a> تلاش‌های قبل از آن را هم دارد. پس حساب خالی‌ای را که پشت جایگزین خودکار پنهان مانده هم می‌بینید.</p>
 
       </div>
+      <p class="help"><a href="https://github.com/spirket/laravel-payamak/edit/main/README.fa.md">ویرایش این صفحه</a><a href="https://github.com/spirket/laravel-payamak/issues/new?title=Docs%3A%20errors">گزارش مشکل</a><a href="https://github.com/spirket/laravel-payamak/blob/main/CHANGELOG.md">تغییرات نسخه‌ها</a></p>
       <nav class="steps" aria-label="قبلی / بعدی"><a class="previous" href="../failover/"><span>قبلی</span><strong>جایگزین خودکار</strong></a><a class="next" href="../notifications/"><span>بعدی</span><strong>نوتیفیکیشن و صف</strong></a></nav>
       <footer><a class="family" href="https://spirket.github.io/fa/">از پکیج‌های اسپرکت</a><span>ساختهٔ <a href="https://github.com/m-negahi" rel="author">مرتضی نگهی</a></span><a href="https://spirket.github.io/fa/packages/">همهٔ پکیج‌ها</a><a href="https://github.com/spirket/laravel-payamak">گیت‌هاب</a><a href="https://github.com/spirket/laravel-payamak/blob/main/LICENSE">MIT</a></footer>
     </main>

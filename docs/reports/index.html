@@ -23,10 +23,10 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"SMS delivery reports, credit, and sending later","description":"Ask whether a message arrived, get an alert when the credit runs low, read the messages that people sent you, and send a text later.","inLanguage":"en","url":"https://spirket.github.io/laravel-payamak/reports/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-payamak/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-payamak/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-payamak","item":"https://spirket.github.io/laravel-payamak/"},{"@type":"ListItem","position":2,"name":"SMS delivery reports, credit, and sending later","item":"https://spirket.github.io/laravel-payamak/reports/"}]}]}</script>
   <link rel="icon" href="../images/icon.svg" type="image/svg+xml">
   <link rel="preload" href="../fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../style.css?v=981d147e">
+  <link rel="stylesheet" href="../style.css?v=c840cb49">
   <script src="https://spirket.github.io/assets/packages-menu.js" defer></script>
   <script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") ?? ""; const code = new URLSearchParams(location.search).get("code") ?? localStorage.getItem("code"); document.documentElement.dataset.code = ['rust','go','php'].includes(code) ? code : "rust"; } catch {}</script>
-  <script src="../site.js?v=981d147e" defer></script>
+  <script src="../site.js?v=c840cb49" defer></script>
 </head>
 <body class="docs" data-home="../">
   <a class="skip" href="#content">Skip to content</a>
@@ -39,7 +39,7 @@
         <spirket-packages lang="en" current="laravel-payamak"><a href="https://spirket.github.io/packages/">Packages</a></spirket-packages>
       </nav>
       <div class="tools">
-        <button type="button" class="search" aria-label="Search"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M9 15A6 6 0 1 0 9 3a6 6 0 0 0 0 12Zm4.5-1.5L17 17"/></svg><span>Search</span></button>
+        <button type="button" class="search" aria-label="Search"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M9 15A6 6 0 1 0 9 3a6 6 0 0 0 0 12Zm4.5-1.5L17 17"/></svg><span>Search</span><kbd aria-hidden="true">/</kbd></button>
         <div class="code-in"><span>Code in</span><div class="switch" role="group" aria-label="Code in" dir="ltr"><button type="button" data-code="rust">Rust</button><button type="button" data-code="go">Go</button><button type="button" data-code="php">PHP</button></div></div>
         <button type="button" class="theme" aria-label="Switch between light and dark"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17a7 7 0 1 0 0-14v14Zm0 0a7 7 0 0 1 0-14"/></svg></button>
         <a class="other" href="../fa/reports/" lang="fa" hreflang="fa"><svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><path fill="#239f40" d="M0 0h24v5.4H0z"/><path fill="#fff" d="M0 5.4h24v5.2H0z"/><path fill="#da0000" d="M0 10.6h24V16H0z"/><circle cx="12" cy="8" r="1.5" fill="#da0000"/></svg>فارسی</a>
@@ -65,7 +65,7 @@
       <div class="text">
 <p>The package can also ask a provider about your messages and your account, and leave a message with it until later. The <a href="../features/#more">table of providers</a> says which provider does what.</p>
 <h2 id="later"><a href="#later">Sending later</a></h2>
-<figure class="code" dir="ltr"><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-keyword">use</span> laravel::time::{Dates, ToSpan};
+<figure class="code" dir="ltr"><div class="head" role="group" aria-label="Code in"><button type="button" data-code="rust">Rust</button><button type="button" data-code="go">Go</button><button type="button" data-code="php">PHP</button></div><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-keyword">use</span> laravel::time::{Dates, ToSpan};
 
 <span class="hljs-keyword">let</span> <span class="hljs-variable">tomorrow</span> = laravel::<span class="hljs-title function_ invoke__">now</span>().<span class="hljs-title function_ invoke__">plus</span>(<span class="hljs-number">1</span>.<span class="hljs-title function_ invoke__">day</span>());
 laravel_payamak::<span class="hljs-title function_ invoke__">to</span>(mobile).<span class="hljs-title function_ invoke__">at</span>(tomorrow).<span class="hljs-title function_ invoke__">send</span>(<span class="hljs-string"><bdi>&quot;فردا ساعت ده نوبت شماست.&quot;</bdi></span>).<span class="hljs-keyword">await</span>?;</code></pre><pre class="go" tabindex="0"><code dir="ltr">payamak.To(mobile).At(time.Now().Add(<span class="hljs-number">24</span>*time.Hour)).Send(ctx, <span class="hljs-string"><bdi>&quot;فردا ساعت ده نوبت شماست.&quot;</bdi></span>)</code></pre><pre class="php" tabindex="0"><code dir="ltr"><span class="hljs-title class_">Payamak</span>::<span class="hljs-title function_ invoke__">to</span>(<span class="hljs-variable">$mobile</span>)-&gt;<span class="hljs-title function_ invoke__">at</span>(<span class="hljs-title function_ invoke__">now</span>()-&gt;<span class="hljs-title function_ invoke__">addDay</span>())-&gt;<span class="hljs-title function_ invoke__">send</span>(<span class="hljs-string"><bdi>&#x27;فردا ساعت ده نوبت شماست.&#x27;</bdi></span>);</code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
@@ -77,7 +77,7 @@ laravel_payamak::<span class="hljs-title function_ invoke__">to</span>(mobile).<
 </ul>
 <h2 id="status"><a href="#status">What became of a message</a></h2>
 <p>A receipt means that the provider accepted the message. To know whether the phone got it, ask some time later:</p>
-<figure class="code" dir="ltr"><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-keyword">use</span> laravel_payamak::DeliveryStatus;
+<figure class="code" dir="ltr"><div class="head" role="group" aria-label="Code in"><button type="button" data-code="rust">Rust</button><button type="button" data-code="go">Go</button><button type="button" data-code="php">PHP</button></div><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-keyword">use</span> laravel_payamak::DeliveryStatus;
 
 <span class="hljs-keyword">let</span> <span class="hljs-variable">receipt</span> = laravel_payamak::<span class="hljs-title function_ invoke__">to</span>(mobile).<span class="hljs-title function_ invoke__">send</span>(text).<span class="hljs-keyword">await</span>?;
 <span class="hljs-comment">// Later, with the same receipt:</span>
@@ -144,13 +144,13 @@ Status"><code dir="ltr">unknown</code></td>
 <li>This is for text messages and templates. The documentation doesn&#39;t say whether it works for a call.</li>
 </ul>
 <h2 id="credit"><a href="#credit">Credit</a></h2>
-<figure class="code" dir="ltr"><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-keyword">let</span> <span class="hljs-variable">balance</span> = laravel_payamak::<span class="hljs-title function_ invoke__">credit</span>(<span class="hljs-string">&quot;kavenegar&quot;</span>).<span class="hljs-keyword">await</span>?;
+<figure class="code" dir="ltr"><div class="head" role="group" aria-label="Code in"><button type="button" data-code="rust">Rust</button><button type="button" data-code="go">Go</button><button type="button" data-code="php">PHP</button></div><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-keyword">let</span> <span class="hljs-variable">balance</span> = laravel_payamak::<span class="hljs-title function_ invoke__">credit</span>(<span class="hljs-string">&quot;kavenegar&quot;</span>).<span class="hljs-keyword">await</span>?;
 <span class="hljs-comment">// balance.amount is 1500032, and balance.unit is &quot;rial&quot;.</span></code></pre><pre class="go" tabindex="0"><code dir="ltr">balance, err := payamak.Credit(ctx, payamak.Kavenegar)
 <span class="hljs-comment">// balance.Amount is 1500032, and balance.Unit is &quot;rial&quot;.</span></code></pre><pre class="php" tabindex="0"><code dir="ltr"><span class="hljs-variable">$balance</span> = <span class="hljs-title class_">Payamak</span>::<span class="hljs-title function_ invoke__">credit</span>(<span class="hljs-string">&#x27;kavenegar&#x27;</span>);
 <span class="hljs-comment">// $balance-&gt;amount is 1500032, and $balance-&gt;unit is &quot;rial&quot;.</span></code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
 <p>The amount is a whole number, and money is always in rials: the package turns FarazSMS&#39;s tomans into rials, and drops a fraction of a rial. Melipayamak and Farapayamak count messages, so their unit is <code dir="ltr">messages</code>. The unit is empty when the provider&#39;s documentation doesn&#39;t say what it is.</p>
 <p>To ask every provider that has a key in the settings:</p>
-<figure class="code" dir="ltr"><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-keyword">for</span> <span class="hljs-variable">credit</span> <span class="hljs-keyword">in</span> laravel_payamak::<span class="hljs-title function_ invoke__">credits</span>().<span class="hljs-keyword">await</span>? {
+<figure class="code" dir="ltr"><div class="head" role="group" aria-label="Code in"><button type="button" data-code="rust">Rust</button><button type="button" data-code="go">Go</button><button type="button" data-code="php">PHP</button></div><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-keyword">for</span> <span class="hljs-variable">credit</span> <span class="hljs-keyword">in</span> laravel_payamak::<span class="hljs-title function_ invoke__">credits</span>().<span class="hljs-keyword">await</span>? {
     <span class="hljs-comment">// credit.provider, credit.is_low(), and credit.result with the balance, or with the error.</span>
 }</code></pre><pre class="go" tabindex="0"><code dir="ltr">credits, err := payamak.Credits(ctx)
 <span class="hljs-keyword">for</span> _, credit := <span class="hljs-keyword">range</span> credits {
@@ -177,7 +177,7 @@ smsir       120           200       Low</code></pre><button type="button" class=
 <li>In PHP, a <code dir="ltr">config/payamak.php</code> that you published before version 0.4 needs <code dir="ltr">low_credit</code> in its accounts. Copy it from the package&#39;s file.</li>
 </ul>
 <p>For an email or any other notification, listen to <code dir="ltr">CreditLow</code> and send <a href="../notifications/#write">a notification of your own</a>:</p>
-<figure class="code" dir="ltr"><pre class="rust" tabindex="0" data-file="src/listeners/tell_about_credit.rs"><code dir="ltr"><span class="hljs-keyword">use</span> laravel::event::{Event, listener};
+<figure class="code" dir="ltr"><div class="head" role="group" aria-label="Code in"><button type="button" data-code="rust">Rust</button><button type="button" data-code="go">Go</button><button type="button" data-code="php">PHP</button></div><pre class="rust" tabindex="0" data-file="src/listeners/tell_about_credit.rs"><code dir="ltr"><span class="hljs-keyword">use</span> laravel::event::{Event, listener};
 <span class="hljs-keyword">use</span> laravel_payamak::CreditLow;
 
 <span class="hljs-keyword">use</span> crate::models::User;
@@ -213,7 +213,7 @@ smsir       120           200       Low</code></pre><button type="button" class=
     }
 }</code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
 <h2 id="received"><a href="#received">Received messages</a></h2>
-<figure class="code" dir="ltr"><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-keyword">for</span> <span class="hljs-variable">message</span> <span class="hljs-keyword">in</span> laravel_payamak::<span class="hljs-title function_ invoke__">received</span>(<span class="hljs-string">&quot;kavenegar&quot;</span>).<span class="hljs-keyword">await</span>? {
+<figure class="code" dir="ltr"><div class="head" role="group" aria-label="Code in"><button type="button" data-code="rust">Rust</button><button type="button" data-code="go">Go</button><button type="button" data-code="php">PHP</button></div><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-keyword">for</span> <span class="hljs-variable">message</span> <span class="hljs-keyword">in</span> laravel_payamak::<span class="hljs-title function_ invoke__">received</span>(<span class="hljs-string">&quot;kavenegar&quot;</span>).<span class="hljs-keyword">await</span>? {
     <span class="hljs-comment">// message.from is &quot;09121234567&quot;, and message.text is what the person wrote.</span>
 }</code></pre><pre class="go" tabindex="0"><code dir="ltr">messages, err := payamak.Received(ctx, payamak.Kavenegar)
 <span class="hljs-keyword">for</span> _, message := <span class="hljs-keyword">range</span> messages {
@@ -231,7 +231,7 @@ smsir       120           200       Low</code></pre><button type="button" class=
 <p>You get a <code dir="ltr">*payamak.RequestError</code> in Go, an <code dir="ltr">Error::Request</code> in Rust, or a <code dir="ltr">RequestFailed</code> in PHP, with the provider, the reason, and <a href="../errors/#codes">the code of the failure</a>. Nothing was sent, so it is safe to ask again. There is no failover here, because only one provider knows the answer. A question that the package can&#39;t ask a provider is an <code dir="ltr">InvalidError</code>, an <code dir="ltr">Error::Invalid</code>, or an <code dir="ltr">InvalidSettings</code>.</p>
 <h2 id="fake"><a href="#fake">In a test</a></h2>
 <p>The <a href="../tests/">fake for tests</a> answers these questions too. A message is <code dir="ltr">delivered</code> unless you say otherwise:</p>
-<figure class="code" dir="ltr"><pre class="rust" tabindex="0"><code dir="ltr">sms.<span class="hljs-title function_ invoke__">report</span>(DeliveryStatus::Blocked);  <span class="hljs-comment">// the status of every message</span>
+<figure class="code" dir="ltr"><div class="head" role="group" aria-label="Code in"><button type="button" data-code="rust">Rust</button><button type="button" data-code="go">Go</button><button type="button" data-code="php">PHP</button></div><pre class="rust" tabindex="0"><code dir="ltr">sms.<span class="hljs-title function_ invoke__">report</span>(DeliveryStatus::Blocked);  <span class="hljs-comment">// the status of every message</span>
 sms.<span class="hljs-title function_ invoke__">credit</span>(balance);                  <span class="hljs-comment">// the credit of every provider</span>
 sms.<span class="hljs-title function_ invoke__">receive</span>([message]);               <span class="hljs-comment">// a received message, given once</span></code></pre><pre class="go" tabindex="0"><code dir="ltr">sms.Report(payamak.DeliveryBlocked)                                      <span class="hljs-comment">// the status of every message</span>
 sms.Credit(payamak.Balance{Amount: <span class="hljs-number">5000</span>, Unit: <span class="hljs-string">&quot;rial&quot;</span>})                  <span class="hljs-comment">// the credit of every provider</span>
@@ -240,6 +240,7 @@ sms.Receive(payamak.ReceivedMessage{From: <span class="hljs-string">&quot;091212
 <span class="hljs-variable">$sms</span>-&gt;<span class="hljs-title function_ invoke__">receive</span>(<span class="hljs-variable">$message</span>);                  <span class="hljs-comment">// a received message, given once</span></code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
 
       </div>
+      <p class="help"><a href="https://github.com/spirket/laravel-payamak/edit/main/README.md">Edit this page</a><a href="https://github.com/spirket/laravel-payamak/issues/new?title=Docs%3A%20reports">Report a problem</a><a href="https://github.com/spirket/laravel-payamak/blob/main/CHANGELOG.md">Changelog</a></p>
       <nav class="steps" aria-label="Previous / Next"><a class="previous" href="../calls/"><span>Previous</span><strong>Voice calls</strong></a><a class="next" href="../failover/"><span>Next</span><strong>Failover</strong></a></nav>
       <footer><a class="family" href="https://spirket.github.io/">A Spirket package</a><span>Made by <a href="https://github.com/m-negahi" rel="author">Morteza Negahi</a></span><a href="https://spirket.github.io/packages/">All packages</a><a href="https://github.com/spirket/laravel-payamak">GitHub</a><a href="https://github.com/spirket/laravel-payamak/blob/main/LICENSE">MIT</a></footer>
     </main>
