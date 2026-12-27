@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **A text to many numbers is stored faster:** the rows of `SendEach`, `send_each`, and `sendEach` go into `payamak_messages` a hundred at a time, and not one by one. When the database refuses a row, only that one isn't stored. The events of the numbers come after the rows, and there is still one for each.
+
 ## 0.5.0
 
 - Accounts from your own place, such as a table that an admin can change: `Config.FindAccounts` in Go, `with_accounts` in Rust, and `Payamak::accountsUsing` in PHP. They are read for each message and never kept, so a change works without a restart, also under Octane and in queue workers.

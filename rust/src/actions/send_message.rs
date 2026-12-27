@@ -1,6 +1,6 @@
 use std::collections::BTreeMap;
 
-use super::record_message;
+use super::{Record, record_messages};
 use crate::config::check_template;
 use crate::fake::Recording;
 use crate::message::{fill, normalize};
@@ -32,7 +32,13 @@ pub(crate) async fn send_message(
         Err(error) => (Err(error), Vec::new()),
     };
     if fake.is_none() {
-        record_message(&config, to, message, &result, attempts).await;
+        let record = Record {
+            to,
+            message,
+            result: result.clone(),
+            attempts,
+        };
+        record_messages(&config, vec![record]).await;
     }
 
     result

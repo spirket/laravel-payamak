@@ -40,7 +40,7 @@ func (p *Pending) deliver(ctx context.Context, message Message) (Receipt, error)
 
 	receipt, attempts, err := op.run(ctx, steps, op.allowsDuplicates(p))
 	if op.fake.Load() == nil {
-		op.record(ctx, to, message, receipt, attempts, err)
+		op.record(ctx, record{to, message, receipt, attempts, err})
 	}
 
 	return receipt, err

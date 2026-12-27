@@ -1,7 +1,7 @@
 use std::collections::BTreeSet;
 
-use super::record_message;
 use super::send_message::{Sender, failure, plan};
+use super::{Record, record_messages};
 use crate::message::normalize;
 use crate::payamak::{Options, Service};
 use crate::{Attempt, Delivery, Error, Message, ProviderError, Receipt, SendResult};
@@ -50,6 +50,7 @@ pub(crate) async fn send_each(
     }
 
     let mut results = Vec::with_capacity(turns.len());
+    let mut records = Vec::with_capacity(turns.len());
     for turn in turns {
         let (result, attempts) = match turn.receipt {
             Some(receipt) => (Ok(receipt), turn.attempts),
@@ -59,14 +60,19 @@ pub(crate) async fn send_each(
             ),
         };
         if fake.is_none() {
-            let message = Message {
-                id: turn.id,
-                ..message.clone()
-            };
-            record_message(&config, turn.to.clone(), message, &result, attempts).await;
+            records.push(Record {
+                to: turn.to.clone(),
+                message: Message {
+                    id: turn.id,
+                    ..message.clone()
+                },
+                result: result.clone(),
+                attempts,
+            });
         }
         results.push(SendResult { to: turn.to, result });
     }
+    record_messages(&config, records).await;
 
     Ok(results)
 }

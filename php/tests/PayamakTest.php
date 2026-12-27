@@ -516,6 +516,23 @@ final class PayamakTest extends TestCase
         $this->assertTrue($failed instanceof RequestFailed && $failed->failure === Failure::Rejected);
     }
 
+    public function test_many_numbers_are_stored(): void
+    {
+        $this->settings(['store' => true]);
+        $sent = [];
+        Event::listen(MessageSent::class, static function (MessageSent $event) use (&$sent): void {
+            $sent[] = $event->to;
+        });
+        $numbers = array_map(static fn (int $i): string => sprintf('0912%07d', $i), range(0, 249));
+        // A row that the database refuses doesn't lose the others, or the event.
+        DB::unprepared("create trigger refuse before insert on payamak_messages when new.\"to\" = '$numbers[120]' begin select raise(abort, 'no'); end");
+        $this->assertCount(250, Payamak::to(...$numbers)->sendEach('سلام'));
+        $this->assertSame($numbers, $sent);
+
+        unset($numbers[120]);
+        $this->assertSame(array_values($numbers), DB::table('payamak_messages')->orderBy('id')->pluck('to')->all());
+    }
+
     public function test_a_text_goes_to_many_numbers(): void
     {
         $this->withFailover();

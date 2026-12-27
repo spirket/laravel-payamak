@@ -63,13 +63,17 @@ func (p *Pending) deliverEach(ctx context.Context, message Message) ([]SendResul
 	}
 
 	results := make([]SendResult, len(turns))
+	records := make([]record, 0, len(turns))
 	for i, turn := range turns {
 		results[i] = turn.result()
-		if turn.canceled == nil && op.fake.Load() == nil {
+		if turn.canceled == nil {
 			own := message
 			own.ID = turn.id
-			op.record(ctx, turn.to, own, results[i].Receipt, turn.attempts, results[i].Err)
+			records = append(records, record{turn.to, own, results[i].Receipt, turn.attempts, results[i].Err})
 		}
+	}
+	if op.fake.Load() == nil {
+		op.record(ctx, records...)
 	}
 
 	return results, nil
