@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.5.1
 
 - **A text to many numbers is stored faster:** the rows of `SendEach`, `send_each`, and `sendEach` go into `payamak_messages` a hundred at a time, and not one by one. When the database refuses a row, only that one isn't stored. The events of the numbers come after the rows, and there is still one for each.
 
