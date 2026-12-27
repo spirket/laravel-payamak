@@ -1,10 +1,12 @@
 # Voice calls with a login code
 
-A call reads a text or a login code to the person, through the nine providers that have it.
+Read a text or a login code to a person in a phone call, through nine providers.
 
-A call reads a text or a login code to the person who answers. Use it when a text message doesn't arrive, such as a "Call me with the code" button.
+A voice call reads a text or a login code to the person who answers. Use it when a text message doesn't arrive, for example behind a "Call me with the code" button.
 
 ## Making a call
+
+To read a text, use `Call`. To read a template, use `CallTemplate`:
 
 ```go
 _, err := payamak.To(mobile).Call(ctx, "کد ورود شما چهار، هشت، دو، یک است.")
@@ -21,21 +23,23 @@ Payamak::to($mobile)->call('کد ورود شما چهار، هشت، دو، یک
 Payamak::to($mobile)->callTemplate('login-call', ['code' => 4821]);
 ```
 
+The receipt means that the provider accepted the call, not that someone answered it. A call doesn't need a sender.
+
 ## What each provider reads
 
-Nine providers make calls, and each one takes something different:
+Nine providers make calls, and each one accepts different content:
 
-| What it reads | Providers |
+| Content | Providers |
 | --- | --- |
-| Any text | Kavenegar, Ghasedak, Melipayamak |
-| Only a code, such as `4821` | FarazSMS, Payam Resan, IPPanel, Asanak, Mediana |
-| Templates | Kavenegar, Ghasedak, MsgWay |
+| Any text | `kavenegar`, `ghasedak`, `melipayamak` |
+| Only a code, such as `4821` | `farazsms`, `payamresan`, `ippanel`, `asanak`, `mediana` |
+| Templates | `kavenegar`, `ghasedak`, `msgway` |
 
-The documentation of the other seven has no calls: sms.ir, Farapayamak, NikSMS, Magfa, Amoot, Najva, and Raygan SMS. A provider that can't make the call is skipped, so with failover on, the next one gets it. When none of them can, nothing is sent, and the error says why for each one.
+The documentation of the other seven has no voice calls: sms.ir, Farapayamak, NikSMS, Magfa, Amoot, Najva, and Raygan SMS. With failover on, a provider that can't make the call is skipped. If none of them can, nothing is sent, and the error has the reason for each provider.
 
-## A login code for every provider
+## Login codes by voice
 
-A login code needs a template with a version for each provider:
+To read a login code through any of these providers, define a template with a version for each one:
 
 ```go
 // bootstrap/app.go
@@ -81,13 +85,24 @@ config.section_mut::<PayamakConfig>().templates = [(
 ],
 ```
 
-## Rules for calls
+## Rules of each provider
 
-- A call needs no sender.
-- **Kavenegar** reads only digits in the values of a template for a call, and the template must be allowed for calls in its panel.
-- **Ghasedak** calls the values `param1` to `param10`. One value needs no name, and more need `params`, such as `param1=number`.
-- **Melipayamak** asks for vowel marks (<span dir="rtl">اعراب</span>) in the text, so that it is read correctly.
-- **A code** should have four to eight digits and not start with 0, because FarazSMS and Payam Resan take only those lengths, and FarazSMS refuses a 0 first.
-- The receipt means that the provider accepted the call, not that someone answered it.
-- In a notification, return a call in place of a message: `payamak.Message{Text: "4821", Voice: true}` in Go, `Message::call("4821")` in Rust, or `Message::call('4821')` in PHP.
+- **Kavenegar** reads only digits in the values of a call's template, and you must allow the template for calls in its panel.
+- **Ghasedak** names the values `param1` to `param10`. One value needs no name. For more, set `params`, such as `param1=number`.
+- **Melipayamak** needs vowel marks (<span dir="rtl">اعراب</span>) in the text to read it correctly.
+- **FarazSMS and Payam Resan** accept codes of four to eight digits, and FarazSMS refuses a code that starts with 0. Generate codes that follow both rules.
+
+To make a call from a [notification](../notifications/index.md), return a call in place of a text:
+
+```go
+payamak.Message{Text: "4821", Voice: true}
+```
+
+```rust
+Message::call("4821")
+```
+
+```php
+Message::call('4821');
+```
 

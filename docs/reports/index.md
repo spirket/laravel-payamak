@@ -1,10 +1,12 @@
-# SMS delivery reports, credit, and sending later
+# SMS delivery reports, credit, and scheduling
 
-Ask whether a message arrived, get an alert when the credit runs low, read the messages that people sent you, and send a text later.
+Check whether a message arrived, watch your credit, read received messages, and schedule a text.
 
-The package can also ask a provider about your messages and your account, and leave a message with it until later. The [table of providers](../features/#more) says which provider does what.
+You may ask a provider about your messages and your account, or give it a message to send later. The [table of features](../features/#more) shows which provider supports each of these.
 
-## Sending later
+## Scheduling a message
+
+To send a text at a later time, pass the time to `At`:
 
 ```go
 payamak.To(mobile).At(time.Now().Add(24*time.Hour)).Send(ctx, "فردا ساعت ده نوبت شماست.")
@@ -21,14 +23,15 @@ laravel_payamak::to(mobile).at(tomorrow).send("فردا ساعت ده نوبت �
 Payamak::to($mobile)->at(now()->addDay())->send('فردا ساعت ده نوبت شماست.');
 ```
 
-- Only text can wait. In a template, give the provider a `text`.
-- Providers that can't keep a message are skipped, so failover goes on to the next one that can. When none of them can, nothing is sent and you get an error.
-- sms.ir takes a time from one hour to 365 days from now, and Najva from one minute.
-- The package can't take a message back after the provider has it. To send a template later, or to be able to change your mind, delay a [queued notification](../notifications/index.md) in place of this. That works with every provider.
+- Only text can be scheduled. For a template, give the provider a `text`.
+- A provider that can't schedule messages is skipped, and failover continues with the next one. If none of them can, nothing is sent and you get an error.
+- sms.ir accepts a time from one hour to 365 days ahead, and Najva from one minute ahead.
 
-## What became of a message
+You can't cancel the message after the provider has it. To schedule a template, or to be able to cancel, delay a [queued notification](../notifications/index.md). That works with every provider.
 
-A receipt means that the provider accepted the message. To know whether the phone got it, ask some time later:
+## Delivery reports
+
+A receipt means that the provider accepted the message. To find out whether it reached the phone, ask for its status some time later:
 
 ```go
 receipt, err := payamak.To(mobile).Send(ctx, text)
@@ -69,11 +72,13 @@ if (Payamak::status($receipt) === DeliveryStatus::Delivered) {
 | `failed` | The message never went out, or was canceled |
 | `unknown` | The provider doesn't know, or answered something that this package doesn't know |
 
-- To ask in another request, keep the receipt's provider and ID. The [stored messages](../stored/index.md) and the [events](../events/index.md) have both.
-- Kavenegar answers for 48 hours after the message, and Magfa for 24 hours.
-- This is for text messages and templates. The documentation doesn't say whether it works for a call.
+To ask in another request, keep the provider and the ID of the receipt. The [stored messages](../stored/index.md) and the [events](../events/index.md) have both. Kavenegar answers for 48 hours after the message, and Magfa for 24 hours.
 
-## Credit
+Reports work for text and templates. The providers don't document whether they work for calls.
+
+## Account credit
+
+To read the credit of one provider, call `Credit` with its name:
 
 ```go
 balance, err := payamak.Credit(ctx, payamak.Kavenegar)
@@ -90,9 +95,9 @@ $balance = Payamak::credit('kavenegar');
 // $balance->amount is 1500032, and $balance->unit is "rial".
 ```
 
-The amount is a whole number, and money is always in rials: the package turns FarazSMS's tomans into rials, and drops a fraction of a rial. Melipayamak and Farapayamak count messages, so their unit is `messages`. The unit is empty when the provider's documentation doesn't say what it is.
+The amount is a whole number, and money is always in rials. The package converts the tomans of FarazSMS, and drops a fraction of a rial. Melipayamak and Farapayamak count messages, so their unit is `messages`. The unit is empty when the provider doesn't document it.
 
-To ask every provider that has a key in the settings:
+To read the credit of every provider that has a key, use `Credits`. A provider that doesn't answer has an error in place of its credit:
 
 ```go
 credits, err := payamak.Credits(ctx)
@@ -113,7 +118,7 @@ foreach (Payamak::credits() as $credit) {
 }
 ```
 
-The command `payamak:credit` shows the same in the terminal:
+The `payamak:credit` command prints the same list in the terminal:
 
 ```text
 Provider    Credit        Alert at  Status
@@ -121,11 +126,9 @@ kavenegar   1500032 rial  500000    OK
 smsir       120           200       Low
 ```
 
-A provider that doesn't answer has an error in its place.
+## Low-credit alerts
 
-## An alert when the credit is low
-
-Set the credit that is low enough, for each provider that you want to watch:
+Set the amount at which you want an alert, for each provider that you want to watch:
 
 ```ini
 # .env
@@ -134,14 +137,16 @@ SMSIR_LOW_CREDIT=200
 PAYAMAK_LOW_CREDIT_NUMBERS=09121234567,09351234567
 ```
 
-- The number is whole, and in the unit of [the credit](../reports/#credit), which is rials for money. The [table of providers](../features/#more) has the units.
-- The package then runs `payamak:credit --alert` every hour by itself. Your application's scheduler must be running, as for any scheduled task.
-- When the credit reaches the number, a warning goes to the log. `PAYAMAK_LOW_CREDIT_LOG=false` turns that off.
-- The numbers in `PAYAMAK_LOW_CREDIT_NUMBERS` get a text message. An empty account can't send it, so turn on [failover](../failover/index.md) for this.
-- Each alert comes once. It comes again only after the credit was above the number in between. The cache remembers this, so use a cache that every process shares, and not one in memory.
-- In PHP, a `config/payamak.php` that you published before version 0.4 needs `low_credit` in its accounts. Copy it from the package's file.
+The amount is a whole number in the unit of [the provider's credit](../reports/#credit), which is rials for money. The package then runs `payamak:credit --alert` every hour. Your application's scheduler must be running, as for any scheduled task.
 
-For an email or any other notification, listen to `CreditLow` and send [a notification of your own](../notifications/#write):
+When the credit reaches the amount, two things happen:
+
+- A warning goes to the log. To turn this off, set `PAYAMAK_LOW_CREDIT_LOG=false`.
+- The numbers in `PAYAMAK_LOW_CREDIT_NUMBERS` get a text message. An empty account can't send it, so turn on [failover](../failover/index.md).
+
+Each alert is sent once, and again only after the credit has been above the amount in between. The cache remembers this, so use a cache that all processes share and not an in-memory one.
+
+To send an email or another notification, listen for the `CreditLow` event and send [your own notification](../notifications/#write):
 
 ```go
 // listeners/tell_about_credit.go
@@ -194,6 +199,8 @@ class TellAboutCredit
 
 ## Received messages
 
+To read the messages that people sent to your line, call `Received` in a scheduled task. Each call returns up to 100 messages:
+
 ```go
 messages, err := payamak.Received(ctx, payamak.Kavenegar)
 for _, message := range messages {
@@ -213,18 +220,22 @@ foreach (Payamak::received('kavenegar') as $message) {
 }
 ```
 
-- Each call returns up to 100 messages. Run it in a scheduled task.
-- **Store what you get.** Kavenegar, Najva, sms.ir, Payam Resan, and Amoot give each message only once. FarazSMS, IPPanel, and Mediana give the newest messages again each time. For Ghasedak and Magfa the documentation isn't clear.
-- A message has an ID at every provider except sms.ir, FarazSMS, and Magfa. Use it to skip the ones that you already have.
-- Kavenegar, Ghasedak, and Najva need the line in `SENDER`.
+> [!WARNING]
+> Store every message that you get. Kavenegar, Najva, sms.ir, Payam Resan, and Amoot return each message only once.
 
-## When the provider doesn't answer
+FarazSMS, IPPanel, and Mediana return the newest messages again each time. Ghasedak and Magfa don't document which way they work. To skip the messages that you already have, compare their IDs. Every provider gives an ID except sms.ir, FarazSMS, and Magfa.
 
-You get a `*payamak.RequestError` in Go, an `Error::Request` in Rust, or a `RequestFailed` in PHP, with the provider, the reason, and [the code of the failure](../errors/#codes). Nothing was sent, so it is safe to ask again. There is no failover here, because only one provider knows the answer. A question that the package can't ask a provider is an `InvalidError`, an `Error::Invalid`, or an `InvalidSettings`.
+Kavenegar, Ghasedak, and Najva need your line in the `SENDER` variable.
 
-## In a test
+## Errors of these requests
 
-The [fake for tests](../tests/index.md) answers these questions too. A message is `delivered` unless you say otherwise:
+When the provider doesn't answer, you get a `*payamak.RequestError` in Go, an `Error::Request` in Rust, or a `RequestFailed` in PHP. It has the provider, the reason, and [the error code](../errors/#codes). These requests send nothing, so you may repeat them. There is no failover here, because only one provider knows the answer.
+
+If the package can't ask a provider that question, you get an `InvalidError`, an `Error::Invalid`, or an `InvalidSettings`.
+
+## Testing these requests
+
+The [fake for tests](../tests/index.md) answers these requests too. Every message is `delivered` unless you set another status:
 
 ```go
 sms.Report(payamak.DeliveryBlocked)                                      // the status of every message

@@ -1,10 +1,12 @@
 # نوتیفیکیشن پیامکی و صف در لاراول
 
-پیامک را به شکل نوتیفیکیشن بفرستید، همان لحظه یا از صف.
+پیامک را با نوتیفیکیشن‌های لاراول ارسال کنید، همان لحظه یا از صف.
+
+پکیج کانال `payamak` را به نوتیفیکیشن‌های لاراول اضافه می‌کند تا بتوانید پیامک را از داخل صف ارسال کنید.
 
 ## شماره‌ی کاربر
 
-اول بگویید شماره‌ی کاربر کجاست:
+ابتدا مشخص کنید که کانال، شماره‌ی کاربر را از کجا بخواند:
 
 
 ```go
@@ -37,7 +39,7 @@ public function routeNotificationForPayamak(): ?string
 
 ## نوشتن نوتیفیکیشن
 
-بعد نوتیفیکیشن را بنویسید:
+سپس در نوتیفیکیشن یک متن یا پترن برگردانید:
 
 
 ```go
@@ -49,7 +51,7 @@ type OrderSent struct {
 func (n OrderSent) Messages(ctx context.Context, user models.User) (notification.Messages, error) {
 	return notification.Messages{Channels: []any{
 		payamak.Message{Text: "سفارش " + n.Number + " ارسال شد."},
-		// Or a template: payamak.Message{Template: "order", Vars: payamak.Vars{"number": n.Number}}
+		// یا یک پترن: payamak.Message{Template: "order", Vars: payamak.Vars{"number": n.Number}}
 	}}, nil
 }
 ```
@@ -70,7 +72,7 @@ pub struct OrderSent {
 impl OrderSent {
     #[via(Payamak)]
     fn payamak(&self, _user: &User) -> Message {
-        // Or a template: Message::template("order", [("number", &self.number)])
+        // یا یک پترن: Message::template("order", [("number", &self.number)])
         Message::text(format!("سفارش {} ارسال شد.", self.number))
     }
 }
@@ -98,16 +100,16 @@ class OrderSent extends Notification implements ShouldQueue
 
     public function toPayamak(object $notifiable): Message
     {
-        // Or a template: Message::template('order', ['number' => $this->number])
+        // یا یک پترن: Message::template('order', ['number' => $this->number])
         return Message::text("سفارش {$this->number} ارسال شد.");
     }
 }
 ```
 
 
-## فرستادن نوتیفیکیشن
+## ارسال نوتیفیکیشن
 
-و آن را بفرستید:
+آن را مانند هر نوتیفیکیشن دیگری ارسال کنید:
 
 
 ```go
@@ -123,10 +125,10 @@ $user->notify(new OrderSent('1405'));
 ```
 
 
-## صف و قانون‌های دیگر
+## رفتار صف
 
-- برای ارسال بدون صف، در Go از `notification.Send` و در Rust از `.send()` استفاده کنید و در PHP `ShouldQueue` را بردارید.
-- کاربری که شماره ندارد رد می‌شود.
-- در PHP می‌توانید بدون کاربر هم به یک شماره بفرستید: `Notification::route('payamak', '09121234567')->notify(...)`.
-- صف بعد از خطایی که تکرارش مشکلی ندارد دوباره تلاش می‌کند. وقتی پاسخ نرسیده باشد دوباره تلاش نمی‌کند. PHP در این حالت خطا را گزارش می‌کند و کار را تمام می‌کند.
+- برای ارسال بدون صف، در Go از `notification.Send` و در Rust از `.send()` استفاده کنید. در PHP عبارت `ShouldQueue` را از کلاس بردارید.
+- برای کاربری که شماره ندارد چیزی ارسال نمی‌شود.
+- در PHP می‌توانید به شماره‌ای که کاربر ندارد هم ارسال کنید: `Notification::route('payamak', '09121234567')->notify(...)`.
+- صف فقط بعد از خطایی که تکرارش بی‌خطر است دوباره تلاش می‌کند. وقتی پاسخ نرسیده باشد دوباره تلاش نمی‌کند، و PHP خطا را گزارش می‌کند و job را پایان می‌دهد.
 

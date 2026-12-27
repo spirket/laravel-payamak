@@ -1,10 +1,12 @@
 # SMS notifications and queues in Laravel
 
-Send a text message as a notification, now or from the queue.
+Send text messages through Laravel's notifications, now or from a queue.
 
-## The user's number
+The package adds a `payamak` channel to Laravel's notifications, so you can send a text message from a queue.
 
-First, say where a user's number is:
+## Routing notifications
+
+First, tell the channel where to find a user's number:
 
 ```go
 // models/user.go
@@ -35,7 +37,7 @@ public function routeNotificationForPayamak(): ?string
 
 ## Writing the notification
 
-Then write the notification:
+Then return a text or a template from the notification:
 
 ```go
 // notifications/order_sent.go
@@ -101,9 +103,9 @@ class OrderSent extends Notification implements ShouldQueue
 }
 ```
 
-## Sending it
+## Sending the notification
 
-And send it:
+Send it as you send any other notification:
 
 ```go
 err := notification.Queue(ctx, notifications.OrderSent{Number: "1405"}, user)
@@ -117,10 +119,10 @@ laravel::notification::to(&user).queue(OrderSent { number: "1405".into() }).awai
 $user->notify(new OrderSent('1405'));
 ```
 
-## Queues and other rules
+## Queue behavior
 
-- Send without a queue with `notification.Send` in Go, `.send()` in Rust, or without `ShouldQueue` in PHP.
+- To send without a queue, use `notification.Send` in Go or `.send()` in Rust. In PHP, remove `ShouldQueue` from the class.
 - A user without a number is skipped.
-- In PHP, send to a number without a user: `Notification::route('payamak', '09121234567')->notify(...)`.
-- The queue tries again after a failure that is safe to repeat. After a lost answer it doesn't. PHP then reports the exception and finishes the job.
+- In PHP, you may send to a number that has no user: `Notification::route('payamak', '09121234567')->notify(...)`.
+- The queue tries again only after a failure that is safe to repeat. After a lost answer it doesn't try again, and PHP reports the exception and finishes the job.
 

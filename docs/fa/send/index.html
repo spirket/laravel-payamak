@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ارسال پیامک در لاراول | Laravel Payamak</title>
-  <meta name="description" content="با یک خط به یک شماره‌ی موبایل ایران پیامک بفرستید.">
+  <meta name="description" content="به یک شماره‌ی موبایل ایران پیامک ارسال کنید، یا یک متن را به چند شماره بفرستید.">
   <meta name="author" content="مرتضی نگهی">
   <link rel="canonical" href="https://spirket.github.io/laravel-payamak/fa/send/">
   <link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-payamak/send/">
@@ -16,17 +16,17 @@
   <meta property="og:locale" content="fa_IR">
   <meta property="og:locale:alternate" content="en_US">
   <meta property="og:title" content="ارسال پیامک در لاراول | Laravel Payamak">
-  <meta property="og:description" content="با یک خط به یک شماره‌ی موبایل ایران پیامک بفرستید.">
+  <meta property="og:description" content="به یک شماره‌ی موبایل ایران پیامک ارسال کنید، یا یک متن را به چند شماره بفرستید.">
   <meta property="og:url" content="https://spirket.github.io/laravel-payamak/fa/send/">
   <meta name="twitter:card" content="summary">
   <link rel="alternate" type="text/markdown" href="https://spirket.github.io/laravel-payamak/fa/send/index.md">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"ارسال پیامک در لاراول","description":"با یک خط به یک شماره‌ی موبایل ایران پیامک بفرستید.","inLanguage":"fa","url":"https://spirket.github.io/laravel-payamak/fa/send/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-payamak/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-payamak/fa/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-payamak","item":"https://spirket.github.io/laravel-payamak/fa/"},{"@type":"ListItem","position":2,"name":"ارسال پیامک در لاراول","item":"https://spirket.github.io/laravel-payamak/fa/send/"}]}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"ارسال پیامک در لاراول","description":"به یک شماره‌ی موبایل ایران پیامک ارسال کنید، یا یک متن را به چند شماره بفرستید.","inLanguage":"fa","url":"https://spirket.github.io/laravel-payamak/fa/send/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-payamak/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-payamak/fa/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-payamak","item":"https://spirket.github.io/laravel-payamak/fa/"},{"@type":"ListItem","position":2,"name":"ارسال پیامک در لاراول","item":"https://spirket.github.io/laravel-payamak/fa/send/"}]}]}</script>
   <link rel="icon" href="../../images/icon.svg" type="image/svg+xml">
   <link rel="preload" href="../../fonts/vazirmatn-arabic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../../style.css?v=c840cb49">
+  <link rel="stylesheet" href="../../style.css?v=361d6279">
   <script src="https://spirket.github.io/assets/packages-menu.js" defer></script>
   <script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") ?? ""; const code = new URLSearchParams(location.search).get("code") ?? localStorage.getItem("code"); document.documentElement.dataset.code = ['rust','go','php'].includes(code) ? code : "rust"; } catch {}</script>
-  <script src="../../site.js?v=c840cb49" defer></script>
+  <script src="../../site.js?v=361d6279" defer></script>
 </head>
 <body class="docs" data-home="../">
   <a class="skip" href="#content">رفتن به محتوا</a>
@@ -49,70 +49,71 @@
   </header>
   <div class="columns">
     <aside id="menu">
-      <p class="ways"><a class="all" href="https://spirket.github.io/fa/packages/"><svg class="icon arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="m12 5-5 5 5 5"/></svg>همهٔ پکیج‌ها</a><a class="other" href="../../send/" lang="en" hreflang="en"><svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><path fill="#012169" d="M0 0h24v16H0z"/><path stroke="#fff" stroke-width="3.2" d="m0 0 24 16M24 0 0 16"/><path stroke="#c8102e" stroke-width="1.3" d="m0 0 24 16M24 0 0 16"/><path stroke="#fff" stroke-width="5.4" d="M12 0v16M0 8h24"/><path stroke="#c8102e" stroke-width="3.2" d="M12 0v16M0 8h24"/></svg>English</a></p>
+      <p class="ways"><a class="all" href="https://spirket.github.io/fa/packages/"><svg class="icon arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="m12 5-5 5 5 5"/></svg>همه‌ی پکیج‌ها</a><a class="other" href="../../send/" lang="en" hreflang="en"><svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><path fill="#012169" d="M0 0h24v16H0z"/><path stroke="#fff" stroke-width="3.2" d="m0 0 24 16M24 0 0 16"/><path stroke="#c8102e" stroke-width="1.3" d="m0 0 24 16M24 0 0 16"/><path stroke="#fff" stroke-width="5.4" d="M12 0v16M0 8h24"/><path stroke="#c8102e" stroke-width="3.2" d="M12 0v16M0 8h24"/></svg>English</a></p>
       <nav aria-label="راهنما">
-        <strong>شروع</strong><ul><li><a href="../install/">نصب</a></li><li><a href="../send/" aria-current="page">ارسال پیام</a></li><li><a href="../providers/">سرویس‌ها</a></li><li><a href="../features/">امکانات هر سرویس</a></li></ul>
-        <strong>پیام‌ها</strong><ul><li><a href="../templates/">پترن و کد ورود</a></li><li><a href="../database/">پترن در پایگاه داده</a></li><li><a href="../accounts/">حساب‌ها در پایگاه داده</a></li><li><a href="../calls/">تماس صوتی</a></li><li><a href="../reports/">گزارش، اعتبار و ارسال زمان‌دار</a></li><li><a href="../failover/">جایگزین خودکار</a></li><li><a href="../errors/">خطاها</a></li><li><a href="../notifications/">نوتیفیکیشن و صف</a></li></ul>
-        <strong>توسعه و تست</strong><ul><li><a href="../fake/">سرویس fake</a></li><li><a href="../tests/">تست</a></li><li><a href="../custom/">سرویس دلخواه خودتان</a></li></ul>
-        <strong>مرجع</strong><ul><li><a href="../events/">رویدادها</a></li><li><a href="../stored/">ذخیره‌ی پیام‌ها</a></li><li><a href="../settings/">تنظیمات</a></li><li><a href="../live/">قبل از استفاده‌ی واقعی</a></li><li><a href="../notes/">خوب است بدانید</a></li></ul>
+        <strong>شروع</strong><ul><li><a href="../install/">نصب</a></li><li><a href="../send/" aria-current="page">ارسال پیامک</a></li><li><a href="../providers/">سرویس‌ها</a></li><li><a href="../features/">امکانات سرویس‌ها</a></li></ul>
+        <strong>پیام‌ها</strong><ul><li><a href="../templates/">پترن و کد ورود</a></li><li><a href="../database/">پترن‌ها در دیتابیس</a></li><li><a href="../accounts/">حساب‌ها در دیتابیس</a></li><li><a href="../calls/">تماس صوتی</a></li><li><a href="../reports/">گزارش، اعتبار و زمان‌بندی</a></li><li><a href="../failover/">جایگزین خودکار</a></li><li><a href="../errors/">مدیریت خطاها</a></li><li><a href="../notifications/">نوتیفیکیشن و صف</a></li></ul>
+        <strong>توسعه و تست</strong><ul><li><a href="../fake/">سرویس fake</a></li><li><a href="../tests/">تست</a></li><li><a href="../custom/">سرویس دلخواه</a></li></ul>
+        <strong>مرجع</strong><ul><li><a href="../events/">ایونت‌ها</a></li><li><a href="../stored/">ذخیره‌ی پیام‌ها</a></li><li><a href="../settings/">تنظیمات</a></li><li><a href="../live/">آماده‌سازی برای محیط واقعی</a></li><li><a href="../upgrade/">به‌روزرسانی</a></li><li><a href="../notes/">نکته‌های امنیتی</a></li></ul>
       </nav>
     </aside>
     <main id="content">
       <p class="crumb"><a href="../" dir="ltr">laravel-payamak</a><i aria-hidden="true">/</i><span>شروع</span></p>
       <h1>ارسال پیامک در لاراول</h1>
-      <p class="lead">با یک خط به یک شماره‌ی موبایل ایران پیامک بفرستید.</p>
+      <p class="lead">به یک شماره‌ی موبایل ایران پیامک ارسال کنید، یا یک متن را به چند شماره بفرستید.</p>
       
       <div class="text">
+<p>برای ارسال پیامک، شماره را به <code dir="ltr">To</code> و متن را به <code dir="ltr">Send</code> بدهید. رسیدی که برمی‌گردد مشخص می‌کند کدام سرویس پیام را پذیرفته و چه شناسه‌ای به آن داده است:</p>
 <figure class="code" dir="ltr"><div class="head" role="group" aria-label="زبان کد"><button type="button" data-code="rust">Rust</button><button type="button" data-code="go">Go</button><button type="button" data-code="php">PHP</button></div><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-keyword">let</span> <span class="hljs-variable">receipt</span> = laravel_payamak::<span class="hljs-title function_ invoke__">to</span>(<span class="hljs-string">&quot;09121234567&quot;</span>).<span class="hljs-title function_ invoke__">send</span>(<span class="hljs-string"><bdi>&quot;سفارش شما ارسال شد.&quot;</bdi></span>).<span class="hljs-keyword">await</span>?;
-<span class="hljs-comment">// receipt.provider is &quot;kavenegar&quot;, and receipt.id is its number for the message.</span></code></pre><pre class="go" tabindex="0"><code dir="ltr"><span class="hljs-keyword">import</span> payamak <span class="hljs-string">&quot;github.com/spirket/laravel-payamak&quot;</span>
+<span class="hljs-comment">// <bdi dir="rtl">مقدار receipt.provider برابر &quot;kavenegar&quot; و receipt.id شناسه‌ی پیام در آن است.</bdi></span></code></pre><pre class="go" tabindex="0"><code dir="ltr"><span class="hljs-keyword">import</span> payamak <span class="hljs-string">&quot;github.com/spirket/laravel-payamak&quot;</span>
 
 receipt, err := payamak.To(<span class="hljs-string">&quot;09121234567&quot;</span>).Send(r, <span class="hljs-string"><bdi>&quot;سفارش شما ارسال شد.&quot;</bdi></span>)
 <span class="hljs-keyword">if</span> err != <span class="hljs-literal">nil</span> {
 	<span class="hljs-keyword">return</span> web.Fail(err)
 }
-<span class="hljs-comment">// receipt.Provider is &quot;kavenegar&quot;, and receipt.ID is its number for the message.</span></code></pre><pre class="php" tabindex="0"><code dir="ltr"><span class="hljs-keyword">use</span> <span class="hljs-title">Negahi</span>\<span class="hljs-title">Payamak</span>\<span class="hljs-title">Facades</span>\<span class="hljs-title">Payamak</span>;
+<span class="hljs-comment">// <bdi dir="rtl">مقدار receipt.Provider برابر &quot;kavenegar&quot; و receipt.ID شناسه‌ی پیام در آن است.</bdi></span></code></pre><pre class="php" tabindex="0"><code dir="ltr"><span class="hljs-keyword">use</span> <span class="hljs-title">Negahi</span>\<span class="hljs-title">Payamak</span>\<span class="hljs-title">Facades</span>\<span class="hljs-title">Payamak</span>;
 
 <span class="hljs-variable">$receipt</span> = <span class="hljs-title class_">Payamak</span>::<span class="hljs-title function_ invoke__">to</span>(<span class="hljs-string">&#x27;09121234567&#x27;</span>)-&gt;<span class="hljs-title function_ invoke__">send</span>(<span class="hljs-string"><bdi>&#x27;سفارش شما ارسال شد.&#x27;</bdi></span>);
-<span class="hljs-comment">// $receipt-&gt;provider is &quot;kavenegar&quot;, and $receipt-&gt;id is its number for the message.</span></code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
-<p>شماره را هر طور بنویسید قبول است: <code dir="ltr">09121234567</code>، <code dir="ltr">+98 912 123 4567</code>، <code dir="ltr">00989121234567</code> یا <code dir="rtl">۰۹۱۲۱۲۳۴۵۶۷</code>. فقط شماره‌ی موبایل ایران پشتیبانی می‌شود.</p>
-<h2 id="many"><a href="#many">یک متن به چند شماره</a></h2>
+<span class="hljs-comment">// <bdi dir="rtl">مقدار $receipt-&gt;provider برابر &quot;kavenegar&quot; و $receipt-&gt;id شناسه‌ی پیام در آن است.</bdi></span></code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+<p>شماره را به هر یک از شکل‌های رایج می‌توانید بنویسید: <code dir="ltr">09121234567</code>، <code dir="ltr">+98 912 123 4567</code>، <code dir="ltr">00989121234567</code> یا <code dir="rtl">۰۹۱۲۱۲۳۴۵۶۷</code>. فقط شماره‌ی موبایل ایران پذیرفته می‌شود.</p>
+<p>اگر پیام ارسال نشود، خطایی می‌گیرید که دلیل آن و بی‌خطر بودن تلاش دوباره را مشخص می‌کند. بخش <a href="../errors/">مدیریت خطاها</a> را ببینید.</p>
+<h2 id="many"><a href="#many">ارسال یک متن به چند شماره</a></h2>
+<p>برای ارسال یک متن به چند شماره از <code dir="ltr">SendEach</code> استفاده کنید. هر شماره نتیجه‌ی جداگانه‌ای دارد، بنابراین خطای یک شماره نتیجه‌ی بقیه را پنهان نمی‌کند:</p>
 <figure class="code" dir="ltr"><div class="head" role="group" aria-label="زبان کد"><button type="button" data-code="rust">Rust</button><button type="button" data-code="go">Go</button><button type="button" data-code="php">PHP</button></div><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-keyword">let</span> <span class="hljs-variable">results</span> = laravel_payamak::<span class="hljs-title function_ invoke__">to_many</span>([<span class="hljs-string">&quot;09121234567&quot;</span>, <span class="hljs-string">&quot;09351234567&quot;</span>])
     .<span class="hljs-title function_ invoke__">send_each</span>(<span class="hljs-string"><bdi>&quot;فردا تعطیل هستیم.&quot;</bdi></span>)
-    .<span class="hljs-keyword">await</span>?; <span class="hljs-comment">// With an error here, nothing was sent, such as when one of the numbers is wrong.</span>
+    .<span class="hljs-keyword">await</span>?; <span class="hljs-comment">// <bdi dir="rtl">خطا در اینجا یعنی چیزی ارسال نشده است، مثلاً چون یکی از شماره‌ها اشتباه است.</bdi></span>
 <span class="hljs-keyword">for</span> <span class="hljs-variable">sent</span> <span class="hljs-keyword">in</span> &amp;results {
     <span class="hljs-keyword">if</span> <span class="hljs-keyword">let</span> <span class="hljs-variable">Err</span>(error) = &amp;sent.result {
         <span class="hljs-built_in">println!</span>(<span class="hljs-string">&quot;a text wasn&#x27;t sent: {error}&quot;</span>);
     }
-    <span class="hljs-comment">// Otherwise sent.result has the receipt of sent.to.</span>
+    <span class="hljs-comment">// <bdi dir="rtl">در غیر این صورت، sent.result رسید شماره‌ی sent.to را دارد.</bdi></span>
 }</code></pre><pre class="go" tabindex="0"><code dir="ltr">results, err := payamak.To(<span class="hljs-string">&quot;09121234567&quot;</span>, <span class="hljs-string">&quot;09351234567&quot;</span>).SendEach(ctx, <span class="hljs-string"><bdi>&quot;فردا تعطیل هستیم.&quot;</bdi></span>)
 <span class="hljs-keyword">if</span> err != <span class="hljs-literal">nil</span> {
-	<span class="hljs-keyword">return</span> err <span class="hljs-comment">// Nothing was sent, such as when one of the numbers is wrong.</span>
+	<span class="hljs-keyword">return</span> err <span class="hljs-comment">// <bdi dir="rtl">چیزی ارسال نشده است، مثلاً چون یکی از شماره‌ها اشتباه است.</bdi></span>
 }
 <span class="hljs-keyword">for</span> _, sent := <span class="hljs-keyword">range</span> results {
 	<span class="hljs-keyword">if</span> sent.Err != <span class="hljs-literal">nil</span> {
 		slog.ErrorContext(ctx, <span class="hljs-string">&quot;A text wasn&#x27;t sent.&quot;</span>, <span class="hljs-string">&quot;error&quot;</span>, sent.Err)
 	}
-	<span class="hljs-comment">// Otherwise sent.Receipt is the receipt of sent.To.</span>
-}</code></pre><pre class="php" tabindex="0"><code dir="ltr"><span class="hljs-comment">// With an exception here, nothing was sent, such as when one of the numbers is wrong.</span>
+	<span class="hljs-comment">// <bdi dir="rtl">در غیر این صورت، sent.Receipt رسید شماره‌ی sent.To است.</bdi></span>
+}</code></pre><pre class="php" tabindex="0"><code dir="ltr"><span class="hljs-comment">// <bdi dir="rtl">خطا در اینجا یعنی چیزی ارسال نشده است، مثلاً چون یکی از شماره‌ها اشتباه است.</bdi></span>
 <span class="hljs-variable">$results</span> = <span class="hljs-title class_">Payamak</span>::<span class="hljs-title function_ invoke__">to</span>(<span class="hljs-string">&#x27;09121234567&#x27;</span>, <span class="hljs-string">&#x27;09351234567&#x27;</span>)-&gt;<span class="hljs-title function_ invoke__">sendEach</span>(<span class="hljs-string"><bdi>&#x27;فردا تعطیل هستیم.&#x27;</bdi></span>);
 <span class="hljs-keyword">foreach</span> (<span class="hljs-variable">$results</span> <span class="hljs-keyword">as</span> <span class="hljs-variable">$sent</span>) {
     <span class="hljs-keyword">if</span> (<span class="hljs-variable">$sent</span>-&gt;error !== <span class="hljs-literal">null</span>) {
         <span class="hljs-title function_ invoke__">report</span>(<span class="hljs-variable">$sent</span>-&gt;error);
     }
-    <span class="hljs-comment">// Otherwise $sent-&gt;receipt is the receipt of $sent-&gt;to.</span>
+    <span class="hljs-comment">// <bdi dir="rtl">در غیر این صورت، $sent-&gt;receipt رسید شماره‌ی $sent-&gt;to است.</bdi></span>
 }</code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
-<ul>
-<li>هر شماره نتیجه‌ی خودش، ردیف خودش در <a href="../stored/">پیام‌های ذخیره‌شده</a> و <a href="../events/">رویداد</a> خودش را دارد. شماره‌ای که دو بار آمده باشد متن را یک بار می‌گیرد.</li>
-<li>هفت سرویس شماره‌ها را در یک درخواست می‌گیرند، هر بار حداکثر ۲۰۰ شماره. برای بقیه، هر شماره یک درخواست جدا دارد. اینکه کدام سرویس چطور است در <a href="../features/">جدول امکانات</a> آمده است.</li>
-<li>اگر <a href="../failover/">جایگزین خودکار</a> روشن باشد، سرویس بعدی فقط شماره‌هایی را می‌گیرد که ارسال نشده‌اند.</li>
-<li>برای هزاران شماره، این کار را در یک job در صف انجام دهید، چون هر درخواست زمان می‌برد. اگر job دوباره اجرا شود به همه‌ی شماره‌ها دوباره می‌فرستد، پس تلاش دوباره را برایش خاموش کنید.</li>
-<li>این فقط برای متن است. برای پترن، برای هر شماره یک <a href="../notifications/">نوتیفیکیشن</a> در صف بگذارید.</li>
-</ul>
+<p>هر شماره یک ردیف در <a href="../stored/">پیام‌های ذخیره‌شده</a> و یک <a href="../events/">ایونت</a> جداگانه دارد. شماره‌ی تکراری، متن را فقط یک بار دریافت می‌کند.</p>
+<p>هفت سرویس چند شماره را در یک درخواست می‌پذیرند، هر بار حداکثر ۲۰۰ شماره. برای بقیه‌ی سرویس‌ها، پکیج به ازای هر شماره یک درخواست می‌فرستد. سقف هر سرویس در <a href="../features/#more">جدول امکانات</a> آمده است. اگر <a href="../failover/">جایگزین خودکار</a> روشن باشد، سرویس بعدی فقط شماره‌هایی را می‌گیرد که ارسال نشده‌اند.</p>
+<p>این متد فقط متن ارسال می‌کند. برای ارسال پترن به چند نفر، برای هر کدام یک <a href="../notifications/">نوتیفیکیشن</a> در صف بگذارید.</p>
+<div class="callout warning" role="note"><strong>هشدار</strong><p>برای هزاران شماره، این متد را در یک job داخل صف اجرا کنید و تلاش دوباره (retry) را برای آن job خاموش کنید. اگر job دوباره اجرا شود، متن دوباره به همه‌ی شماره‌ها ارسال می‌شود.</p>
+</div>
 
       </div>
       <p class="help"><a href="https://github.com/spirket/laravel-payamak/edit/main/README.fa.md">ویرایش این صفحه</a><a href="https://github.com/spirket/laravel-payamak/issues/new?title=Docs%3A%20send">گزارش مشکل</a><a href="https://github.com/spirket/laravel-payamak/blob/main/CHANGELOG.md">تغییرات نسخه‌ها</a></p>
       <nav class="steps" aria-label="قبلی / بعدی"><a class="previous" href="../install/"><span>قبلی</span><strong>نصب</strong></a><a class="next" href="../providers/"><span>بعدی</span><strong>سرویس‌ها</strong></a></nav>
-      <footer><a class="family" href="https://spirket.github.io/fa/">از پکیج‌های اسپرکت</a><span>ساختهٔ <a href="https://github.com/m-negahi" rel="author">مرتضی نگهی</a></span><a href="https://spirket.github.io/fa/packages/">همهٔ پکیج‌ها</a><a href="https://github.com/spirket/laravel-payamak">گیت‌هاب</a><a href="https://github.com/spirket/laravel-payamak/blob/main/LICENSE">MIT</a></footer>
+      <footer><a class="family" href="https://spirket.github.io/fa/">از پکیج‌های اسپرکت</a><span>ساخته‌ی <a href="https://github.com/m-negahi" rel="author">مرتضی نگهی</a></span><a href="https://spirket.github.io/fa/packages/">همه‌ی پکیج‌ها</a><a href="https://github.com/spirket/laravel-payamak">گیت‌هاب</a><a href="https://github.com/spirket/laravel-payamak/blob/main/LICENSE">MIT</a></footer>
     </main>
     <div class="side">
       <button type="button" class="markdown"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg><span>کپی به‌صورت Markdown</span></button>

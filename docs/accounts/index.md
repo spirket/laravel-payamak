@@ -1,12 +1,12 @@
 # Keep the SMS providers' accounts in your database
 
-Read the providers and their keys from a table of your own, so that a change works at once.
+Read the providers and their keys from a table of your own, so that a change applies to the next message.
 
-With the accounts in a table, an admin can change the provider, a key, or the order of failover in a panel, without a new release. Give the package a function that reads them. It asks your function once for each message and each question, and it never keeps the answer. So a change works in the next message, also under Octane and in a queue worker that is already running. When your function finds nothing, the settings are used.
+You may keep the providers' accounts in a table of your own, so that an admin can change the provider, a key, or the order of failover in a panel. The package calls your function once for each message or question and never keeps the result. A change applies to the next message, even under Octane or in a queue worker that is already running. If the function returns nothing, the package uses the settings.
 
-## Making the table
+## Creating the table
 
-The package doesn't make this table, and how you store the accounts is up to you. For example, make a migration for a table with the name `sms_accounts`:
+The package doesn't create this table. For example, you may create a migration for a table named `sms_accounts`:
 
 | Column | Type | Example |
 | --- | --- | --- |
@@ -18,9 +18,12 @@ The package doesn't make this table, and how you store the accounts is up to you
 | `low_credit` | Whole number, 0 by default | `500000`, for an [alert](../reports/#alert). 0 means no alert |
 | `disabled` | Boolean, false by default | Turns the account off |
 
-Keep the keys encrypted, as below, so that a copy of the database can't send messages from your account.
+> [!WARNING]
+> Encrypt the keys, as in the example below. Otherwise, anyone with a copy of your database can send messages from your account.
 
 ## Reading the accounts
+
+Give the package a function that returns the accounts in order:
 
 ```go
 // models/sms_account.go
@@ -126,13 +129,13 @@ public function boot(): void
 }
 ```
 
-## What the accounts change
+## How stored accounts work
 
-- They take the place of `PAYAMAK_PROVIDER`, `PAYAMAK_FAILOVER`, and the variables of each provider. The other settings, such as the timeout, stay where they are.
-- **An account that is off** is skipped, also when your code names it with `via`. The first account that is on then takes its place. You can still ask what became of the messages that it sent.
-- **A mistake**, such as an account without a key, is an error when you send, not when the application starts. So let the admin send a test message after a change.
-- **When the database is down**, you get its error, and nothing is sent. The package doesn't use the settings in secret.
-- The function runs for every message. If you cache its answer, remove the key when an admin saves an account, and use a cache that every process shares.
-- The hourly check of the credit is always in the schedule, and it asks only the accounts that have a `low_credit`.
-- `url` is there too, for a [sandbox](../providers/#sandbox).
+- They replace `PAYAMAK_PROVIDER`, `PAYAMAK_FAILOVER`, and the variables of each provider. The other settings, such as the timeout, still apply.
+- A disabled account is skipped, even when your code names it with `via`. The first enabled account takes its place. You can still ask for the status of the messages that it sent.
+- A mistake, such as an account without a key, gives an error when you send and not when the application starts. Let the admin send a test message after each change.
+- If the database is down, you get its error and nothing is sent. The package doesn't fall back to the settings.
+- If you cache the result, remove the key when an admin saves an account, and use a cache that all processes share.
+- The hourly credit check is always in the schedule, and it asks only the accounts that have a `low_credit`.
+- To use a [sandbox](../providers/#sandbox), return a `url` too.
 

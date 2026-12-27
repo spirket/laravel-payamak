@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Settings of Laravel Payamak | Laravel Payamak</title>
-  <meta name="description" content="Every variable of the package and what it is unless you set it.">
+  <title>Configure Laravel Payamak | Laravel Payamak</title>
+  <meta name="description" content="Every environment variable of the package, with its default value.">
   <meta name="author" content="Morteza Negahi">
   <link rel="canonical" href="https://spirket.github.io/laravel-payamak/settings/">
   <link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-payamak/settings/">
@@ -15,18 +15,18 @@
   <meta property="og:site_name" content="laravel-payamak">
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="fa_IR">
-  <meta property="og:title" content="Settings of Laravel Payamak | Laravel Payamak">
-  <meta property="og:description" content="Every variable of the package and what it is unless you set it.">
+  <meta property="og:title" content="Configure Laravel Payamak | Laravel Payamak">
+  <meta property="og:description" content="Every environment variable of the package, with its default value.">
   <meta property="og:url" content="https://spirket.github.io/laravel-payamak/settings/">
   <meta name="twitter:card" content="summary">
   <link rel="alternate" type="text/markdown" href="https://spirket.github.io/laravel-payamak/settings/index.md">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Settings of Laravel Payamak","description":"Every variable of the package and what it is unless you set it.","inLanguage":"en","url":"https://spirket.github.io/laravel-payamak/settings/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-payamak/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-payamak/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-payamak","item":"https://spirket.github.io/laravel-payamak/"},{"@type":"ListItem","position":2,"name":"Settings of Laravel Payamak","item":"https://spirket.github.io/laravel-payamak/settings/"}]}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Configure Laravel Payamak","description":"Every environment variable of the package, with its default value.","inLanguage":"en","url":"https://spirket.github.io/laravel-payamak/settings/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-payamak/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-payamak/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-payamak","item":"https://spirket.github.io/laravel-payamak/"},{"@type":"ListItem","position":2,"name":"Configure Laravel Payamak","item":"https://spirket.github.io/laravel-payamak/settings/"}]}]}</script>
   <link rel="icon" href="../images/icon.svg" type="image/svg+xml">
   <link rel="preload" href="../fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../style.css?v=c840cb49">
+  <link rel="stylesheet" href="../style.css?v=361d6279">
   <script src="https://spirket.github.io/assets/packages-menu.js" defer></script>
   <script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") ?? ""; const code = new URLSearchParams(location.search).get("code") ?? localStorage.getItem("code"); document.documentElement.dataset.code = ['rust','go','php'].includes(code) ? code : "rust"; } catch {}</script>
-  <script src="../site.js?v=c840cb49" defer></script>
+  <script src="../site.js?v=361d6279" defer></script>
 </head>
 <body class="docs" data-home="../">
   <a class="skip" href="#content">Skip to content</a>
@@ -51,81 +51,83 @@
     <aside id="menu">
       <p class="ways"><a class="all" href="https://spirket.github.io/packages/"><svg class="icon arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="m12 5-5 5 5 5"/></svg>All packages</a><a class="other" href="../fa/settings/" lang="fa" hreflang="fa"><svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><path fill="#239f40" d="M0 0h24v5.4H0z"/><path fill="#fff" d="M0 5.4h24v5.2H0z"/><path fill="#da0000" d="M0 10.6h24V16H0z"/><circle cx="12" cy="8" r="1.5" fill="#da0000"/></svg>فارسی</a></p>
       <nav aria-label="Guide">
-        <strong>Get started</strong><ul><li><a href="../install/">Install</a></li><li><a href="../send/">Send a message</a></li><li><a href="../providers/">Providers</a></li><li><a href="../features/">What each provider can do</a></li></ul>
-        <strong>Messages</strong><ul><li><a href="../templates/">Templates and login codes</a></li><li><a href="../database/">Templates in your database</a></li><li><a href="../accounts/">Accounts in your database</a></li><li><a href="../calls/">Voice calls</a></li><li><a href="../reports/">Reports, credit, and sending later</a></li><li><a href="../failover/">Failover</a></li><li><a href="../errors/">Errors</a></li><li><a href="../notifications/">Notifications and queues</a></li></ul>
-        <strong>Develop and test</strong><ul><li><a href="../fake/">The fake provider</a></li><li><a href="../tests/">Tests</a></li><li><a href="../custom/">Your own provider</a></li></ul>
-        <strong>Reference</strong><ul><li><a href="../events/">Events</a></li><li><a href="../stored/">Stored messages</a></li><li><a href="../settings/" aria-current="page">Settings</a></li><li><a href="../live/">Before you go live</a></li><li><a href="../notes/">Good to know</a></li></ul>
+        <strong>Get started</strong><ul><li><a href="../install/">Installation</a></li><li><a href="../send/">Sending messages</a></li><li><a href="../providers/">Providers</a></li><li><a href="../features/">Provider features</a></li></ul>
+        <strong>Messages</strong><ul><li><a href="../templates/">Templates and login codes</a></li><li><a href="../database/">Templates in your database</a></li><li><a href="../accounts/">Accounts in your database</a></li><li><a href="../calls/">Voice calls</a></li><li><a href="../reports/">Reports, credit, and scheduling</a></li><li><a href="../failover/">Failover</a></li><li><a href="../errors/">Error handling</a></li><li><a href="../notifications/">Notifications and queues</a></li></ul>
+        <strong>Develop and test</strong><ul><li><a href="../fake/">The fake provider</a></li><li><a href="../tests/">Testing</a></li><li><a href="../custom/">Custom providers</a></li></ul>
+        <strong>Reference</strong><ul><li><a href="../events/">Events</a></li><li><a href="../stored/">Stored messages</a></li><li><a href="../settings/" aria-current="page">Configuration</a></li><li><a href="../live/">Going to production</a></li><li><a href="../upgrade/">Upgrading</a></li><li><a href="../notes/">Security notes</a></li></ul>
       </nav>
     </aside>
     <main id="content">
       <p class="crumb"><a href="../" dir="ltr">laravel-payamak</a><i aria-hidden="true">/</i><span>Reference</span></p>
-      <h1>Settings of Laravel Payamak</h1>
-      <p class="lead">Every variable of the package and what it is unless you set it.</p>
+      <h1>Configure Laravel Payamak</h1>
+      <p class="lead">Every environment variable of the package, with its default value.</p>
       
       <div class="text">
+<p>Set these variables in <code dir="ltr">.env</code>:</p>
 <div class="table names" tabindex="0"><table>
 <thead>
 <tr>
 <th>Variable</th>
-<th>Unless set</th>
-<th></th>
+<th>Default</th>
+<th>What it does</th>
 </tr>
 </thead>
 <tbody><tr><td data-label="
 
 Variable"><code dir="ltr">PAYAMAK_PROVIDER</code></td>
-<td data-label="Unless set"><code dir="ltr">fake</code></td>
-<td data-label="">The first provider</td>
+<td data-label="Default"><code dir="ltr">fake</code></td>
+<td data-label="What it does">The first provider</td>
 </tr>
 <tr><td data-label="
 
 Variable"><code dir="ltr">PAYAMAK_FAILOVER</code></td>
-<td data-label="Unless set">Empty</td>
-<td data-label="">The next providers, with commas. Failover is off when it is empty</td>
+<td data-label="Default">Empty</td>
+<td data-label="What it does">The next providers, separated by commas. Failover is off when this is empty</td>
 </tr>
 <tr><td data-label="
 
 Variable"><code dir="ltr">PAYAMAK_ALLOW_DUPLICATES</code></td>
-<td data-label="Unless set"><code dir="ltr">false</code></td>
-<td data-label="">Go on after a lost answer, even if the message can arrive twice</td>
+<td data-label="Default"><code dir="ltr">false</code></td>
+<td data-label="What it does">Continue after a lost answer, even if the message may arrive twice</td>
 </tr>
 <tr><td data-label="
 
 Variable"><code dir="ltr">PAYAMAK_TIMEOUT</code></td>
-<td data-label="Unless set"><code dir="ltr">10</code></td>
-<td data-label="">The most seconds for one request</td>
+<td data-label="Default"><code dir="ltr">10</code></td>
+<td data-label="What it does">The longest time for one request, in seconds</td>
 </tr>
 <tr><td data-label="
 
 Variable"><code dir="ltr">PAYAMAK_FAKE_RESULT</code></td>
-<td data-label="Unless set"><code dir="ltr">sent</code></td>
-<td data-label="">What the fake provider answers: <code dir="ltr">sent</code>, <code dir="ltr">failed</code>, or <code dir="ltr">unconfirmed</code></td>
+<td data-label="Default"><code dir="ltr">sent</code></td>
+<td data-label="What it does">What the fake provider answers: <code dir="ltr">sent</code>, <code dir="ltr">failed</code>, or <code dir="ltr">unconfirmed</code></td>
 </tr>
 <tr><td data-label="
 
 Variable"><code dir="ltr">PAYAMAK_LOW_CREDIT_LOG</code></td>
-<td data-label="Unless set"><code dir="ltr">true</code></td>
-<td data-label="">Write a warning to the log when the <a href="../reports/#alert">credit is low</a></td>
+<td data-label="Default"><code dir="ltr">true</code></td>
+<td data-label="What it does">Write a warning to the log when the <a href="../reports/#alert">credit is low</a></td>
 </tr>
 <tr><td data-label="
 
 Variable"><code dir="ltr">PAYAMAK_LOW_CREDIT_NUMBERS</code></td>
-<td data-label="Unless set">Empty</td>
-<td data-label="">The numbers that get a text message about it, with commas</td>
+<td data-label="Default">Empty</td>
+<td data-label="What it does">The numbers that get a text message about it, separated by commas</td>
 </tr>
 <tr><td data-label="
 
 Variable"><code dir="ltr">PAYAMAK_STORE</code></td>
-<td data-label="Unless set"><code dir="ltr">false</code></td>
-<td data-label="">Keep the messages in <a href="../stored/">the table that you published</a></td>
+<td data-label="Default"><code dir="ltr">false</code></td>
+<td data-label="What it does">Keep the messages in <a href="../stored/">the table that you published</a></td>
 </tr>
 </tbody></table></div>
-<p>Each provider&#39;s variables are in <a href="../providers/">Providers</a>, and each can also have <code dir="ltr">&lt;PROVIDER&gt;_LOW_CREDIT</code>, such as <code dir="ltr">KAVENEGAR_LOW_CREDIT</code>. In code, the settings are in <code dir="ltr">payamak.New(func(cfg *payamak.Config) { ... })</code> in Go, the <code dir="ltr">PayamakConfig</code> section in Rust, and <code dir="ltr">config/payamak.php</code> in PHP.</p>
-<p>The package reads the settings again for each message, and <a href="../accounts/">accounts from your database</a> come before the ones here.</p>
+<p>The variables of each provider are in <a href="../providers/#variables">Providers</a>. Each provider may also have <code dir="ltr">&lt;PROVIDER&gt;_LOW_CREDIT</code>, such as <code dir="ltr">KAVENEGAR_LOW_CREDIT</code>.</p>
+<p>You may also change the settings in code: in <code dir="ltr">payamak.New(func(cfg *payamak.Config) { ... })</code> in Go, in the <code dir="ltr">PayamakConfig</code> section in Rust, and in <code dir="ltr">config/payamak.php</code> in PHP.</p>
+<p>The package reads the settings again for each message. <a href="../accounts/">Accounts from your database</a> take priority over the variables.</p>
 
       </div>
       <p class="help"><a href="https://github.com/spirket/laravel-payamak/edit/main/README.md">Edit this page</a><a href="https://github.com/spirket/laravel-payamak/issues/new?title=Docs%3A%20settings">Report a problem</a><a href="https://github.com/spirket/laravel-payamak/blob/main/CHANGELOG.md">Changelog</a></p>
-      <nav class="steps" aria-label="Previous / Next"><a class="previous" href="../stored/"><span>Previous</span><strong>Stored messages</strong></a><a class="next" href="../live/"><span>Next</span><strong>Before you go live</strong></a></nav>
+      <nav class="steps" aria-label="Previous / Next"><a class="previous" href="../stored/"><span>Previous</span><strong>Stored messages</strong></a><a class="next" href="../live/"><span>Next</span><strong>Going to production</strong></a></nav>
       <footer><a class="family" href="https://spirket.github.io/">A Spirket package</a><span>Made by <a href="https://github.com/m-negahi" rel="author">Morteza Negahi</a></span><a href="https://spirket.github.io/packages/">All packages</a><a href="https://github.com/spirket/laravel-payamak">GitHub</a><a href="https://github.com/spirket/laravel-payamak/blob/main/LICENSE">MIT</a></footer>
     </main>
     <div class="side">

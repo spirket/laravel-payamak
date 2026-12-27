@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>نگه داشتن پترن پیامک در پایگاه داده | Laravel Payamak</title>
-  <meta name="description" content="پترن‌ها را از جدول خودتان بخوانید تا مدیر سایت بدون انتشار نسخه‌ی جدید آن‌ها را عوض کند.">
+  <title>نگه داشتن پترن پیامک در دیتابیس | Laravel Payamak</title>
+  <meta name="description" content="پترن‌ها را از جدول خودتان بخوانید تا مدیر سایت بدون انتشار نسخه‌ی جدید آن‌ها را تغییر دهد.">
   <meta name="author" content="مرتضی نگهی">
   <link rel="canonical" href="https://spirket.github.io/laravel-payamak/fa/database/">
   <link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-payamak/database/">
@@ -15,18 +15,18 @@
   <meta property="og:site_name" content="laravel-payamak">
   <meta property="og:locale" content="fa_IR">
   <meta property="og:locale:alternate" content="en_US">
-  <meta property="og:title" content="نگه داشتن پترن پیامک در پایگاه داده | Laravel Payamak">
-  <meta property="og:description" content="پترن‌ها را از جدول خودتان بخوانید تا مدیر سایت بدون انتشار نسخه‌ی جدید آن‌ها را عوض کند.">
+  <meta property="og:title" content="نگه داشتن پترن پیامک در دیتابیس | Laravel Payamak">
+  <meta property="og:description" content="پترن‌ها را از جدول خودتان بخوانید تا مدیر سایت بدون انتشار نسخه‌ی جدید آن‌ها را تغییر دهد.">
   <meta property="og:url" content="https://spirket.github.io/laravel-payamak/fa/database/">
   <meta name="twitter:card" content="summary">
   <link rel="alternate" type="text/markdown" href="https://spirket.github.io/laravel-payamak/fa/database/index.md">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"نگه داشتن پترن پیامک در پایگاه داده","description":"پترن‌ها را از جدول خودتان بخوانید تا مدیر سایت بدون انتشار نسخه‌ی جدید آن‌ها را عوض کند.","inLanguage":"fa","url":"https://spirket.github.io/laravel-payamak/fa/database/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-payamak/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-payamak/fa/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-payamak","item":"https://spirket.github.io/laravel-payamak/fa/"},{"@type":"ListItem","position":2,"name":"نگه داشتن پترن پیامک در پایگاه داده","item":"https://spirket.github.io/laravel-payamak/fa/database/"}]}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"نگه داشتن پترن پیامک در دیتابیس","description":"پترن‌ها را از جدول خودتان بخوانید تا مدیر سایت بدون انتشار نسخه‌ی جدید آن‌ها را تغییر دهد.","inLanguage":"fa","url":"https://spirket.github.io/laravel-payamak/fa/database/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-payamak/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-payamak/fa/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-payamak","item":"https://spirket.github.io/laravel-payamak/fa/"},{"@type":"ListItem","position":2,"name":"نگه داشتن پترن پیامک در دیتابیس","item":"https://spirket.github.io/laravel-payamak/fa/database/"}]}]}</script>
   <link rel="icon" href="../../images/icon.svg" type="image/svg+xml">
   <link rel="preload" href="../../fonts/vazirmatn-arabic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../../style.css?v=c840cb49">
+  <link rel="stylesheet" href="../../style.css?v=361d6279">
   <script src="https://spirket.github.io/assets/packages-menu.js" defer></script>
   <script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") ?? ""; const code = new URLSearchParams(location.search).get("code") ?? localStorage.getItem("code"); document.documentElement.dataset.code = ['rust','go','php'].includes(code) ? code : "rust"; } catch {}</script>
-  <script src="../../site.js?v=c840cb49" defer></script>
+  <script src="../../site.js?v=361d6279" defer></script>
 </head>
 <body class="docs" data-home="../">
   <a class="skip" href="#content">رفتن به محتوا</a>
@@ -49,23 +49,23 @@
   </header>
   <div class="columns">
     <aside id="menu">
-      <p class="ways"><a class="all" href="https://spirket.github.io/fa/packages/"><svg class="icon arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="m12 5-5 5 5 5"/></svg>همهٔ پکیج‌ها</a><a class="other" href="../../database/" lang="en" hreflang="en"><svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><path fill="#012169" d="M0 0h24v16H0z"/><path stroke="#fff" stroke-width="3.2" d="m0 0 24 16M24 0 0 16"/><path stroke="#c8102e" stroke-width="1.3" d="m0 0 24 16M24 0 0 16"/><path stroke="#fff" stroke-width="5.4" d="M12 0v16M0 8h24"/><path stroke="#c8102e" stroke-width="3.2" d="M12 0v16M0 8h24"/></svg>English</a></p>
+      <p class="ways"><a class="all" href="https://spirket.github.io/fa/packages/"><svg class="icon arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="m12 5-5 5 5 5"/></svg>همه‌ی پکیج‌ها</a><a class="other" href="../../database/" lang="en" hreflang="en"><svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><path fill="#012169" d="M0 0h24v16H0z"/><path stroke="#fff" stroke-width="3.2" d="m0 0 24 16M24 0 0 16"/><path stroke="#c8102e" stroke-width="1.3" d="m0 0 24 16M24 0 0 16"/><path stroke="#fff" stroke-width="5.4" d="M12 0v16M0 8h24"/><path stroke="#c8102e" stroke-width="3.2" d="M12 0v16M0 8h24"/></svg>English</a></p>
       <nav aria-label="راهنما">
-        <strong>شروع</strong><ul><li><a href="../install/">نصب</a></li><li><a href="../send/">ارسال پیام</a></li><li><a href="../providers/">سرویس‌ها</a></li><li><a href="../features/">امکانات هر سرویس</a></li></ul>
-        <strong>پیام‌ها</strong><ul><li><a href="../templates/">پترن و کد ورود</a></li><li><a href="../database/" aria-current="page">پترن در پایگاه داده</a></li><li><a href="../accounts/">حساب‌ها در پایگاه داده</a></li><li><a href="../calls/">تماس صوتی</a></li><li><a href="../reports/">گزارش، اعتبار و ارسال زمان‌دار</a></li><li><a href="../failover/">جایگزین خودکار</a></li><li><a href="../errors/">خطاها</a></li><li><a href="../notifications/">نوتیفیکیشن و صف</a></li></ul>
-        <strong>توسعه و تست</strong><ul><li><a href="../fake/">سرویس fake</a></li><li><a href="../tests/">تست</a></li><li><a href="../custom/">سرویس دلخواه خودتان</a></li></ul>
-        <strong>مرجع</strong><ul><li><a href="../events/">رویدادها</a></li><li><a href="../stored/">ذخیره‌ی پیام‌ها</a></li><li><a href="../settings/">تنظیمات</a></li><li><a href="../live/">قبل از استفاده‌ی واقعی</a></li><li><a href="../notes/">خوب است بدانید</a></li></ul>
+        <strong>شروع</strong><ul><li><a href="../install/">نصب</a></li><li><a href="../send/">ارسال پیامک</a></li><li><a href="../providers/">سرویس‌ها</a></li><li><a href="../features/">امکانات سرویس‌ها</a></li></ul>
+        <strong>پیام‌ها</strong><ul><li><a href="../templates/">پترن و کد ورود</a></li><li><a href="../database/" aria-current="page">پترن‌ها در دیتابیس</a></li><li><a href="../accounts/">حساب‌ها در دیتابیس</a></li><li><a href="../calls/">تماس صوتی</a></li><li><a href="../reports/">گزارش، اعتبار و زمان‌بندی</a></li><li><a href="../failover/">جایگزین خودکار</a></li><li><a href="../errors/">مدیریت خطاها</a></li><li><a href="../notifications/">نوتیفیکیشن و صف</a></li></ul>
+        <strong>توسعه و تست</strong><ul><li><a href="../fake/">سرویس fake</a></li><li><a href="../tests/">تست</a></li><li><a href="../custom/">سرویس دلخواه</a></li></ul>
+        <strong>مرجع</strong><ul><li><a href="../events/">ایونت‌ها</a></li><li><a href="../stored/">ذخیره‌ی پیام‌ها</a></li><li><a href="../settings/">تنظیمات</a></li><li><a href="../live/">آماده‌سازی برای محیط واقعی</a></li><li><a href="../upgrade/">به‌روزرسانی</a></li><li><a href="../notes/">نکته‌های امنیتی</a></li></ul>
       </nav>
     </aside>
     <main id="content">
       <p class="crumb"><a href="../" dir="ltr">laravel-payamak</a><i aria-hidden="true">/</i><span>پیام‌ها</span></p>
-      <h1>نگه داشتن پترن پیامک در پایگاه داده</h1>
-      <p class="lead">پترن‌ها را از جدول خودتان بخوانید تا مدیر سایت بدون انتشار نسخه‌ی جدید آن‌ها را عوض کند.</p>
-      <details class="jump"><summary>در این صفحه</summary><ul><li><a href="#table">ساختن جدول</a></li><li><a href="#read">خواندن پترن‌ها</a></li><li><a href="#cache">کش</a></li><li><a href="#problems">وقتی چیزی اشتباه است</a></li></ul></details>
+      <h1>نگه داشتن پترن پیامک در دیتابیس</h1>
+      <p class="lead">پترن‌ها را از جدول خودتان بخوانید تا مدیر سایت بدون انتشار نسخه‌ی جدید آن‌ها را تغییر دهد.</p>
+      <details class="jump"><summary>در این صفحه</summary><ul><li><a href="#table">ساخت جدول</a></li><li><a href="#read">خواندن پترن‌ها</a></li><li><a href="#cache">کش</a></li><li><a href="#problems">خطا در پترن‌های ذخیره‌شده</a></li></ul></details>
       <div class="text">
-<p>اگر پترن‌ها در یک جدول باشند، مدیر سایت می‌تواند بدون انتشار نسخه‌ی جدید آن‌ها را عوض کند. پکیج برای هر پترن تابع شما را با همان اسمی که رویش گذاشته‌اید صدا می‌زند. اگر تابع چیزی پیدا نکند، پترن از تنظیمات خوانده می‌شود، پس می‌توانید هر دو را داشته باشید. جدولی اجباری نیست و پکیج هم آن را نمی‌سازد. شما تصمیم می‌گیرید پترن‌ها کجا بمانند.</p>
-<h2 id="table"><a href="#table">ساختن جدول</a></h2>
-<p>برای نمونه، یک migration برای جدولی به اسم <code dir="ltr">sms_templates</code> بسازید:</p>
+<p>می‌توانید پترن‌ها را در جدولی از دیتابیس خودتان نگه دارید تا مدیر سایت بدون انتشار نسخه‌ی جدید آن‌ها را تغییر دهد. پکیج تابع شما را با نام پترن صدا می‌زند. اگر تابع چیزی برنگرداند، پترن از تنظیمات خوانده می‌شود، پس می‌توانید از هر دو روش با هم استفاده کنید.</p>
+<h2 id="table"><a href="#table">ساخت جدول</a></h2>
+<p>پکیج این جدول را نمی‌سازد. برای نمونه، می‌توانید یک مایگریشن برای جدولی با نام <code dir="ltr">sms_templates</code> بنویسید که هر ردیف آن، نسخه‌ی یک سرویس از یک پترن باشد:</p>
 <div class="table names" tabindex="0"><table>
 <thead>
 <tr>
@@ -78,7 +78,7 @@
 
 ستون"><code dir="ltr">name</code></td>
 <td data-label="نوع">رشته</td>
-<td data-label="مثال"><code dir="ltr">order</code>، اسمی که در کد می‌نویسید</td>
+<td data-label="مثال"><code dir="ltr">order</code>، نامی که در کد می‌نویسید</td>
 </tr>
 <tr><td data-label="
 
@@ -105,7 +105,7 @@
 <td data-label="مثال"><code dir="ltr">سفارش {number} ارسال شد.</code> برای سرویسی که پترن ندارد</td>
 </tr>
 </tbody></table></div>
-<p><code dir="ltr">name</code> و <code dir="ltr">provider</code> با هم باید یکتا (unique) باشند. هر ردیف نسخه‌ی یک سرویس از یک پترن است.</p>
+<p>روی <code dir="ltr">name</code> و <code dir="ltr">provider</code> با هم یک ایندکس یکتا (unique) بگذارید.</p>
 <h2 id="read"><a href="#read">خواندن پترن‌ها</a></h2>
 <p>تابعی به پکیج بدهید که ردیف‌ها را بخواند:</p>
 <figure class="code" dir="ltr"><div class="head" role="group" aria-label="زبان کد"><button type="button" data-code="rust">Rust</button><button type="button" data-code="go">Go</button><button type="button" data-code="php">PHP</button></div><pre class="rust" tabindex="0" data-file="src/models/sms_template.rs"><code dir="ltr"><span class="hljs-keyword">use</span> std::collections::BTreeMap;
@@ -190,31 +190,32 @@
             -&gt;<span class="hljs-title function_ invoke__">all</span>(),
     ));
 }</code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
-<figure class="code" dir="ltr"><div class="head" role="group" aria-label="زبان کد"><button type="button" data-code="rust">Rust</button><button type="button" data-code="go">Go</button></div><pre class="rust" tabindex="0" data-file="src/app.rs"><code dir="ltr"><span class="hljs-comment">// In with_providers:</span>
-providers.<span class="hljs-title function_ invoke__">add</span>(PayamakServiceProvider::<span class="hljs-title function_ invoke__">new</span>().<span class="hljs-title function_ invoke__">with_templates</span>(SmsTemplates));</code></pre><pre class="go" tabindex="0" data-file="bootstrap/app.go"><code dir="ltr"><span class="hljs-comment">// In Options:</span>
+<figure class="code" dir="ltr"><div class="head" role="group" aria-label="زبان کد"><button type="button" data-code="rust">Rust</button><button type="button" data-code="go">Go</button></div><pre class="rust" tabindex="0" data-file="src/app.rs"><code dir="ltr"><span class="hljs-comment">// <bdi dir="rtl">داخل with_providers:</bdi></span>
+providers.<span class="hljs-title function_ invoke__">add</span>(PayamakServiceProvider::<span class="hljs-title function_ invoke__">new</span>().<span class="hljs-title function_ invoke__">with_templates</span>(SmsTemplates));</code></pre><pre class="go" tabindex="0" data-file="bootstrap/app.go"><code dir="ltr"><span class="hljs-comment">// <bdi dir="rtl">داخل Options:</bdi></span>
 Packages: []laravel.Package{
 	payamak.New(<span class="hljs-function"><span class="hljs-keyword">func</span><span class="hljs-params">(cfg *payamak.Config)</span></span> {
 		cfg.FindTemplate = models.FindSMSTemplate
 	}),
 },</code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
 <h2 id="cache"><a href="#cache">کش</a></h2>
-<p>کش برای این است که تابع برای هر پیامِ پترن‌دار اجرا می‌شود. وقتی مدیر پترنی را ذخیره می‌کند، کلید آن را پاک کنید تا تغییر همان لحظه کار کند: در Go با <code dir="ltr">cache.Forget(ctx, &quot;sms-template:&quot;+name)</code>، در Rust با <code dir="ltr">cache::forget(&amp;format!(&quot;sms-template:{name}&quot;)).await?</code> و در PHP با <code dir="ltr">Cache::forget(&quot;sms-template:$name&quot;)</code>.</p>
-<h2 id="problems"><a href="#problems">وقتی چیزی اشتباه است</a></h2>
+<p>این تابع برای هر پیامی که پترن دارد اجرا می‌شود، بنابراین نمونه‌ی بالا نتیجه را ۱۰ دقیقه در کش نگه می‌دارد. وقتی مدیر سایت پترنی را ذخیره می‌کند، کلید آن را از کش پاک کنید تا تغییر بلافاصله اعمال شود:</p>
+<figure class="code" dir="ltr"><div class="head" role="group" aria-label="زبان کد"><button type="button" data-code="rust">Rust</button><button type="button" data-code="go">Go</button><button type="button" data-code="php">PHP</button></div><pre class="rust" tabindex="0"><code dir="ltr">cache::<span class="hljs-title function_ invoke__">forget</span>(&amp;<span class="hljs-built_in">format!</span>(<span class="hljs-string">&quot;sms-template:{name}&quot;</span>)).<span class="hljs-keyword">await</span>?;</code></pre><pre class="go" tabindex="0"><code dir="ltr">cache.Forget(ctx, <span class="hljs-string">&quot;sms-template:&quot;</span>+name)</code></pre><pre class="php" tabindex="0"><code dir="ltr"><span class="hljs-title class_">Cache</span>::<span class="hljs-title function_ invoke__">forget</span>(<span class="hljs-string">&quot;sms-template:<span class="hljs-subst">$name</span>&quot;</span>);</code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+<h2 id="problems"><a href="#problems">خطا در پترن‌های ذخیره‌شده</a></h2>
 <ul>
-<li><strong>اشتباه در یک ردیف</strong>، مثلاً حروف به‌جای شماره‌ی پترن sms.ir، هنگام ارسال خطا می‌دهد، نه هنگام بالا آمدن برنامه. پس بگذارید مدیر بعد از هر تغییر یک پیام آزمایشی بفرستد.</li>
-<li><strong>اگر پایگاه داده قطع باشد</strong> همان خطا را می‌گیرید و چیزی ارسال نمی‌شود. پکیج بی‌خبر سراغ تنظیمات نمی‌رود.</li>
-<li>با سرویس <code dir="ltr">fake</code> این تابع صدا زده نمی‌شود و لاگ اسم پترن و متغیرهایش را نشان می‌دهد.</li>
-<li>در جدول فقط شماره‌ی پترن و مقدارهایش هست. خود متن را باز هم باید در پنل سرویس بسازید و تأیید بگیرید، به‌جز <code dir="ltr">text</code>.</li>
+<li>اشتباه در یک ردیف، مانند نوشتن حروف به‌جای شماره‌ی پترن sms.ir، هنگام ارسال خطا می‌دهد و نه هنگام اجرای برنامه. امکانی فراهم کنید که مدیر بعد از هر تغییر یک پیام آزمایشی ارسال کند.</li>
+<li>اگر دیتابیس در دسترس نباشد، خطای آن را می‌گیرید و چیزی ارسال نمی‌شود. پکیج در این حالت از تنظیمات استفاده نمی‌کند.</li>
+<li>سرویس <code dir="ltr">fake</code> تابع شما را صدا نمی‌زند. نام پترن و متغیرهای آن در لاگ نوشته می‌شود.</li>
+<li>جدول فقط شناسه‌ی پترن و مقدارهای آن را دارد. متن پترن را باید در پنل سرویس بسازید و تایید بگیرید، مگر اینکه از <code dir="ltr">text</code> استفاده کنید.</li>
 </ul>
 
       </div>
       <p class="help"><a href="https://github.com/spirket/laravel-payamak/edit/main/README.fa.md">ویرایش این صفحه</a><a href="https://github.com/spirket/laravel-payamak/issues/new?title=Docs%3A%20database">گزارش مشکل</a><a href="https://github.com/spirket/laravel-payamak/blob/main/CHANGELOG.md">تغییرات نسخه‌ها</a></p>
-      <nav class="steps" aria-label="قبلی / بعدی"><a class="previous" href="../templates/"><span>قبلی</span><strong>پترن و کد ورود</strong></a><a class="next" href="../accounts/"><span>بعدی</span><strong>حساب‌ها در پایگاه داده</strong></a></nav>
-      <footer><a class="family" href="https://spirket.github.io/fa/">از پکیج‌های اسپرکت</a><span>ساختهٔ <a href="https://github.com/m-negahi" rel="author">مرتضی نگهی</a></span><a href="https://spirket.github.io/fa/packages/">همهٔ پکیج‌ها</a><a href="https://github.com/spirket/laravel-payamak">گیت‌هاب</a><a href="https://github.com/spirket/laravel-payamak/blob/main/LICENSE">MIT</a></footer>
+      <nav class="steps" aria-label="قبلی / بعدی"><a class="previous" href="../templates/"><span>قبلی</span><strong>پترن و کد ورود</strong></a><a class="next" href="../accounts/"><span>بعدی</span><strong>حساب‌ها در دیتابیس</strong></a></nav>
+      <footer><a class="family" href="https://spirket.github.io/fa/">از پکیج‌های اسپرکت</a><span>ساخته‌ی <a href="https://github.com/m-negahi" rel="author">مرتضی نگهی</a></span><a href="https://spirket.github.io/fa/packages/">همه‌ی پکیج‌ها</a><a href="https://github.com/spirket/laravel-payamak">گیت‌هاب</a><a href="https://github.com/spirket/laravel-payamak/blob/main/LICENSE">MIT</a></footer>
     </main>
     <div class="side">
       <button type="button" class="markdown"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg><span>کپی به‌صورت Markdown</span></button>
-      <nav class="toc" aria-label="در این صفحه"><strong>در این صفحه</strong><ul><li><a href="#table">ساختن جدول</a></li><li><a href="#read">خواندن پترن‌ها</a></li><li><a href="#cache">کش</a></li><li><a href="#problems">وقتی چیزی اشتباه است</a></li></ul></nav>
+      <nav class="toc" aria-label="در این صفحه"><strong>در این صفحه</strong><ul><li><a href="#table">ساخت جدول</a></li><li><a href="#read">خواندن پترن‌ها</a></li><li><a href="#cache">کش</a></li><li><a href="#problems">خطا در پترن‌های ذخیره‌شده</a></li></ul></nav>
     </div>
   </div>
   <p class="unseen" role="status" data-copied="کپی شد"></p>

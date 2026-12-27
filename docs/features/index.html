@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>What each Iranian SMS provider can do | Laravel Payamak</title>
-  <meta name="description" content="Text, templates, voice calls, and more: what the package does with each of the 16 providers, and what only the provider offers.">
+  <title>Features of each Iranian SMS provider | Laravel Payamak</title>
+  <meta name="description" content="Text, templates, voice calls, delivery reports, and more: what the package supports with each of the 16 providers.">
   <meta name="author" content="Morteza Negahi">
   <link rel="canonical" href="https://spirket.github.io/laravel-payamak/features/">
   <link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-payamak/features/">
@@ -15,18 +15,18 @@
   <meta property="og:site_name" content="laravel-payamak">
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="fa_IR">
-  <meta property="og:title" content="What each Iranian SMS provider can do | Laravel Payamak">
-  <meta property="og:description" content="Text, templates, voice calls, and more: what the package does with each of the 16 providers, and what only the provider offers.">
+  <meta property="og:title" content="Features of each Iranian SMS provider | Laravel Payamak">
+  <meta property="og:description" content="Text, templates, voice calls, delivery reports, and more: what the package supports with each of the 16 providers.">
   <meta property="og:url" content="https://spirket.github.io/laravel-payamak/features/">
   <meta name="twitter:card" content="summary">
   <link rel="alternate" type="text/markdown" href="https://spirket.github.io/laravel-payamak/features/index.md">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"What each Iranian SMS provider can do","description":"Text, templates, voice calls, and more: what the package does with each of the 16 providers, and what only the provider offers.","inLanguage":"en","url":"https://spirket.github.io/laravel-payamak/features/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-payamak/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-payamak/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-payamak","item":"https://spirket.github.io/laravel-payamak/"},{"@type":"ListItem","position":2,"name":"What each Iranian SMS provider can do","item":"https://spirket.github.io/laravel-payamak/features/"}]}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Features of each Iranian SMS provider","description":"Text, templates, voice calls, delivery reports, and more: what the package supports with each of the 16 providers.","inLanguage":"en","url":"https://spirket.github.io/laravel-payamak/features/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-payamak/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-payamak/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-payamak","item":"https://spirket.github.io/laravel-payamak/"},{"@type":"ListItem","position":2,"name":"Features of each Iranian SMS provider","item":"https://spirket.github.io/laravel-payamak/features/"}]}]}</script>
   <link rel="icon" href="../images/icon.svg" type="image/svg+xml">
   <link rel="preload" href="../fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../style.css?v=c840cb49">
+  <link rel="stylesheet" href="../style.css?v=361d6279">
   <script src="https://spirket.github.io/assets/packages-menu.js" defer></script>
   <script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") ?? ""; const code = new URLSearchParams(location.search).get("code") ?? localStorage.getItem("code"); document.documentElement.dataset.code = ['rust','go','php'].includes(code) ? code : "rust"; } catch {}</script>
-  <script src="../site.js?v=c840cb49" defer></script>
+  <script src="../site.js?v=361d6279" defer></script>
 </head>
 <body class="docs" data-home="../">
   <a class="skip" href="#content">Skip to content</a>
@@ -51,20 +51,20 @@
     <aside id="menu">
       <p class="ways"><a class="all" href="https://spirket.github.io/packages/"><svg class="icon arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="m12 5-5 5 5 5"/></svg>All packages</a><a class="other" href="../fa/features/" lang="fa" hreflang="fa"><svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><path fill="#239f40" d="M0 0h24v5.4H0z"/><path fill="#fff" d="M0 5.4h24v5.2H0z"/><path fill="#da0000" d="M0 10.6h24V16H0z"/><circle cx="12" cy="8" r="1.5" fill="#da0000"/></svg>فارسی</a></p>
       <nav aria-label="Guide">
-        <strong>Get started</strong><ul><li><a href="../install/">Install</a></li><li><a href="../send/">Send a message</a></li><li><a href="../providers/">Providers</a></li><li><a href="../features/" aria-current="page">What each provider can do</a></li></ul>
-        <strong>Messages</strong><ul><li><a href="../templates/">Templates and login codes</a></li><li><a href="../database/">Templates in your database</a></li><li><a href="../accounts/">Accounts in your database</a></li><li><a href="../calls/">Voice calls</a></li><li><a href="../reports/">Reports, credit, and sending later</a></li><li><a href="../failover/">Failover</a></li><li><a href="../errors/">Errors</a></li><li><a href="../notifications/">Notifications and queues</a></li></ul>
-        <strong>Develop and test</strong><ul><li><a href="../fake/">The fake provider</a></li><li><a href="../tests/">Tests</a></li><li><a href="../custom/">Your own provider</a></li></ul>
-        <strong>Reference</strong><ul><li><a href="../events/">Events</a></li><li><a href="../stored/">Stored messages</a></li><li><a href="../settings/">Settings</a></li><li><a href="../live/">Before you go live</a></li><li><a href="../notes/">Good to know</a></li></ul>
+        <strong>Get started</strong><ul><li><a href="../install/">Installation</a></li><li><a href="../send/">Sending messages</a></li><li><a href="../providers/">Providers</a></li><li><a href="../features/" aria-current="page">Provider features</a></li></ul>
+        <strong>Messages</strong><ul><li><a href="../templates/">Templates and login codes</a></li><li><a href="../database/">Templates in your database</a></li><li><a href="../accounts/">Accounts in your database</a></li><li><a href="../calls/">Voice calls</a></li><li><a href="../reports/">Reports, credit, and scheduling</a></li><li><a href="../failover/">Failover</a></li><li><a href="../errors/">Error handling</a></li><li><a href="../notifications/">Notifications and queues</a></li></ul>
+        <strong>Develop and test</strong><ul><li><a href="../fake/">The fake provider</a></li><li><a href="../tests/">Testing</a></li><li><a href="../custom/">Custom providers</a></li></ul>
+        <strong>Reference</strong><ul><li><a href="../events/">Events</a></li><li><a href="../stored/">Stored messages</a></li><li><a href="../settings/">Configuration</a></li><li><a href="../live/">Going to production</a></li><li><a href="../upgrade/">Upgrading</a></li><li><a href="../notes/">Security notes</a></li></ul>
       </nav>
     </aside>
     <main id="content">
       <p class="crumb"><a href="../" dir="ltr">laravel-payamak</a><i aria-hidden="true">/</i><span>Get started</span></p>
-      <h1>What each Iranian SMS provider can do</h1>
-      <p class="lead">Text, templates, voice calls, and more: what the package does with each of the 16 providers, and what only the provider offers.</p>
-      <details class="jump"><summary>On this page</summary><ul><li><a href="#package">Through this package</a></li><li><a href="#table">Reading the table</a></li><li><a href="#more">Reports, credit, and more</a></li><li><a href="#provider">Only at the provider</a></li></ul></details>
+      <h1>Features of each Iranian SMS provider</h1>
+      <p class="lead">Text, templates, voice calls, delivery reports, and more: what the package supports with each of the 16 providers.</p>
+      <details class="jump"><summary>On this page</summary><ul><li><a href="#package">Supported by the package</a></li><li><a href="#table">Reading the table</a></li><li><a href="#more">Reports, credit, and more</a></li><li><a href="#provider">Outside the package</a></li></ul></details>
       <div class="text">
-<h2 id="package"><a href="#package">Through this package</a></h2>
-<p>This is what the package can do with each provider. A <span class="mark yes" role="img" aria-label="Yes"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg></span> means that it works through the package, and a <span class="mark no" role="img" aria-label="No"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9"/></svg></span> means that it doesn&#39;t.</p>
+<h2 id="package"><a href="#package">Supported by the package</a></h2>
+<p>This table shows what you can do with each provider through the package. <span class="mark yes" role="img" aria-label="Yes"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg></span> means that the package supports it, and <span class="mark no" role="img" aria-label="No"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9"/></svg></span> means that it doesn&#39;t.</p>
 <div class="ticks" data-only="Show only providers with" data-shown="{n} of {all} providers"><div class="table" tabindex="0"><table>
 <thead>
 <tr>
@@ -95,11 +95,11 @@
 </tbody></table></div></div>
 <h2 id="table"><a href="#table">Reading the table</a></h2>
 <ul>
-<li><strong>Spaces in a template&#39;s value:</strong> a <span class="mark yes" role="img" aria-label="Yes"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg></span> means that we found no rule against spaces. The other limits are in <a href="../templates/#values">What a value can have</a>.</li>
-<li><strong>A message after a lost answer:</strong> when an answer never comes, the package can find out whether the message was sent. For Kavenegar this works for text, and not for templates.</li>
+<li><strong>Spaces in a template&#39;s value:</strong> <span class="mark yes" role="img" aria-label="Yes"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg></span> means that the provider&#39;s documentation has no rule against spaces. The other limits are in <a href="../templates/#values">Limits of template values</a>.</li>
+<li><strong>Finds a message after a lost answer:</strong> when the provider&#39;s answer never arrives, the package can find out whether the message was sent. At Kavenegar this works for text and not for templates.</li>
 </ul>
 <h2 id="more"><a href="#more">Reports, credit, and more</a></h2>
-<p>This works through the package too. How to use it is in <a href="../reports/">Reports, credit, and sending later</a>.</p>
+<p>These features are explained in <a href="../reports/">Reports, credit, and scheduling</a> and in <a href="../send/#many">One text to many numbers</a>.</p>
 <div class="ticks" data-only="Show only providers with" data-shown="{n} of {all} providers"><div class="table" tabindex="0"><table>
 <thead>
 <tr>
@@ -129,13 +129,13 @@
 <tr><th scope="row"><span class="who"><img src="../images/providers/raygansms.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Raygan SMS</strong><code dir="ltr">raygansms</code></span></span></th><td class="yes" data-label="Delivery report"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span></td><td class="yes" data-label="Credit"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span></td><td class="no" data-label="Received messages"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9"/></svg></span><span class="unseen">No</span></td><td class="yes" data-label="Send later"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span></td><td class="no" data-label="Many at once"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9"/></svg></span><span class="unseen">No</span></td></tr>
 </tbody></table></div></div>
 <ul>
-<li><strong>Not shown by the provider:</strong> Asanak&#39;s documentation doesn&#39;t show the answer for a delivery report, and the documentation of Melipayamak, Farapayamak, NikSMS, and Raygan SMS doesn&#39;t show it for received messages, so the package can&#39;t read them.</li>
-<li><strong>NikSMS and Amoot</strong> don&#39;t show every answer either. We found the rest in public code that uses them. NikSMS says that a message was sent, and never that the phone got it.</li>
-<li><strong>Sending later</strong> needs a time that both sides read the same way. FarazSMS, Asanak, Amoot, and Mediana don&#39;t document the format or the time zone, so the package skips them.</li>
-<li><strong>Many at once:</strong> the numbers go in one request. With a —, the package makes a request for each number, so <a href="../send/#many">sending to many numbers</a> still works. Some of these providers can take many numbers too, but give one ID for all of them, and a delivery report needs one for each. MsgWay sends no text.</li>
+<li><strong>Delivery reports and received messages:</strong> the package can&#39;t read an answer that the provider doesn&#39;t document. This is the case for delivery reports at Asanak, and for received messages at Melipayamak, Farapayamak, NikSMS, and Raygan SMS.</li>
+<li><strong>NikSMS and Amoot</strong> document only a part of their answers. The rest comes from public code that uses them. NikSMS reports that a message was sent, but never that the phone received it.</li>
+<li><strong>Send later:</strong> FarazSMS, Asanak, Amoot, and Mediana don&#39;t document the format or the time zone of the time, so the package doesn&#39;t schedule messages with them.</li>
+<li><strong>Many at once:</strong> <span class="mark yes" role="img" aria-label="Yes"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg></span> means that the numbers go in one request. With —, the package makes a request for each number, so <a href="../send/#many">sending to many numbers</a> still works. Some of these providers accept several numbers, but give one ID for all of them, and a delivery report needs an ID for each number. MsgWay sends no text.</li>
 </ul>
-<h2 id="provider"><a href="#provider">Only at the provider</a></h2>
-<p>For these, use the provider&#39;s panel or its API:</p>
+<h2 id="provider"><a href="#provider">Outside the package</a></h2>
+<p>For these features, use the provider&#39;s panel or its own API:</p>
 <div class="table names" tabindex="0"><table>
 <thead>
 <tr>
@@ -194,7 +194,7 @@ Provider"><span class="who"><img src="../images/providers/raygansms.webp" alt=""
 <td data-label="What the package doesn&amp;#39;t do">Received messages, templates, with an access code</td>
 </tr>
 </tbody></table></div>
-<p>We read the documentation in December 2026, and providers change it.</p>
+<p>This information comes from the documentation of each provider in December 2026.</p>
 
       </div>
       <p class="help"><a href="https://github.com/spirket/laravel-payamak/edit/main/README.md">Edit this page</a><a href="https://github.com/spirket/laravel-payamak/issues/new?title=Docs%3A%20features">Report a problem</a><a href="https://github.com/spirket/laravel-payamak/blob/main/CHANGELOG.md">Changelog</a></p>
@@ -203,7 +203,7 @@ Provider"><span class="who"><img src="../images/providers/raygansms.webp" alt=""
     </main>
     <div class="side">
       <button type="button" class="markdown"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg><span>Copy as Markdown</span></button>
-      <nav class="toc" aria-label="On this page"><strong>On this page</strong><ul><li><a href="#package">Through this package</a></li><li><a href="#table">Reading the table</a></li><li><a href="#more">Reports, credit, and more</a></li><li><a href="#provider">Only at the provider</a></li></ul></nav>
+      <nav class="toc" aria-label="On this page"><strong>On this page</strong><ul><li><a href="#package">Supported by the package</a></li><li><a href="#table">Reading the table</a></li><li><a href="#more">Reports, credit, and more</a></li><li><a href="#provider">Outside the package</a></li></ul></nav>
     </div>
   </div>
   <p class="unseen" role="status" data-copied="Copied"></p>

@@ -1,8 +1,10 @@
 # تست پیامک در لاراول
 
-بررسی کنید چه پیامی فرستاده شده، و خطا را برای هر سرویس جدا روشن کنید.
+پیام‌های ارسال‌شده‌ی برنامه را بررسی کنید و در تست، یک سرویس را وادار به خطا کنید.
 
-## تست فرستادن پیام
+## بررسی ارسال پیام
+
+در تست، سرویس‌ها را با fake جایگزین کنید. هیچ درخواستی فرستاده نمی‌شود و می‌توانید بررسی کنید برنامه چه پیامی ارسال کرده است:
 
 
 ```go
@@ -52,25 +54,25 @@ public function test_an_order_sends_a_message(): void
 ```
 
 
-هیچ درخواستی فرستاده نمی‌شود، ولی شماره یا پترن اشتباه باز هم خطا می‌دهد. در Go پکیج `github.com/spirket/laravel-payamak/payamaktest` را import کنید.
+شماره یا پترن اشتباه، مانند محیط واقعی خطا می‌دهد. در Go پکیج `github.com/spirket/laravel-payamak/payamaktest` را import کنید.
 
 ## تست جایگزین خودکار
 
-می‌توانید برای هر سرویس مشکل بسازید:
+می‌توانید یک سرویس را وادار به خطا کنید تا ادامه‌ی کار برنامه را بررسی کنید:
 
-| Go | Rust | PHP | |
+| Go | Rust | PHP | نتیجه |
 | --- | --- | --- | --- |
 | `sms.Fail("kavenegar")` | `sms.fail_at("kavenegar")` | `$sms->fail('kavenegar')` | کاوه‌نگار پیام را رد می‌کند و نوبت سرویس بعدی می‌شود |
 | `sms.FailWith(payamak.FailureNoCredit, "kavenegar")` | `sms.fail_at_with("kavenegar", Failure::NoCredit)` | `$sms->failWith(Failure::NoCredit, 'kavenegar')` | همان، با [کد یک خطا](../errors/#codes) |
 | `sms.Refuse("kavenegar")` | `sms.refuse_at("kavenegar")` | `$sms->refuse('kavenegar')` | کاوه‌نگار می‌گوید مشکل از شماره است |
 | `sms.LoseAnswer("kavenegar")` | `sms.lose_answer_at("kavenegar")` | `$sms->loseAnswer('kavenegar')` | پاسخ کاوه‌نگار نمی‌رسد |
-| `sms.Fail()` | `sms.fail()` | `$sms->fail()` | همه‌ی سرویس‌ها خطا می‌دهند. دو مورد بالا هم همین‌طور کار می‌کنند |
+| `sms.Fail()` | `sms.fail()` | `$sms->fail()` | همه‌ی سرویس‌ها خطا می‌دهند. متدهای بالا هم بدون نام سرویس، روی همه اعمال می‌شوند |
 | `sms.Work()` | `sms.work()` | `$sms->work()` | همه‌ی سرویس‌ها دوباره کار می‌کنند |
 
-## دیدن پیام‌ها
+## بررسی پیام‌ها
 
-| Go | Rust | PHP | |
+| Go | Rust | PHP | نتیجه |
 | --- | --- | --- | --- |
-| `sms.Sent()` | `sms.sent()` | `$sms->sent()` | پیام‌ها، با سرویس هر کدام |
+| `sms.Sent()` | `sms.sent()` | `$sms->sent()` | پیام‌ها، همراه با سرویس هر کدام |
 | `sms.AssertNothingSent()` | `sms.assert_nothing_sent()` | `$sms->assertNothingSent()` | اگر پیامی ارسال شده باشد تست خطا می‌دهد |
 

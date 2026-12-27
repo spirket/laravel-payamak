@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Errors when a text message isn't sent | Laravel Payamak</title>
-  <meta name="description" content="The three kinds of failure, which of them are safe to try again, and the code of each.">
+  <title>Handle SMS errors in Laravel | Laravel Payamak</title>
+  <meta name="description" content="The three ways in which a message can fail, when it is safe to try again, and the code of each error.">
   <meta name="author" content="Morteza Negahi">
   <link rel="canonical" href="https://spirket.github.io/laravel-payamak/errors/">
   <link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-payamak/errors/">
@@ -15,18 +15,18 @@
   <meta property="og:site_name" content="laravel-payamak">
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="fa_IR">
-  <meta property="og:title" content="Errors when a text message isn't sent | Laravel Payamak">
-  <meta property="og:description" content="The three kinds of failure, which of them are safe to try again, and the code of each.">
+  <meta property="og:title" content="Handle SMS errors in Laravel | Laravel Payamak">
+  <meta property="og:description" content="The three ways in which a message can fail, when it is safe to try again, and the code of each error.">
   <meta property="og:url" content="https://spirket.github.io/laravel-payamak/errors/">
   <meta name="twitter:card" content="summary">
   <link rel="alternate" type="text/markdown" href="https://spirket.github.io/laravel-payamak/errors/index.md">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Errors when a text message isn't sent","description":"The three kinds of failure, which of them are safe to try again, and the code of each.","inLanguage":"en","url":"https://spirket.github.io/laravel-payamak/errors/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-payamak/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-payamak/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-payamak","item":"https://spirket.github.io/laravel-payamak/"},{"@type":"ListItem","position":2,"name":"Errors when a text message isn't sent","item":"https://spirket.github.io/laravel-payamak/errors/"}]}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Handle SMS errors in Laravel","description":"The three ways in which a message can fail, when it is safe to try again, and the code of each error.","inLanguage":"en","url":"https://spirket.github.io/laravel-payamak/errors/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-payamak/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-payamak/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-payamak","item":"https://spirket.github.io/laravel-payamak/"},{"@type":"ListItem","position":2,"name":"Handle SMS errors in Laravel","item":"https://spirket.github.io/laravel-payamak/errors/"}]}]}</script>
   <link rel="icon" href="../images/icon.svg" type="image/svg+xml">
   <link rel="preload" href="../fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../style.css?v=c840cb49">
+  <link rel="stylesheet" href="../style.css?v=361d6279">
   <script src="https://spirket.github.io/assets/packages-menu.js" defer></script>
   <script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") ?? ""; const code = new URLSearchParams(location.search).get("code") ?? localStorage.getItem("code"); document.documentElement.dataset.code = ['rust','go','php'].includes(code) ? code : "rust"; } catch {}</script>
-  <script src="../site.js?v=c840cb49" defer></script>
+  <script src="../site.js?v=361d6279" defer></script>
 </head>
 <body class="docs" data-home="../">
   <a class="skip" href="#content">Skip to content</a>
@@ -51,18 +51,24 @@
     <aside id="menu">
       <p class="ways"><a class="all" href="https://spirket.github.io/packages/"><svg class="icon arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="m12 5-5 5 5 5"/></svg>All packages</a><a class="other" href="../fa/errors/" lang="fa" hreflang="fa"><svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><path fill="#239f40" d="M0 0h24v5.4H0z"/><path fill="#fff" d="M0 5.4h24v5.2H0z"/><path fill="#da0000" d="M0 10.6h24V16H0z"/><circle cx="12" cy="8" r="1.5" fill="#da0000"/></svg>فارسی</a></p>
       <nav aria-label="Guide">
-        <strong>Get started</strong><ul><li><a href="../install/">Install</a></li><li><a href="../send/">Send a message</a></li><li><a href="../providers/">Providers</a></li><li><a href="../features/">What each provider can do</a></li></ul>
-        <strong>Messages</strong><ul><li><a href="../templates/">Templates and login codes</a></li><li><a href="../database/">Templates in your database</a></li><li><a href="../accounts/">Accounts in your database</a></li><li><a href="../calls/">Voice calls</a></li><li><a href="../reports/">Reports, credit, and sending later</a></li><li><a href="../failover/">Failover</a></li><li><a href="../errors/" aria-current="page">Errors</a></li><li><a href="../notifications/">Notifications and queues</a></li></ul>
-        <strong>Develop and test</strong><ul><li><a href="../fake/">The fake provider</a></li><li><a href="../tests/">Tests</a></li><li><a href="../custom/">Your own provider</a></li></ul>
-        <strong>Reference</strong><ul><li><a href="../events/">Events</a></li><li><a href="../stored/">Stored messages</a></li><li><a href="../settings/">Settings</a></li><li><a href="../live/">Before you go live</a></li><li><a href="../notes/">Good to know</a></li></ul>
+        <strong>Get started</strong><ul><li><a href="../install/">Installation</a></li><li><a href="../send/">Sending messages</a></li><li><a href="../providers/">Providers</a></li><li><a href="../features/">Provider features</a></li></ul>
+        <strong>Messages</strong><ul><li><a href="../templates/">Templates and login codes</a></li><li><a href="../database/">Templates in your database</a></li><li><a href="../accounts/">Accounts in your database</a></li><li><a href="../calls/">Voice calls</a></li><li><a href="../reports/">Reports, credit, and scheduling</a></li><li><a href="../failover/">Failover</a></li><li><a href="../errors/" aria-current="page">Error handling</a></li><li><a href="../notifications/">Notifications and queues</a></li></ul>
+        <strong>Develop and test</strong><ul><li><a href="../fake/">The fake provider</a></li><li><a href="../tests/">Testing</a></li><li><a href="../custom/">Custom providers</a></li></ul>
+        <strong>Reference</strong><ul><li><a href="../events/">Events</a></li><li><a href="../stored/">Stored messages</a></li><li><a href="../settings/">Configuration</a></li><li><a href="../live/">Going to production</a></li><li><a href="../upgrade/">Upgrading</a></li><li><a href="../notes/">Security notes</a></li></ul>
       </nav>
     </aside>
     <main id="content">
       <p class="crumb"><a href="../" dir="ltr">laravel-payamak</a><i aria-hidden="true">/</i><span>Messages</span></p>
-      <h1>Errors when a text message isn't sent</h1>
-      <p class="lead">The three kinds of failure, which of them are safe to try again, and the code of each.</p>
+      <h1>Handle SMS errors in Laravel</h1>
+      <p class="lead">The three ways in which a message can fail, when it is safe to try again, and the code of each error.</p>
       
       <div class="text">
+<p>A message can fail in three ways, and each one needs a different response:</p>
+<ul>
+<li><strong>Invalid:</strong> the number, the text, or the template is wrong. No provider was asked.</li>
+<li><strong>Not sent:</strong> no provider sent the message. The error has the reason of each provider, and it is safe to try again. If <code dir="ltr">recipient</code> is true, the number is the problem.</li>
+<li><strong>Unconfirmed:</strong> a provider may have sent the message. If you try again, the person may get it twice.</li>
+</ul>
 <figure class="code" dir="ltr"><div class="head" role="group" aria-label="Code in"><button type="button" data-code="rust">Rust</button><button type="button" data-code="go">Go</button><button type="button" data-code="php">PHP</button></div><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-keyword">use</span> laravel_payamak::Error;
 
 <span class="hljs-keyword">match</span> laravel_payamak::<span class="hljs-title function_ invoke__">to</span>(mobile).<span class="hljs-title function_ invoke__">send</span>(text).<span class="hljs-keyword">await</span> {
@@ -98,9 +104,9 @@
 } <span class="hljs-keyword">catch</span> (SendUnconfirmed <span class="hljs-variable">$e</span>) {
     <span class="hljs-comment">// A provider may have sent it. Trying again could send it twice.</span>
 }</code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
-<p>A request can take 10 seconds (<code dir="ltr">PAYAMAK_TIMEOUT</code>), and with failover each provider has its own 10 seconds. Queue the messages that a page doesn&#39;t have to wait for.</p>
-<h2 id="codes"><a href="#codes">The code of each failure</a></h2>
-<p><code dir="ltr">reason</code> is what the provider wrote, for a person to read. For your own text or alert, use <code dir="ltr">failure</code>, which every attempt has:</p>
+<p>A request can take up to 10 seconds, which you may change with <code dir="ltr">PAYAMAK_TIMEOUT</code>. With failover, each provider has its own 10 seconds. Queue the messages that a page doesn&#39;t need to wait for.</p>
+<h2 id="codes"><a href="#codes">Error codes</a></h2>
+<p>Each attempt has a <code dir="ltr">reason</code>, which is the provider&#39;s own text for a person to read. For your own texts and alerts, use its <code dir="ltr">failure</code>:</p>
 <div class="table names" tabindex="0"><table>
 <thead>
 <tr>
@@ -149,6 +155,7 @@ Code"><code dir="ltr">rejected</code></td>
 <td data-label="What happened">Another reason, such as a wrong sender line. The <code dir="ltr">reason</code> says which</td>
 </tr>
 </tbody></table></div>
+<p>For example, you may report an account that has no credit:</p>
 <figure class="code" dir="ltr"><div class="head" role="group" aria-label="Code in"><button type="button" data-code="rust">Rust</button><button type="button" data-code="go">Go</button><button type="button" data-code="php">PHP</button></div><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-keyword">for</span> <span class="hljs-variable">attempt</span> <span class="hljs-keyword">in</span> &amp;attempts {
     <span class="hljs-keyword">if</span> attempt.failure == Failure::NoCredit {
         <span class="hljs-built_in">println!</span>(<span class="hljs-string">&quot;charge the account at {}&quot;</span>, attempt.provider);
@@ -166,7 +173,8 @@ Code"><code dir="ltr">rejected</code></td>
     }
     <span class="hljs-comment">// $attempt-&gt;failure-&gt;value is &quot;no_credit&quot;, such as for a key in your translations.</span>
 }</code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
-<p>The codes come from each provider&#39;s documentation. A provider that has no code of its own for something, such as an empty account, gives <code dir="ltr">rejected</code>. When a message was sent only after failover, the event <a href="../events/"><code dir="ltr">MessageSent</code></a> has the attempts before it, so you also hear about an empty account that failover hid.</p>
+<p>The codes come from the documentation of each provider. If a provider has no separate code for a problem, such as an empty account, you get <code dir="ltr">rejected</code>.</p>
+<p>When failover sends the message, you get no error. The <a href="../events/"><code dir="ltr">MessageSent</code></a> event has the attempts that failed before it, so you can still find an account that ran out of credit.</p>
 
       </div>
       <p class="help"><a href="https://github.com/spirket/laravel-payamak/edit/main/README.md">Edit this page</a><a href="https://github.com/spirket/laravel-payamak/issues/new?title=Docs%3A%20errors">Report a problem</a><a href="https://github.com/spirket/laravel-payamak/blob/main/CHANGELOG.md">Changelog</a></p>

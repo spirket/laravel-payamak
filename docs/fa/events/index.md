@@ -1,8 +1,14 @@
-# رویدادهای ارسال و خطای پیامک
+# ایونت‌های ارسال و خطای پیامک
 
-به هر پیامی که ارسال شده یا خطا داده گوش کنید.
+به پیام‌های ارسال‌شده، پیام‌های ناموفق و کمبود اعتبار حساب‌ها گوش دهید.
 
-`MessageSent` شماره، پیام، رسید و تلاش‌های ناموفق قبل از آن را دارد و `MessageFailed` شماره، پیام و خطا را. `CreditLow` برای [کم شدن اعتبار](../reports/#alert) است. خطای listener گزارش می‌شود، ولی ارسال پیام را خراب نمی‌کند.
+پکیج بعد از هر پیام یک ایونت منتشر می‌کند تا بتوانید آن را ثبت کنید یا به کسی اطلاع دهید:
+
+- **`MessageSent`** شماره، پیام، رسید و تلاش‌های ناموفق قبل از آن را دارد.
+- **`MessageFailed`** شماره، پیام و خطا را دارد.
+- **`CreditLow`** هنگام [کمبود اعتبار حساب](../reports/#alert) منتشر می‌شود.
+
+برای نمونه، این listener هر خطا را در لاگ می‌نویسد:
 
 
 ```go
@@ -13,7 +19,7 @@ func LogFailedMessage(ctx context.Context, e payamak.MessageFailed) error {
 	return nil
 }
 
-// Then add it to All in listeners/listeners.go:
+// سپس آن را به All در listeners/listeners.go اضافه کنید:
 // laravel.Listen(LogFailedMessage),
 ```
 
@@ -37,7 +43,7 @@ use Negahi\Payamak\Events\MessageFailed;
 
 class LogFailedMessage
 {
-    // Laravel 11 and later find this by itself. In Laravel 10, list it in EventServiceProvider.
+    // لاراول ۱۱ به بعد آن را خودش پیدا می‌کند. در لاراول ۱۰ آن را در EventServiceProvider ثبت کنید.
     public function handle(MessageFailed $event): void
     {
         Log::error('A text message failed.', ['error' => $event->exception->getMessage()]);
@@ -45,4 +51,6 @@ class LogFailedMessage
 }
 ```
 
+
+اگر listener خطا بدهد، خطای آن گزارش می‌شود و روی پیام اثری ندارد.
 

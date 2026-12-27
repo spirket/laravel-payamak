@@ -23,10 +23,10 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://spirket.github.io/laravel-payamak/fa/#site","name":"laravel-payamak","alternateName":"پیامک برای لاراول: پکیج Laravel Payamak برای PHP، Go و Rust","url":"https://spirket.github.io/laravel-payamak/fa/","inLanguage":"fa"},{"@type":"SoftwareSourceCode","@id":"https://spirket.github.io/laravel-payamak/#package","name":"laravel-payamak","alternateName":["Laravel Payamak","Laravel Iranian SMS","پیامک لاراول"],"description":"Text messages (SMS) through Kavenegar, sms.ir, Melipayamak, and 13 more Iranian providers for Laravel PHP, Laravel Go (Golang), and Laravel Rust, with failover, templates, and a fake provider.","url":"https://spirket.github.io/laravel-payamak/","codeRepository":"https://github.com/spirket/laravel-payamak","programmingLanguage":["Rust","Go","PHP"],"license":"https://opensource.org/license/mit","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"}}]}</script>
   <link rel="icon" href="../images/icon.svg" type="image/svg+xml">
   <link rel="preload" href="../fonts/vazirmatn-arabic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../style.css?v=c840cb49">
+  <link rel="stylesheet" href="../style.css?v=361d6279">
   <script src="https://spirket.github.io/assets/packages-menu.js" defer></script>
   <script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") ?? ""; const code = new URLSearchParams(location.search).get("code") ?? localStorage.getItem("code"); document.documentElement.dataset.code = ['rust','go','php'].includes(code) ? code : "rust"; } catch {}</script>
-  <script src="../site.js?v=c840cb49" defer></script>
+  <script src="../site.js?v=361d6279" defer></script>
 </head>
 <body class="home" data-home="./">
   <a class="skip" href="#content">رفتن به محتوا</a>
@@ -55,7 +55,7 @@
         <a class="button" href="install/">شروع با نصب<svg class="icon arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5"/></svg></a>
       </div>
       <form class="demo sim" data-words="{&quot;first&quot;:{&quot;sent&quot;:&quot;ارسال شد.&quot;,&quot;rejected&quot;:&quot;پیام را رد کرد. سرویس بعدی آن را می‌گیرد.&quot;,&quot;down&quot;:&quot;در دسترس نبود. سرویس بعدی پیام را می‌گیرد.&quot;,&quot;refused&quot;:&quot;مشکل از شماره است، پس هیچ سرویسی نباید آن را بفرستد.&quot;,&quot;lost&quot;:&quot;پاسخی نیامد. شاید ارسال شده باشد، پس سرویس دیگری امتحان نمی‌شود.&quot;,&quot;again&quot;:&quot;پاسخی نیامد. ارسال تکراری مجاز است، پس سرویس بعدی پیام را می‌گیرد.&quot;},&quot;second&quot;:{&quot;sent&quot;:&quot;ارسال شد.&quot;,&quot;idle&quot;:&quot;از آن خواسته نشد.&quot;},&quot;result&quot;:{&quot;first&quot;:&quot;ارسال با kavenegar&quot;,&quot;second&quot;:&quot;ارسال با smsir&quot;,&quot;refused&quot;:&quot;ناموفق: شماره را بررسی کنید&quot;,&quot;lost&quot;:&quot;نامشخص: تلاش دوباره شاید پیام را دو بار بفرستد&quot;}}">
-        <h2>ببینید جایگزین خودکار چه می‌کند</h2>
+        <h2>رفتار جایگزین خودکار را ببینید</h2>
         <p class="about">کد ورود اول به کاوه‌نگار می‌رود و بعد به sms.ir.</p>
         <p class="env" dir="ltr"><code>PAYAMAK_PROVIDER=kavenegar</code><code>PAYAMAK_FAILOVER=smsir</code></p>
         <fieldset>
@@ -76,29 +76,29 @@
     <section class="day add">
       <div>
         <h2>به برنامه‌تان اضافه کنید</h2>
-        <p>یک دستور و سه خط در <bdi dir="ltr">.env</bdi>. تا آن موقع سرویس fake است و چیزی واقعاً ارسال نمی‌شود.</p>
+        <p>یک دستور و سه خط در <bdi dir="ltr">.env</bdi>. تا پیش از آن، سرویس fake فعال است و چیزی ارسال نمی‌شود.</p>
         <p class="more"><a href="install/">شروع با نصب<svg class="icon arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5"/></svg></a><a href="send/">ارسال پیام<svg class="icon arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5"/></svg></a></p>
       </div>
       <div class="try">
-        <p>زبان خود را انتخاب کنید. همهٔ مثال‌ها با همان زبان نشان داده می‌شوند.</p>
+        <p>زبان خود را انتخاب کنید. همه‌ی مثال‌ها با همان زبان نشان داده می‌شوند.</p>
         <div class="switch" role="group" aria-label="زبان کد" dir="ltr"><button type="button" data-code="rust">Laravel Rust</button><button type="button" data-code="go">Laravel Go</button><button type="button" data-code="php">Laravel PHP</button></div>
         <div class="command" dir="ltr"><code class="go">go get github.com/spirket/laravel-payamak</code><code class="rust">cargo add laravel-payamak</code><code class="php">composer require spirket/laravel-payamak</code><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></div>
         <figure class="code" dir="ltr"><div class="head" role="group" aria-label="زبان کد"><button type="button" data-code="rust">Rust</button><button type="button" data-code="go">Go</button><button type="button" data-code="php">PHP</button></div><pre class="rust" tabindex="0"><code><span class="hljs-keyword">let</span> <span class="hljs-variable">receipt</span> = laravel_payamak::<span class="hljs-title function_ invoke__">to</span>(<span class="hljs-string">&quot;09121234567&quot;</span>).<span class="hljs-title function_ invoke__">send</span>(<span class="hljs-string"><bdi>&quot;سفارش شما ارسال شد.&quot;</bdi></span>).<span class="hljs-keyword">await</span>?;
-<span class="hljs-comment">// receipt.provider is &quot;kavenegar&quot;, and receipt.id is its number for the message.</span></code></pre><pre class="go" tabindex="0"><code><span class="hljs-keyword">import</span> payamak <span class="hljs-string">&quot;github.com/spirket/laravel-payamak&quot;</span>
+<span class="hljs-comment">// <bdi dir="rtl">مقدار receipt.provider برابر &quot;kavenegar&quot; و receipt.id شناسه‌ی پیام در آن است.</bdi></span></code></pre><pre class="go" tabindex="0"><code><span class="hljs-keyword">import</span> payamak <span class="hljs-string">&quot;github.com/spirket/laravel-payamak&quot;</span>
 
 receipt, err := payamak.To(<span class="hljs-string">&quot;09121234567&quot;</span>).Send(r, <span class="hljs-string"><bdi>&quot;سفارش شما ارسال شد.&quot;</bdi></span>)
 <span class="hljs-keyword">if</span> err != <span class="hljs-literal">nil</span> {
 	<span class="hljs-keyword">return</span> web.Fail(err)
 }
-<span class="hljs-comment">// receipt.Provider is &quot;kavenegar&quot;, and receipt.ID is its number for the message.</span></code></pre><pre class="php" tabindex="0"><code><span class="hljs-keyword">use</span> <span class="hljs-title">Negahi</span>\<span class="hljs-title">Payamak</span>\<span class="hljs-title">Facades</span>\<span class="hljs-title">Payamak</span>;
+<span class="hljs-comment">// <bdi dir="rtl">مقدار receipt.Provider برابر &quot;kavenegar&quot; و receipt.ID شناسه‌ی پیام در آن است.</bdi></span></code></pre><pre class="php" tabindex="0"><code><span class="hljs-keyword">use</span> <span class="hljs-title">Negahi</span>\<span class="hljs-title">Payamak</span>\<span class="hljs-title">Facades</span>\<span class="hljs-title">Payamak</span>;
 
 <span class="hljs-variable">$receipt</span> = <span class="hljs-title class_">Payamak</span>::<span class="hljs-title function_ invoke__">to</span>(<span class="hljs-string">&#x27;09121234567&#x27;</span>)-&gt;<span class="hljs-title function_ invoke__">send</span>(<span class="hljs-string"><bdi>&#x27;سفارش شما ارسال شد.&#x27;</bdi></span>);
-<span class="hljs-comment">// $receipt-&gt;provider is &quot;kavenegar&quot;, and $receipt-&gt;id is its number for the message.</span></code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+<span class="hljs-comment">// <bdi dir="rtl">مقدار $receipt-&gt;provider برابر &quot;kavenegar&quot; و $receipt-&gt;id شناسه‌ی پیام در آن است.</bdi></span></code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
       </div>
     </section>
     <section class="does works">
       <h2>با ۱۶ سرویس کار می‌کند</h2>
-      <p class="lead">اسم سرویس را در <bdi dir="ltr">.env</bdi> بنویسید. کد همان می‌ماند. <a href="providers/">هر سرویس چه چیزی لازم دارد<svg class="icon arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5"/></svg></a></p>
+      <p class="lead">نام سرویس را در <bdi dir="ltr">.env</bdi> بنویسید. کد همان می‌ماند. <a href="providers/">هر سرویس چه چیزی لازم دارد<svg class="icon arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5"/></svg></a></p>
       <ul>
         <li><img src="../images/providers/kavenegar.webp" width="44" height="44" alt="" loading="lazy"><span><strong>کاوه‌نگار</strong><code dir="ltr">kavenegar</code></span></li>
         <li><img src="../images/providers/smsir.webp" width="44" height="44" alt="" loading="lazy"><span><strong>sms.ir</strong><code dir="ltr">smsir</code></span></li>
@@ -122,17 +122,17 @@ receipt, err := payamak.To(<span class="hljs-string">&quot;09121234567&quot;</sp
     <section class="does">
       <h2>چه کاری می‌کند</h2>
       <ul>
-        <li><a href="providers/"><strong>یک روش ارسال برای ۱۶ سرویس</strong><span>سرویس را در <bdi dir="ltr">.env</bdi> عوض می‌کنید، نه در کد.</span></a></li>
+        <li><a href="providers/"><strong>یک روش ارسال برای ۱۶ سرویس</strong><span>سرویس را در <bdi dir="ltr">.env</bdi> تغییر می‌دهید و کد همان می‌ماند.</span></a></li>
         <li><a href="failover/"><strong>جایگزین خودکار که خودتان روشن می‌کنید</strong><span>پیامی که شاید ارسال شده باشد دوباره فرستاده نمی‌شود.</span></a></li>
-        <li><a href="templates/"><strong>پترن با یک اسم</strong><span>یک اسم دلخواه برای همه‌ی سرویس‌ها، برای کد ورود و سفارش.</span></a></li>
+        <li><a href="templates/"><strong>پترن با یک نام</strong><span>یک نام دلخواه برای همه‌ی سرویس‌ها، برای کد ورود و سفارش.</span></a></li>
         <li><a href="calls/"><strong>تماس صوتی</strong><span>وقتی پیامک نمی‌رسد، تماس کد ورود را می‌خواند. نُه سرویس آن را دارند.</span></a></li>
-        <li><a href="reports/"><strong>گزارش، اعتبار و ارسال زمان‌دار</strong><span>بپرسید پیام رسیده یا نه، و قبل از تمام شدن اعتبار هشدار بگیرید.</span></a></li>
-        <li><a href="database/"><strong>پترن از پایگاه داده</strong><span>مدیر سایت بدون انتشار نسخه‌ی جدید پترن را عوض می‌کند.</span></a></li>
-        <li><a href="accounts/"><strong>حساب‌ها از پایگاه داده</strong><span>مدیر سایت سرویس یا کلید را عوض می‌کند و همان لحظه کار می‌کند.</span></a></li>
+        <li><a href="reports/"><strong>گزارش، اعتبار و زمان‌بندی</strong><span>بپرسید پیام رسیده یا نه، و قبل از تمام شدن اعتبار هشدار بگیرید.</span></a></li>
+        <li><a href="database/"><strong>پترن از دیتابیس</strong><span>مدیر سایت بدون انتشار نسخه‌ی جدید پترن را تغییر می‌دهد.</span></a></li>
+        <li><a href="accounts/"><strong>حساب‌ها از دیتابیس</strong><span>مدیر سایت سرویس یا کلید را تغییر می‌دهد و تغییر از پیام بعدی اعمال می‌شود.</span></a></li>
         <li><a href="errors/"><strong>یک کد برای هر خطا</strong><span>برای اعتبار ناکافی، کلید اشتباه و بقیه، متن و هشدار خودتان را بنویسید.</span></a></li>
         <li><a href="notifications/"><strong>نوتیفیکیشن و صف</strong><span>پیامک یکی از کانال‌های نوتیفیکیشن لاراول است.</span></a></li>
         <li><a href="tests/"><strong>fake برای تست</strong><span>بررسی کنید چه پیامی فرستاده شده، و خطا را برای هر سرویس جدا روشن کنید.</span></a></li>
-        <li><a href="custom/"><strong>سرویس دلخواه خودتان</strong><span>جایگزین خودکار، پترن و تست با آن هم کار می‌کنند.</span></a></li>
+        <li><a href="custom/"><strong>سرویس دلخواه</strong><span>جایگزین خودکار، پترن و تست با آن هم کار می‌کنند.</span></a></li>
       </ul>
     </section>
     <section class="day add">
@@ -156,13 +156,13 @@ receipt, err := payamak.To(<span class="hljs-string">&quot;09121234567&quot;</sp
     <section class="index" id="guide">
       <h2>راهنما</h2>
       <div>
-        <div><h3>شروع</h3><ul><li><a href="install/">نصب</a></li><li><a href="send/">ارسال پیام</a></li><li><a href="providers/">سرویس‌ها</a></li><li><a href="features/">امکانات هر سرویس</a></li></ul></div>
-        <div><h3>پیام‌ها</h3><ul><li><a href="templates/">پترن و کد ورود</a></li><li><a href="database/">پترن در پایگاه داده</a></li><li><a href="accounts/">حساب‌ها در پایگاه داده</a></li><li><a href="calls/">تماس صوتی</a></li><li><a href="reports/">گزارش، اعتبار و ارسال زمان‌دار</a></li><li><a href="failover/">جایگزین خودکار</a></li><li><a href="errors/">خطاها</a></li><li><a href="notifications/">نوتیفیکیشن و صف</a></li></ul></div>
-        <div><h3>توسعه و تست</h3><ul><li><a href="fake/">سرویس fake</a></li><li><a href="tests/">تست</a></li><li><a href="custom/">سرویس دلخواه خودتان</a></li></ul></div>
-        <div><h3>مرجع</h3><ul><li><a href="events/">رویدادها</a></li><li><a href="stored/">ذخیره‌ی پیام‌ها</a></li><li><a href="settings/">تنظیمات</a></li><li><a href="live/">قبل از استفاده‌ی واقعی</a></li><li><a href="notes/">خوب است بدانید</a></li></ul></div>
+        <div><h3>شروع</h3><ul><li><a href="install/">نصب</a></li><li><a href="send/">ارسال پیامک</a></li><li><a href="providers/">سرویس‌ها</a></li><li><a href="features/">امکانات سرویس‌ها</a></li></ul></div>
+        <div><h3>پیام‌ها</h3><ul><li><a href="templates/">پترن و کد ورود</a></li><li><a href="database/">پترن‌ها در دیتابیس</a></li><li><a href="accounts/">حساب‌ها در دیتابیس</a></li><li><a href="calls/">تماس صوتی</a></li><li><a href="reports/">گزارش، اعتبار و زمان‌بندی</a></li><li><a href="failover/">جایگزین خودکار</a></li><li><a href="errors/">مدیریت خطاها</a></li><li><a href="notifications/">نوتیفیکیشن و صف</a></li></ul></div>
+        <div><h3>توسعه و تست</h3><ul><li><a href="fake/">سرویس fake</a></li><li><a href="tests/">تست</a></li><li><a href="custom/">سرویس دلخواه</a></li></ul></div>
+        <div><h3>مرجع</h3><ul><li><a href="events/">ایونت‌ها</a></li><li><a href="stored/">ذخیره‌ی پیام‌ها</a></li><li><a href="settings/">تنظیمات</a></li><li><a href="live/">آماده‌سازی برای محیط واقعی</a></li><li><a href="upgrade/">به‌روزرسانی</a></li><li><a href="notes/">نکته‌های امنیتی</a></li></ul></div>
       </div>
     </section>
-    <footer><a class="family" href="https://spirket.github.io/fa/">از پکیج‌های اسپرکت</a><span>ساختهٔ <a href="https://github.com/m-negahi" rel="author">مرتضی نگهی</a></span><a href="https://spirket.github.io/fa/packages/">همهٔ پکیج‌ها</a><a href="https://github.com/spirket/laravel-payamak">گیت‌هاب</a><a href="https://github.com/spirket/laravel-payamak/blob/main/LICENSE">MIT</a></footer>
+    <footer><a class="family" href="https://spirket.github.io/fa/">از پکیج‌های اسپرکت</a><span>ساخته‌ی <a href="https://github.com/m-negahi" rel="author">مرتضی نگهی</a></span><a href="https://spirket.github.io/fa/packages/">همه‌ی پکیج‌ها</a><a href="https://github.com/spirket/laravel-payamak">گیت‌هاب</a><a href="https://github.com/spirket/laravel-payamak/blob/main/LICENSE">MIT</a></footer>
   </main>
   <p class="unseen" role="status" data-copied="کپی شد"></p>
   <dialog class="finder" aria-label="جست‌وجو در راهنما" data-nothing="چیزی پیدا نشد.">

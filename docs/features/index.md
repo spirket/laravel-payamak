@@ -1,10 +1,10 @@
-# What each Iranian SMS provider can do
+# Features of each Iranian SMS provider
 
-Text, templates, voice calls, and more: what the package does with each of the 16 providers, and what only the provider offers.
+Text, templates, voice calls, delivery reports, and more: what the package supports with each of the 16 providers.
 
-## Through this package
+## Supported by the package
 
-This is what the package can do with each provider. A ✓ means that it works through the package, and a — means that it doesn't.
+This table shows what you can do with each provider through the package. ✓ means that the package supports it, and — means that it doesn't.
 
 | Provider | Text | Templates | Spaces in a template's value | Voice call | Finds a message after a lost answer |
 | --- | --- | --- | --- | --- | --- |
@@ -27,12 +27,12 @@ This is what the package can do with each provider. A ✓ means that it works th
 
 ## Reading the table
 
-- **Spaces in a template's value:** a ✓ means that we found no rule against spaces. The other limits are in [What a value can have](../templates/#values).
-- **A message after a lost answer:** when an answer never comes, the package can find out whether the message was sent. For Kavenegar this works for text, and not for templates.
+- **Spaces in a template's value:** ✓ means that the provider's documentation has no rule against spaces. The other limits are in [Limits of template values](../templates/#values).
+- **Finds a message after a lost answer:** when the provider's answer never arrives, the package can find out whether the message was sent. At Kavenegar this works for text and not for templates.
 
 ## Reports, credit, and more
 
-This works through the package too. How to use it is in [Reports, credit, and sending later](../reports/index.md).
+These features are explained in [Reports, credit, and scheduling](../reports/index.md) and in [One text to many numbers](../send/#many).
 
 | Provider | Delivery report | Credit | Received messages | Send later | Many at once |
 | --- | --- | --- | --- | --- | --- |
@@ -53,14 +53,14 @@ This works through the package too. How to use it is in [Reports, credit, and se
 | `mediana` | ✓ | ✓ | ✓ | — | — |
 | `raygansms` | ✓ | ✓ | — | ✓ | — |
 
-- **Not shown by the provider:** Asanak's documentation doesn't show the answer for a delivery report, and the documentation of Melipayamak, Farapayamak, NikSMS, and Raygan SMS doesn't show it for received messages, so the package can't read them.
-- **NikSMS and Amoot** don't show every answer either. We found the rest in public code that uses them. NikSMS says that a message was sent, and never that the phone got it.
-- **Sending later** needs a time that both sides read the same way. FarazSMS, Asanak, Amoot, and Mediana don't document the format or the time zone, so the package skips them.
-- **Many at once:** the numbers go in one request. With a —, the package makes a request for each number, so [sending to many numbers](../send/#many) still works. Some of these providers can take many numbers too, but give one ID for all of them, and a delivery report needs one for each. MsgWay sends no text.
+- **Delivery reports and received messages:** the package can't read an answer that the provider doesn't document. This is the case for delivery reports at Asanak, and for received messages at Melipayamak, Farapayamak, NikSMS, and Raygan SMS.
+- **NikSMS and Amoot** document only a part of their answers. The rest comes from public code that uses them. NikSMS reports that a message was sent, but never that the phone received it.
+- **Send later:** FarazSMS, Asanak, Amoot, and Mediana don't document the format or the time zone of the time, so the package doesn't schedule messages with them.
+- **Many at once:** ✓ means that the numbers go in one request. With —, the package makes a request for each number, so [sending to many numbers](../send/#many) still works. Some of these providers accept several numbers, but give one ID for all of them, and a delivery report needs an ID for each number. MsgWay sends no text.
 
-## Only at the provider
+## Outside the package
 
-For these, use the provider's panel or its API:
+For these features, use the provider's panel or its own API:
 
 | Provider | What the package doesn't do |
 | --- | --- |
@@ -75,5 +75,5 @@ For these, use the provider's panel or its API:
 | `mediana` | Sending later, messengers, email |
 | `raygansms` | Received messages, templates, with an access code |
 
-We read the documentation in December 2026, and providers change it.
+This information comes from the documentation of each provider in December 2026.
 

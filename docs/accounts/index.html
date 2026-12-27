@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Keep the SMS providers' accounts in your database | Laravel Payamak</title>
-  <meta name="description" content="Read the providers and their keys from a table of your own, so that a change works at once.">
+  <meta name="description" content="Read the providers and their keys from a table of your own, so that a change applies to the next message.">
   <meta name="author" content="Morteza Negahi">
   <link rel="canonical" href="https://spirket.github.io/laravel-payamak/accounts/">
   <link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-payamak/accounts/">
@@ -16,17 +16,17 @@
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="fa_IR">
   <meta property="og:title" content="Keep the SMS providers' accounts in your database | Laravel Payamak">
-  <meta property="og:description" content="Read the providers and their keys from a table of your own, so that a change works at once.">
+  <meta property="og:description" content="Read the providers and their keys from a table of your own, so that a change applies to the next message.">
   <meta property="og:url" content="https://spirket.github.io/laravel-payamak/accounts/">
   <meta name="twitter:card" content="summary">
   <link rel="alternate" type="text/markdown" href="https://spirket.github.io/laravel-payamak/accounts/index.md">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Keep the SMS providers' accounts in your database","description":"Read the providers and their keys from a table of your own, so that a change works at once.","inLanguage":"en","url":"https://spirket.github.io/laravel-payamak/accounts/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-payamak/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-payamak/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-payamak","item":"https://spirket.github.io/laravel-payamak/"},{"@type":"ListItem","position":2,"name":"Keep the SMS providers' accounts in your database","item":"https://spirket.github.io/laravel-payamak/accounts/"}]}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Keep the SMS providers' accounts in your database","description":"Read the providers and their keys from a table of your own, so that a change applies to the next message.","inLanguage":"en","url":"https://spirket.github.io/laravel-payamak/accounts/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-payamak/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-payamak/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-payamak","item":"https://spirket.github.io/laravel-payamak/"},{"@type":"ListItem","position":2,"name":"Keep the SMS providers' accounts in your database","item":"https://spirket.github.io/laravel-payamak/accounts/"}]}]}</script>
   <link rel="icon" href="../images/icon.svg" type="image/svg+xml">
   <link rel="preload" href="../fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../style.css?v=c840cb49">
+  <link rel="stylesheet" href="../style.css?v=361d6279">
   <script src="https://spirket.github.io/assets/packages-menu.js" defer></script>
   <script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") ?? ""; const code = new URLSearchParams(location.search).get("code") ?? localStorage.getItem("code"); document.documentElement.dataset.code = ['rust','go','php'].includes(code) ? code : "rust"; } catch {}</script>
-  <script src="../site.js?v=c840cb49" defer></script>
+  <script src="../site.js?v=361d6279" defer></script>
 </head>
 <body class="docs" data-home="../">
   <a class="skip" href="#content">Skip to content</a>
@@ -51,21 +51,21 @@
     <aside id="menu">
       <p class="ways"><a class="all" href="https://spirket.github.io/packages/"><svg class="icon arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="m12 5-5 5 5 5"/></svg>All packages</a><a class="other" href="../fa/accounts/" lang="fa" hreflang="fa"><svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><path fill="#239f40" d="M0 0h24v5.4H0z"/><path fill="#fff" d="M0 5.4h24v5.2H0z"/><path fill="#da0000" d="M0 10.6h24V16H0z"/><circle cx="12" cy="8" r="1.5" fill="#da0000"/></svg>فارسی</a></p>
       <nav aria-label="Guide">
-        <strong>Get started</strong><ul><li><a href="../install/">Install</a></li><li><a href="../send/">Send a message</a></li><li><a href="../providers/">Providers</a></li><li><a href="../features/">What each provider can do</a></li></ul>
-        <strong>Messages</strong><ul><li><a href="../templates/">Templates and login codes</a></li><li><a href="../database/">Templates in your database</a></li><li><a href="../accounts/" aria-current="page">Accounts in your database</a></li><li><a href="../calls/">Voice calls</a></li><li><a href="../reports/">Reports, credit, and sending later</a></li><li><a href="../failover/">Failover</a></li><li><a href="../errors/">Errors</a></li><li><a href="../notifications/">Notifications and queues</a></li></ul>
-        <strong>Develop and test</strong><ul><li><a href="../fake/">The fake provider</a></li><li><a href="../tests/">Tests</a></li><li><a href="../custom/">Your own provider</a></li></ul>
-        <strong>Reference</strong><ul><li><a href="../events/">Events</a></li><li><a href="../stored/">Stored messages</a></li><li><a href="../settings/">Settings</a></li><li><a href="../live/">Before you go live</a></li><li><a href="../notes/">Good to know</a></li></ul>
+        <strong>Get started</strong><ul><li><a href="../install/">Installation</a></li><li><a href="../send/">Sending messages</a></li><li><a href="../providers/">Providers</a></li><li><a href="../features/">Provider features</a></li></ul>
+        <strong>Messages</strong><ul><li><a href="../templates/">Templates and login codes</a></li><li><a href="../database/">Templates in your database</a></li><li><a href="../accounts/" aria-current="page">Accounts in your database</a></li><li><a href="../calls/">Voice calls</a></li><li><a href="../reports/">Reports, credit, and scheduling</a></li><li><a href="../failover/">Failover</a></li><li><a href="../errors/">Error handling</a></li><li><a href="../notifications/">Notifications and queues</a></li></ul>
+        <strong>Develop and test</strong><ul><li><a href="../fake/">The fake provider</a></li><li><a href="../tests/">Testing</a></li><li><a href="../custom/">Custom providers</a></li></ul>
+        <strong>Reference</strong><ul><li><a href="../events/">Events</a></li><li><a href="../stored/">Stored messages</a></li><li><a href="../settings/">Configuration</a></li><li><a href="../live/">Going to production</a></li><li><a href="../upgrade/">Upgrading</a></li><li><a href="../notes/">Security notes</a></li></ul>
       </nav>
     </aside>
     <main id="content">
       <p class="crumb"><a href="../" dir="ltr">laravel-payamak</a><i aria-hidden="true">/</i><span>Messages</span></p>
       <h1>Keep the SMS providers' accounts in your database</h1>
-      <p class="lead">Read the providers and their keys from a table of your own, so that a change works at once.</p>
-      <details class="jump"><summary>On this page</summary><ul><li><a href="#table">Making the table</a></li><li><a href="#read">Reading the accounts</a></li><li><a href="#rules">What the accounts change</a></li></ul></details>
+      <p class="lead">Read the providers and their keys from a table of your own, so that a change applies to the next message.</p>
+      <details class="jump"><summary>On this page</summary><ul><li><a href="#table">Creating the table</a></li><li><a href="#read">Reading the accounts</a></li><li><a href="#rules">How stored accounts work</a></li></ul></details>
       <div class="text">
-<p>With the accounts in a table, an admin can change the provider, a key, or the order of failover in a panel, without a new release. Give the package a function that reads them. It asks your function once for each message and each question, and it never keeps the answer. So a change works in the next message, also under Octane and in a queue worker that is already running. When your function finds nothing, the settings are used.</p>
-<h2 id="table"><a href="#table">Making the table</a></h2>
-<p>The package doesn&#39;t make this table, and how you store the accounts is up to you. For example, make a migration for a table with the name <code dir="ltr">sms_accounts</code>:</p>
+<p>You may keep the providers&#39; accounts in a table of your own, so that an admin can change the provider, a key, or the order of failover in a panel. The package calls your function once for each message or question and never keeps the result. A change applies to the next message, even under Octane or in a queue worker that is already running. If the function returns nothing, the package uses the settings.</p>
+<h2 id="table"><a href="#table">Creating the table</a></h2>
+<p>The package doesn&#39;t create this table. For example, you may create a migration for a table named <code dir="ltr">sms_accounts</code>:</p>
 <div class="table names" tabindex="0"><table>
 <thead>
 <tr>
@@ -117,8 +117,10 @@ Column"><code dir="ltr">disabled</code></td>
 <td data-label="Example">Turns the account off</td>
 </tr>
 </tbody></table></div>
-<p>Keep the keys encrypted, as below, so that a copy of the database can&#39;t send messages from your account.</p>
+<div class="callout warning" role="note"><strong>Warning</strong><p>Encrypt the keys, as in the example below. Otherwise, anyone with a copy of your database can send messages from your account.</p>
+</div>
 <h2 id="read"><a href="#read">Reading the accounts</a></h2>
+<p>Give the package a function that returns the accounts in order:</p>
 <figure class="code" dir="ltr"><div class="head" role="group" aria-label="Code in"><button type="button" data-code="rust">Rust</button><button type="button" data-code="go">Go</button><button type="button" data-code="php">PHP</button></div><pre class="rust" tabindex="0" data-file="src/models/sms_account.rs"><code dir="ltr"><span class="hljs-keyword">use</span> laravel::crypt::Encrypted;
 <span class="hljs-keyword">use</span> laravel::db;
 <span class="hljs-keyword">use</span> laravel_payamak::{Account, FindAccounts};
@@ -195,15 +197,15 @@ Packages: []laravel.Package{
         <span class="hljs-string">&#x27;provider&#x27;</span>, <span class="hljs-string">&#x27;username&#x27;</span>, <span class="hljs-string">&#x27;key&#x27;</span>, <span class="hljs-string">&#x27;sender&#x27;</span>, <span class="hljs-string">&#x27;low_credit&#x27;</span>, <span class="hljs-string">&#x27;disabled&#x27;</span>,
     ]));
 }</code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
-<h2 id="rules"><a href="#rules">What the accounts change</a></h2>
+<h2 id="rules"><a href="#rules">How stored accounts work</a></h2>
 <ul>
-<li>They take the place of <code dir="ltr">PAYAMAK_PROVIDER</code>, <code dir="ltr">PAYAMAK_FAILOVER</code>, and the variables of each provider. The other settings, such as the timeout, stay where they are.</li>
-<li><strong>An account that is off</strong> is skipped, also when your code names it with <code dir="ltr">via</code>. The first account that is on then takes its place. You can still ask what became of the messages that it sent.</li>
-<li><strong>A mistake</strong>, such as an account without a key, is an error when you send, not when the application starts. So let the admin send a test message after a change.</li>
-<li><strong>When the database is down</strong>, you get its error, and nothing is sent. The package doesn&#39;t use the settings in secret.</li>
-<li>The function runs for every message. If you cache its answer, remove the key when an admin saves an account, and use a cache that every process shares.</li>
-<li>The hourly check of the credit is always in the schedule, and it asks only the accounts that have a <code dir="ltr">low_credit</code>.</li>
-<li><code dir="ltr">url</code> is there too, for a <a href="../providers/#sandbox">sandbox</a>.</li>
+<li>They replace <code dir="ltr">PAYAMAK_PROVIDER</code>, <code dir="ltr">PAYAMAK_FAILOVER</code>, and the variables of each provider. The other settings, such as the timeout, still apply.</li>
+<li>A disabled account is skipped, even when your code names it with <code dir="ltr">via</code>. The first enabled account takes its place. You can still ask for the status of the messages that it sent.</li>
+<li>A mistake, such as an account without a key, gives an error when you send and not when the application starts. Let the admin send a test message after each change.</li>
+<li>If the database is down, you get its error and nothing is sent. The package doesn&#39;t fall back to the settings.</li>
+<li>If you cache the result, remove the key when an admin saves an account, and use a cache that all processes share.</li>
+<li>The hourly credit check is always in the schedule, and it asks only the accounts that have a <code dir="ltr">low_credit</code>.</li>
+<li>To use a <a href="../providers/#sandbox">sandbox</a>, return a <code dir="ltr">url</code> too.</li>
 </ul>
 
       </div>
@@ -213,7 +215,7 @@ Packages: []laravel.Package{
     </main>
     <div class="side">
       <button type="button" class="markdown"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg><span>Copy as Markdown</span></button>
-      <nav class="toc" aria-label="On this page"><strong>On this page</strong><ul><li><a href="#table">Making the table</a></li><li><a href="#read">Reading the accounts</a></li><li><a href="#rules">What the accounts change</a></li></ul></nav>
+      <nav class="toc" aria-label="On this page"><strong>On this page</strong><ul><li><a href="#table">Creating the table</a></li><li><a href="#read">Reading the accounts</a></li><li><a href="#rules">How stored accounts work</a></li></ul></nav>
     </div>
   </div>
   <p class="unseen" role="status" data-copied="Copied"></p>

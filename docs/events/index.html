@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Events for sent and failed messages | Laravel Payamak</title>
-  <meta name="description" content="Listen for each message that was sent or that failed.">
+  <meta name="description" content="Listen for messages that were sent, messages that failed, and accounts that run low on credit.">
   <meta name="author" content="Morteza Negahi">
   <link rel="canonical" href="https://spirket.github.io/laravel-payamak/events/">
   <link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-payamak/events/">
@@ -16,17 +16,17 @@
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="fa_IR">
   <meta property="og:title" content="Events for sent and failed messages | Laravel Payamak">
-  <meta property="og:description" content="Listen for each message that was sent or that failed.">
+  <meta property="og:description" content="Listen for messages that were sent, messages that failed, and accounts that run low on credit.">
   <meta property="og:url" content="https://spirket.github.io/laravel-payamak/events/">
   <meta name="twitter:card" content="summary">
   <link rel="alternate" type="text/markdown" href="https://spirket.github.io/laravel-payamak/events/index.md">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Events for sent and failed messages","description":"Listen for each message that was sent or that failed.","inLanguage":"en","url":"https://spirket.github.io/laravel-payamak/events/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-payamak/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-payamak/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-payamak","item":"https://spirket.github.io/laravel-payamak/"},{"@type":"ListItem","position":2,"name":"Events for sent and failed messages","item":"https://spirket.github.io/laravel-payamak/events/"}]}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Events for sent and failed messages","description":"Listen for messages that were sent, messages that failed, and accounts that run low on credit.","inLanguage":"en","url":"https://spirket.github.io/laravel-payamak/events/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-payamak/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-payamak/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-payamak","item":"https://spirket.github.io/laravel-payamak/"},{"@type":"ListItem","position":2,"name":"Events for sent and failed messages","item":"https://spirket.github.io/laravel-payamak/events/"}]}]}</script>
   <link rel="icon" href="../images/icon.svg" type="image/svg+xml">
   <link rel="preload" href="../fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../style.css?v=c840cb49">
+  <link rel="stylesheet" href="../style.css?v=361d6279">
   <script src="https://spirket.github.io/assets/packages-menu.js" defer></script>
   <script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") ?? ""; const code = new URLSearchParams(location.search).get("code") ?? localStorage.getItem("code"); document.documentElement.dataset.code = ['rust','go','php'].includes(code) ? code : "rust"; } catch {}</script>
-  <script src="../site.js?v=c840cb49" defer></script>
+  <script src="../site.js?v=361d6279" defer></script>
 </head>
 <body class="docs" data-home="../">
   <a class="skip" href="#content">Skip to content</a>
@@ -51,19 +51,25 @@
     <aside id="menu">
       <p class="ways"><a class="all" href="https://spirket.github.io/packages/"><svg class="icon arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="m12 5-5 5 5 5"/></svg>All packages</a><a class="other" href="../fa/events/" lang="fa" hreflang="fa"><svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><path fill="#239f40" d="M0 0h24v5.4H0z"/><path fill="#fff" d="M0 5.4h24v5.2H0z"/><path fill="#da0000" d="M0 10.6h24V16H0z"/><circle cx="12" cy="8" r="1.5" fill="#da0000"/></svg>فارسی</a></p>
       <nav aria-label="Guide">
-        <strong>Get started</strong><ul><li><a href="../install/">Install</a></li><li><a href="../send/">Send a message</a></li><li><a href="../providers/">Providers</a></li><li><a href="../features/">What each provider can do</a></li></ul>
-        <strong>Messages</strong><ul><li><a href="../templates/">Templates and login codes</a></li><li><a href="../database/">Templates in your database</a></li><li><a href="../accounts/">Accounts in your database</a></li><li><a href="../calls/">Voice calls</a></li><li><a href="../reports/">Reports, credit, and sending later</a></li><li><a href="../failover/">Failover</a></li><li><a href="../errors/">Errors</a></li><li><a href="../notifications/">Notifications and queues</a></li></ul>
-        <strong>Develop and test</strong><ul><li><a href="../fake/">The fake provider</a></li><li><a href="../tests/">Tests</a></li><li><a href="../custom/">Your own provider</a></li></ul>
-        <strong>Reference</strong><ul><li><a href="../events/" aria-current="page">Events</a></li><li><a href="../stored/">Stored messages</a></li><li><a href="../settings/">Settings</a></li><li><a href="../live/">Before you go live</a></li><li><a href="../notes/">Good to know</a></li></ul>
+        <strong>Get started</strong><ul><li><a href="../install/">Installation</a></li><li><a href="../send/">Sending messages</a></li><li><a href="../providers/">Providers</a></li><li><a href="../features/">Provider features</a></li></ul>
+        <strong>Messages</strong><ul><li><a href="../templates/">Templates and login codes</a></li><li><a href="../database/">Templates in your database</a></li><li><a href="../accounts/">Accounts in your database</a></li><li><a href="../calls/">Voice calls</a></li><li><a href="../reports/">Reports, credit, and scheduling</a></li><li><a href="../failover/">Failover</a></li><li><a href="../errors/">Error handling</a></li><li><a href="../notifications/">Notifications and queues</a></li></ul>
+        <strong>Develop and test</strong><ul><li><a href="../fake/">The fake provider</a></li><li><a href="../tests/">Testing</a></li><li><a href="../custom/">Custom providers</a></li></ul>
+        <strong>Reference</strong><ul><li><a href="../events/" aria-current="page">Events</a></li><li><a href="../stored/">Stored messages</a></li><li><a href="../settings/">Configuration</a></li><li><a href="../live/">Going to production</a></li><li><a href="../upgrade/">Upgrading</a></li><li><a href="../notes/">Security notes</a></li></ul>
       </nav>
     </aside>
     <main id="content">
       <p class="crumb"><a href="../" dir="ltr">laravel-payamak</a><i aria-hidden="true">/</i><span>Reference</span></p>
       <h1>Events for sent and failed messages</h1>
-      <p class="lead">Listen for each message that was sent or that failed.</p>
+      <p class="lead">Listen for messages that were sent, messages that failed, and accounts that run low on credit.</p>
       
       <div class="text">
-<p><code dir="ltr">MessageSent</code> has the number, the message, the receipt, and the attempts that failed before it. <code dir="ltr">MessageFailed</code> has the number, the message, and the error. <code dir="ltr">CreditLow</code> is about <a href="../reports/#alert">an account that runs low</a>. A listener that fails is reported, and doesn&#39;t fail the message.</p>
+<p>The package dispatches an event after each message, so you can log it or tell someone:</p>
+<ul>
+<li><strong><code dir="ltr">MessageSent</code></strong> has the number, the message, the receipt, and the attempts that failed before it.</li>
+<li><strong><code dir="ltr">MessageFailed</code></strong> has the number, the message, and the error.</li>
+<li><strong><code dir="ltr">CreditLow</code></strong> is dispatched when <a href="../reports/#alert">an account runs low</a>.</li>
+</ul>
+<p>For example, this listener writes each failure to the log:</p>
 <figure class="code" dir="ltr"><div class="head" role="group" aria-label="Code in"><button type="button" data-code="rust">Rust</button><button type="button" data-code="go">Go</button><button type="button" data-code="php">PHP</button></div><pre class="rust" tabindex="0" data-file="src/listeners/log_failed_message.rs"><code dir="ltr"><span class="hljs-keyword">use</span> laravel::event::{Event, listener};
 <span class="hljs-keyword">use</span> laravel_payamak::MessageFailed;
 
@@ -90,10 +96,11 @@
         <span class="hljs-title class_">Log</span>::<span class="hljs-title function_ invoke__">error</span>(<span class="hljs-string">&#x27;A text message failed.&#x27;</span>, [<span class="hljs-string">&#x27;error&#x27;</span> =&gt; <span class="hljs-variable">$event</span>-&gt;exception-&gt;<span class="hljs-title function_ invoke__">getMessage</span>()]);
     }
 }</code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+<p>If a listener fails, its error is reported, and the message isn&#39;t affected.</p>
 
       </div>
       <p class="help"><a href="https://github.com/spirket/laravel-payamak/edit/main/README.md">Edit this page</a><a href="https://github.com/spirket/laravel-payamak/issues/new?title=Docs%3A%20events">Report a problem</a><a href="https://github.com/spirket/laravel-payamak/blob/main/CHANGELOG.md">Changelog</a></p>
-      <nav class="steps" aria-label="Previous / Next"><a class="previous" href="../custom/"><span>Previous</span><strong>Your own provider</strong></a><a class="next" href="../stored/"><span>Next</span><strong>Stored messages</strong></a></nav>
+      <nav class="steps" aria-label="Previous / Next"><a class="previous" href="../custom/"><span>Previous</span><strong>Custom providers</strong></a><a class="next" href="../stored/"><span>Next</span><strong>Stored messages</strong></a></nav>
       <footer><a class="family" href="https://spirket.github.io/">A Spirket package</a><span>Made by <a href="https://github.com/m-negahi" rel="author">Morteza Negahi</a></span><a href="https://spirket.github.io/packages/">All packages</a><a href="https://github.com/spirket/laravel-payamak">GitHub</a><a href="https://github.com/spirket/laravel-payamak/blob/main/LICENSE">MIT</a></footer>
     </main>
     <div class="side">
