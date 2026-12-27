@@ -388,7 +388,7 @@ async fn wrong_messages_never_reach_a_provider(_app: Application) {
 
 #[tokio::test]
 async fn wrong_settings_stop_the_application() {
-    let cases: [(&str, &[(&str, &str)]); 12] = [
+    let cases: [(&str, &[(&str, &str)]); 11] = [
         (
             "no text message provider `kavengar`",
             &[("PAYAMAK_PROVIDER", "kavengar")],
@@ -415,7 +415,6 @@ async fn wrong_settings_stop_the_application() {
             &[("SMSIR_API_KEY", "a"), ("SMSIR_LOW_CREDIT", "0")],
         ),
         ("needs SMSIR_API_KEY", &[("SMSIR_LOW_CREDIT", "5")]),
-        ("can't ask amoot for credit", &[("AMOOT_LOW_CREDIT", "5")]),
         ("PAYAMAK_LOW_CREDIT_NUMBERS", &[("PAYAMAK_LOW_CREDIT_NUMBERS", "123")]),
     ];
     for (expected, envs) in cases {
@@ -530,7 +529,8 @@ fn with_accounts() -> Application {
         ("MAGFA_USERNAME", "c"),
         ("MAGFA_PASSWORD", "d"),
         ("KAVENEGAR_API_KEY", "e"),
-        ("AMOOT_API_KEY", "f"),
+        ("ASANAK_USERNAME", "f"),
+        ("ASANAK_PASSWORD", "g"),
     ])
     .create()
 }
@@ -587,9 +587,9 @@ async fn questions(_app: Application) -> laravel::Result<()> {
     assert_eq!(status(&receipt("fake")).await?, DeliveryStatus::Delivered);
     assert!(received("fake").await?.is_empty());
     assert_eq!(
-        status(&receipt("amoot")).await,
+        status(&receipt("asanak")).await,
         Err(Error::Invalid(
-            "this package can't ask amoot for delivery reports".into()
+            "this package can't ask asanak for delivery reports".into()
         ))
     );
     assert!(matches!(credit("nobody").await, Err(Error::Invalid(_))));

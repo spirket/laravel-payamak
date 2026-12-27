@@ -42,18 +42,19 @@ This works through the package too. How to use it is in [Reports, credit, and se
 | `farapayamak` | ✓ | ✓ In messages | — | — | — |
 | `farazsms` | ✓ | ✓ In tomans | ✓ | — | — |
 | `payamresan` | ✓ | ✓ In rials | ✓ | ✓ | ✓ Up to 99 |
-| `niksms` | — | — | — | — | — |
+| `niksms` | ✓ | ✓ In rials | — | — | — |
 | `ghasedak` | ✓ | ✓ In rials | ✓ | ✓ | — |
 | `magfa` | ✓ | ✓ | ✓ | — | ✓ Up to 100 |
 | `ippanel` | ✓ | ✓ | ✓ | ✓ | — |
 | `asanak` | — | ✓ In rials | — | — | ✓ Up to 100 |
-| `amoot` | — | — | — | — | ✓ Up to 100 |
+| `amoot` | ✓ | ✓ In rials | ✓ | — | ✓ Up to 100 |
 | `msgway` | ✓ | ✓ | — | — | — |
 | `najva` | ✓ | ✓ | ✓ | ✓ | ✓ Up to 100 |
 | `mediana` | ✓ | ✓ | ✓ | — | — |
 | `raygansms` | ✓ | ✓ | — | ✓ | — |
 
-- **NikSMS and Amoot** have all of these, but their documentation doesn't show the answers, so the package can't read them. The same is true of Asanak's delivery reports, and of received messages at Melipayamak, Farapayamak, and Raygan SMS.
+- **Not shown by the provider:** Asanak's documentation doesn't show the answer for a delivery report, and the documentation of Melipayamak, Farapayamak, NikSMS, and Raygan SMS doesn't show it for received messages, so the package can't read them.
+- **NikSMS and Amoot** don't show every answer either. We found the rest in public code that uses them, so [try them first](../live/index.md). NikSMS says that a message was sent, and never that the phone got it.
 - **Sending later** needs a time that both sides read the same way. FarazSMS, Asanak, Amoot, and Mediana don't document the format or the time zone, so the package skips them.
 - **Many at once:** the numbers go in one request. With a —, the package makes a request for each number, so [sending to many numbers](../send/#many) still works. Some of these providers can take many numbers too, but give one ID for all of them, and a delivery report needs one for each. MsgWay sends no text.
 
@@ -66,9 +67,9 @@ For these, use the provider's panel or its API:
 | `melipayamak` | Received messages, sending later, calls from an audio file |
 | `farapayamak` | Received messages, sending later |
 | `farazsms` | Sending later, calls from an audio file |
-| `niksms` | Delivery reports, credit, received messages, sending later |
+| `niksms` | Received messages, sending later |
 | `asanak` | Delivery reports, received messages, sending later, calls from an audio file |
-| `amoot` | Delivery reports, credit, received messages, sending later |
+| `amoot` | Sending later |
 | `msgway` | Messengers |
 | `najva` | Messengers, email, push |
 | `mediana` | Sending later, messengers, email |

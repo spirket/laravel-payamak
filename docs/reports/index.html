@@ -162,7 +162,7 @@ Status"><code dir="ltr">unknown</code></td>
 <figure class="code prompt" dir="ltr"><pre tabindex="0"><code dir="ltr">Provider    Credit        Alert at  Status
 kavenegar   1500032 rial  500000    OK
 smsir       120           200       Low</code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
-<p>A provider that this package can&#39;t ask, such as NikSMS and Amoot, has an error in its place.</p>
+<p>A provider that doesn&#39;t answer has an error in its place.</p>
 <h2 id="alert"><a href="#alert">An alert when the credit is low</a></h2>
 <p>Set the credit that is low enough, for each provider that you want to watch:</p>
 <figure class="code prompt" dir="ltr"><pre tabindex="0" data-file=".env"><code dir="ltr"><span class="hljs-attr">KAVENEGAR_LOW_CREDIT</span>=<span class="hljs-number">500000</span>
@@ -223,7 +223,7 @@ smsir       120           200       Low</code></pre><button type="button" class=
 }</code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
 <ul>
 <li>Each call returns up to 100 messages. Run it in a scheduled task.</li>
-<li><strong>Store what you get.</strong> Kavenegar, Najva, sms.ir, and Payam Resan give each message only once. FarazSMS, IPPanel, and Mediana give the newest messages again each time. For Ghasedak and Magfa the documentation isn&#39;t clear.</li>
+<li><strong>Store what you get.</strong> Kavenegar, Najva, sms.ir, Payam Resan, and Amoot give each message only once. FarazSMS, IPPanel, and Mediana give the newest messages again each time. For Ghasedak and Magfa the documentation isn&#39;t clear.</li>
 <li>A message has an ID at every provider except sms.ir, FarazSMS, and Magfa. Use it to skip the ones that you already have.</li>
 <li>Kavenegar, Ghasedak, and Najva need the line in <code dir="ltr">SENDER</code>.</li>
 </ul>

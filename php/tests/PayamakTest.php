@@ -233,7 +233,6 @@ final class PayamakTest extends TestCase
             'PAYAMAK_FAKE_RESULT is "no"' => ['fake_result' => 'no'],
             'SMSIR_LOW_CREDIT must be' => ['accounts.smsir' => ['key' => 'a', 'low_credit' => '1.5']],
             'needs SMSIR_API_KEY' => ['accounts.smsir.low_credit' => '5'],
-            "can't ask amoot for credit" => ['accounts.amoot.low_credit' => '5'],
             'PAYAMAK_LOW_CREDIT_NUMBERS' => ['low_credit_numbers' => '123'],
             "isn't a provider" => ['templates' => ['login' => ['kavengar' => ['id' => 'a']]]],
             'must be a number' => ['templates' => ['login' => ['smsir' => ['id' => 'login']]]],
@@ -333,13 +332,13 @@ final class PayamakTest extends TestCase
     public function test_questions(): void
     {
         $this->withFailover();
-        $this->settings(['accounts.amoot.key' => 'c']);
+        $this->settings(['accounts.asanak' => ['username' => 'b', 'key' => 'c']]);
         $receipt = new Receipt('kavenegar', '1');
 
         // The fake provider answers without Payamak::fake().
         $this->assertSame(DeliveryStatus::Delivered, Payamak::status(new Receipt('fake', '1')));
         $this->assertSame([], Payamak::received('fake'));
-        $this->assertFails(InvalidSettings::class, static fn () => Payamak::status(new Receipt('amoot', '1')), "can't ask amoot for delivery reports");
+        $this->assertFails(InvalidSettings::class, static fn () => Payamak::status(new Receipt('asanak', '1')), "can't ask asanak for delivery reports");
         $this->assertFails(InvalidSettings::class, static fn () => Payamak::credit('nobody'));
 
         $sms = Payamak::fake()

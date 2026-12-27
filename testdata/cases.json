@@ -8867,6 +8867,576 @@
    }
   },
   {
+   "name": "niksms reports a waiting message",
+   "ask": "status",
+   "providers": [
+    "niksms"
+   ],
+   "id": "639258934720294949",
+   "exchanges": [
+    {
+     "url": "https://niksms.com/fa/publicapi/GetSmsDelivery",
+     "form": {
+      "username": "niksms-user",
+      "password": "niksms-password",
+      "nikIds": "639258934720294949"
+     },
+     "status": 200,
+     "body": [
+      2
+     ]
+    }
+   ],
+   "result": {
+    "status": "pending"
+   }
+  },
+  {
+   "name": "niksms reports a sent message",
+   "ask": "status",
+   "providers": [
+    "niksms"
+   ],
+   "id": "639258934720294949",
+   "exchanges": [
+    {
+     "url": "https://niksms.com/fa/publicapi/GetSmsDelivery",
+     "form": {
+      "username": "niksms-user",
+      "password": "niksms-password",
+      "nikIds": "639258934720294949"
+     },
+     "status": 200,
+     "body": [
+      3
+     ]
+    }
+   ],
+   "result": {
+    "status": "sent"
+   }
+  },
+  {
+   "name": "niksms reports an undelivered message",
+   "ask": "status",
+   "providers": [
+    "niksms"
+   ],
+   "id": "639258934720294949",
+   "exchanges": [
+    {
+     "url": "https://niksms.com/fa/publicapi/GetSmsDelivery",
+     "form": {
+      "username": "niksms-user",
+      "password": "niksms-password",
+      "nikIds": "639258934720294949"
+     },
+     "status": 200,
+     "body": [
+      21
+     ]
+    }
+   ],
+   "result": {
+    "status": "undelivered"
+   }
+  },
+  {
+   "name": "niksms reports a blocked message",
+   "ask": "status",
+   "providers": [
+    "niksms"
+   ],
+   "id": "639258934720294949",
+   "exchanges": [
+    {
+     "url": "https://niksms.com/fa/publicapi/GetSmsDelivery",
+     "form": {
+      "username": "niksms-user",
+      "password": "niksms-password",
+      "nikIds": "639258934720294949"
+     },
+     "status": 200,
+     "body": [
+      10
+     ]
+    }
+   ],
+   "result": {
+    "status": "blocked"
+   }
+  },
+  {
+   "name": "niksms reports a filtered message",
+   "ask": "status",
+   "providers": [
+    "niksms"
+   ],
+   "id": "639258934720294949",
+   "exchanges": [
+    {
+     "url": "https://niksms.com/fa/publicapi/GetSmsDelivery",
+     "form": {
+      "username": "niksms-user",
+      "password": "niksms-password",
+      "nikIds": "639258934720294949"
+     },
+     "status": 200,
+     "body": [
+      14
+     ]
+    }
+   ],
+   "result": {
+    "status": "failed"
+   }
+  },
+  {
+   "name": "niksms reports an old message",
+   "ask": "status",
+   "providers": [
+    "niksms"
+   ],
+   "id": "639258934720294949",
+   "exchanges": [
+    {
+     "url": "https://niksms.com/fa/publicapi/GetSmsDelivery",
+     "form": {
+      "username": "niksms-user",
+      "password": "niksms-password",
+      "nikIds": "639258934720294949"
+     },
+     "status": 200,
+     "body": [
+      0
+     ]
+    }
+   ],
+   "result": {
+    "status": "unknown"
+   }
+  },
+  {
+   "name": "niksms answers a question about a message with something else",
+   "ask": "status",
+   "providers": [
+    "niksms"
+   ],
+   "id": "77",
+   "exchanges": [
+    {
+     "url": "https://niksms.com/fa/publicapi/GetSmsDelivery",
+     "form": {
+      "username": "niksms-user",
+      "password": "niksms-password",
+      "nikIds": "77"
+     },
+     "status": 200,
+     "body": {
+      "Status": 19
+     }
+    }
+   ],
+   "result": {
+    "error": "the provider answered with HTTP 200 and something that this package can't read"
+   }
+  },
+  {
+   "name": "niksms answers a question about credit",
+   "ask": "credit",
+   "providers": [
+    "niksms"
+   ],
+   "exchanges": [
+    {
+     "url": "https://niksms.com/fa/publicapi/GetCredit",
+     "form": {
+      "username": "niksms-user",
+      "password": "niksms-password"
+     },
+     "status": 200,
+     "body": "1500032"
+    }
+   ],
+   "result": {
+    "balance": {
+     "amount": 1500032,
+     "unit": "rial"
+    }
+   }
+  },
+  {
+   "name": "niksms answers a question about credit with something else",
+   "ask": "credit",
+   "providers": [
+    "niksms"
+   ],
+   "exchanges": [
+    {
+     "url": "https://niksms.com/fa/publicapi/GetCredit",
+     "form": {
+      "username": "niksms-user",
+      "password": "niksms-password"
+     },
+     "status": 200,
+     "body": {
+      "Status": 19
+     }
+    }
+   ],
+   "result": {
+    "error": "the provider answered with HTTP 200 and something that this package can't read"
+   }
+  },
+  {
+   "name": "amoot reports a waiting message",
+   "ask": "status",
+   "providers": [
+    "amoot"
+   ],
+   "id": "55210",
+   "exchanges": [
+    {
+     "url": "https://portal.amootsms.com/rest/GetDelivery",
+     "headers": {
+      "Authorization": "amoot-key"
+     },
+     "form": {
+      "MessageID": "55210"
+     },
+     "status": 200,
+     "body": {
+      "Status": "Success",
+      "Data": {
+       "MessageID": 55210,
+       "DeliveryType": 900,
+       "Cost": 1200,
+       "RegDateTime": "2026-01-01T12:00:00",
+       "SendDateTime": "2026-01-01T12:00:00"
+      }
+     }
+    }
+   ],
+   "result": {
+    "status": "pending"
+   }
+  },
+  {
+   "name": "amoot reports a sent message",
+   "ask": "status",
+   "providers": [
+    "amoot"
+   ],
+   "id": "55210",
+   "exchanges": [
+    {
+     "url": "https://portal.amootsms.com/rest/GetDelivery",
+     "headers": {
+      "Authorization": "amoot-key"
+     },
+     "form": {
+      "MessageID": "55210"
+     },
+     "status": 200,
+     "body": {
+      "Status": "Success",
+      "Data": {
+       "MessageID": 55210,
+       "DeliveryType": 8,
+       "Cost": 1200,
+       "RegDateTime": "2026-01-01T12:00:00",
+       "SendDateTime": "2026-01-01T12:00:00"
+      }
+     }
+    }
+   ],
+   "result": {
+    "status": "sent"
+   }
+  },
+  {
+   "name": "amoot reports a delivered message",
+   "ask": "status",
+   "providers": [
+    "amoot"
+   ],
+   "id": "55210",
+   "exchanges": [
+    {
+     "url": "https://portal.amootsms.com/rest/GetDelivery",
+     "headers": {
+      "Authorization": "amoot-key"
+     },
+     "form": {
+      "MessageID": "55210"
+     },
+     "status": 200,
+     "body": {
+      "Status": "Success",
+      "Data": {
+       "MessageID": 55210,
+       "DeliveryType": 1,
+       "Cost": 1200,
+       "RegDateTime": "2026-01-01T12:00:00",
+       "SendDateTime": "2026-01-01T12:00:00"
+      }
+     }
+    }
+   ],
+   "result": {
+    "status": "delivered"
+   }
+  },
+  {
+   "name": "amoot reports an undelivered message",
+   "ask": "status",
+   "providers": [
+    "amoot"
+   ],
+   "id": "55210",
+   "exchanges": [
+    {
+     "url": "https://portal.amootsms.com/rest/GetDelivery",
+     "headers": {
+      "Authorization": "amoot-key"
+     },
+     "form": {
+      "MessageID": "55210"
+     },
+     "status": 200,
+     "body": {
+      "Status": "Success",
+      "Data": {
+       "MessageID": 55210,
+       "DeliveryType": 2,
+       "Cost": 1200,
+       "RegDateTime": "2026-01-01T12:00:00",
+       "SendDateTime": "2026-01-01T12:00:00"
+      }
+     }
+    }
+   ],
+   "result": {
+    "status": "undelivered"
+   }
+  },
+  {
+   "name": "amoot reports a blocked message",
+   "ask": "status",
+   "providers": [
+    "amoot"
+   ],
+   "id": "55210",
+   "exchanges": [
+    {
+     "url": "https://portal.amootsms.com/rest/GetDelivery",
+     "headers": {
+      "Authorization": "amoot-key"
+     },
+     "form": {
+      "MessageID": "55210"
+     },
+     "status": 200,
+     "body": {
+      "Status": "Success",
+      "Data": {
+       "MessageID": 55210,
+       "DeliveryType": 35,
+       "Cost": 1200,
+       "RegDateTime": "2026-01-01T12:00:00",
+       "SendDateTime": "2026-01-01T12:00:00"
+      }
+     }
+    }
+   ],
+   "result": {
+    "status": "blocked"
+   }
+  },
+  {
+   "name": "amoot reports a filtered message",
+   "ask": "status",
+   "providers": [
+    "amoot"
+   ],
+   "id": "55210",
+   "exchanges": [
+    {
+     "url": "https://portal.amootsms.com/rest/GetDelivery",
+     "headers": {
+      "Authorization": "amoot-key"
+     },
+     "form": {
+      "MessageID": "55210"
+     },
+     "status": 200,
+     "body": {
+      "Status": "Success",
+      "Data": {
+       "MessageID": 55210,
+       "DeliveryType": 300,
+       "Cost": 1200,
+       "RegDateTime": "2026-01-01T12:00:00",
+       "SendDateTime": "2026-01-01T12:00:00"
+      }
+     }
+    }
+   ],
+   "result": {
+    "status": "failed"
+   }
+  },
+  {
+   "name": "amoot reports an unknown message",
+   "ask": "status",
+   "providers": [
+    "amoot"
+   ],
+   "id": "55210",
+   "exchanges": [
+    {
+     "url": "https://portal.amootsms.com/rest/GetDelivery",
+     "headers": {
+      "Authorization": "amoot-key"
+     },
+     "form": {
+      "MessageID": "55210"
+     },
+     "status": 200,
+     "body": {
+      "Status": "Success",
+      "Data": {
+       "MessageID": 55210,
+       "DeliveryType": 100,
+       "Cost": 1200,
+       "RegDateTime": "2026-01-01T12:00:00",
+       "SendDateTime": "2026-01-01T12:00:00"
+      }
+     }
+    }
+   ],
+   "result": {
+    "status": "unknown"
+   }
+  },
+  {
+   "name": "amoot answers a question about credit",
+   "ask": "credit",
+   "providers": [
+    "amoot"
+   ],
+   "exchanges": [
+    {
+     "url": "https://portal.amootsms.com/rest/AccountStatus",
+     "headers": {
+      "Authorization": "amoot-key"
+     },
+     "status": 200,
+     "body": {
+      "Status": "Success",
+      "AccountName": "test",
+      "RemaindCredit": 1500032
+     }
+    }
+   ],
+   "result": {
+    "balance": {
+     "amount": 1500032,
+     "unit": "rial"
+    }
+   }
+  },
+  {
+   "name": "amoot refuses a question",
+   "ask": "credit",
+   "providers": [
+    "amoot"
+   ],
+   "exchanges": [
+    {
+     "url": "https://portal.amootsms.com/rest/AccountStatus",
+     "headers": {
+      "Authorization": "amoot-key"
+     },
+     "status": 200,
+     "body": {
+      "Status": "UserNameOrPassword_Invalid"
+     }
+    }
+   ],
+   "result": {
+    "error": "the answer's status is UserNameOrPassword_Invalid"
+   }
+  },
+  {
+   "name": "amoot answers a question about received",
+   "ask": "received",
+   "providers": [
+    "amoot"
+   ],
+   "exchanges": [
+    {
+     "url": "https://portal.amootsms.com/rest/RecieveNewMessages",
+     "headers": {
+      "Authorization": "amoot-key"
+     },
+     "form": {
+      "Count": "100"
+     },
+     "status": 200,
+     "body": {
+      "Status": "Success",
+      "Data": [
+       {
+        "ReceiveMessageID": 7001,
+        "Mobile": "9351234567",
+        "LineNumber": "50001",
+        "SMSMessageText": "لغو",
+        "RecieveDateTime": "2026-01-01T12:00:00.123"
+       }
+      ]
+     }
+    }
+   ],
+   "result": {
+    "received": [
+     {
+      "id": "7001",
+      "from": "09351234567",
+      "to": "50001",
+      "text": "لغو",
+      "at": 1767256200
+     }
+    ]
+   }
+  },
+  {
+   "name": "amoot has no received messages",
+   "ask": "received",
+   "providers": [
+    "amoot"
+   ],
+   "exchanges": [
+    {
+     "url": "https://portal.amootsms.com/rest/RecieveNewMessages",
+     "headers": {
+      "Authorization": "amoot-key"
+     },
+     "form": {
+      "Count": "100"
+     },
+     "status": 200,
+     "body": {
+      "Status": "Success",
+      "Data": null
+     }
+    }
+   ],
+   "result": {
+    "received": []
+   }
+  },
+  {
    "name": "kavenegar keeps a text until its time",
    "providers": [
     "kavenegar"

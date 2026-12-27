@@ -250,18 +250,19 @@ This works through the package too. How to use it is in [Reports, credit, and se
 | `farapayamak` | ✓ | ✓ In messages | — | — | — |
 | `farazsms` | ✓ | ✓ In tomans | ✓ | — | — |
 | `payamresan` | ✓ | ✓ In rials | ✓ | ✓ | ✓ Up to 99 |
-| `niksms` | — | — | — | — | — |
+| `niksms` | ✓ | ✓ In rials | — | — | — |
 | `ghasedak` | ✓ | ✓ In rials | ✓ | ✓ | — |
 | `magfa` | ✓ | ✓ | ✓ | — | ✓ Up to 100 |
 | `ippanel` | ✓ | ✓ | ✓ | ✓ | — |
 | `asanak` | — | ✓ In rials | — | — | ✓ Up to 100 |
-| `amoot` | — | — | — | — | ✓ Up to 100 |
+| `amoot` | ✓ | ✓ In rials | ✓ | — | ✓ Up to 100 |
 | `msgway` | ✓ | ✓ | — | — | — |
 | `najva` | ✓ | ✓ | ✓ | ✓ | ✓ Up to 100 |
 | `mediana` | ✓ | ✓ | ✓ | — | — |
 | `raygansms` | ✓ | ✓ | — | ✓ | — |
 
-- **NikSMS and Amoot** have all of these, but their documentation doesn't show the answers, so the package can't read them. The same is true of Asanak's delivery reports, and of received messages at Melipayamak, Farapayamak, and Raygan SMS.
+- **Not shown by the provider:** Asanak's documentation doesn't show the answer for a delivery report, and the documentation of Melipayamak, Farapayamak, NikSMS, and Raygan SMS doesn't show it for received messages, so the package can't read them.
+- **NikSMS and Amoot** don't show every answer either. We found the rest in public code that uses them, so [try them first](#before-you-go-live). NikSMS says that a message was sent, and never that the phone got it.
 - **Sending later** needs a time that both sides read the same way. FarazSMS, Asanak, Amoot, and Mediana don't document the format or the time zone, so the package skips them.
 - **Many at once:** the numbers go in one request. With a —, the package makes a request for each number, so [sending to many numbers](#one-text-to-many-numbers) still works. Some of these providers can take many numbers too, but give one ID for all of them, and a delivery report needs one for each. MsgWay sends no text.
 
@@ -274,9 +275,9 @@ For these, use the provider's panel or its API:
 | `melipayamak` | Received messages, sending later, calls from an audio file |
 | `farapayamak` | Received messages, sending later |
 | `farazsms` | Sending later, calls from an audio file |
-| `niksms` | Delivery reports, credit, received messages, sending later |
+| `niksms` | Received messages, sending later |
 | `asanak` | Delivery reports, received messages, sending later, calls from an audio file |
-| `amoot` | Delivery reports, credit, received messages, sending later |
+| `amoot` | Sending later |
 | `msgway` | Messengers |
 | `najva` | Messengers, email, push |
 | `mediana` | Sending later, messengers, email |
@@ -771,7 +772,7 @@ kavenegar   1500032 rial  500000    OK
 smsir       120           200       Low
 ```
 
-A provider that this package can't ask, such as NikSMS and Amoot, has an error in its place.
+A provider that doesn't answer has an error in its place.
 
 ### An alert when the credit is low
 
@@ -864,7 +865,7 @@ foreach (Payamak::received('kavenegar') as $message) {
 ```
 
 - Each call returns up to 100 messages. Run it in a scheduled task.
-- **Store what you get.** Kavenegar, Najva, sms.ir, and Payam Resan give each message only once. FarazSMS, IPPanel, and Mediana give the newest messages again each time. For Ghasedak and Magfa the documentation isn't clear.
+- **Store what you get.** Kavenegar, Najva, sms.ir, Payam Resan, and Amoot give each message only once. FarazSMS, IPPanel, and Mediana give the newest messages again each time. For Ghasedak and Magfa the documentation isn't clear.
 - A message has an ID at every provider except sms.ir, FarazSMS, and Magfa. Use it to skip the ones that you already have.
 - Kavenegar, Ghasedak, and Najva need the line in `SENDER`.
 
@@ -1380,7 +1381,45 @@ Each provider's variables are in [Providers](#providers), and each can also have
 2. Do the same with each failover provider, with `Via`, `via`, or `->via()`, and with a voice call if you use them.
 3. If a provider answers something that this package doesn't know, [open an issue](https://github.com/spirket/laravel-payamak/issues) with the answer, without your key.
 
-NikSMS and Amoot are the least certain: NikSMS doesn't document the exact shape of its answer, and Amoot doesn't list its errors. An answer that the package can't read counts as unconfirmed, not as sent.
+NikSMS and Amoot are the least certain: NikSMS doesn't document the exact shape of its answers, and Amoot doesn't list its errors or its delivery codes. An answer that the package can't read counts as unconfirmed, not as sent.
+
+### Limit who can ask for a code
+
+Anyone can use a page that sends login codes to empty your account, by asking for codes for many numbers. The package sees only the number, so put the limit in your application, which also knows who is asking. Laravel has what you need:
+
+```go
+// In the handler that sends the code:
+if _, err := rate.Attempt(r, "code:ip:"+r.IPNetwork(), rate.PerHour(30)); err != nil {
+	return web.Fail(err)
+}
+if _, err := rate.Attempt(r, "code:mobile:"+mobile, rate.PerHour(5)); err != nil {
+	return web.Fail(err)
+}
+_, err := payamak.To(mobile).Template(r, "login", payamak.Vars{"code": code})
+```
+
+```rust
+// In the handler that sends the code:
+use laravel::rate_limit::{self, Limit};
+
+rate_limit::attempt(&format!("code:ip:{}", request.ip_network()), Limit::per_hour(30)).await??;
+rate_limit::attempt(&format!("code:mobile:{mobile}"), Limit::per_hour(5)).await??;
+laravel_payamak::to(mobile).template("login", [("code", code)]).await?;
+```
+
+```php
+// In the controller that sends the code:
+use Illuminate\Support\Facades\RateLimiter;
+
+abort_unless(RateLimiter::attempt('code:ip:'.$request->ip(), 30, fn () => true, 3600), 429);
+abort_unless(RateLimiter::attempt("code:mobile:$mobile", 5, fn () => true, 3600), 429);
+Payamak::to($mobile)->template('login', ['code' => $code]);
+```
+
+- The first limit is for the person who asks, and the second one keeps a number from getting too many messages. Change 30 and 5 to what fits your application. Many people can share one IP address on a mobile network, so don't make the first one too small.
+- Check that the number is written as `09121234567` before this. Otherwise, each way of writing it has its own count.
+- Behind a load balancer or a CDN, set your trusted proxies in Laravel. Without them, everyone has the same IP address.
+- [An alert when the credit is low](#an-alert-when-the-credit-is-low) tells you when something gets past these.
 
 ## Good to know
 

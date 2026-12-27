@@ -33,6 +33,7 @@ const parts = {
   notifications: ["number", "write", "send", "rules"],
   tests: ["sent", "failover", "messages"],
   custom: ["write", "use", "calls"],
+  live: ["limit"],
 };
 const guides = { en: "README.md", fa: "README.fa.md" };
 // The providers of the first page: the name in .env, in English, and in Persian.

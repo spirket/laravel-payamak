@@ -24,7 +24,7 @@ const URLS: [(&str, &str); 16] = [
     ("farapayamak", "https://rest.payamak-panel.com/api/SendSMS"),
     ("farazsms", "https://api.iranpayamak.com/ws/v1"),
     ("payamresan", "https://www.payam-resan.com/uapi/v4"),
-    ("niksms", "https://niksms.com/api/v2"),
+    ("niksms", "https://niksms.com"),
     ("ghasedak", "https://gateway.ghasedak.me/rest/api/v1/WebService"),
     ("magfa", "https://sms.magfa.com/api/http/sms/v2"),
     ("ippanel", "https://edge.ippanel.com/v1"),

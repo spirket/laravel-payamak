@@ -280,7 +280,6 @@ func TestWrongSettingsStopTheApplication(t *testing.T) {
 		"PAYAMAK_TIMEOUT must be":       {"PAYAMAK_TIMEOUT": "0"},
 		"SMSIR_LOW_CREDIT must be":      {"SMSIR_LOW_CREDIT": "-1"},
 		"needs SMSIR_API_KEY":           {"SMSIR_LOW_CREDIT": "5"},
-		"can't ask amoot for credit":    {"AMOOT_LOW_CREDIT": "5"},
 		"PAYAMAK_LOW_CREDIT_NUMBERS":    {"PAYAMAK_LOW_CREDIT_NUMBERS": "123"},
 		"PAYAMAK_FAKE_RESULT is \"no\"": {"PAYAMAK_FAKE_RESULT": "no"},
 	} {
@@ -383,7 +382,7 @@ func TestTheApplicationCanFindTemplates(t *testing.T) {
 
 func accounts() env {
 	return env{
-		"KAVENEGAR_API_KEY": "a", "SMSIR_API_KEY": "b", "MEDIANA_API_KEY": "c", "AMOOT_API_KEY": "d",
+		"KAVENEGAR_API_KEY": "a", "SMSIR_API_KEY": "b", "MEDIANA_API_KEY": "c", "AMOOT_API_KEY": "d", "ASANAK_USERNAME": "g", "ASANAK_PASSWORD": "h",
 		"MAGFA_USERNAME": "e", "MAGFA_PASSWORD": "f",
 	}
 }
@@ -430,7 +429,7 @@ func TestQuestions(t *testing.T) {
 		t.Errorf("got %q and %v", status, err)
 	}
 	var invalid *payamak.InvalidError
-	if _, err := payamak.Status(ctx, payamak.Receipt{Provider: payamak.Amoot, ID: "1"}); !errors.As(err, &invalid) || invalid.Reason != "this package can't ask amoot for delivery reports" {
+	if _, err := payamak.Status(ctx, payamak.Receipt{Provider: payamak.Asanak, ID: "1"}); !errors.As(err, &invalid) || invalid.Reason != "this package can't ask asanak for delivery reports" {
 		t.Errorf("got %v", err)
 	}
 	if _, err := payamak.Credit(ctx, "nobody"); !errors.As(err, &invalid) {

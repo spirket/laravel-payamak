@@ -197,14 +197,12 @@ func (cfg Config) check() error {
 			return err
 		}
 	}
-	for name, p := range providers {
+	for name := range providers {
 		account := cfg.account(name)
 		switch {
 		case account.LowCredit == 0:
 		case account.LowCredit < 0:
 			return fmt.Errorf("payamak: %s_LOW_CREDIT must be above 0", strings.ToUpper(name))
-		case p.credit == nil:
-			return fmt.Errorf("payamak: %s_LOW_CREDIT can't work, because this package can't ask %s for credit", strings.ToUpper(name), name)
 		}
 		if account.LowCredit != 0 {
 			if err := cfg.checkProvider(name); err != nil {

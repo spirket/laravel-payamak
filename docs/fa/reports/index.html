@@ -162,7 +162,7 @@ status, err := payamak.Status(ctx, receipt)
 <figure class="code prompt" dir="ltr"><pre tabindex="0"><code dir="ltr">Provider    Credit        Alert at  Status
 kavenegar   1500032 rial  500000    OK
 smsir       120           200       Low</code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
-<p>سرویسی که پکیج نمی‌تواند از آن بپرسد، مثل نیک اس‌ام‌اس و آموت، به‌جای اعتبار خطا دارد.</p>
+<p>سرویسی که جواب ندهد به‌جای اعتبار خطا دارد.</p>
 <h2 id="alert"><a href="#alert">هشدار کم شدن اعتبار</a></h2>
 <p>برای هر سرویسی که می‌خواهید، بنویسید اعتبار به چه عددی برسد تا خبرتان کند:</p>
 <figure class="code prompt" dir="ltr"><pre tabindex="0" data-file=".env"><code dir="ltr"><span class="hljs-attr">KAVENEGAR_LOW_CREDIT</span>=<span class="hljs-number">500000</span>
@@ -223,7 +223,7 @@ smsir       120           200       Low</code></pre><button type="button" class=
 }</code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
 <ul>
 <li>هر بار حداکثر ۱۰۰ پیام برمی‌گردد. آن را در یک کار زمان‌بندی‌شده اجرا کنید.</li>
-<li><strong>هر چه گرفتید ذخیره کنید.</strong> کاوه‌نگار، نجوا، sms.ir و پیام‌رسان هر پیام را فقط یک بار می‌دهند. فراز اس‌ام‌اس، آی‌پی‌پنل و مدیانا هر بار جدیدترین پیام‌ها را دوباره می‌دهند. برای قاصدک و مگفا مستندات روشن نیست.</li>
+<li><strong>هر چه گرفتید ذخیره کنید.</strong> کاوه‌نگار، نجوا، sms.ir، پیام‌رسان و آموت هر پیام را فقط یک بار می‌دهند. فراز اس‌ام‌اس، آی‌پی‌پنل و مدیانا هر بار جدیدترین پیام‌ها را دوباره می‌دهند. برای قاصدک و مگفا مستندات روشن نیست.</li>
 <li>پیام در همه‌ی سرویس‌ها شناسه دارد، به‌جز sms.ir، فراز اس‌ام‌اس و مگفا. با شناسه، پیام‌هایی را که قبلاً گرفته‌اید رد کنید.</li>
 <li>کاوه‌نگار، قاصدک و نجوا شماره‌ی خط (<code dir="ltr">SENDER</code>) را لازم دارند.</li>
 </ul>

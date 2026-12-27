@@ -121,7 +121,7 @@ kavenegar   1500032 rial  500000    OK
 smsir       120           200       Low
 ```
 
-A provider that this package can't ask, such as NikSMS and Amoot, has an error in its place.
+A provider that doesn't answer has an error in its place.
 
 ## An alert when the credit is low
 
@@ -214,7 +214,7 @@ foreach (Payamak::received('kavenegar') as $message) {
 ```
 
 - Each call returns up to 100 messages. Run it in a scheduled task.
-- **Store what you get.** Kavenegar, Najva, sms.ir, and Payam Resan give each message only once. FarazSMS, IPPanel, and Mediana give the newest messages again each time. For Ghasedak and Magfa the documentation isn't clear.
+- **Store what you get.** Kavenegar, Najva, sms.ir, Payam Resan, and Amoot give each message only once. FarazSMS, IPPanel, and Mediana give the newest messages again each time. For Ghasedak and Magfa the documentation isn't clear.
 - A message has an ID at every provider except sms.ir, FarazSMS, and Magfa. Use it to skip the ones that you already have.
 - Kavenegar, Ghasedak, and Najva need the line in `SENDER`.
 

@@ -68,7 +68,33 @@
 <li>همین کار را با <code dir="ltr">Via</code>، <code dir="ltr">via</code> یا <code dir="ltr">-&gt;via()</code> برای هر سرویس جایگزین هم بکنید، و اگر تماس صوتی دارید برای آن هم.</li>
 <li>اگر سرویسی پاسخی داد که پکیج نمی‌شناسد، پاسخ را بدون کلیدتان در <a href="https://github.com/spirket/laravel-payamak/issues">issueها</a> بنویسید.</li>
 </ol>
-<p>نیک اس‌ام‌اس و آموت از همه نامطمئن‌ترند. مستندات نیک اس‌ام‌اس شکل دقیق پاسخ را نشان نمی‌دهد و مستندات آموت فهرست خطاها را ندارد. پاسخی که پکیج نتواند بخواند «معلوم نیست» حساب می‌شود، نه «ارسال شد».</p>
+<p>نیک اس‌ام‌اس و آموت از همه نامطمئن‌ترند. مستندات نیک اس‌ام‌اس شکل دقیق پاسخ‌ها را نشان نمی‌دهد و مستندات آموت فهرست خطاها و کدهای تحویل را ندارد. پاسخی که پکیج نتواند بخواند «معلوم نیست» حساب می‌شود، نه «ارسال شد».</p>
+<h2 id="limit"><a href="#limit">محدود کردن درخواست کد</a></h2>
+<p>هر کسی می‌تواند با صفحه‌ای که کد ورود می‌فرستد اعتبار شما را خالی کند، کافی است برای شماره‌های زیاد کد بخواهد. پکیج فقط شماره را می‌بیند، پس محدودیت را در برنامه‌ی خودتان بگذارید که می‌داند چه کسی درخواست داده است. لاراول ابزارش را دارد:</p>
+<figure class="code" dir="ltr"><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-comment">// In the handler that sends the code:</span>
+<span class="hljs-keyword">use</span> laravel::rate_limit::{<span class="hljs-keyword">self</span>, Limit};
+
+rate_limit::<span class="hljs-title function_ invoke__">attempt</span>(&amp;<span class="hljs-built_in">format!</span>(<span class="hljs-string">&quot;code:ip:{}&quot;</span>, request.<span class="hljs-title function_ invoke__">ip_network</span>()), Limit::<span class="hljs-title function_ invoke__">per_hour</span>(<span class="hljs-number">30</span>)).<span class="hljs-keyword">await</span>??;
+rate_limit::<span class="hljs-title function_ invoke__">attempt</span>(&amp;<span class="hljs-built_in">format!</span>(<span class="hljs-string">&quot;code:mobile:{mobile}&quot;</span>), Limit::<span class="hljs-title function_ invoke__">per_hour</span>(<span class="hljs-number">5</span>)).<span class="hljs-keyword">await</span>??;
+laravel_payamak::<span class="hljs-title function_ invoke__">to</span>(mobile).<span class="hljs-title function_ invoke__">template</span>(<span class="hljs-string">&quot;login&quot;</span>, [(<span class="hljs-string">&quot;code&quot;</span>, code)]).<span class="hljs-keyword">await</span>?;</code></pre><pre class="go" tabindex="0"><code dir="ltr"><span class="hljs-comment">// In the handler that sends the code:</span>
+<span class="hljs-keyword">if</span> _, err := rate.Attempt(r, <span class="hljs-string">&quot;code:ip:&quot;</span>+r.IPNetwork(), rate.PerHour(<span class="hljs-number">30</span>)); err != <span class="hljs-literal">nil</span> {
+	<span class="hljs-keyword">return</span> web.Fail(err)
+}
+<span class="hljs-keyword">if</span> _, err := rate.Attempt(r, <span class="hljs-string">&quot;code:mobile:&quot;</span>+mobile, rate.PerHour(<span class="hljs-number">5</span>)); err != <span class="hljs-literal">nil</span> {
+	<span class="hljs-keyword">return</span> web.Fail(err)
+}
+_, err := payamak.To(mobile).Template(r, <span class="hljs-string">&quot;login&quot;</span>, payamak.Vars{<span class="hljs-string">&quot;code&quot;</span>: code})</code></pre><pre class="php" tabindex="0"><code dir="ltr"><span class="hljs-comment">// In the controller that sends the code:</span>
+<span class="hljs-keyword">use</span> <span class="hljs-title">Illuminate</span>\<span class="hljs-title">Support</span>\<span class="hljs-title">Facades</span>\<span class="hljs-title">RateLimiter</span>;
+
+<span class="hljs-title function_ invoke__">abort_unless</span>(<span class="hljs-title class_">RateLimiter</span>::<span class="hljs-title function_ invoke__">attempt</span>(<span class="hljs-string">&#x27;code:ip:&#x27;</span>.<span class="hljs-variable">$request</span>-&gt;<span class="hljs-title function_ invoke__">ip</span>(), <span class="hljs-number">30</span>, fn () =&gt; <span class="hljs-literal">true</span>, <span class="hljs-number">3600</span>), <span class="hljs-number">429</span>);
+<span class="hljs-title function_ invoke__">abort_unless</span>(<span class="hljs-title class_">RateLimiter</span>::<span class="hljs-title function_ invoke__">attempt</span>(<span class="hljs-string">&quot;code:mobile:<span class="hljs-subst">$mobile</span>&quot;</span>, <span class="hljs-number">5</span>, fn () =&gt; <span class="hljs-literal">true</span>, <span class="hljs-number">3600</span>), <span class="hljs-number">429</span>);
+<span class="hljs-title class_">Payamak</span>::<span class="hljs-title function_ invoke__">to</span>(<span class="hljs-variable">$mobile</span>)-&gt;<span class="hljs-title function_ invoke__">template</span>(<span class="hljs-string">&#x27;login&#x27;</span>, [<span class="hljs-string">&#x27;code&#x27;</span> =&gt; <span class="hljs-variable">$code</span>]);</code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+<ul>
+<li>محدودیت اول برای کسی است که درخواست می‌دهد و دومی نمی‌گذارد یک شماره پیام زیادی بگیرد. عددهای 30 و 5 را برای برنامه‌ی خودتان تنظیم کنید. در اینترنت موبایل خیلی‌ها یک IP مشترک دارند، پس عدد اول را خیلی کم نگذارید.</li>
+<li>قبل از این، بررسی کنید که شماره به شکل <code dir="ltr">09121234567</code> نوشته شده باشد. وگرنه هر شکل نوشتن شماره جدا شمرده می‌شود.</li>
+<li>اگر برنامه پشت load balancer یا CDN است، trusted proxyها را در لاراول تنظیم کنید. بدون آن IP همه یکی است.</li>
+<li>اگر چیزی از این‌ها رد شد، <a href="../reports/#alert">هشدار کم شدن اعتبار</a> خبرتان می‌کند.</li>
+</ul>
 
       </div>
       <nav class="steps" aria-label="قبلی / بعدی"><a class="previous" href="../settings/"><span>قبلی</span><strong>تنظیمات</strong></a><a class="next" href="../notes/"><span>بعدی</span><strong>خوب است بدانید</strong></a></nav>

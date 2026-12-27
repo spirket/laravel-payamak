@@ -10,7 +10,7 @@ import (
 // https://niksms.com/fa/api-sms
 var niksms = provider{
 	name:        NikSMS,
-	url:         "https://niksms.com/api/v2",
+	url:         "https://niksms.com",
 	key:         "PASSWORD",
 	username:    true,
 	needsSender: true,
@@ -19,7 +19,7 @@ var niksms = provider{
 			niksmsAnswer
 			// The documentation doesn't say whether the answer is inside Data.
 			Data *niksmsAnswer `json:"Data"`
-		}](ctx, "/send/one", url.Values{
+		}](ctx, "/api/v2/send/one", url.Values{
 			"username":     {api.Username},
 			"password":     {api.Key},
 			"message":      {d.Text},
@@ -52,6 +52,46 @@ var niksms = provider{
 		default:
 			return reject(reason)
 		}
+	},
+	status: func(ctx context.Context, api api, id string) (DeliveryStatus, *result) {
+		codes, _, failure := api.form[[]scalar](ctx, "/fa/publicapi/GetSmsDelivery", url.Values{
+			"username": {api.Username},
+			"password": {api.Key},
+			"nikIds":   {id},
+		})
+		if failure != nil {
+			return "", failure
+		}
+		if len(codes) == 0 {
+			return DeliveryUnknown, nil
+		}
+		// The documentation doesn't show this answer. Its codes are from
+		// https://github.com/sahand12/base-app.
+		switch codes[0] {
+		case "1", "2", "15", "16", "22":
+			return DeliveryPending, nil
+		case "3", "18":
+			return DeliverySent, nil
+		case "21", "23", "24", "25":
+			return DeliveryUndelivered, nil
+		case "9", "10":
+			return DeliveryBlocked, nil
+		case "4", "6", "8", "11", "14", "17", "19", "20":
+			return DeliveryFailed, nil
+		default:
+			return DeliveryUnknown, nil
+		}
+	},
+	credit: func(ctx context.Context, api api) (Balance, *result) {
+		amount, status, failure := api.form[scalar](ctx, "/fa/publicapi/GetCredit", url.Values{
+			"username": {api.Username},
+			"password": {api.Key},
+		})
+		if failure != nil {
+			return Balance{}, failure
+		}
+
+		return balance(amount, "rial", status)
 	},
 }
 

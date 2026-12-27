@@ -1,14 +1,19 @@
 //! <https://niksms.com/fa/api-sms>
 
+use serde_json::Value;
+
 use super::Included;
-use crate::api::{Api, answered, read, scalar};
-use crate::{Delivery, ProviderError};
+use crate::api::{Answer, Api, answered, read, scalar};
+use crate::ask_provider::balance;
+use crate::{Balance, Delivery, DeliveryStatus, ProviderError};
 
 pub const PROVIDER: Included = Included {
     key: "PASSWORD",
     username: true,
     templates: false,
-    ..Included::new("niksms", "https://niksms.com/api/v2", |api, delivery| {
+    status: Some(|api, id| Box::pin(status(api, id))),
+    credit: Some(|api, _| Box::pin(credit(api))),
+    ..Included::new("niksms", "https://niksms.com", |api, delivery| {
         Box::pin(send(api, delivery))
     })
 };
@@ -23,7 +28,7 @@ async fn send(api: &Api, delivery: &Delivery) -> Result<String, ProviderError> {
         ("recipient", &delivery.to),
         ("localId", &id),
     ];
-    let answer = read(api.post("/send/one").form(form)).await?;
+    let answer = read(api.post("/api/v2/send/one").form(form)).await?;
 
     // The documentation doesn't say whether the answer is inside Data.
     let message = answer
@@ -47,6 +52,40 @@ async fn send(api: &Api, delivery: &Delivery) -> Result<String, ProviderError> {
         _ if known.is_none() => Err(ProviderError::Unknown(reason)),
         _ => Err(ProviderError::Rejected(reason)),
     }
+}
+
+async fn status(api: &Api, id: &str) -> Result<DeliveryStatus, ProviderError> {
+    let form = [
+        ("username", api.username.as_str()),
+        ("password", &api.key),
+        ("nikIds", id),
+    ];
+    let answer = read(api.post("/fa/publicapi/GetSmsDelivery").form(form)).await?;
+    if !answer.body.is_array() {
+        return Err(answer.unreadable());
+    }
+
+    // The documentation doesn't show this answer. Its codes are from https://github.com/sahand12/base-app.
+    Ok(match scalar(&answer.body[0]).as_str() {
+        "1" | "2" | "15" | "16" | "22" => DeliveryStatus::Pending,
+        "3" | "18" => DeliveryStatus::Sent,
+        "21" | "23" | "24" | "25" => DeliveryStatus::Undelivered,
+        "9" | "10" => DeliveryStatus::Blocked,
+        "4" | "6" | "8" | "11" | "14" | "17" | "19" | "20" => DeliveryStatus::Failed,
+        _ => DeliveryStatus::Unknown,
+    })
+}
+
+async fn credit(api: &Api) -> Result<Balance, ProviderError> {
+    let form = [("username", api.username.as_str()), ("password", &api.key)];
+    let response = api.post("/fa/publicapi/GetCredit").form(form).send().await?;
+    // The answer is only a number.
+    let answer = Answer {
+        status: response.status().as_u16(),
+        body: serde_json::from_slice(response.bytes()).unwrap_or(Value::Null),
+    };
+
+    balance(&answer, &answer.body, "rial")
 }
 
 fn describe(code: i64) -> Option<&'static str> {

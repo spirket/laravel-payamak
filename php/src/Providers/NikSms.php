@@ -2,7 +2,10 @@
 
 namespace Negahi\Payamak\Providers;
 
+use Illuminate\Http\Client\PendingRequest;
+use Negahi\Payamak\Balance;
 use Negahi\Payamak\Delivery;
+use Negahi\Payamak\DeliveryStatus;
 use Negahi\Payamak\Result;
 
 /**
@@ -14,7 +17,7 @@ final class NikSms extends HttpProvider
 {
     public const NAME = 'niksms';
 
-    public const URL = 'https://niksms.com/api/v2';
+    public const URL = 'https://niksms.com';
 
     public const KEY = 'PASSWORD';
 
@@ -41,7 +44,7 @@ final class NikSms extends HttpProvider
 
     protected function text(Delivery $delivery): Result
     {
-        $answer = $this->post('/send/one', [
+        $answer = $this->post('/api/v2/send/one', [
             'username' => $this->account['username'],
             'password' => $this->account['key'],
             'message' => $delivery->text,
@@ -73,5 +76,46 @@ final class NikSms extends HttpProvider
     protected function template(Delivery $delivery): Result
     {
         return Result::rejected('NikSMS has no templates');
+    }
+
+    public function status(string $id): DeliveryStatus|Result
+    {
+        $answer = $this->post('/fa/publicapi/GetSmsDelivery', [
+            'username' => $this->account['username'],
+            'password' => $this->account['key'],
+            'nikIds' => $id,
+        ], form: true);
+        if ($answer instanceof Result) {
+            return $answer;
+        }
+        [$status, $codes] = $answer;
+        if (! array_is_list($codes)) {
+            return self::fromStatus($status);
+        }
+
+        // The documentation doesn't show this answer. Its codes are from https://github.com/sahand12/base-app.
+        return match (self::scalar($codes[0] ?? null)) {
+            '1', '2', '15', '16', '22' => DeliveryStatus::Pending,
+            '3', '18' => DeliveryStatus::Sent,
+            '21', '23', '24', '25' => DeliveryStatus::Undelivered,
+            '9', '10' => DeliveryStatus::Blocked,
+            '4', '6', '8', '11', '14', '17', '19', '20' => DeliveryStatus::Failed,
+            default => DeliveryStatus::Unknown,
+        };
+    }
+
+    public function credit(): Balance|Result
+    {
+        $response = $this->exchange(fn (PendingRequest $request) => $request->asForm()->post($this->url.'/fa/publicapi/GetCredit', [
+            'username' => $this->account['username'],
+            'password' => $this->account['key'],
+        ]));
+        if ($response instanceof Result) {
+            return $response;
+        }
+        // The answer is only a number.
+        $amount = self::scalar(json_decode($response->body(), true));
+
+        return $amount === '' ? self::fromStatus($response->status()) : self::balance($amount, 'rial');
     }
 }

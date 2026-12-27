@@ -195,9 +195,6 @@ final class Settings
             if (! self::isNumber((string) $limit) || (int) $limit === 0) {
                 throw new InvalidSettings("$variable must be a whole number above 0.");
             }
-            if (! (self::PROVIDERS[$name])::hasCredit()) {
-                throw new InvalidSettings("$variable can't work, because this package can't ask $name for credit.");
-            }
             $this->checkProvider($name);
         }
         foreach ($this->lowCreditNumbers as $number) {

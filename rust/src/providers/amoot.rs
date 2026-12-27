@@ -6,7 +6,8 @@ use serde_json::Value;
 
 use super::{Included, Results, entry_of, is_to, single};
 use crate::api::{Answer, Api, answered, read, scalar};
-use crate::{Delivery, ProviderError};
+use crate::ask_provider::{Names, balance, messages};
+use crate::{Balance, Delivery, DeliveryStatus, ProviderError, ReceivedMessage};
 
 pub const PROVIDER: Included = Included {
     numeric_templates: true,
@@ -14,6 +15,9 @@ pub const PROVIDER: Included = Included {
     many: Some(|api, deliveries| Box::pin(texts(api, deliveries))),
     // The documentation has no limit.
     at_once: 100,
+    status: Some(|api, id| Box::pin(status(api, id))),
+    credit: Some(|api, _| Box::pin(credit(api))),
+    received: Some(|api, _| Box::pin(received(api))),
     ..Included::new("amoot", "https://portal.amootsms.com/rest", |api, delivery| {
         Box::pin(send(api, delivery))
     })
@@ -91,5 +95,49 @@ fn result(answer: &Answer, message: &Value) -> Result<String, ProviderError> {
         "" | "Success" => Err(answer.unreadable()),
         state if answer.status >= 500 => Err(ProviderError::Unknown(answered(state, answer.status.into()))),
         state => Err(ProviderError::Rejected(format!("the message's status is {state}"))),
+    }
+}
+
+async fn status(api: &Api, id: &str) -> Result<DeliveryStatus, ProviderError> {
+    let answer = ask(api, "/GetDelivery", &[("MessageID", id)]).await?;
+
+    // The documentation has no list of these codes. This one is from https://github.com/datamweb/sms-rocket.
+    Ok(match scalar(&answer.body["data"]["deliverytype"]).as_str() {
+        "400" | "900" => DeliveryStatus::Pending,
+        "0" | "8" | "200" | "501" | "502" => DeliveryStatus::Sent,
+        "1" => DeliveryStatus::Delivered,
+        "2" => DeliveryStatus::Undelivered,
+        "35" => DeliveryStatus::Blocked,
+        "3" | "16" | "300" | "950" | "951" | "952" => DeliveryStatus::Failed,
+        _ => DeliveryStatus::Unknown,
+    })
+}
+
+async fn credit(api: &Api) -> Result<Balance, ProviderError> {
+    let answer = ask(api, "/AccountStatus", &[]).await?;
+
+    balance(&answer, &answer.body["remaindcredit"], "rial")
+}
+
+async fn received(api: &Api) -> Result<Vec<ReceivedMessage>, ProviderError> {
+    let answer = ask(api, "/RecieveNewMessages", &[("Count", "100")]).await?;
+    let names = Names {
+        id: "receivemessageid",
+        from: "mobile",
+        to: "linenumber",
+        text: "smsmessagetext",
+        at: "recievedatetime",
+    };
+
+    Ok(messages(&answer.body["data"], &names))
+}
+
+/// Makes a request that sends nothing.
+async fn ask(api: &Api, path: &str, form: &[(&str, &str)]) -> Result<Answer, ProviderError> {
+    let answer = read(api.post(path).header("Authorization", &api.key).form(form)).await?;
+    match scalar(&answer.body["status"]).as_str() {
+        "Success" => Ok(answer),
+        "" => Err(answer.unreadable()),
+        state => Err(ProviderError::Rejected(format!("the answer's status is {state}"))),
     }
 }

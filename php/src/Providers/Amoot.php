@@ -2,7 +2,10 @@
 
 namespace Negahi\Payamak\Providers;
 
+use Negahi\Payamak\Balance;
 use Negahi\Payamak\Delivery;
+use Negahi\Payamak\DeliveryStatus;
+use Negahi\Payamak\ReceivedMessage;
 use Negahi\Payamak\Result;
 
 /**
@@ -45,6 +48,62 @@ final class Amoot extends HttpProvider
         return in_array($this->account['sender'], ['', 'public'], true)
             ? $this->call([$delivery], '/SendWithPattern', $form)[0]
             : $this->call([$delivery], '/SendWithPatternOWN', [...$form, 'LineNumber' => $this->account['sender']])[0];
+    }
+
+    public function status(string $id): DeliveryStatus|Result
+    {
+        $answer = $this->ask('/GetDelivery', ['MessageID' => $id]);
+        if ($answer instanceof Result) {
+            return $answer;
+        }
+
+        // The documentation has no list of these codes. This one is from https://github.com/datamweb/sms-rocket.
+        return match (self::scalar($answer['data']['deliverytype'] ?? null)) {
+            '400', '900' => DeliveryStatus::Pending,
+            '0', '8', '200', '501', '502' => DeliveryStatus::Sent,
+            '1' => DeliveryStatus::Delivered,
+            '2' => DeliveryStatus::Undelivered,
+            '35' => DeliveryStatus::Blocked,
+            '3', '16', '300', '950', '951', '952' => DeliveryStatus::Failed,
+            default => DeliveryStatus::Unknown,
+        };
+    }
+
+    public function credit(): Balance|Result
+    {
+        $answer = $this->ask('/AccountStatus');
+
+        return $answer instanceof Result ? $answer : self::balance($answer['remaindcredit'] ?? null, 'rial');
+    }
+
+    /** @return list<ReceivedMessage>|Result */
+    public function received(): array|Result
+    {
+        $answer = $this->ask('/RecieveNewMessages', ['Count' => '100']);
+
+        return $answer instanceof Result ? $answer : self::messages($answer['data'] ?? null, [
+            'id' => 'receivemessageid', 'from' => 'mobile', 'to' => 'linenumber', 'text' => 'smsmessagetext', 'at' => 'recievedatetime',
+        ]);
+    }
+
+    /**
+     * @param  array<string, string>  $form
+     * @return array<mixed>|Result
+     */
+    private function ask(string $path, array $form = []): array|Result
+    {
+        $answer = $this->post($path, $form, ['Authorization' => $this->account['key']], form: true);
+        if ($answer instanceof Result) {
+            return $answer;
+        }
+        [$status, $body] = $answer;
+        $state = self::scalar($body['status'] ?? null);
+
+        return match ($state) {
+            'Success' => $body,
+            '' => self::fromStatus($status),
+            default => Result::rejected("the answer's status is $state"),
+        };
     }
 
     /**

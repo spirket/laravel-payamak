@@ -190,12 +190,6 @@ impl PayamakConfig {
             if limit == 0 {
                 return invalid(format!("{variable} must be above 0"));
             }
-            if provider.credit.is_none() {
-                return invalid(format!(
-                    "{variable} can't work, because this package can't ask {} for credit",
-                    provider.name
-                ));
-            }
             self.check_provider(service, provider.name)?;
         }
         if self.low_credit_numbers.iter().any(|number| normalize(number).is_err()) {

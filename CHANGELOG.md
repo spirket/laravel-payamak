@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.1
+
+- Credit and delivery reports through NikSMS and Amoot, and received messages through Amoot. Every provider now tells its credit. NikSMS and Amoot don't document all of these answers, so try them with your account first.
+- The guide shows how to limit who can ask for a login code.
+
+NikSMS's `URL` setting is now the address without `/api/v2`. This matters only if you set your own.
+
 ## 0.4.0
 
 - One text to many numbers, with a result for each: `To(numbers...).SendEach` in Go, `to_many(numbers).send_each` in Rust, and `Payamak::to(...$numbers)->sendEach` in PHP. Kavenegar, sms.ir, Payam Resan, Magfa, Asanak, Amoot, and Najva get the numbers in one request.

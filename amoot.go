@@ -39,6 +39,80 @@ var amoot = provider{
 
 		return amootSend(ctx, api, []Delivery{d}, path, form)[0]
 	},
+	status: func(ctx context.Context, api api, id string) (DeliveryStatus, *result) {
+		answer, status, failure := api.header("Authorization", api.Key).form[struct {
+			Status scalar `json:"Status"`
+			Data   struct {
+				Type scalar `json:"DeliveryType"`
+			} `json:"Data"`
+		}](ctx, "/GetDelivery", url.Values{"MessageID": {id}})
+		if failure = amootFailure(answer.Status, status, failure); failure != nil {
+			return "", failure
+		}
+		// The documentation has no list of these codes. This one is from
+		// https://github.com/datamweb/sms-rocket.
+		switch answer.Data.Type {
+		case "400", "900":
+			return DeliveryPending, nil
+		case "0", "8", "200", "501", "502":
+			return DeliverySent, nil
+		case "1":
+			return DeliveryDelivered, nil
+		case "2":
+			return DeliveryUndelivered, nil
+		case "35":
+			return DeliveryBlocked, nil
+		case "3", "16", "300", "950", "951", "952":
+			return DeliveryFailed, nil
+		default:
+			return DeliveryUnknown, nil
+		}
+	},
+	credit: func(ctx context.Context, api api) (Balance, *result) {
+		answer, status, failure := api.header("Authorization", api.Key).form[struct {
+			Status scalar `json:"Status"`
+			Credit scalar `json:"RemaindCredit"`
+		}](ctx, "/AccountStatus", url.Values{})
+		if failure = amootFailure(answer.Status, status, failure); failure != nil {
+			return Balance{}, failure
+		}
+
+		return balance(answer.Credit, "rial", status)
+	},
+	received: func(ctx context.Context, api api) ([]ReceivedMessage, *result) {
+		answer, status, failure := api.header("Authorization", api.Key).form[struct {
+			Status   scalar `json:"Status"`
+			Messages []struct {
+				ID   scalar `json:"ReceiveMessageID"`
+				From scalar `json:"Mobile"`
+				To   scalar `json:"LineNumber"`
+				Text scalar `json:"SMSMessageText"`
+				At   scalar `json:"RecieveDateTime"`
+			} `json:"Data"`
+		}](ctx, "/RecieveNewMessages", url.Values{"Count": {"100"}})
+		if failure = amootFailure(answer.Status, status, failure); failure != nil {
+			return nil, failure
+		}
+		messages := make([]ReceivedMessage, len(answer.Messages))
+		for i, message := range answer.Messages {
+			messages[i] = received(message.ID, message.From, message.To, message.Text, message.At)
+		}
+
+		return messages, nil
+	},
+}
+
+func amootFailure(state scalar, status int, failure *result) *result {
+	switch {
+	case failure != nil:
+		return failure
+	case state == "":
+		return unreadable(status)
+	case state != "Success":
+		return failed("the answer's status is " + string(state))
+	}
+
+	return nil
 }
 
 func amootTexts(ctx context.Context, api api, ds []Delivery) []result {

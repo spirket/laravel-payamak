@@ -24,7 +24,6 @@ use Negahi\Payamak\Outcome;
 use Negahi\Payamak\ReceivedMessage;
 use Negahi\Payamak\Result;
 use Negahi\Payamak\Settings;
-use ReflectionMethod;
 use Throwable;
 
 /** @internal */
@@ -136,12 +135,6 @@ abstract class HttpProvider implements Provider
     public function credit(): Balance|Result|null
     {
         return null;
-    }
-
-    /** Whether the provider has a credit() of its own. */
-    final public static function hasCredit(): bool
-    {
-        return (new ReflectionMethod(static::class, 'credit'))->class !== self::class;
     }
 
     /** @return list<ReceivedMessage>|Result|null */
