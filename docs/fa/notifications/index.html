@@ -65,13 +65,74 @@
       <div class="text">
 <h2 id="number"><a href="#number">شماره‌ی کاربر</a></h2>
 <p>اول بگویید شماره‌ی کاربر کجاست:</p>
-<figure class="code" dir="ltr"><pre class="rust" tabindex="0"/><code dir="ltr">/</code></pre><pre class="go" tabindex="0"/><code dir="ltr">/</code></pre><pre class="php" tabindex="0"/><code dir="ltr">/</code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+<figure class="code" dir="ltr"><pre class="rust" tabindex="0" data-file="src/models/user.rs"><code dir="ltr"><span class="hljs-keyword">use</span> laravel::notification::Receives;
+<span class="hljs-keyword">use</span> laravel_payamak::Payamak;
+
+<span class="hljs-keyword">impl</span> <span class="hljs-title class_">Receives</span>&lt;Payamak&gt; <span class="hljs-keyword">for</span> <span class="hljs-title class_">User</span> {
+    <span class="hljs-keyword">fn</span> <span class="hljs-title function_">route</span>(&amp;<span class="hljs-keyword">self</span>) <span class="hljs-punctuation">-&gt;</span> <span class="hljs-type">Option</span>&lt;<span class="hljs-type">String</span>&gt; {
+        <span class="hljs-keyword">self</span>.mobile.<span class="hljs-title function_ invoke__">clone</span>()
+    }
+}</code></pre><pre class="go" tabindex="0" data-file="models/user.go"><code dir="ltr"><span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(u User)</span> <span class="hljs-title">SMSNumber</span><span class="hljs-params">()</span></span> <span class="hljs-type">string</span> {
+	<span class="hljs-keyword">return</span> u.Mobile
+}</code></pre><pre class="php" tabindex="0" data-file="app/Models/User.php"><code dir="ltr"><span class="hljs-keyword">public</span> <span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">routeNotificationForPayamak</span>(<span class="hljs-params"></span>): ?<span class="hljs-title">string</span>
+</span>{
+    <span class="hljs-keyword">return</span> <span class="hljs-variable language_">$this</span>-&gt;mobile;
+}</code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
 <h2 id="write"><a href="#write">نوشتن نوتیفیکیشن</a></h2>
 <p>بعد نوتیفیکیشن را بنویسید:</p>
-<figure class="code" dir="ltr"><pre class="rust" tabindex="0"/><code dir="ltr">/</code></pre><pre class="go" tabindex="0"/><code dir="ltr">/</code></pre><pre class="php" tabindex="0"/><code dir="ltr">/</code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+<figure class="code" dir="ltr"><pre class="rust" tabindex="0" data-file="src/notifications.rs"><code dir="ltr"><span class="hljs-keyword">use</span> laravel_payamak::{Message, Payamak};
+<span class="hljs-keyword">use</span> serde::{Deserialize, Serialize};
+
+<span class="hljs-keyword">use</span> crate::models::User;
+
+<span class="hljs-meta">#[derive(Clone, Serialize, Deserialize)]</span>
+<span class="hljs-keyword">pub</span> <span class="hljs-keyword">struct</span> <span class="hljs-title class_">OrderSent</span> {
+    <span class="hljs-keyword">pub</span> number: <span class="hljs-type">String</span>,
+}
+
+<span class="hljs-meta">#[laravel::notification]</span>
+<span class="hljs-keyword">impl</span> <span class="hljs-title class_">OrderSent</span> {
+    <span class="hljs-meta">#[via(Payamak)]</span>
+    <span class="hljs-keyword">fn</span> <span class="hljs-title function_">payamak</span>(&amp;<span class="hljs-keyword">self</span>, _user: &amp;User) <span class="hljs-punctuation">-&gt;</span> Message {
+        <span class="hljs-comment">// Or a template: Message::template(&quot;order&quot;, [(&quot;number&quot;, &amp;self.number)])</span>
+        Message::<span class="hljs-title function_ invoke__">text</span>(<span class="hljs-built_in">format!</span>(<span class="hljs-string"><bdi>&quot;سفارش {} ارسال شد.&quot;</bdi></span>, <span class="hljs-keyword">self</span>.number))
+    }
+}</code></pre><pre class="go" tabindex="0" data-file="notifications/order_sent.go"><code dir="ltr"><span class="hljs-keyword">type</span> OrderSent <span class="hljs-keyword">struct</span> {
+	Number <span class="hljs-type">string</span>
+}
+
+<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(n OrderSent)</span> <span class="hljs-title">Messages</span><span class="hljs-params">(ctx context.Context, user models.User)</span></span> (notification.Messages, <span class="hljs-type">error</span>) {
+	<span class="hljs-keyword">return</span> notification.Messages{Channels: []<span class="hljs-type">any</span>{
+		payamak.Message{Text: <span class="hljs-string"><bdi>&quot;سفارش &quot;</bdi></span> + n.Number + <span class="hljs-string"><bdi>&quot; ارسال شد.&quot;</bdi></span>},
+		<span class="hljs-comment">// Or a template: payamak.Message{Template: &quot;order&quot;, Vars: payamak.Vars{&quot;number&quot;: n.Number}}</span>
+	}}, <span class="hljs-literal">nil</span>
+}</code></pre><pre class="php" tabindex="0" data-file="app/Notifications/OrderSent.php"><code dir="ltr"><span class="hljs-keyword">namespace</span> <span class="hljs-title class_">App</span>\<span class="hljs-title class_">Notifications</span>;
+
+<span class="hljs-keyword">use</span> <span class="hljs-title">Illuminate</span>\<span class="hljs-title">Bus</span>\<span class="hljs-title">Queueable</span>;
+<span class="hljs-keyword">use</span> <span class="hljs-title">Illuminate</span>\<span class="hljs-title">Contracts</span>\<span class="hljs-title">Queue</span>\<span class="hljs-title">ShouldQueue</span>;
+<span class="hljs-keyword">use</span> <span class="hljs-title">Illuminate</span>\<span class="hljs-title">Notifications</span>\<span class="hljs-title">Notification</span>;
+<span class="hljs-keyword">use</span> <span class="hljs-title">Negahi</span>\<span class="hljs-title">Payamak</span>\<span class="hljs-title">Message</span>;
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">OrderSent</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">Notification</span> <span class="hljs-keyword">implements</span> <span class="hljs-title">ShouldQueue</span>
+</span>{
+    <span class="hljs-keyword">use</span> <span class="hljs-title">Queueable</span>;
+
+    <span class="hljs-keyword">public</span> <span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">__construct</span>(<span class="hljs-params"><span class="hljs-keyword">private</span> <span class="hljs-keyword">string</span> <span class="hljs-variable">$number</span></span>) </span>{}
+
+    <span class="hljs-keyword">public</span> <span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">via</span>(<span class="hljs-params"><span class="hljs-keyword">object</span> <span class="hljs-variable">$notifiable</span></span>): <span class="hljs-title">array</span>
+    </span>{
+        <span class="hljs-keyword">return</span> [<span class="hljs-string">&#x27;payamak&#x27;</span>];
+    }
+
+    <span class="hljs-keyword">public</span> <span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">toPayamak</span>(<span class="hljs-params"><span class="hljs-keyword">object</span> <span class="hljs-variable">$notifiable</span></span>): <span class="hljs-title">Message</span>
+    </span>{
+        <span class="hljs-comment">// Or a template: Message::template(&#x27;order&#x27;, [&#x27;number&#x27; =&gt; $this-&gt;number])</span>
+        <span class="hljs-keyword">return</span> <span class="hljs-title class_">Message</span>::<span class="hljs-title function_ invoke__">text</span>(<span class="hljs-string">&quot;سفارش <span class="hljs-subst">{$this-&gt;number}</span> ارسال شد.&quot;</span>);
+    }
+}</code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
 <h2 id="send"><a href="#send">فرستادن نوتیفیکیشن</a></h2>
 <p>و آن را بفرستید:</p>
-<figure class="code" dir="ltr"><pre class="rust" tabindex="0"l><code dir="ltr">a</code></pre><pre class="go" tabindex="0"e><code dir="ltr">r</code></pre><pre class="php" tabindex="0"$><code dir="ltr">u</code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+<figure class="code" dir="ltr"><pre class="rust" tabindex="0"><code dir="ltr">laravel::notification::<span class="hljs-title function_ invoke__">to</span>(&amp;user).<span class="hljs-title function_ invoke__">queue</span>(OrderSent { number: <span class="hljs-string">&quot;1405&quot;</span>.<span class="hljs-title function_ invoke__">into</span>() }).<span class="hljs-keyword">await</span>?;</code></pre><pre class="go" tabindex="0"><code dir="ltr">err := notification.Queue(ctx, notifications.OrderSent{Number: <span class="hljs-string">&quot;1405&quot;</span>}, user)</code></pre><pre class="php" tabindex="0"><code dir="ltr"><span class="hljs-variable">$user</span>-&gt;<span class="hljs-title function_ invoke__">notify</span>(<span class="hljs-keyword">new</span> <span class="hljs-title class_">OrderSent</span>(<span class="hljs-string">&#x27;1405&#x27;</span>));</code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
 <h2 id="rules"><a href="#rules">صف و قانون‌های دیگر</a></h2>
 <ul>
 <li>برای ارسال بدون صف، در Go از <code dir="ltr">notification.Send</code> و در Rust از <code dir="ltr">.send()</code> استفاده کنید و در PHP <code dir="ltr">ShouldQueue</code> را بردارید.</li>

@@ -64,8 +64,68 @@
       <details class="jump"><summary>در این صفحه</summary><ul><li><a href="#write">نوشتن سرویس</a></li><li><a href="#use">استفاده از آن</a></li><li><a href="#calls">اضافه کردن تماس صوتی</a></li></ul></details>
       <div class="text">
 <h2 id="write"><a href="#write">نوشتن سرویس</a></h2>
-<figure class="code" dir="ltr"><pre class="rust" tabindex="0"/><code dir="ltr">/</code></pre><pre class="go" tabindex="0"/><code dir="ltr">/</code></pre><pre class="php" tabindex="0"/><code dir="ltr">/</code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
-<figure class="code" dir="ltr"><pre class="rust" tabindex="0"/><code dir="ltr">/</code></pre><pre class="php" tabindex="0"/><code dir="ltr">/</code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+<figure class="code" dir="ltr"><pre class="rust" tabindex="0" data-file="src/my_panel.rs"><code dir="ltr"><span class="hljs-keyword">use</span> laravel::http::client;
+<span class="hljs-keyword">use</span> laravel_payamak::{Delivery, Provider, ProviderError};
+
+<span class="hljs-keyword">pub</span> <span class="hljs-keyword">struct</span> <span class="hljs-title class_">MyPanel</span>;
+
+<span class="hljs-keyword">impl</span> <span class="hljs-title class_">Provider</span> <span class="hljs-keyword">for</span> <span class="hljs-title class_">MyPanel</span> {
+    <span class="hljs-keyword">async</span> <span class="hljs-keyword">fn</span> <span class="hljs-title function_">send</span>(&amp;<span class="hljs-keyword">self</span>, delivery: &amp;Delivery) <span class="hljs-punctuation">-&gt;</span> <span class="hljs-type">Result</span>&lt;<span class="hljs-type">String</span>, ProviderError&gt; {
+        <span class="hljs-comment">// `?` knows whether a request without an answer may have been sent.</span>
+        <span class="hljs-keyword">let</span> <span class="hljs-variable">response</span> = client::<span class="hljs-title function_ invoke__">post</span>(<span class="hljs-string">&quot;https://sms.example.com/send&quot;</span>)
+            .<span class="hljs-title function_ invoke__">form</span>([(<span class="hljs-string">&quot;to&quot;</span>, &amp;delivery.to), (<span class="hljs-string">&quot;text&quot;</span>, &amp;delivery.text)])
+            .<span class="hljs-title function_ invoke__">send</span>()
+            .<span class="hljs-keyword">await</span>?;
+        <span class="hljs-keyword">if</span> response.<span class="hljs-title function_ invoke__">client_error</span>() {
+            <span class="hljs-keyword">return</span> <span class="hljs-title function_ invoke__">Err</span>(ProviderError::<span class="hljs-title function_ invoke__">Rejected</span>(response.<span class="hljs-title function_ invoke__">text</span>().<span class="hljs-title function_ invoke__">into_owned</span>())); <span class="hljs-comment">// It wasn&#x27;t sent, so failover goes on.</span>
+        }
+
+        <span class="hljs-title function_ invoke__">Ok</span>(response.<span class="hljs-title function_ invoke__">text</span>().<span class="hljs-title function_ invoke__">into_owned</span>()) <span class="hljs-comment">// The provider&#x27;s number for the message.</span>
+    }
+}</code></pre><pre class="go" tabindex="0" data-file="bootstrap/app.go"><code dir="ltr"><span class="hljs-comment">// In Options:</span>
+Packages: []laravel.Package{
+	payamak.New(<span class="hljs-function"><span class="hljs-keyword">func</span><span class="hljs-params">(cfg *payamak.Config)</span></span> {
+		cfg.Providers = <span class="hljs-keyword">map</span>[<span class="hljs-type">string</span>]payamak.Provider{
+			<span class="hljs-string">&quot;mypanel&quot;</span>: payamak.ProviderFunc(<span class="hljs-function"><span class="hljs-keyword">func</span><span class="hljs-params">(ctx context.Context, d payamak.Delivery)</span></span> (<span class="hljs-type">string</span>, <span class="hljs-type">error</span>) {
+				res, err := httpclient.JSON(<span class="hljs-keyword">map</span>[<span class="hljs-type">string</span>]<span class="hljs-type">string</span>{<span class="hljs-string">&quot;to&quot;</span>: d.To, <span class="hljs-string">&quot;text&quot;</span>: d.Text}).Post(ctx, <span class="hljs-string">&quot;https://sms.example.com/send&quot;</span>)
+				<span class="hljs-keyword">if</span> err != <span class="hljs-literal">nil</span> {
+					<span class="hljs-keyword">return</span> <span class="hljs-string">&quot;&quot;</span>, err <span class="hljs-comment">// It may have been sent.</span>
+				}
+				<span class="hljs-keyword">if</span> res.ClientError() {
+					<span class="hljs-keyword">return</span> <span class="hljs-string">&quot;&quot;</span>, payamak.Rejected(res.Text()) <span class="hljs-comment">// It wasn&#x27;t sent, so failover goes on.</span>
+				}
+
+				<span class="hljs-keyword">return</span> res.Text(), <span class="hljs-literal">nil</span> <span class="hljs-comment">// The provider&#x27;s number for the message.</span>
+			}),
+		}
+	}),
+},</code></pre><pre class="php" tabindex="0" data-file="app/Sms/MyPanel.php"><code dir="ltr"><span class="hljs-keyword">namespace</span> <span class="hljs-title class_">App</span>\<span class="hljs-title class_">Sms</span>;
+
+<span class="hljs-keyword">use</span> <span class="hljs-title">Illuminate</span>\<span class="hljs-title">Support</span>\<span class="hljs-title">Facades</span>\<span class="hljs-title">Http</span>;
+<span class="hljs-keyword">use</span> <span class="hljs-title">Negahi</span>\<span class="hljs-title">Payamak</span>\<span class="hljs-title">Contracts</span>\<span class="hljs-title">Provider</span>;
+<span class="hljs-keyword">use</span> <span class="hljs-title">Negahi</span>\<span class="hljs-title">Payamak</span>\<span class="hljs-title">Delivery</span>;
+<span class="hljs-keyword">use</span> <span class="hljs-title">Negahi</span>\<span class="hljs-title">Payamak</span>\<span class="hljs-title">Result</span>;
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">MyPanel</span> <span class="hljs-keyword">implements</span> <span class="hljs-title">Provider</span>
+</span>{
+    <span class="hljs-keyword">public</span> <span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">send</span>(<span class="hljs-params">Delivery <span class="hljs-variable">$delivery</span></span>): <span class="hljs-title">Result</span>
+    </span>{
+        <span class="hljs-comment">// An exception here means that the message may have been sent.</span>
+        <span class="hljs-variable">$response</span> = <span class="hljs-title class_">Http</span>::<span class="hljs-title function_ invoke__">post</span>(<span class="hljs-string">&#x27;https://sms.example.com/send&#x27;</span>, [<span class="hljs-string">&#x27;to&#x27;</span> =&gt; <span class="hljs-variable">$delivery</span>-&gt;to, <span class="hljs-string">&#x27;text&#x27;</span> =&gt; <span class="hljs-variable">$delivery</span>-&gt;text]);
+
+        <span class="hljs-keyword">return</span> <span class="hljs-variable">$response</span>-&gt;<span class="hljs-title function_ invoke__">clientError</span>()
+            ? <span class="hljs-title class_">Result</span>::<span class="hljs-title function_ invoke__">rejected</span>(<span class="hljs-variable">$response</span>-&gt;<span class="hljs-title function_ invoke__">body</span>())  <span class="hljs-comment">// It wasn&#x27;t sent, so failover goes on.</span>
+            : <span class="hljs-title class_">Result</span>::<span class="hljs-title function_ invoke__">sent</span>(<span class="hljs-variable">$response</span>-&gt;<span class="hljs-title function_ invoke__">body</span>());     <span class="hljs-comment">// The provider&#x27;s number for the message.</span>
+    }
+}</code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+<figure class="code" dir="ltr"><pre class="rust" tabindex="0" data-file="src/app.rs"><code dir="ltr"><span class="hljs-comment">// In with_providers:</span>
+providers.<span class="hljs-title function_ invoke__">add</span>(PayamakServiceProvider::<span class="hljs-title function_ invoke__">new</span>().<span class="hljs-title function_ invoke__">with_provider</span>(<span class="hljs-string">&quot;mypanel&quot;</span>, MyPanel));</code></pre><pre class="php" tabindex="0" data-file="app/Providers/AppServiceProvider.php"><code dir="ltr"><span class="hljs-keyword">use</span> <span class="hljs-title">App</span>\<span class="hljs-title">Sms</span>\<span class="hljs-title">MyPanel</span>;
+<span class="hljs-keyword">use</span> <span class="hljs-title">Negahi</span>\<span class="hljs-title">Payamak</span>\<span class="hljs-title">Facades</span>\<span class="hljs-title">Payamak</span>;
+
+<span class="hljs-keyword">public</span> <span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">boot</span>(<span class="hljs-params"></span>): <span class="hljs-title">void</span>
+</span>{
+    <span class="hljs-title class_">Payamak</span>::<span class="hljs-title function_ invoke__">extend</span>(<span class="hljs-string">&#x27;mypanel&#x27;</span>, fn () =&gt; <span class="hljs-keyword">new</span> <span class="hljs-title class_">MyPanel</span>);
+}</code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
 <h2 id="use"><a href="#use">استفاده از آن</a></h2>
 <p>حالا <code dir="ltr">PAYAMAK_PROVIDER=mypanel</code>، جایگزین خودکار، پترن و تست با آن کار می‌کنند. برای پترن، <code dir="ltr">text</code> خالی است و اسم پترن و مقدارهایش در delivery هست. اگر مشکل از شماره است، <code dir="ltr">payamak.Refused(...)</code>، <code dir="ltr">ProviderError::Refused(...)</code> یا <code dir="ltr">Result::refused(...)</code> برگردانید تا سراغ سرویس بعدی نرود.</p>
 <h2 id="calls"><a href="#calls">اضافه کردن تماس صوتی</a></h2>

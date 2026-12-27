@@ -162,7 +162,26 @@
 <p>فرستنده (<code dir="ltr">SENDER</code>) شماره‌ی خط شماست. برنامه‌ای که فقط پترن می‌فرستد به آن نیاز ندارد، به‌جز در فراز اس‌ام‌اس، آی‌پی‌پنل و نجوا. در نجوا باید IP سرورتان را هم در پنل ثبت کنید. اگر سرویسِ انتخاب‌شده کلید نداشته باشد، برنامه در Go و Rust بالا نمی‌آید و در PHP هنگام ارسال خطا می‌دهد.</p>
 <h2 id="sandbox"><a href="#sandbox">محیط آزمایشی</a></h2>
 <p>محیط آزمایشی (sandbox) یک سرویس آدرس دیگری دارد:</p>
-<figure class="code" dir="ltr"><pre class="rust" tabindex="0"/><code dir="ltr">/</code></pre><pre class="go" tabindex="0"/><code dir="ltr">/</code></pre><pre class="php" tabindex="0"/><code dir="ltr">/</code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+<figure class="code" dir="ltr"><pre class="rust" tabindex="0" data-file="src/app.rs"><code dir="ltr"><span class="hljs-keyword">use</span> laravel_payamak::{PayamakConfig, PayamakServiceProvider};
+
+Application::<span class="hljs-title function_ invoke__">configure</span>()
+    .<span class="hljs-title function_ invoke__">with_providers</span>(|providers| {
+        providers.<span class="hljs-title function_ invoke__">add</span>(PayamakServiceProvider::<span class="hljs-title function_ invoke__">new</span>());
+    })
+    .<span class="hljs-title function_ invoke__">with_config</span>(|config, _env| {
+        <span class="hljs-keyword">let</span> <span class="hljs-variable">accounts</span> = &amp;<span class="hljs-keyword">mut</span> config.section_mut::&lt;PayamakConfig&gt;().accounts;
+        accounts.<span class="hljs-title function_ invoke__">entry</span>(<span class="hljs-string">&quot;payamresan&quot;</span>.<span class="hljs-title function_ invoke__">to_owned</span>()).<span class="hljs-title function_ invoke__">or_default</span>().url = <span class="hljs-string">&quot;https://www.payam-resan.com/uapi/v4/sandbox&quot;</span>.<span class="hljs-title function_ invoke__">to_owned</span>();
+    })</code></pre><pre class="go" tabindex="0" data-file="bootstrap/app.go"><code dir="ltr"><span class="hljs-comment">// In Options:</span>
+Packages: []laravel.Package{
+	payamak.New(<span class="hljs-function"><span class="hljs-keyword">func</span><span class="hljs-params">(cfg *payamak.Config)</span></span> {
+		cfg.Accounts[payamak.PayamResan].URL = <span class="hljs-string">&quot;https://www.payam-resan.com/uapi/v4/sandbox&quot;</span>
+	}),
+},</code></pre><pre class="php" tabindex="0" data-file="config/payamak.php"><code dir="ltr"><span class="hljs-string">&#x27;accounts&#x27;</span> =&gt; [
+    <span class="hljs-string">&#x27;payamresan&#x27;</span> =&gt; [
+        <span class="hljs-comment">// Keep the other lines.</span>
+        <span class="hljs-string">&#x27;url&#x27;</span> =&gt; <span class="hljs-string">&#x27;https://www.payam-resan.com/uapi/v4/sandbox&#x27;</span>,
+    ],
+],</code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
 
       </div>
       <nav class="steps" aria-label="قبلی / بعدی"><a class="previous" href="../send/"><span>قبلی</span><strong>ارسال پیام</strong></a><a class="next" href="../features/"><span>بعدی</span><strong>امکانات هر سرویس</strong></a></nav>

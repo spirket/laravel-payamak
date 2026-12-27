@@ -64,7 +64,32 @@
       
       <div class="text">
 <p><code dir="ltr">MessageSent</code> has the number, the message, and the receipt. <code dir="ltr">MessageFailed</code> has the number, the message, and the error. A listener that fails is reported, and doesn&#39;t fail the message.</p>
-<figure class="code" dir="ltr"><pre class="rust" tabindex="0"/><code dir="ltr">/</code></pre><pre class="go" tabindex="0"/><code dir="ltr">/</code></pre><pre class="php" tabindex="0"/><code dir="ltr">/</code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+<figure class="code" dir="ltr"><pre class="rust" tabindex="0" data-file="src/listeners/log_failed_message.rs"><code dir="ltr"><span class="hljs-keyword">use</span> laravel::event::{Event, listener};
+<span class="hljs-keyword">use</span> laravel_payamak::MessageFailed;
+
+<span class="hljs-meta">#[listener]</span>
+<span class="hljs-keyword">pub</span> <span class="hljs-keyword">async</span> <span class="hljs-keyword">fn</span> <span class="hljs-title function_">log_failed_message</span>(event: Event&lt;MessageFailed&gt;) {
+    <span class="hljs-built_in">println!</span>(<span class="hljs-string">&quot;a text message failed: {}&quot;</span>, event.error);
+}</code></pre><pre class="go" tabindex="0" data-file="listeners/log_failed_message.go"><code dir="ltr"><span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-title">LogFailedMessage</span><span class="hljs-params">(ctx context.Context, e payamak.MessageFailed)</span></span> <span class="hljs-type">error</span> {
+	slog.ErrorContext(ctx, <span class="hljs-string">&quot;A text message failed.&quot;</span>, <span class="hljs-string">&quot;error&quot;</span>, e.Err)
+
+	<span class="hljs-keyword">return</span> <span class="hljs-literal">nil</span>
+}
+
+<span class="hljs-comment">// Then add it to All in listeners/listeners.go:</span>
+<span class="hljs-comment">// laravel.Listen(LogFailedMessage),</span></code></pre><pre class="php" tabindex="0" data-file="app/Listeners/LogFailedMessage.php"><code dir="ltr"><span class="hljs-keyword">namespace</span> <span class="hljs-title class_">App</span>\<span class="hljs-title class_">Listeners</span>;
+
+<span class="hljs-keyword">use</span> <span class="hljs-title">Illuminate</span>\<span class="hljs-title">Support</span>\<span class="hljs-title">Facades</span>\<span class="hljs-title">Log</span>;
+<span class="hljs-keyword">use</span> <span class="hljs-title">Negahi</span>\<span class="hljs-title">Payamak</span>\<span class="hljs-title">Events</span>\<span class="hljs-title">MessageFailed</span>;
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">LogFailedMessage</span>
+</span>{
+    <span class="hljs-comment">// Laravel 11 and later find this by itself. In Laravel 10, list it in EventServiceProvider.</span>
+    <span class="hljs-keyword">public</span> <span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">handle</span>(<span class="hljs-params">MessageFailed <span class="hljs-variable">$event</span></span>): <span class="hljs-title">void</span>
+    </span>{
+        <span class="hljs-title class_">Log</span>::<span class="hljs-title function_ invoke__">error</span>(<span class="hljs-string">&#x27;A text message failed.&#x27;</span>, [<span class="hljs-string">&#x27;error&#x27;</span> =&gt; <span class="hljs-variable">$event</span>-&gt;exception-&gt;<span class="hljs-title function_ invoke__">getMessage</span>()]);
+    }
+}</code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
 
       </div>
       <nav class="steps" aria-label="Previous / Next"><a class="previous" href="../custom/"><span>Previous</span><strong>Your own provider</strong></a><a class="next" href="../stored/"><span>Next</span><strong>Stored messages</strong></a></nav>

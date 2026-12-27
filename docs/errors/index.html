@@ -63,7 +63,41 @@
       <p class="lead">The three kinds of failure, and which of them are safe to try again.</p>
       
       <div class="text">
-<figure class="code" dir="ltr"><pre class="rust" tabindex="0"u><code dir="ltr">s</code></pre><pre class="go" tabindex="0"_><code dir="ltr">,</code></pre><pre class="php" tabindex="0"u><code dir="ltr">s</code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+<figure class="code" dir="ltr"><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-keyword">use</span> laravel_payamak::Error;
+
+<span class="hljs-keyword">match</span> laravel_payamak::<span class="hljs-title function_ invoke__">to</span>(mobile).<span class="hljs-title function_ invoke__">send</span>(text).<span class="hljs-keyword">await</span> {
+    <span class="hljs-title function_ invoke__">Ok</span>(receipt) =&gt; <span class="hljs-built_in">println!</span>(<span class="hljs-string">&quot;sent by {}&quot;</span>, receipt.provider),
+    <span class="hljs-comment">// The number, the text, or the template is wrong. No provider was asked.</span>
+    <span class="hljs-title function_ invoke__">Err</span>(Error::<span class="hljs-title function_ invoke__">Invalid</span>(reason)) =&gt; <span class="hljs-built_in">println!</span>(<span class="hljs-string">&quot;{reason}&quot;</span>),
+    <span class="hljs-comment">// The number doesn&#x27;t exist, or its owner blocked messages like this one.</span>
+    <span class="hljs-title function_ invoke__">Err</span>(Error::Failed { recipient: <span class="hljs-literal">true</span>, .. }) =&gt; <span class="hljs-built_in">println!</span>(<span class="hljs-string">&quot;check the number&quot;</span>),
+    <span class="hljs-comment">// No provider sent it. Each attempt has a reason, and trying again is safe.</span>
+    <span class="hljs-title function_ invoke__">Err</span>(Error::Failed { attempts, .. }) =&gt; <span class="hljs-built_in">println!</span>(<span class="hljs-string">&quot;{attempts:?}&quot;</span>),
+    <span class="hljs-comment">// A provider may have sent it. Trying again could send it twice.</span>
+    <span class="hljs-title function_ invoke__">Err</span>(error) =&gt; <span class="hljs-built_in">println!</span>(<span class="hljs-string">&quot;{error}&quot;</span>),
+}</code></pre><pre class="go" tabindex="0"><code dir="ltr">_, err := payamak.To(mobile).Send(ctx, text)
+<span class="hljs-keyword">if</span> _, ok := errors.AsType[*payamak.InvalidError](err); ok {
+	<span class="hljs-comment">// The number, the text, or the template is wrong. No provider was asked.</span>
+} <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> failed, ok := errors.AsType[*payamak.FailedError](err); ok &amp;&amp; failed.Recipient {
+	<span class="hljs-comment">// The number doesn&#x27;t exist, or its owner blocked messages like this one.</span>
+} <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> ok {
+	<span class="hljs-comment">// No provider sent it. failed.Attempts has each one&#x27;s reason, and trying again is safe.</span>
+} <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> _, ok := errors.AsType[*payamak.UnconfirmedError](err); ok {
+	<span class="hljs-comment">// A provider may have sent it. Trying again could send it twice.</span>
+}</code></pre><pre class="php" tabindex="0"><code dir="ltr"><span class="hljs-keyword">use</span> <span class="hljs-title">Negahi</span>\<span class="hljs-title">Payamak</span>\<span class="hljs-title">Exceptions</span>\<span class="hljs-title">InvalidMessage</span>;
+<span class="hljs-keyword">use</span> <span class="hljs-title">Negahi</span>\<span class="hljs-title">Payamak</span>\<span class="hljs-title">Exceptions</span>\<span class="hljs-title">SendFailed</span>;
+<span class="hljs-keyword">use</span> <span class="hljs-title">Negahi</span>\<span class="hljs-title">Payamak</span>\<span class="hljs-title">Exceptions</span>\<span class="hljs-title">SendUnconfirmed</span>;
+
+<span class="hljs-keyword">try</span> {
+    <span class="hljs-title class_">Payamak</span>::<span class="hljs-title function_ invoke__">to</span>(<span class="hljs-variable">$mobile</span>)-&gt;<span class="hljs-title function_ invoke__">send</span>(<span class="hljs-variable">$text</span>);
+} <span class="hljs-keyword">catch</span> (InvalidMessage <span class="hljs-variable">$e</span>) {
+    <span class="hljs-comment">// The number, the text, or the template is wrong. No provider was asked.</span>
+} <span class="hljs-keyword">catch</span> (SendFailed <span class="hljs-variable">$e</span>) {
+    <span class="hljs-comment">// No provider sent it. $e-&gt;attempts has each one&#x27;s reason, and trying again is safe.</span>
+    <span class="hljs-comment">// $e-&gt;recipient is true when the number doesn&#x27;t exist or its owner blocked messages like this one.</span>
+} <span class="hljs-keyword">catch</span> (SendUnconfirmed <span class="hljs-variable">$e</span>) {
+    <span class="hljs-comment">// A provider may have sent it. Trying again could send it twice.</span>
+}</code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
 <p>A request can take 10 seconds (<code dir="ltr">PAYAMAK_TIMEOUT</code>), and with failover each provider has its own 10 seconds. Queue the messages that a page doesn&#39;t have to wait for.</p>
 
       </div>

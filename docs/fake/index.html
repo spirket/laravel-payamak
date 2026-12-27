@@ -66,7 +66,8 @@
 <p><code dir="ltr">PAYAMAK_PROVIDER=fake</code> is the default. It sends nothing and costs nothing. Every message goes to the log, and to a page at <strong><code dir="ltr">/payamak</code></strong>, which updates by itself. Ask for a login code in your application, and read it there.</p>
 <p>The page is on only when <code dir="ltr">APP_ENV=local</code>. It has no login, so anyone who can open the application can read the codes. To see it somewhere else, such as a staging server that only your team can reach, set <code dir="ltr">PAYAMAK_INBOX=true</code>.</p>
 <p>See what your application does when a message fails:</p>
-<figure class="code prompt" dir="ltr"><pre tabindex="0"#><code dir="ltr"> </code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+<figure class="code prompt" dir="ltr"><pre tabindex="0" data-file=".env"><code dir="ltr"><span class="hljs-attr">PAYAMAK_FAKE_RESULT</span>=failed        <span class="hljs-comment"># no provider sent it</span>
+<span class="hljs-attr">PAYAMAK_FAKE_RESULT</span>=unconfirmed   <span class="hljs-comment"># the answer never came</span></code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
 
       </div>
       <nav class="steps" aria-label="Previous / Next"><a class="previous" href="../notifications/"><span>Previous</span><strong>Notifications and queues</strong></a><a class="next" href="../tests/"><span>Next</span><strong>Tests</strong></a></nav>

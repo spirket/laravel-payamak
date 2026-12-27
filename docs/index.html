@@ -83,7 +83,17 @@
         <p>Choose your language. Every example follows it.</p>
         <div class="switch" role="group" aria-label="Code in" dir="ltr"><button type="button" data-code="rust">Laravel Rust</button><button type="button" data-code="go">Laravel Go</button><button type="button" data-code="php">Laravel PHP</button></div>
         <div class="command" dir="ltr"><code class="go">go get github.com/spirket/laravel-payamak</code><code class="rust">cargo add laravel-payamak</code><code class="php">composer require spirket/laravel-payamak</code><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></div>
-        <figure class="code" dir="ltr"><pre class="rust" tabindex="0"l><code>e</code></pre><pre class="go" tabindex="0"i><code>m</code></pre><pre class="php" tabindex="0"u><code>s</code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+        <figure class="code" dir="ltr"><pre class="rust" tabindex="0"><code><span class="hljs-keyword">let</span> <span class="hljs-variable">receipt</span> = laravel_payamak::<span class="hljs-title function_ invoke__">to</span>(<span class="hljs-string">&quot;09121234567&quot;</span>).<span class="hljs-title function_ invoke__">send</span>(<span class="hljs-string"><bdi>&quot;سفارش شما ارسال شد.&quot;</bdi></span>).<span class="hljs-keyword">await</span>?;
+<span class="hljs-comment">// receipt.provider is &quot;kavenegar&quot;, and receipt.id is its number for the message.</span></code></pre><pre class="go" tabindex="0"><code><span class="hljs-keyword">import</span> payamak <span class="hljs-string">&quot;github.com/spirket/laravel-payamak&quot;</span>
+
+receipt, err := payamak.To(<span class="hljs-string">&quot;09121234567&quot;</span>).Send(r, <span class="hljs-string"><bdi>&quot;سفارش شما ارسال شد.&quot;</bdi></span>)
+<span class="hljs-keyword">if</span> err != <span class="hljs-literal">nil</span> {
+	<span class="hljs-keyword">return</span> web.Fail(err)
+}
+<span class="hljs-comment">// receipt.Provider is &quot;kavenegar&quot;, and receipt.ID is its number for the message.</span></code></pre><pre class="php" tabindex="0"><code><span class="hljs-keyword">use</span> <span class="hljs-title">Negahi</span>\<span class="hljs-title">Payamak</span>\<span class="hljs-title">Facades</span>\<span class="hljs-title">Payamak</span>;
+
+<span class="hljs-variable">$receipt</span> = <span class="hljs-title class_">Payamak</span>::<span class="hljs-title function_ invoke__">to</span>(<span class="hljs-string">&#x27;09121234567&#x27;</span>)-&gt;<span class="hljs-title function_ invoke__">send</span>(<span class="hljs-string"><bdi>&#x27;سفارش شما ارسال شد.&#x27;</bdi></span>);
+<span class="hljs-comment">// $receipt-&gt;provider is &quot;kavenegar&quot;, and $receipt-&gt;id is its number for the message.</span></code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
       </div>
     </section>
     <section class="does works">

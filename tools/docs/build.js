@@ -438,8 +438,8 @@ function who(id, text) {
   return en && `<span class="who"><img src="${text.dir === "rtl" ? "../../" : "../"}images/providers/${id}.webp" alt="" width="32" height="32" loading="lazy"><span><strong>${text.dir === "rtl" ? fa : en}</strong><code dir="ltr">${id}</code></span></span>`;
 }
 
-// named puts that in the first cell of each row of a plain table that begins with a provider's name.
-function named(table, text) {
+// withNames puts that in the first cell of each row of a plain table that begins with a provider's name.
+function withNames(table, text) {
   return table.replace(/<tr>(\s*)<td([^>]*)><code>([a-z]+)<\/code><\/td>/g, (row, space, rest, id) => (who(id, text) ? `<tr>${space}<th scope="row"${rest}>${who(id, text)}</th>` : row));
 }
 
@@ -478,7 +478,7 @@ function article(page, text) {
       return `<h2 id="${anchor}"><a href="#${anchor}">${title}</a></h2>`;
     })
     .replace(/<p>\{\{code (\d+)\}\}<\/p>/g, (_, at) => figure(found[at], text))
-    .replace(/<table>[^]*?<\/table>/g, (table) => (table.includes("✓") ? ticks(table, text, tables++ > 0) : `<div class="table names" tabindex="0">${named(table, text)}</div>`));
+    .replace(/<table>[^]*?<\/table>/g, (table) => (table.includes("✓") ? ticks(table, text, tables++ > 0) : `<div class="table names" tabindex="0">${withNames(table, text)}</div>`));
   if (/\{\{|\{#/.test(body)) throw new Error(`${page.id} has a mark that wasn't replaced`);
 
   return {
