@@ -23,10 +23,10 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Test text messages in Laravel","description":"Assert what was sent, and turn failures on, one provider at a time.","inLanguage":"en","url":"https://spirket.github.io/laravel-payamak/tests/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-payamak/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-payamak/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-payamak","item":"https://spirket.github.io/laravel-payamak/"},{"@type":"ListItem","position":2,"name":"Test text messages in Laravel","item":"https://spirket.github.io/laravel-payamak/tests/"}]}]}</script>
   <link rel="icon" href="../images/icon.svg" type="image/svg+xml">
   <link rel="preload" href="../fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../style.css?v=6222c850">
+  <link rel="stylesheet" href="../style.css?v=6b28811f">
   <script src="https://spirket.github.io/assets/packages-menu.js" defer></script>
   <script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") ?? ""; const code = new URLSearchParams(location.search).get("code") ?? localStorage.getItem("code"); document.documentElement.dataset.code = ['rust','go','php'].includes(code) ? code : "rust"; } catch {}</script>
-  <script src="../site.js?v=6222c850" defer></script>
+  <script src="../site.js?v=6b28811f" defer></script>
 </head>
 <body class="docs" data-home="../">
   <a class="skip" href="#content">Skip to content</a>
@@ -51,8 +51,8 @@
     <aside id="menu">
       <p class="ways"><a class="all" href="https://spirket.github.io/packages/"><svg class="icon arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="m12 5-5 5 5 5"/></svg>All packages</a><a class="other" href="../fa/tests/" lang="fa" hreflang="fa"><svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><path fill="#239f40" d="M0 0h24v5.4H0z"/><path fill="#fff" d="M0 5.4h24v5.2H0z"/><path fill="#da0000" d="M0 10.6h24V16H0z"/><circle cx="12" cy="8" r="1.5" fill="#da0000"/></svg>فارسی</a></p>
       <nav aria-label="Guide">
-        <strong>Get started</strong><ul><li><a href="../install/">Install</a></li><li><a href="../send/">Send a message</a></li><li><a href="../providers/">Providers</a></li></ul>
-        <strong>Messages</strong><ul><li><a href="../templates/">Templates and login codes</a></li><li><a href="../failover/">Failover</a></li><li><a href="../errors/">Errors</a></li><li><a href="../notifications/">Notifications and queues</a></li></ul>
+        <strong>Get started</strong><ul><li><a href="../install/">Install</a></li><li><a href="../send/">Send a message</a></li><li><a href="../providers/">Providers</a></li><li><a href="../features/">What each provider can do</a></li></ul>
+        <strong>Messages</strong><ul><li><a href="../templates/">Templates and login codes</a></li><li><a href="../database/">Templates in your database</a></li><li><a href="../calls/">Voice calls</a></li><li><a href="../failover/">Failover</a></li><li><a href="../errors/">Errors</a></li><li><a href="../notifications/">Notifications and queues</a></li></ul>
         <strong>Develop and test</strong><ul><li><a href="../fake/">The fake provider</a></li><li><a href="../tests/" aria-current="page">Tests</a></li><li><a href="../custom/">Your own provider</a></li></ul>
         <strong>Reference</strong><ul><li><a href="../events/">Events</a></li><li><a href="../stored/">Stored messages</a></li><li><a href="../settings/">Settings</a></li><li><a href="../live/">Before you go live</a></li><li><a href="../notes/">Good to know</a></li></ul>
       </nav>
@@ -61,7 +61,9 @@
       <h1>Test text messages in Laravel</h1>
       <p class="lead">Assert what was sent, and turn failures on, one provider at a time.</p>
       <div class="text">
-<figure class="code" dir="ltr"><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-meta">#[laravel::test]</span>
+<figure class="code" dir="ltr"><pre class="rust" tabindex="0" data-file="tests/orders.rs"><code dir="ltr"><span class="hljs-keyword">use</span> laravel::testing::prelude::*;
+
+<span class="hljs-meta">#[laravel::test]</span>
 <span class="hljs-keyword">async</span> <span class="hljs-keyword">fn</span> <span class="hljs-title function_">an_order_sends_a_message</span>(app: Application) {
     <span class="hljs-keyword">let</span> <span class="hljs-variable">sms</span> = laravel_payamak::<span class="hljs-title function_ invoke__">fake</span>().<span class="hljs-keyword">await</span>;
 
@@ -69,7 +71,7 @@
 
     sms.<span class="hljs-title function_ invoke__">assert_sent_count</span>(<span class="hljs-number">1</span>)
         .<span class="hljs-title function_ invoke__">assert_sent</span>(|sent| sent.to == <span class="hljs-string">&quot;09121234567&quot;</span> &amp;&amp; sent.message.template.<span class="hljs-title function_ invoke__">as_deref</span>() == <span class="hljs-title function_ invoke__">Some</span>(<span class="hljs-string">&quot;order&quot;</span>));
-}</code></pre><pre class="go" tabindex="0"><code dir="ltr"><span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-title">TestAnOrderSendsAMessage</span><span class="hljs-params">(t *testing.T)</span></span> {
+}</code></pre><pre class="go" tabindex="0" data-file="tests/feature/orders_test.go"><code dir="ltr"><span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-title">TestAnOrderSendsAMessage</span><span class="hljs-params">(t *testing.T)</span></span> {
 	client := laraveltest.New(t, bootstrap.Options())
 	sms := payamaktest.New(t, client)
 
@@ -79,7 +81,7 @@
 	sms.AssertSent(<span class="hljs-function"><span class="hljs-keyword">func</span><span class="hljs-params">(sent payamaktest.Sent)</span></span> <span class="hljs-type">bool</span> {
 		<span class="hljs-keyword">return</span> sent.To == <span class="hljs-string">&quot;09121234567&quot;</span> &amp;&amp; sent.Message.Template == <span class="hljs-string">&quot;order&quot;</span>
 	})
-}</code></pre><pre class="php" tabindex="0"><code dir="ltr"><span class="hljs-keyword">use</span> <span class="hljs-title">Negahi</span>\<span class="hljs-title">Payamak</span>\<span class="hljs-title">Facades</span>\<span class="hljs-title">Payamak</span>;
+}</code></pre><pre class="php" tabindex="0" data-file="tests/Feature/OrdersTest.php"><code dir="ltr"><span class="hljs-keyword">use</span> <span class="hljs-title">Negahi</span>\<span class="hljs-title">Payamak</span>\<span class="hljs-title">Facades</span>\<span class="hljs-title">Payamak</span>;
 <span class="hljs-keyword">use</span> <span class="hljs-title">Negahi</span>\<span class="hljs-title">Payamak</span>\<span class="hljs-title">Testing</span>\<span class="hljs-title">SentMessage</span>;
 
 <span class="hljs-keyword">public</span> <span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">test_an_order_sends_a_message</span>(<span class="hljs-params"></span>): <span class="hljs-title">void</span>

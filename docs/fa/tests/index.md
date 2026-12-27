@@ -4,6 +4,7 @@
 
 
 ```go
+// tests/feature/orders_test.go
 func TestAnOrderSendsAMessage(t *testing.T) {
 	client := laraveltest.New(t, bootstrap.Options())
 	sms := payamaktest.New(t, client)
@@ -18,6 +19,9 @@ func TestAnOrderSendsAMessage(t *testing.T) {
 ```
 
 ```rust
+// tests/orders.rs
+use laravel::testing::prelude::*;
+
 #[laravel::test]
 async fn an_order_sends_a_message(app: Application) {
     let sms = laravel_payamak::fake().await;
@@ -30,6 +34,7 @@ async fn an_order_sends_a_message(app: Application) {
 ```
 
 ```php
+// tests/Feature/OrdersTest.php
 use Negahi\Payamak\Facades\Payamak;
 use Negahi\Payamak\Testing\SentMessage;
 

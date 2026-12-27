@@ -20,7 +20,7 @@ const version = require("crypto")
   .slice(0, 8);
 
 // The pages, in the order of the "##" headings of both guides, without "Contents" and "License".
-const order = ["install", "send", "providers", "templates", "failover", "errors", "notifications", "fake", "tests", "custom", "events", "stored", "settings", "live", "notes"];
+const order = ["install", "send", "providers", "features", "templates", "database", "calls", "failover", "errors", "notifications", "fake", "tests", "custom", "events", "stored", "settings", "live", "notes"];
 // The parts of a page that "On this page" lists, in the order of its "###" headings.
 const parts = { templates: ["values"] };
 const guides = { en: "README.md", fa: "README.fa.md" };
@@ -40,7 +40,10 @@ const languages = {
       install: "Install Laravel Payamak in PHP, Go, or Rust",
       send: "Send an SMS from Laravel",
       providers: "Iranian SMS providers for Laravel: Kavenegar, sms.ir, Melipayamak, and 13 more",
+      features: "What each Iranian SMS provider can do",
       templates: "SMS templates and login codes in Laravel",
+      database: "Keep SMS templates in your database",
+      calls: "Voice calls with a login code",
       failover: "SMS failover between providers",
       errors: "Errors when a text message isn't sent",
       notifications: "SMS notifications and queues in Laravel",
@@ -57,7 +60,10 @@ const languages = {
       install: "Add the package to an application in Laravel Go, Laravel Rust, or Laravel for PHP, and choose a provider.",
       send: "One line sends a text message to an Iranian mobile number.",
       providers: "The 16 providers, the variables that each one needs, and how each one takes templates.",
+      features: "Text, templates, voice calls, and more: what the package does with each of the 16 providers, and what only the provider offers.",
       templates: "One name of your own for a template at every provider, for login codes and orders.",
+      database: "Read templates from a table of your own, so that an admin changes them without a new release.",
+      calls: "A call reads a text or a login code to the person, through the nine providers that have it.",
       failover: "When a provider refuses a message or is down, the next one sends it. A message that may have been sent already isn't sent again.",
       errors: "The three kinds of failure, and which of them are safe to try again.",
       notifications: "Send a text message as a notification, now or from the queue.",
@@ -71,13 +77,17 @@ const languages = {
       notes: "What the package doesn't do, and how each provider gets its key.",
     },
     groups: {
-      "Get started": ["install", "send", "providers"],
-      Messages: ["templates", "failover", "errors", "notifications"],
+      "Get started": ["install", "send", "providers", "features"],
+      Messages: ["templates", "database", "calls", "failover", "errors", "notifications"],
       "Develop and test": ["fake", "tests", "custom"],
       Reference: ["events", "stored", "settings", "live", "notes"],
     },
     headline: "Iranian SMS for Laravel in Rust, Go, and PHP",
     lead: "One way to send through 16 providers, with failover that stops when a message may have been sent already.",
+    yes: "Yes",
+    no: "No",
+    only: "Show only providers with",
+    shown: "{n} of {all} providers",
     start: "Start with the install",
     choose: "Choose your language. Every example follows it.",
     sim: {
@@ -114,6 +124,8 @@ const languages = {
       ["providers", "16 providers, one way to send", "Change the provider in .env, not in the code."],
       ["failover", "Failover that you turn on", "A message that may have been sent already isn't sent again."],
       ["templates", "Templates with one name", "One name of your own for every provider, for login codes and orders."],
+      ["calls", "Voice calls", "A call reads a login code when a text message doesn't arrive, through nine of the providers."],
+      ["database", "Templates from your database", "An admin changes a template without a new release."],
       ["notifications", "Notifications and queues", "A text message is a channel of Laravel's notifications."],
       ["tests", "A fake for tests", "Assert what was sent, and turn failures on, one provider at a time."],
       ["custom", "Your own provider", "Failover, templates, and tests work with it too."],
@@ -155,7 +167,10 @@ const languages = {
       install: "نصب Laravel Payamak در PHP، Go یا Rust",
       send: "ارسال پیامک در لاراول",
       providers: "سرویس‌های پیامک ایرانی برای لاراول: کاوه‌نگار، sms.ir، ملی‌پیامک و ۱۳ سرویس دیگر",
+      features: "امکانات هر سرویس پیامک ایرانی",
       templates: "پترن پیامک و کد ورود در لاراول",
+      database: "نگه داشتن پترن پیامک در پایگاه داده",
+      calls: "تماس صوتی برای کد ورود",
       failover: "جایگزین خودکار بین سرویس‌های پیامک",
       errors: "خطاهای ارسال پیامک",
       notifications: "نوتیفیکیشن پیامکی و صف در لاراول",
@@ -172,7 +187,10 @@ const languages = {
       install: "پکیج را به برنامه‌ای در Laravel Go، Laravel Rust یا Laravel برای PHP اضافه کنید و یک سرویس انتخاب کنید.",
       send: "با یک خط به یک شماره‌ی موبایل ایران پیامک بفرستید.",
       providers: "۱۶ سرویس، متغیرهایی که هر کدام لازم دارد و روش پترن در هر کدام.",
+      features: "متن، پترن، تماس صوتی و بیشتر: کاری که پکیج با هر کدام از ۱۶ سرویس می‌کند، و چیزهایی که فقط خود سرویس دارد.",
       templates: "یک اسم دلخواه برای پترن در همه‌ی سرویس‌ها، برای کد ورود و سفارش.",
+      database: "پترن‌ها را از جدول خودتان بخوانید تا مدیر سایت بدون انتشار نسخه‌ی جدید آن‌ها را عوض کند.",
+      calls: "تماس صوتی یک متن یا کد ورود را برای مخاطب می‌خواند، با نُه سرویسی که آن را دارند.",
       failover: "اگر سرویسی پیام را رد کند یا قطع باشد، سرویس بعدی آن را می‌فرستد. پیامی که شاید ارسال شده باشد دوباره فرستاده نمی‌شود.",
       errors: "سه نوع خطا، و اینکه بعد از کدام‌ها تلاش دوباره بی‌خطر است.",
       notifications: "پیامک را به شکل نوتیفیکیشن بفرستید، همان لحظه یا از صف.",
@@ -186,13 +204,17 @@ const languages = {
       notes: "کارهایی که پکیج انجام نمی‌دهد، و اینکه هر سرویس کلید را چطور می‌گیرد.",
     },
     groups: {
-      شروع: ["install", "send", "providers"],
-      پیام‌ها: ["templates", "failover", "errors", "notifications"],
+      شروع: ["install", "send", "providers", "features"],
+      پیام‌ها: ["templates", "database", "calls", "failover", "errors", "notifications"],
       "توسعه و تست": ["fake", "tests", "custom"],
       مرجع: ["events", "stored", "settings", "live", "notes"],
     },
     headline: "پیامک برای لاراول در Rust، Go و PHP",
     lead: "یک روش ارسال برای ۱۶ سرویس ایرانی، با جایگزین خودکاری که اگر پیام شاید ارسال شده باشد، متوقف می‌شود.",
+    yes: "دارد",
+    no: "ندارد",
+    only: "فقط سرویس‌هایی که این را دارند",
+    shown: "{n} سرویس از {all}",
     start: "شروع با نصب",
     choose: "زبان خود را انتخاب کنید. همهٔ مثال‌ها با همان زبان نشان داده می‌شوند.",
     sim: {
@@ -229,6 +251,8 @@ const languages = {
       ["providers", "یک روش ارسال برای ۱۶ سرویس", "سرویس را در ‎.env‎ عوض می‌کنید، نه در کد."],
       ["failover", "جایگزین خودکار که خودتان روشن می‌کنید", "پیامی که شاید ارسال شده باشد دوباره فرستاده نمی‌شود."],
       ["templates", "پترن با یک اسم", "یک اسم دلخواه برای همه‌ی سرویس‌ها، برای کد ورود و سفارش."],
+      ["calls", "تماس صوتی", "وقتی پیامک نمی‌رسد، تماس کد ورود را می‌خواند. نُه سرویس آن را دارند."],
+      ["database", "پترن از پایگاه داده", "مدیر سایت بدون انتشار نسخه‌ی جدید پترن را عوض می‌کند."],
       ["notifications", "نوتیفیکیشن و صف", "پیامک یکی از کانال‌های نوتیفیکیشن لاراول است."],
       ["tests", "fake برای تست", "بررسی کنید چه پیامی فرستاده شده، و خطا را برای هر سرویس جدا روشن کنید."],
       ["custom", "سرویس دلخواه خودتان", "جایگزین خودکار، پترن و تست با آن هم کار می‌کنند."],
@@ -361,6 +385,12 @@ function pagesOf(id) {
   if (found.length !== order.length) throw new Error(`${guides[id]} has ${found.length} pages, and the site has ${order.length}`);
   // A link to a heading of the guide becomes a link to its page.
   const pageOf = Object.fromEntries(found.map(({ name }, at) => [name, order[at]]));
+  // A link to a "###" heading goes to that heading on its page.
+  const partOf = Object.fromEntries(
+    found.flatMap(({ body }, at) =>
+      [...body.matchAll(/^### (.*?)(?: \{#([^}]+)\})?$/gm)].map(([, heading, name = anchor(heading)], part) => [name, `../${order[at]}/#${(parts[order[at]] ?? [])[part]}`]),
+    ),
+  );
   const pages = found.map(({ title, body }, at) => {
     const names = [...(parts[order[at]] ?? [])];
     return {
@@ -369,6 +399,7 @@ function pagesOf(id) {
       summary: text.summaries[order[at]],
       body: body
         .replace(/\]\(#([^)]+)\)/g, (_, name) => {
+          if (partOf[name]) return `](${partOf[name]})`;
           if (!pageOf[name]) throw new Error(`${guides[id]} links to #${name}, which is no page`);
           return `](../${pageOf[name]}/)`;
         })
@@ -382,9 +413,35 @@ function pagesOf(id) {
   return Object.entries(text.groups).flatMap(([group, members]) => members.map((member) => ({ group, ...pages.find((page) => page.id === member) })));
 }
 
+// ticks makes a table of providers and what each can do easy to scan: a logo and a name for each provider,
+// a mark in place of "✓" and "—", and the column's name in each cell, which a phone shows in place of the head.
+function ticks(table, text, theirs) {
+  const labels = [...table.matchAll(/<th[^>]*>([^]*?)<\/th>/g)].map(([, label]) => label.replace(/<[^>]+>/g, ""));
+  const body = table.replace(/<tr>\s*((?:<td[^>]*>[^]*?<\/td>\s*)+)<\/tr>/g, (_, row) => {
+    const cells = [...row.matchAll(/<td[^>]*>([^]*?)<\/td>/g)].map(([, cell]) => cell.trim());
+    const [, id] = cells[0].match(/^<code>([a-z]+)<\/code>$/) ?? [];
+    const [, en, fa] = providers.find(([name]) => name === id) ?? [];
+    const head = en
+      ? `<th scope="row"><span class="who"><img src="${text.dir === "rtl" ? "../../" : "../"}images/providers/${id}.webp" alt="" width="32" height="32" loading="lazy"><span><strong>${text.dir === "rtl" ? fa : en}</strong><code dir="ltr">${id}</code></span></span></th>`
+      : `<th scope="row">${cells[0]}</th>`;
+    const rest = cells.slice(1).map((cell, at) => {
+      const label = ` data-label="${escape(labels[at + 1])}"`;
+      const more = cell.replace(/^[✓—]\s*/, "");
+      if (cell.startsWith("✓")) return `<td class="yes"${label}><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">${text.yes}</span></span>${more ? `<span class="more">${more}</span>` : ""}</td>`;
+      if (cell.startsWith("—")) return `<td class="no"${label}><span class="tick" aria-hidden="true">—</span><span class="unseen">${text.no}</span></td>`;
+      return `<td class="some"${label}><span class="more">${cell}</span></td>`;
+    });
+    return `<tr>${head}${rest.join("")}</tr>`;
+  });
+
+  return `<div class="ticks${theirs ? " theirs" : ""}" data-only="${escape(text.only)}" data-shown="${escape(text.shown)}"><div class="table" tabindex="0">${body}</div></div>`;
+}
+
 function article(page, text) {
   const contents = [];
   const { body: source, found } = blocks(page.body);
+  // The first table of marks on a page is what the package does. A later one is what only the provider has, and is drawn more quietly.
+  let tables = 0;
   const body = marked
     .parse(source)
     .replace(/<h3>(.*?) \{#([a-z-]+)\}<\/h3>/g, (_, title, anchor) => {
@@ -392,8 +449,7 @@ function article(page, text) {
       return `<h2 id="${anchor}"><a href="#${anchor}">${title}</a></h2>`;
     })
     .replace(/<p>\{\{code (\d+)\}\}<\/p>/g, (_, at) => figure(found[at], text))
-    .replace(/<table>/g, '<div class="table" tabindex="0"><table>')
-    .replace(/<\/table>/g, "</table></div>");
+    .replace(/<table>[^]*?<\/table>/g, (table) => (table.includes("✓") ? ticks(table, text, tables++ > 0) : `<div class="table" tabindex="0">${table}</div>`));
   if (/\{\{|\{#/.test(body)) throw new Error(`${page.id} has a mark that wasn't replaced`);
 
   return {

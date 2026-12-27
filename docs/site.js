@@ -467,3 +467,32 @@ if (sim) {
   again.addEventListener("change", draw);
   draw();
 }
+
+// A table of marks gets a button for each column, which keeps only the providers that have it.
+document.querySelectorAll(".ticks").forEach((box) => {
+  const rows = [...box.querySelectorAll("tbody tr")];
+  const heads = [...box.querySelectorAll("thead th")].slice(1);
+  const has = (row, at) => row.children[at + 1].classList.contains("yes");
+  const columns = heads.map((head, at) => at).filter((at) => rows.some((row) => has(row, at)) && rows.some((row) => !has(row, at)));
+  if (!columns.length) return;
+  const bar = Object.assign(document.createElement("div"), { className: "only" });
+  bar.setAttribute("role", "group");
+  bar.setAttribute("aria-label", box.dataset.only);
+  const count = document.createElement("output");
+  const label = document.createElement("span");
+  label.textContent = box.dataset.only;
+  const digits = (n) => (document.documentElement.lang === "fa" ? n.toLocaleString("fa-IR") : String(n));
+  const apply = () => {
+    const wanted = [...bar.querySelectorAll('[aria-pressed="true"]')].map((button) => +button.dataset.at);
+    rows.forEach((row) => (row.hidden = !wanted.every((at) => has(row, at))));
+    count.textContent = wanted.length ? box.dataset.shown.replace("{n}", digits(rows.filter((row) => !row.hidden).length)).replace("{all}", digits(rows.length)) : "";
+  };
+  bar.append(label, ...columns.map((at) => {
+    const button = Object.assign(document.createElement("button"), { type: "button", textContent: heads[at].textContent });
+    button.dataset.at = at;
+    button.setAttribute("aria-pressed", "false");
+    button.addEventListener("click", () => (button.setAttribute("aria-pressed", button.getAttribute("aria-pressed") !== "true"), apply()));
+    return button;
+  }), count);
+  box.prepend(bar);
+});

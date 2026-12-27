@@ -10,24 +10,38 @@
 | **PHP** | `composer require spirket/laravel-payamak` |
 
 
-لاراول PHP خودش پکیج را پیدا می‌کند. در Go و Rust آن را به برنامه اضافه کنید:
+لاراول PHP خودش پکیج را پیدا می‌کند و کار دیگری لازم نیست. در Go و Rust آن را به برنامه اضافه کنید:
 
 
 ```go
-import payamak "github.com/spirket/laravel-payamak"
+// bootstrap/app.go
+import (
+	"github.com/spirket/laravel-payamak"
+	"go.laravel.com"
+)
 
-laravel.Options{
-	Packages: []laravel.Package{payamak.New()},
+func Options() laravel.Options {
+	return laravel.Options{
+		// Keep what is here already, and add the package:
+		Packages: []laravel.Package{
+			payamak.New(),
+		},
+	}
 }
 ```
 
 ```rust
+// src/app.rs
 use laravel::Application;
+use laravel::foundation::ApplicationBuilder;
 use laravel_payamak::PayamakServiceProvider;
 
-Application::configure().with_providers(|providers| {
-    providers.add(PayamakServiceProvider::new());
-})
+pub fn configure() -> ApplicationBuilder {
+    // Keep what is here already, and add the package:
+    Application::configure().with_providers(|providers| {
+        providers.add(PayamakServiceProvider::new());
+    })
+}
 ```
 
 
@@ -37,6 +51,7 @@ Application::configure().with_providers(|providers| {
 
 
 ```ini
+# .env
 PAYAMAK_PROVIDER=kavenegar
 KAVENEGAR_API_KEY=your-key
 KAVENEGAR_SENDER=2000500666

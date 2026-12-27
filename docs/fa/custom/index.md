@@ -4,28 +4,33 @@
 
 
 ```go
-payamak.New(func(cfg *payamak.Config) {
-	cfg.Providers = map[string]payamak.Provider{
-		"mypanel": payamak.ProviderFunc(func(ctx context.Context, d payamak.Delivery) (string, error) {
-			res, err := httpclient.JSON(map[string]string{"to": d.To, "text": d.Text}).Post(ctx, "https://sms.example.com/send")
-			if err != nil {
-				return "", err // It may have been sent.
-			}
-			if res.ClientError() {
-				return "", payamak.Rejected(res.Text()) // It wasn't sent, so failover goes on.
-			}
+// bootstrap/app.go
+// In Options:
+Packages: []laravel.Package{
+	payamak.New(func(cfg *payamak.Config) {
+		cfg.Providers = map[string]payamak.Provider{
+			"mypanel": payamak.ProviderFunc(func(ctx context.Context, d payamak.Delivery) (string, error) {
+				res, err := httpclient.JSON(map[string]string{"to": d.To, "text": d.Text}).Post(ctx, "https://sms.example.com/send")
+				if err != nil {
+					return "", err // It may have been sent.
+				}
+				if res.ClientError() {
+					return "", payamak.Rejected(res.Text()) // It wasn't sent, so failover goes on.
+				}
 
-			return res.Text(), nil // The provider's number for the message.
-		}),
-	}
-})
+				return res.Text(), nil // The provider's number for the message.
+			}),
+		}
+	}),
+},
 ```
 
 ```rust
+// src/my_panel.rs
 use laravel::http::client;
-use laravel_payamak::{Delivery, PayamakServiceProvider, Provider, ProviderError};
+use laravel_payamak::{Delivery, Provider, ProviderError};
 
-struct MyPanel;
+pub struct MyPanel;
 
 impl Provider for MyPanel {
     async fn send(&self, delivery: &Delivery) -> Result<String, ProviderError> {
@@ -41,11 +46,18 @@ impl Provider for MyPanel {
         Ok(response.text().into_owned()) // The provider's number for the message.
     }
 }
+```
 
-let provider = PayamakServiceProvider::new().with_provider("mypanel", MyPanel);
+```rust
+// src/app.rs
+// In with_providers:
+providers.add(PayamakServiceProvider::new().with_provider("mypanel", MyPanel));
 ```
 
 ```php
+// app/Sms/MyPanel.php
+namespace App\Sms;
+
 use Illuminate\Support\Facades\Http;
 use Negahi\Payamak\Contracts\Provider;
 use Negahi\Payamak\Delivery;
@@ -63,11 +75,21 @@ class MyPanel implements Provider
             : Result::sent($response->body());     // The provider's number for the message.
     }
 }
+```
 
-// In a service provider's boot method:
-Payamak::extend('mypanel', fn () => new MyPanel);
+```php
+// app/Providers/AppServiceProvider.php
+use App\Sms\MyPanel;
+use Negahi\Payamak\Facades\Payamak;
+
+public function boot(): void
+{
+    Payamak::extend('mypanel', fn () => new MyPanel);
+}
 ```
 
 
 حالا `PAYAMAK_PROVIDER=mypanel`، جایگزین خودکار، پترن و تست با آن کار می‌کنند. برای پترن، `text` خالی است و اسم پترن و مقدارهایش در delivery هست. اگر مشکل از شماره است، `payamak.Refused(...)`، `ProviderError::Refused(...)` یا `Result::refused(...)` برگردانید تا سراغ سرویس بعدی نرود.
+
+برای [تماس صوتی](../calls/index.md) در Go متد `Call` را هم بنویسید (`payamak.Caller`)، در Rust خط `const CALLS: bool = true` را اضافه کنید و در `send` به `delivery.voice` نگاه کنید، و در PHP از `Negahi\Payamak\Contracts\Caller` استفاده کنید. بدون آن، تماس از سرویس شما رد می‌شود.
 

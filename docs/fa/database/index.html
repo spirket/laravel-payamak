@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="fa" dir="rtl" data-code="rust">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>نگه داشتن پترن پیامک در پایگاه داده | Laravel Payamak</title>
+  <meta name="description" content="پترن‌ها را از جدول خودتان بخوانید تا مدیر سایت بدون انتشار نسخه‌ی جدید آن‌ها را عوض کند.">
+  <meta name="author" content="مرتضی نگهی">
+  <link rel="canonical" href="https://spirket.github.io/laravel-payamak/fa/database/">
+  <link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-payamak/database/">
+  <link rel="alternate" hreflang="fa" href="https://spirket.github.io/laravel-payamak/fa/database/">
+  <link rel="alternate" hreflang="x-default" href="https://spirket.github.io/laravel-payamak/database/">
+  <meta name="robots" content="max-image-preview:large">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="laravel-payamak">
+  <meta property="og:locale" content="fa_IR">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="نگه داشتن پترن پیامک در پایگاه داده | Laravel Payamak">
+  <meta property="og:description" content="پترن‌ها را از جدول خودتان بخوانید تا مدیر سایت بدون انتشار نسخه‌ی جدید آن‌ها را عوض کند.">
+  <meta property="og:url" content="https://spirket.github.io/laravel-payamak/fa/database/">
+  <meta name="twitter:card" content="summary">
+  <link rel="alternate" type="text/markdown" href="https://spirket.github.io/laravel-payamak/fa/database/index.md">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"نگه داشتن پترن پیامک در پایگاه داده","description":"پترن‌ها را از جدول خودتان بخوانید تا مدیر سایت بدون انتشار نسخه‌ی جدید آن‌ها را عوض کند.","inLanguage":"fa","url":"https://spirket.github.io/laravel-payamak/fa/database/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-payamak/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-payamak/fa/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-payamak","item":"https://spirket.github.io/laravel-payamak/fa/"},{"@type":"ListItem","position":2,"name":"نگه داشتن پترن پیامک در پایگاه داده","item":"https://spirket.github.io/laravel-payamak/fa/database/"}]}]}</script>
+  <link rel="icon" href="../../images/icon.svg" type="image/svg+xml">
+  <link rel="preload" href="../../fonts/vazirmatn-arabic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../style.css?v=6b28811f">
+  <script src="https://spirket.github.io/assets/packages-menu.js" defer></script>
+  <script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") ?? ""; const code = new URLSearchParams(location.search).get("code") ?? localStorage.getItem("code"); document.documentElement.dataset.code = ['rust','go','php'].includes(code) ? code : "rust"; } catch {}</script>
+  <script src="../../site.js?v=6b28811f" defer></script>
+</head>
+<body class="docs" data-home="../">
+  <a class="skip" href="#content">رفتن به محتوا</a>
+  <header class="bar">
+    <div class="inner">
+      <div class="names"><a class="brand" href="https://spirket.github.io/fa/"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 3v10c0 8 3 13 8 15M27 3v10c0 8-3 13-8 15"/><path class="day" d="M13.75 7h4.5v13h-4.5z"/></svg><span>اسپرکت</span></a><i aria-hidden="true">/</i><a class="name" href="../" dir="ltr">laravel-payamak</a></div>
+      <nav>
+        <a href="../install/" aria-current="true">راهنما</a>
+        <a href="https://github.com/spirket/laravel-payamak">گیت‌هاب</a>
+        <spirket-packages lang="fa" current="laravel-payamak"><a href="https://spirket.github.io/fa/packages/">پکیج‌ها</a></spirket-packages>
+      </nav>
+      <div class="tools">
+        <button type="button" class="search" aria-label="جست‌وجو"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M9 15A6 6 0 1 0 9 3a6 6 0 0 0 0 12Zm4.5-1.5L17 17"/></svg><span>جست‌وجو</span></button>
+        <div class="code-in"><span>زبان کد</span><div class="switch" role="group" aria-label="زبان کد" dir="ltr"><button type="button" data-code="rust">Rust</button><button type="button" data-code="go">Go</button><button type="button" data-code="php">PHP</button></div></div>
+        <button type="button" class="theme" aria-label="تغییر حالت روشن و تیره"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17a7 7 0 1 0 0-14v14Zm0 0a7 7 0 0 1 0-14"/></svg></button>
+        <a class="other" href="../../database/" lang="en" hreflang="en"><svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><path fill="#012169" d="M0 0h24v16H0z"/><path stroke="#fff" stroke-width="3.2" d="m0 0 24 16M24 0 0 16"/><path stroke="#c8102e" stroke-width="1.3" d="m0 0 24 16M24 0 0 16"/><path stroke="#fff" stroke-width="5.4" d="M12 0v16M0 8h24"/><path stroke="#c8102e" stroke-width="3.2" d="M12 0v16M0 8h24"/></svg>English</a>
+        <button type="button" class="menu" aria-expanded="false" aria-controls="menu" aria-label="فهرست"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14"/></svg></button>
+      </div>
+    </div>
+  </header>
+  <div class="columns">
+    <aside id="menu">
+      <p class="ways"><a class="all" href="https://spirket.github.io/fa/packages/"><svg class="icon arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="m12 5-5 5 5 5"/></svg>همهٔ پکیج‌ها</a><a class="other" href="../../database/" lang="en" hreflang="en"><svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><path fill="#012169" d="M0 0h24v16H0z"/><path stroke="#fff" stroke-width="3.2" d="m0 0 24 16M24 0 0 16"/><path stroke="#c8102e" stroke-width="1.3" d="m0 0 24 16M24 0 0 16"/><path stroke="#fff" stroke-width="5.4" d="M12 0v16M0 8h24"/><path stroke="#c8102e" stroke-width="3.2" d="M12 0v16M0 8h24"/></svg>English</a></p>
+      <nav aria-label="راهنما">
+        <strong>شروع</strong><ul><li><a href="../install/">نصب</a></li><li><a href="../send/">ارسال پیام</a></li><li><a href="../providers/">سرویس‌ها</a></li><li><a href="../features/">امکانات هر سرویس</a></li></ul>
+        <strong>پیام‌ها</strong><ul><li><a href="../templates/">پترن و کد ورود</a></li><li><a href="../database/" aria-current="page">پترن در پایگاه داده</a></li><li><a href="../calls/">تماس صوتی</a></li><li><a href="../failover/">جایگزین خودکار</a></li><li><a href="../errors/">خطاها</a></li><li><a href="../notifications/">نوتیفیکیشن و صف</a></li></ul>
+        <strong>توسعه و تست</strong><ul><li><a href="../fake/">سرویس fake</a></li><li><a href="../tests/">تست</a></li><li><a href="../custom/">سرویس دلخواه خودتان</a></li></ul>
+        <strong>مرجع</strong><ul><li><a href="../events/">رویدادها</a></li><li><a href="../stored/">ذخیره‌ی پیام‌ها</a></li><li><a href="../settings/">تنظیمات</a></li><li><a href="../live/">قبل از استفاده‌ی واقعی</a></li><li><a href="../notes/">خوب است بدانید</a></li></ul>
+      </nav>
+    </aside>
+    <main id="content">
+      <h1>نگه داشتن پترن پیامک در پایگاه داده</h1>
+      <p class="lead">پترن‌ها را از جدول خودتان بخوانید تا مدیر سایت بدون انتشار نسخه‌ی جدید آن‌ها را عوض کند.</p>
+      <div class="text">
+<p>اگر پترن‌ها در یک جدول باشند، مدیر سایت می‌تواند بدون انتشار نسخه‌ی جدید آن‌ها را عوض کند. پکیج برای هر پترن تابع شما را با همان اسمی که رویش گذاشته‌اید صدا می‌زند. اگر تابع چیزی پیدا نکند، پترن از تنظیمات خوانده می‌شود، پس می‌توانید هر دو را داشته باشید. جدولی اجباری نیست و پکیج هم آن را نمی‌سازد. شما تصمیم می‌گیرید پترن‌ها کجا بمانند.</p>
+<p>برای نمونه، یک migration برای جدولی به اسم <code dir="ltr">sms_templates</code> بسازید:</p>
+<div class="table" tabindex="0"><table>
+<thead>
+<tr>
+<th>ستون</th>
+<th>نوع</th>
+<th>مثال</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code dir="ltr">name</code></td>
+<td>رشته</td>
+<td><code dir="ltr">order</code>، اسمی که در کد می‌نویسید</td>
+</tr>
+<tr>
+<td><code dir="ltr">provider</code></td>
+<td>رشته</td>
+<td><code dir="ltr">kavenegar</code></td>
+</tr>
+<tr>
+<td><code dir="ltr">template_id</code></td>
+<td>رشته، پیش‌فرض خالی</td>
+<td><code dir="ltr">order-sent</code></td>
+</tr>
+<tr>
+<td><code dir="ltr">params</code></td>
+<td>رشته، پیش‌فرض خالی</td>
+<td><code dir="ltr">token=number,token10=name</code></td>
+</tr>
+<tr>
+<td><code dir="ltr">text</code></td>
+<td>رشته، پیش‌فرض خالی</td>
+<td><code dir="ltr">سفارش {number} ارسال شد.</code> برای سرویسی که پترن ندارد</td>
+</tr>
+</tbody></table></div>
+<p><code dir="ltr">name</code> و <code dir="ltr">provider</code> با هم باید یکتا (unique) باشند. هر ردیف نسخه‌ی یک سرویس از یک پترن است. بعد تابعی به پکیج بدهید که ردیف‌ها را بخواند:</p>
+<figure class="code prompt" dir="ltr"><pre tabindex="0" data-file="models/sms_template.go"><code dir="ltr"><span class="hljs-keyword">type</span> SMSTemplate <span class="hljs-keyword">struct</span> {
+	Provider   <span class="hljs-type">string</span>
+	TemplateID <span class="hljs-type">string</span>
+	Params     <span class="hljs-type">string</span>
+	Text       <span class="hljs-type">string</span>
+}
+
+<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-title">FindSMSTemplate</span><span class="hljs-params">(ctx context.Context, name <span class="hljs-type">string</span>)</span></span> (<span class="hljs-keyword">map</span>[<span class="hljs-type">string</span>]payamak.Template, <span class="hljs-type">error</span>) {
+	<span class="hljs-keyword">return</span> cache.Remember(ctx, <span class="hljs-string">&quot;sms-template:&quot;</span>+name, <span class="hljs-number">10</span>*time.Minute, <span class="hljs-function"><span class="hljs-keyword">func</span><span class="hljs-params">(ctx context.Context)</span></span> (<span class="hljs-keyword">map</span>[<span class="hljs-type">string</span>]payamak.Template, <span class="hljs-type">error</span>) {
+		rows, err := db.Table(<span class="hljs-string">&quot;sms_templates&quot;</span>).
+			Select(<span class="hljs-string">&quot;provider&quot;</span>, <span class="hljs-string">&quot;template_id&quot;</span>, <span class="hljs-string">&quot;params&quot;</span>, <span class="hljs-string">&quot;text&quot;</span>).
+			Where(<span class="hljs-string">&quot;name&quot;</span>, <span class="hljs-string">&quot;=&quot;</span>, name).
+			Get[SMSTemplate](ctx)
+
+		templates := <span class="hljs-keyword">map</span>[<span class="hljs-type">string</span>]payamak.Template{}
+		<span class="hljs-keyword">for</span> _, row := <span class="hljs-keyword">range</span> rows {
+			template := payamak.Template{ID: row.TemplateID, Text: row.Text}
+			<span class="hljs-keyword">if</span> row.Params != <span class="hljs-string">&quot;&quot;</span> {
+				template.Params = strings.Split(row.Params, <span class="hljs-string">&quot;,&quot;</span>)
+			}
+			templates[row.Provider] = template
+		}
+
+		<span class="hljs-keyword">return</span> templates, err
+	})
+}</code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+<figure class="code prompt" dir="ltr"><pre tabindex="0" data-file="bootstrap/app.go"><code dir="ltr"><span class="hljs-comment">// In Options:</span>
+Packages: []laravel.Package{
+	payamak.New(<span class="hljs-function"><span class="hljs-keyword">func</span><span class="hljs-params">(cfg *payamak.Config)</span></span> {
+		cfg.FindTemplate = models.FindSMSTemplate
+	}),
+},</code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+<figure class="code prompt" dir="ltr"><pre tabindex="0" data-file="src/models/sms_template.rs"><code dir="ltr"><span class="hljs-keyword">use</span> std::collections::BTreeMap;
+
+<span class="hljs-keyword">use</span> laravel::db::{<span class="hljs-keyword">self</span>, col};
+<span class="hljs-keyword">use</span> laravel::cache;
+<span class="hljs-keyword">use</span> laravel::prelude::*;
+<span class="hljs-keyword">use</span> laravel_payamak::{FindTemplate, Template};
+<span class="hljs-keyword">use</span> serde::{Deserialize, Serialize};
+
+<span class="hljs-meta">#[derive(db::FromRow, Serialize, Deserialize)]</span>
+<span class="hljs-keyword">struct</span> <span class="hljs-title class_">SmsTemplate</span> {
+    provider: <span class="hljs-type">String</span>,
+    template_id: <span class="hljs-type">String</span>,
+    params: <span class="hljs-type">String</span>,
+    text: <span class="hljs-type">String</span>,
+}
+
+<span class="hljs-keyword">pub</span> <span class="hljs-keyword">struct</span> <span class="hljs-title class_">SmsTemplates</span>;
+
+<span class="hljs-keyword">impl</span> <span class="hljs-title class_">FindTemplate</span> <span class="hljs-keyword">for</span> <span class="hljs-title class_">SmsTemplates</span> {
+    <span class="hljs-keyword">async</span> <span class="hljs-keyword">fn</span> <span class="hljs-title function_">find</span>(&amp;<span class="hljs-keyword">self</span>, name: &amp;<span class="hljs-type">str</span>) <span class="hljs-punctuation">-&gt;</span> laravel::<span class="hljs-type">Result</span>&lt;BTreeMap&lt;<span class="hljs-type">String</span>, Template&gt;&gt; {
+        <span class="hljs-keyword">let</span> <span class="hljs-variable">key</span> = <span class="hljs-built_in">format!</span>(<span class="hljs-string">&quot;sms-template:{name}&quot;</span>);
+        <span class="hljs-keyword">let</span> <span class="hljs-variable">rows</span>: <span class="hljs-type">Vec</span>&lt;SmsTemplate&gt; = cache::<span class="hljs-title function_ invoke__">remember</span>(&amp;key, <span class="hljs-number">10</span>.<span class="hljs-title function_ invoke__">minutes</span>(), <span class="hljs-keyword">async</span> || {
+            db::<span class="hljs-title function_ invoke__">table</span>(<span class="hljs-string">&quot;sms_templates&quot;</span>).<span class="hljs-title function_ invoke__">filter</span>(<span class="hljs-title function_ invoke__">col</span>(<span class="hljs-string">&quot;name&quot;</span>).<span class="hljs-title function_ invoke__">eq</span>(name)).<span class="hljs-title function_ invoke__">get</span>().<span class="hljs-keyword">await</span>
+        })
+        .<span class="hljs-keyword">await</span>?;
+
+        <span class="hljs-title function_ invoke__">Ok</span>(rows
+            .<span class="hljs-title function_ invoke__">into_iter</span>()
+            .<span class="hljs-title function_ invoke__">map</span>(|row| {
+                <span class="hljs-keyword">let</span> <span class="hljs-variable">template</span> = <span class="hljs-keyword">if</span> row.text.<span class="hljs-title function_ invoke__">is_empty</span>() {
+                    Template::<span class="hljs-title function_ invoke__">id</span>(row.template_id).<span class="hljs-title function_ invoke__">params</span>(row.params.<span class="hljs-title function_ invoke__">split</span>(<span class="hljs-string">&#x27;,&#x27;</span>).<span class="hljs-title function_ invoke__">filter</span>(|param| !param.<span class="hljs-title function_ invoke__">is_empty</span>()))
+                } <span class="hljs-keyword">else</span> {
+                    Template::<span class="hljs-title function_ invoke__">text</span>(row.text)
+                };
+
+                (row.provider, template)
+            })
+            .<span class="hljs-title function_ invoke__">collect</span>())
+    }
+}</code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+<figure class="code prompt" dir="ltr"><pre tabindex="0" data-file="src/app.rs"><code dir="ltr"><span class="hljs-comment">// In with_providers:</span>
+providers.<span class="hljs-title function_ invoke__">add</span>(PayamakServiceProvider::<span class="hljs-title function_ invoke__">new</span>().<span class="hljs-title function_ invoke__">with_templates</span>(SmsTemplates));</code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+<figure class="code prompt" dir="ltr"><pre tabindex="0" data-file="app/Providers/AppServiceProvider.php"><code dir="ltr"><span class="hljs-keyword">use</span> <span class="hljs-title">Illuminate</span>\<span class="hljs-title">Support</span>\<span class="hljs-title">Facades</span>\<span class="hljs-title">Cache</span>;
+<span class="hljs-keyword">use</span> <span class="hljs-title">Illuminate</span>\<span class="hljs-title">Support</span>\<span class="hljs-title">Facades</span>\<span class="hljs-title">DB</span>;
+<span class="hljs-keyword">use</span> <span class="hljs-title">Negahi</span>\<span class="hljs-title">Payamak</span>\<span class="hljs-title">Facades</span>\<span class="hljs-title">Payamak</span>;
+
+<span class="hljs-keyword">public</span> <span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">boot</span>(<span class="hljs-params"></span>): <span class="hljs-title">void</span>
+</span>{
+    <span class="hljs-title class_">Payamak</span>::<span class="hljs-title function_ invoke__">findTemplatesUsing</span>(fn (<span class="hljs-keyword">string</span> <span class="hljs-variable">$name</span>): <span class="hljs-keyword">array</span> =&gt; <span class="hljs-title class_">Cache</span>::<span class="hljs-title function_ invoke__">remember</span>(
+        <span class="hljs-string">&quot;sms-template:<span class="hljs-subst">$name</span>&quot;</span>,
+        <span class="hljs-title function_ invoke__">now</span>()-&gt;<span class="hljs-title function_ invoke__">addMinutes</span>(<span class="hljs-number">10</span>),
+        fn () =&gt; DB::<span class="hljs-title function_ invoke__">table</span>(<span class="hljs-string">&#x27;sms_templates&#x27;</span>)-&gt;<span class="hljs-title function_ invoke__">where</span>(<span class="hljs-string">&#x27;name&#x27;</span>, <span class="hljs-variable">$name</span>)-&gt;<span class="hljs-title function_ invoke__">get</span>()
+            -&gt;<span class="hljs-title function_ invoke__">mapWithKeys</span>(fn (<span class="hljs-keyword">object</span> <span class="hljs-variable">$row</span>) =&gt; [<span class="hljs-variable">$row</span>-&gt;provider =&gt; [
+                <span class="hljs-string">&#x27;id&#x27;</span> =&gt; <span class="hljs-variable">$row</span>-&gt;template_id,
+                <span class="hljs-string">&#x27;params&#x27;</span> =&gt; <span class="hljs-variable">$row</span>-&gt;params === <span class="hljs-string">&#x27;&#x27;</span> ? [] : <span class="hljs-title function_ invoke__">explode</span>(<span class="hljs-string">&#x27;,&#x27;</span>, <span class="hljs-variable">$row</span>-&gt;params),
+                <span class="hljs-string">&#x27;text&#x27;</span> =&gt; <span class="hljs-variable">$row</span>-&gt;text,
+            ]])
+            -&gt;<span class="hljs-title function_ invoke__">all</span>(),
+    ));
+}</code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+<ul>
+<li><strong>کش</strong> برای این است که تابع برای هر پیامِ پترن‌دار اجرا می‌شود. وقتی مدیر پترنی را ذخیره می‌کند، کلید آن را پاک کنید تا تغییر همان لحظه کار کند: در Go با <code dir="ltr">cache.Forget(ctx, &quot;sms-template:&quot;+name)</code>، در Rust با <code dir="ltr">cache::forget(&amp;format!(&quot;sms-template:{name}&quot;)).await?</code> و در PHP با <code dir="ltr">Cache::forget(&quot;sms-template:$name&quot;)</code>.</li>
+<li><strong>اشتباه در یک ردیف</strong>، مثلاً حروف به‌جای شماره‌ی پترن sms.ir، هنگام ارسال خطا می‌دهد، نه هنگام بالا آمدن برنامه. پس بگذارید مدیر بعد از هر تغییر یک پیام آزمایشی بفرستد.</li>
+<li><strong>اگر پایگاه داده قطع باشد</strong> همان خطا را می‌گیرید و چیزی ارسال نمی‌شود. پکیج بی‌خبر سراغ تنظیمات نمی‌رود.</li>
+<li>با سرویس <code dir="ltr">fake</code> این تابع صدا زده نمی‌شود و صفحه‌ی پیام‌ها اسم پترن و متغیرهایش را نشان می‌دهد.</li>
+<li>در جدول فقط شماره‌ی پترن و مقدارهایش هست. خود متن را باز هم باید در پنل سرویس بسازید و تأیید بگیرید، به‌جز <code dir="ltr">text</code>.</li>
+</ul>
+
+      </div>
+      <nav class="steps" aria-label="قبلی / بعدی"><a class="previous" href="../templates/"><span>قبلی</span><strong>پترن و کد ورود</strong></a><a class="next" href="../calls/"><span>بعدی</span><strong>تماس صوتی</strong></a></nav>
+      <footer><a class="family" href="https://spirket.github.io/fa/">از پکیج‌های اسپرکت</a><span>ساختهٔ <a href="https://github.com/m-negahi" rel="author">مرتضی نگهی</a></span><a href="https://spirket.github.io/fa/packages/">همهٔ پکیج‌ها</a><a href="https://github.com/spirket/laravel-payamak">گیت‌هاب</a><a href="https://github.com/spirket/laravel-payamak/blob/main/LICENSE">MIT</a></footer>
+    </main>
+    <div class="side">
+      <button type="button" class="markdown"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg><span>کپی به‌صورت Markdown</span></button>
+      
+    </div>
+  </div>
+  <p class="unseen" role="status" data-copied="کپی شد"></p>
+  <dialog class="finder" aria-label="جست‌وجو در راهنما" data-nothing="چیزی پیدا نشد.">
+    <form method="dialog"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M9 15A6 6 0 1 0 9 3a6 6 0 0 0 0 12Zm4.5-1.5L17 17"/></svg><input type="search" placeholder="جست‌وجو در راهنما" aria-label="جست‌وجو در راهنما" autocomplete="off"><button aria-label="Esc">Esc</button></form>
+    <ol></ol>
+  </dialog>
+</body>
+</html>

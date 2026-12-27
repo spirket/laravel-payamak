@@ -3,28 +3,33 @@
 A provider of your own works with failover, templates, and tests.
 
 ```go
-payamak.New(func(cfg *payamak.Config) {
-	cfg.Providers = map[string]payamak.Provider{
-		"mypanel": payamak.ProviderFunc(func(ctx context.Context, d payamak.Delivery) (string, error) {
-			res, err := httpclient.JSON(map[string]string{"to": d.To, "text": d.Text}).Post(ctx, "https://sms.example.com/send")
-			if err != nil {
-				return "", err // It may have been sent.
-			}
-			if res.ClientError() {
-				return "", payamak.Rejected(res.Text()) // It wasn't sent, so failover goes on.
-			}
+// bootstrap/app.go
+// In Options:
+Packages: []laravel.Package{
+	payamak.New(func(cfg *payamak.Config) {
+		cfg.Providers = map[string]payamak.Provider{
+			"mypanel": payamak.ProviderFunc(func(ctx context.Context, d payamak.Delivery) (string, error) {
+				res, err := httpclient.JSON(map[string]string{"to": d.To, "text": d.Text}).Post(ctx, "https://sms.example.com/send")
+				if err != nil {
+					return "", err // It may have been sent.
+				}
+				if res.ClientError() {
+					return "", payamak.Rejected(res.Text()) // It wasn't sent, so failover goes on.
+				}
 
-			return res.Text(), nil // The provider's number for the message.
-		}),
-	}
-})
+				return res.Text(), nil // The provider's number for the message.
+			}),
+		}
+	}),
+},
 ```
 
 ```rust
+// src/my_panel.rs
 use laravel::http::client;
-use laravel_payamak::{Delivery, PayamakServiceProvider, Provider, ProviderError};
+use laravel_payamak::{Delivery, Provider, ProviderError};
 
-struct MyPanel;
+pub struct MyPanel;
 
 impl Provider for MyPanel {
     async fn send(&self, delivery: &Delivery) -> Result<String, ProviderError> {
@@ -40,11 +45,18 @@ impl Provider for MyPanel {
         Ok(response.text().into_owned()) // The provider's number for the message.
     }
 }
+```
 
-let provider = PayamakServiceProvider::new().with_provider("mypanel", MyPanel);
+```rust
+// src/app.rs
+// In with_providers:
+providers.add(PayamakServiceProvider::new().with_provider("mypanel", MyPanel));
 ```
 
 ```php
+// app/Sms/MyPanel.php
+namespace App\Sms;
+
 use Illuminate\Support\Facades\Http;
 use Negahi\Payamak\Contracts\Provider;
 use Negahi\Payamak\Delivery;
@@ -62,10 +74,20 @@ class MyPanel implements Provider
             : Result::sent($response->body());     // The provider's number for the message.
     }
 }
+```
 
-// In a service provider's boot method:
-Payamak::extend('mypanel', fn () => new MyPanel);
+```php
+// app/Providers/AppServiceProvider.php
+use App\Sms\MyPanel;
+use Negahi\Payamak\Facades\Payamak;
+
+public function boot(): void
+{
+    Payamak::extend('mypanel', fn () => new MyPanel);
+}
 ```
 
 Then `PAYAMAK_PROVIDER=mypanel`, failover, templates, and tests work with it. For a template, `text` is empty and the delivery has the template and its params. When the number is the problem, answer `payamak.Refused(...)`, `ProviderError::Refused(...)`, or `Result::refused(...)`, and failover stops.
+
+For [voice calls](../calls/index.md), add a `Call` method in Go (`payamak.Caller`), `const CALLS: bool = true` in Rust and look at `delivery.voice` in `send`, or implement `Negahi\Payamak\Contracts\Caller` in PHP. Without it, a call skips your provider.
 

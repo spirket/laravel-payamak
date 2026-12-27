@@ -8,6 +8,7 @@ The fake provider's messages are kept in the `payamak_messages` table. To keep a
 | --- | --- |
 | `to` | The number |
 | `text`, `template`, `vars` | What was sent |
+| `voice` | Whether it was a voice call |
 | `status` | `sent`, `failed`, or `unconfirmed` |
 | `provider`, `provider_id` | Who sent it, and its number there |
 | `error` | Why it failed |

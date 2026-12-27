@@ -6,6 +6,7 @@
 
 
 ```ini
+# .env
 PAYAMAK_PROVIDER=kavenegar
 PAYAMAK_FAILOVER=smsir,melipayamak
 ```

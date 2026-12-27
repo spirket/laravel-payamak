@@ -23,10 +23,10 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"اضافه کردن سرویس پیامک دلخواه","description":"سرویس دلخواه شما هم با جایگزین خودکار، پترن و تست کار می‌کند.","inLanguage":"fa","url":"https://spirket.github.io/laravel-payamak/fa/custom/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-payamak/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-payamak/fa/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-payamak","item":"https://spirket.github.io/laravel-payamak/fa/"},{"@type":"ListItem","position":2,"name":"اضافه کردن سرویس پیامک دلخواه","item":"https://spirket.github.io/laravel-payamak/fa/custom/"}]}]}</script>
   <link rel="icon" href="../../images/icon.svg" type="image/svg+xml">
   <link rel="preload" href="../../fonts/vazirmatn-arabic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../../style.css?v=6222c850">
+  <link rel="stylesheet" href="../../style.css?v=6b28811f">
   <script src="https://spirket.github.io/assets/packages-menu.js" defer></script>
   <script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") ?? ""; const code = new URLSearchParams(location.search).get("code") ?? localStorage.getItem("code"); document.documentElement.dataset.code = ['rust','go','php'].includes(code) ? code : "rust"; } catch {}</script>
-  <script src="../../site.js?v=6222c850" defer></script>
+  <script src="../../site.js?v=6b28811f" defer></script>
 </head>
 <body class="docs" data-home="../">
   <a class="skip" href="#content">رفتن به محتوا</a>
@@ -51,8 +51,8 @@
     <aside id="menu">
       <p class="ways"><a class="all" href="https://spirket.github.io/fa/packages/"><svg class="icon arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="m12 5-5 5 5 5"/></svg>همهٔ پکیج‌ها</a><a class="other" href="../../custom/" lang="en" hreflang="en"><svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><path fill="#012169" d="M0 0h24v16H0z"/><path stroke="#fff" stroke-width="3.2" d="m0 0 24 16M24 0 0 16"/><path stroke="#c8102e" stroke-width="1.3" d="m0 0 24 16M24 0 0 16"/><path stroke="#fff" stroke-width="5.4" d="M12 0v16M0 8h24"/><path stroke="#c8102e" stroke-width="3.2" d="M12 0v16M0 8h24"/></svg>English</a></p>
       <nav aria-label="راهنما">
-        <strong>شروع</strong><ul><li><a href="../install/">نصب</a></li><li><a href="../send/">ارسال پیام</a></li><li><a href="../providers/">سرویس‌ها</a></li></ul>
-        <strong>پیام‌ها</strong><ul><li><a href="../templates/">پترن و کد ورود</a></li><li><a href="../failover/">جایگزین خودکار</a></li><li><a href="../errors/">خطاها</a></li><li><a href="../notifications/">نوتیفیکیشن و صف</a></li></ul>
+        <strong>شروع</strong><ul><li><a href="../install/">نصب</a></li><li><a href="../send/">ارسال پیام</a></li><li><a href="../providers/">سرویس‌ها</a></li><li><a href="../features/">امکانات هر سرویس</a></li></ul>
+        <strong>پیام‌ها</strong><ul><li><a href="../templates/">پترن و کد ورود</a></li><li><a href="../database/">پترن در پایگاه داده</a></li><li><a href="../calls/">تماس صوتی</a></li><li><a href="../failover/">جایگزین خودکار</a></li><li><a href="../errors/">خطاها</a></li><li><a href="../notifications/">نوتیفیکیشن و صف</a></li></ul>
         <strong>توسعه و تست</strong><ul><li><a href="../fake/">سرویس fake</a></li><li><a href="../tests/">تست</a></li><li><a href="../custom/" aria-current="page">سرویس دلخواه خودتان</a></li></ul>
         <strong>مرجع</strong><ul><li><a href="../events/">رویدادها</a></li><li><a href="../stored/">ذخیره‌ی پیام‌ها</a></li><li><a href="../settings/">تنظیمات</a></li><li><a href="../live/">قبل از استفاده‌ی واقعی</a></li><li><a href="../notes/">خوب است بدانید</a></li></ul>
       </nav>
@@ -61,10 +61,28 @@
       <h1>اضافه کردن سرویس پیامک دلخواه</h1>
       <p class="lead">سرویس دلخواه شما هم با جایگزین خودکار، پترن و تست کار می‌کند.</p>
       <div class="text">
-<figure class="code" dir="ltr"><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-keyword">use</span> laravel::http::client;
-<span class="hljs-keyword">use</span> laravel_payamak::{Delivery, PayamakServiceProvider, Provider, ProviderError};
+<figure class="code prompt" dir="ltr"><pre tabindex="0" data-file="bootstrap/app.go"><code dir="ltr"><span class="hljs-comment">// In Options:</span>
+Packages: []laravel.Package{
+	payamak.New(<span class="hljs-function"><span class="hljs-keyword">func</span><span class="hljs-params">(cfg *payamak.Config)</span></span> {
+		cfg.Providers = <span class="hljs-keyword">map</span>[<span class="hljs-type">string</span>]payamak.Provider{
+			<span class="hljs-string">&quot;mypanel&quot;</span>: payamak.ProviderFunc(<span class="hljs-function"><span class="hljs-keyword">func</span><span class="hljs-params">(ctx context.Context, d payamak.Delivery)</span></span> (<span class="hljs-type">string</span>, <span class="hljs-type">error</span>) {
+				res, err := httpclient.JSON(<span class="hljs-keyword">map</span>[<span class="hljs-type">string</span>]<span class="hljs-type">string</span>{<span class="hljs-string">&quot;to&quot;</span>: d.To, <span class="hljs-string">&quot;text&quot;</span>: d.Text}).Post(ctx, <span class="hljs-string">&quot;https://sms.example.com/send&quot;</span>)
+				<span class="hljs-keyword">if</span> err != <span class="hljs-literal">nil</span> {
+					<span class="hljs-keyword">return</span> <span class="hljs-string">&quot;&quot;</span>, err <span class="hljs-comment">// It may have been sent.</span>
+				}
+				<span class="hljs-keyword">if</span> res.ClientError() {
+					<span class="hljs-keyword">return</span> <span class="hljs-string">&quot;&quot;</span>, payamak.Rejected(res.Text()) <span class="hljs-comment">// It wasn&#x27;t sent, so failover goes on.</span>
+				}
 
-<span class="hljs-keyword">struct</span> <span class="hljs-title class_">MyPanel</span>;
+				<span class="hljs-keyword">return</span> res.Text(), <span class="hljs-literal">nil</span> <span class="hljs-comment">// The provider&#x27;s number for the message.</span>
+			}),
+		}
+	}),
+},</code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+<figure class="code prompt" dir="ltr"><pre tabindex="0" data-file="src/my_panel.rs"><code dir="ltr"><span class="hljs-keyword">use</span> laravel::http::client;
+<span class="hljs-keyword">use</span> laravel_payamak::{Delivery, Provider, ProviderError};
+
+<span class="hljs-keyword">pub</span> <span class="hljs-keyword">struct</span> <span class="hljs-title class_">MyPanel</span>;
 
 <span class="hljs-keyword">impl</span> <span class="hljs-title class_">Provider</span> <span class="hljs-keyword">for</span> <span class="hljs-title class_">MyPanel</span> {
     <span class="hljs-keyword">async</span> <span class="hljs-keyword">fn</span> <span class="hljs-title function_">send</span>(&amp;<span class="hljs-keyword">self</span>, delivery: &amp;Delivery) <span class="hljs-punctuation">-&gt;</span> <span class="hljs-type">Result</span>&lt;<span class="hljs-type">String</span>, ProviderError&gt; {
@@ -79,23 +97,12 @@
 
         <span class="hljs-title function_ invoke__">Ok</span>(response.<span class="hljs-title function_ invoke__">text</span>().<span class="hljs-title function_ invoke__">into_owned</span>()) <span class="hljs-comment">// The provider&#x27;s number for the message.</span>
     }
-}
+}</code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+<figure class="code prompt" dir="ltr"><pre tabindex="0" data-file="src/app.rs"><code dir="ltr"><span class="hljs-comment">// In with_providers:</span>
+providers.<span class="hljs-title function_ invoke__">add</span>(PayamakServiceProvider::<span class="hljs-title function_ invoke__">new</span>().<span class="hljs-title function_ invoke__">with_provider</span>(<span class="hljs-string">&quot;mypanel&quot;</span>, MyPanel));</code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+<figure class="code prompt" dir="ltr"><pre tabindex="0" data-file="app/Sms/MyPanel.php"><code dir="ltr"><span class="hljs-keyword">namespace</span> <span class="hljs-title class_">App</span>\<span class="hljs-title class_">Sms</span>;
 
-<span class="hljs-keyword">let</span> <span class="hljs-variable">provider</span> = PayamakServiceProvider::<span class="hljs-title function_ invoke__">new</span>().<span class="hljs-title function_ invoke__">with_provider</span>(<span class="hljs-string">&quot;mypanel&quot;</span>, MyPanel);</code></pre><pre class="go" tabindex="0"><code dir="ltr">payamak.New(<span class="hljs-function"><span class="hljs-keyword">func</span><span class="hljs-params">(cfg *payamak.Config)</span></span> {
-	cfg.Providers = <span class="hljs-keyword">map</span>[<span class="hljs-type">string</span>]payamak.Provider{
-		<span class="hljs-string">&quot;mypanel&quot;</span>: payamak.ProviderFunc(<span class="hljs-function"><span class="hljs-keyword">func</span><span class="hljs-params">(ctx context.Context, d payamak.Delivery)</span></span> (<span class="hljs-type">string</span>, <span class="hljs-type">error</span>) {
-			res, err := httpclient.JSON(<span class="hljs-keyword">map</span>[<span class="hljs-type">string</span>]<span class="hljs-type">string</span>{<span class="hljs-string">&quot;to&quot;</span>: d.To, <span class="hljs-string">&quot;text&quot;</span>: d.Text}).Post(ctx, <span class="hljs-string">&quot;https://sms.example.com/send&quot;</span>)
-			<span class="hljs-keyword">if</span> err != <span class="hljs-literal">nil</span> {
-				<span class="hljs-keyword">return</span> <span class="hljs-string">&quot;&quot;</span>, err <span class="hljs-comment">// It may have been sent.</span>
-			}
-			<span class="hljs-keyword">if</span> res.ClientError() {
-				<span class="hljs-keyword">return</span> <span class="hljs-string">&quot;&quot;</span>, payamak.Rejected(res.Text()) <span class="hljs-comment">// It wasn&#x27;t sent, so failover goes on.</span>
-			}
-
-			<span class="hljs-keyword">return</span> res.Text(), <span class="hljs-literal">nil</span> <span class="hljs-comment">// The provider&#x27;s number for the message.</span>
-		}),
-	}
-})</code></pre><pre class="php" tabindex="0"><code dir="ltr"><span class="hljs-keyword">use</span> <span class="hljs-title">Illuminate</span>\<span class="hljs-title">Support</span>\<span class="hljs-title">Facades</span>\<span class="hljs-title">Http</span>;
+<span class="hljs-keyword">use</span> <span class="hljs-title">Illuminate</span>\<span class="hljs-title">Support</span>\<span class="hljs-title">Facades</span>\<span class="hljs-title">Http</span>;
 <span class="hljs-keyword">use</span> <span class="hljs-title">Negahi</span>\<span class="hljs-title">Payamak</span>\<span class="hljs-title">Contracts</span>\<span class="hljs-title">Provider</span>;
 <span class="hljs-keyword">use</span> <span class="hljs-title">Negahi</span>\<span class="hljs-title">Payamak</span>\<span class="hljs-title">Delivery</span>;
 <span class="hljs-keyword">use</span> <span class="hljs-title">Negahi</span>\<span class="hljs-title">Payamak</span>\<span class="hljs-title">Result</span>;
@@ -111,11 +118,16 @@
             ? <span class="hljs-title class_">Result</span>::<span class="hljs-title function_ invoke__">rejected</span>(<span class="hljs-variable">$response</span>-&gt;<span class="hljs-title function_ invoke__">body</span>())  <span class="hljs-comment">// It wasn&#x27;t sent, so failover goes on.</span>
             : <span class="hljs-title class_">Result</span>::<span class="hljs-title function_ invoke__">sent</span>(<span class="hljs-variable">$response</span>-&gt;<span class="hljs-title function_ invoke__">body</span>());     <span class="hljs-comment">// The provider&#x27;s number for the message.</span>
     }
-}
+}</code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+<figure class="code prompt" dir="ltr"><pre tabindex="0" data-file="app/Providers/AppServiceProvider.php"><code dir="ltr"><span class="hljs-keyword">use</span> <span class="hljs-title">App</span>\<span class="hljs-title">Sms</span>\<span class="hljs-title">MyPanel</span>;
+<span class="hljs-keyword">use</span> <span class="hljs-title">Negahi</span>\<span class="hljs-title">Payamak</span>\<span class="hljs-title">Facades</span>\<span class="hljs-title">Payamak</span>;
 
-<span class="hljs-comment">// In a service provider&#x27;s boot method:</span>
-<span class="hljs-title class_">Payamak</span>::<span class="hljs-title function_ invoke__">extend</span>(<span class="hljs-string">&#x27;mypanel&#x27;</span>, fn () =&gt; <span class="hljs-keyword">new</span> <span class="hljs-title class_">MyPanel</span>);</code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+<span class="hljs-keyword">public</span> <span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">boot</span>(<span class="hljs-params"></span>): <span class="hljs-title">void</span>
+</span>{
+    <span class="hljs-title class_">Payamak</span>::<span class="hljs-title function_ invoke__">extend</span>(<span class="hljs-string">&#x27;mypanel&#x27;</span>, fn () =&gt; <span class="hljs-keyword">new</span> <span class="hljs-title class_">MyPanel</span>);
+}</code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
 <p>حالا <code dir="ltr">PAYAMAK_PROVIDER=mypanel</code>، جایگزین خودکار، پترن و تست با آن کار می‌کنند. برای پترن، <code dir="ltr">text</code> خالی است و اسم پترن و مقدارهایش در delivery هست. اگر مشکل از شماره است، <code dir="ltr">payamak.Refused(...)</code>، <code dir="ltr">ProviderError::Refused(...)</code> یا <code dir="ltr">Result::refused(...)</code> برگردانید تا سراغ سرویس بعدی نرود.</p>
+<p>برای <a href="../calls/">تماس صوتی</a> در Go متد <code dir="ltr">Call</code> را هم بنویسید (<code dir="ltr">payamak.Caller</code>)، در Rust خط <code dir="ltr">const CALLS: bool = true</code> را اضافه کنید و در <code dir="ltr">send</code> به <code dir="ltr">delivery.voice</code> نگاه کنید، و در PHP از <code dir="ltr">Negahi\Payamak\Contracts\Caller</code> استفاده کنید. بدون آن، تماس از سرویس شما رد می‌شود.</p>
 
       </div>
       <nav class="steps" aria-label="قبلی / بعدی"><a class="previous" href="../tests/"><span>قبلی</span><strong>تست</strong></a><a class="next" href="../events/"><span>بعدی</span><strong>رویدادها</strong></a></nav>

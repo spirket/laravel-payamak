@@ -6,48 +6,57 @@
 
 
 ```go
-payamak.New(func(cfg *payamak.Config) {
-	cfg.Templates = map[string]map[string]payamak.Template{
-		"login": {
-			payamak.Kavenegar:   {ID: "login-code"},
-			payamak.SMSIR:       {ID: "123456", Params: []string{"CODE=code"}},
-			payamak.Melipayamak: {ID: "4455"},
-			payamak.NikSMS:      {Text: "کد ورود شما: {code}"},
-		},
-		"order": {
-			payamak.Kavenegar:   {ID: "order-sent", Params: []string{"token=number", "token10=name"}},
-			payamak.Melipayamak: {ID: "7788", Params: []string{"name", "number"}},
-		},
-	}
-})
+// bootstrap/app.go
+// In Options:
+Packages: []laravel.Package{
+	payamak.New(func(cfg *payamak.Config) {
+		cfg.Templates = map[string]map[string]payamak.Template{
+			"login": {
+				payamak.Kavenegar:   {ID: "login-code"},
+				payamak.SMSIR:       {ID: "123456", Params: []string{"CODE=code"}},
+				payamak.Melipayamak: {ID: "4455"},
+				payamak.NikSMS:      {Text: "کد ورود شما: {code}"},
+			},
+			"order": {
+				payamak.Kavenegar:   {ID: "order-sent", Params: []string{"token=number", "token10=name"}},
+				payamak.Melipayamak: {ID: "7788", Params: []string{"name", "number"}},
+			},
+		}
+	}),
+},
 ```
 
 ```rust
-use laravel_payamak::{PayamakConfig, Template};
+// src/app.rs
+use laravel_payamak::{PayamakConfig, PayamakServiceProvider, Template};
 
-Application::configure().with_config(|config, _env| {
-    config.section_mut::<PayamakConfig>().templates = [
-        (
-            "login".to_owned(),
-            [
-                ("kavenegar".to_owned(), Template::id("login-code")),
-                ("smsir".to_owned(), Template::id("123456").params(["CODE=code"])),
-                ("melipayamak".to_owned(), Template::id("4455")),
-                ("niksms".to_owned(), Template::text("کد ورود شما: {code}")),
-            ]
-            .into(),
-        ),
-        (
-            "order".to_owned(),
-            [
-                ("kavenegar".to_owned(), Template::id("order-sent").params(["token=number", "token10=name"])),
-                ("melipayamak".to_owned(), Template::id("7788").params(["name", "number"])),
-            ]
-            .into(),
-        ),
-    ]
-    .into();
-})
+Application::configure()
+    .with_providers(|providers| {
+        providers.add(PayamakServiceProvider::new());
+    })
+    .with_config(|config, _env| {
+        config.section_mut::<PayamakConfig>().templates = [
+            (
+                "login".to_owned(),
+                [
+                    ("kavenegar".to_owned(), Template::id("login-code")),
+                    ("smsir".to_owned(), Template::id("123456").params(["CODE=code"])),
+                    ("melipayamak".to_owned(), Template::id("4455")),
+                    ("niksms".to_owned(), Template::text("کد ورود شما: {code}")),
+                ]
+                .into(),
+            ),
+            (
+                "order".to_owned(),
+                [
+                    ("kavenegar".to_owned(), Template::id("order-sent").params(["token=number", "token10=name"])),
+                    ("melipayamak".to_owned(), Template::id("7788").params(["name", "number"])),
+                ]
+                .into(),
+            ),
+        ]
+        .into();
+    })
 ```
 
 ```php

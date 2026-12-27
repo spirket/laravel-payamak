@@ -10,6 +10,7 @@
 
 
 ```ini
+# .env
 PAYAMAK_FAKE_RESULT=failed        # هیچ سرویسی پیام را نفرستاد
 PAYAMAK_FAKE_RESULT=unconfirmed   # پاسخ سرویس نرسید
 ```

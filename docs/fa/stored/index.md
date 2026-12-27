@@ -8,6 +8,7 @@
 | --- | --- |
 | `to` | شماره |
 | `text`، `template`، `vars` | چیزی که ارسال شد |
+| `voice` | آیا تماس صوتی بود |
 | `status` | `sent`، `failed` یا `unconfirmed` |
 | `provider`، `provider_id` | سرویسی که پیام را فرستاد و شماره‌ی پیام در آن |
 | `error` | دلیل خطا |

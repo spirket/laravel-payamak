@@ -23,10 +23,10 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Iranian SMS providers for Laravel: Kavenegar, sms.ir, Melipayamak, and 13 more","description":"The 16 providers, the variables that each one needs, and how each one takes templates.","inLanguage":"en","url":"https://spirket.github.io/laravel-payamak/providers/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-payamak/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-payamak/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-payamak","item":"https://spirket.github.io/laravel-payamak/"},{"@type":"ListItem","position":2,"name":"Iranian SMS providers for Laravel: Kavenegar, sms.ir, Melipayamak, and 13 more","item":"https://spirket.github.io/laravel-payamak/providers/"}]}]}</script>
   <link rel="icon" href="../images/icon.svg" type="image/svg+xml">
   <link rel="preload" href="../fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../style.css?v=6222c850">
+  <link rel="stylesheet" href="../style.css?v=6b28811f">
   <script src="https://spirket.github.io/assets/packages-menu.js" defer></script>
   <script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") ?? ""; const code = new URLSearchParams(location.search).get("code") ?? localStorage.getItem("code"); document.documentElement.dataset.code = ['rust','go','php'].includes(code) ? code : "rust"; } catch {}</script>
-  <script src="../site.js?v=6222c850" defer></script>
+  <script src="../site.js?v=6b28811f" defer></script>
 </head>
 <body class="docs" data-home="../">
   <a class="skip" href="#content">Skip to content</a>
@@ -51,8 +51,8 @@
     <aside id="menu">
       <p class="ways"><a class="all" href="https://spirket.github.io/packages/"><svg class="icon arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="m12 5-5 5 5 5"/></svg>All packages</a><a class="other" href="../fa/providers/" lang="fa" hreflang="fa"><svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><path fill="#239f40" d="M0 0h24v5.4H0z"/><path fill="#fff" d="M0 5.4h24v5.2H0z"/><path fill="#da0000" d="M0 10.6h24V16H0z"/><circle cx="12" cy="8" r="1.5" fill="#da0000"/></svg>فارسی</a></p>
       <nav aria-label="Guide">
-        <strong>Get started</strong><ul><li><a href="../install/">Install</a></li><li><a href="../send/">Send a message</a></li><li><a href="../providers/" aria-current="page">Providers</a></li></ul>
-        <strong>Messages</strong><ul><li><a href="../templates/">Templates and login codes</a></li><li><a href="../failover/">Failover</a></li><li><a href="../errors/">Errors</a></li><li><a href="../notifications/">Notifications and queues</a></li></ul>
+        <strong>Get started</strong><ul><li><a href="../install/">Install</a></li><li><a href="../send/">Send a message</a></li><li><a href="../providers/" aria-current="page">Providers</a></li><li><a href="../features/">What each provider can do</a></li></ul>
+        <strong>Messages</strong><ul><li><a href="../templates/">Templates and login codes</a></li><li><a href="../database/">Templates in your database</a></li><li><a href="../calls/">Voice calls</a></li><li><a href="../failover/">Failover</a></li><li><a href="../errors/">Errors</a></li><li><a href="../notifications/">Notifications and queues</a></li></ul>
         <strong>Develop and test</strong><ul><li><a href="../fake/">The fake provider</a></li><li><a href="../tests/">Tests</a></li><li><a href="../custom/">Your own provider</a></li></ul>
         <strong>Reference</strong><ul><li><a href="../events/">Events</a></li><li><a href="../stored/">Stored messages</a></li><li><a href="../settings/">Settings</a></li><li><a href="../live/">Before you go live</a></li><li><a href="../notes/">Good to know</a></li></ul>
       </nav>
@@ -157,14 +157,29 @@
 </tbody></table></div>
 <p>The sender is your line&#39;s number. An application that sends only templates doesn&#39;t need one, except at FarazSMS, IPPanel, and Najva. Najva also needs your server&#39;s IP address in its panel. The application doesn&#39;t start, or in PHP doesn&#39;t send, when the chosen provider has no key.</p>
 <p>A provider&#39;s sandbox has another address:</p>
-<figure class="code" dir="ltr"><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-keyword">let</span> <span class="hljs-variable">accounts</span> = &amp;<span class="hljs-keyword">mut</span> config.section_mut::&lt;PayamakConfig&gt;().accounts;
-accounts.<span class="hljs-title function_ invoke__">entry</span>(<span class="hljs-string">&quot;payamresan&quot;</span>.<span class="hljs-title function_ invoke__">to_owned</span>()).<span class="hljs-title function_ invoke__">or_default</span>().url = <span class="hljs-string">&quot;https://www.payam-resan.com/uapi/v4/sandbox&quot;</span>.<span class="hljs-title function_ invoke__">to_owned</span>();</code></pre><pre class="go" tabindex="0"><code dir="ltr">payamak.New(<span class="hljs-function"><span class="hljs-keyword">func</span><span class="hljs-params">(cfg *payamak.Config)</span></span> {
-	cfg.Accounts[payamak.PayamResan].URL = <span class="hljs-string">&quot;https://www.payam-resan.com/uapi/v4/sandbox&quot;</span>
-})</code></pre><pre class="php" tabindex="0"><code dir="ltr"><span class="hljs-comment">// config/payamak.php, in accounts.payamresan</span>
-<span class="hljs-string">&#x27;url&#x27;</span> =&gt; <span class="hljs-string">&#x27;https://www.payam-resan.com/uapi/v4/sandbox&#x27;</span>,</code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+<figure class="code" dir="ltr"><pre class="rust" tabindex="0" data-file="src/app.rs"><code dir="ltr"><span class="hljs-keyword">use</span> laravel_payamak::{PayamakConfig, PayamakServiceProvider};
+
+Application::<span class="hljs-title function_ invoke__">configure</span>()
+    .<span class="hljs-title function_ invoke__">with_providers</span>(|providers| {
+        providers.<span class="hljs-title function_ invoke__">add</span>(PayamakServiceProvider::<span class="hljs-title function_ invoke__">new</span>());
+    })
+    .<span class="hljs-title function_ invoke__">with_config</span>(|config, _env| {
+        <span class="hljs-keyword">let</span> <span class="hljs-variable">accounts</span> = &amp;<span class="hljs-keyword">mut</span> config.section_mut::&lt;PayamakConfig&gt;().accounts;
+        accounts.<span class="hljs-title function_ invoke__">entry</span>(<span class="hljs-string">&quot;payamresan&quot;</span>.<span class="hljs-title function_ invoke__">to_owned</span>()).<span class="hljs-title function_ invoke__">or_default</span>().url = <span class="hljs-string">&quot;https://www.payam-resan.com/uapi/v4/sandbox&quot;</span>.<span class="hljs-title function_ invoke__">to_owned</span>();
+    })</code></pre><pre class="go" tabindex="0" data-file="bootstrap/app.go"><code dir="ltr"><span class="hljs-comment">// In Options:</span>
+Packages: []laravel.Package{
+	payamak.New(<span class="hljs-function"><span class="hljs-keyword">func</span><span class="hljs-params">(cfg *payamak.Config)</span></span> {
+		cfg.Accounts[payamak.PayamResan].URL = <span class="hljs-string">&quot;https://www.payam-resan.com/uapi/v4/sandbox&quot;</span>
+	}),
+},</code></pre><pre class="php" tabindex="0" data-file="config/payamak.php"><code dir="ltr"><span class="hljs-string">&#x27;accounts&#x27;</span> =&gt; [
+    <span class="hljs-string">&#x27;payamresan&#x27;</span> =&gt; [
+        <span class="hljs-comment">// Keep the other lines.</span>
+        <span class="hljs-string">&#x27;url&#x27;</span> =&gt; <span class="hljs-string">&#x27;https://www.payam-resan.com/uapi/v4/sandbox&#x27;</span>,
+    ],
+],</code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
 
       </div>
-      <nav class="steps" aria-label="Previous / Next"><a class="previous" href="../send/"><span>Previous</span><strong>Send a message</strong></a><a class="next" href="../templates/"><span>Next</span><strong>Templates and login codes</strong></a></nav>
+      <nav class="steps" aria-label="Previous / Next"><a class="previous" href="../send/"><span>Previous</span><strong>Send a message</strong></a><a class="next" href="../features/"><span>Next</span><strong>What each provider can do</strong></a></nav>
       <footer><a class="family" href="https://spirket.github.io/">A Spirket package</a><span>Made by <a href="https://github.com/m-negahi" rel="author">Morteza Negahi</a></span><a href="https://spirket.github.io/packages/">All packages</a><a href="https://github.com/spirket/laravel-payamak">GitHub</a><a href="https://github.com/spirket/laravel-payamak/blob/main/LICENSE">MIT</a></footer>
     </main>
     <div class="side">

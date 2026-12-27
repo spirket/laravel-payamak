@@ -5,6 +5,7 @@ When a provider refuses a message or is down, the next one sends it. A message t
 Failover is off until you list the next providers:
 
 ```ini
+# .env
 PAYAMAK_PROVIDER=kavenegar
 PAYAMAK_FAILOVER=smsir,melipayamak
 ```

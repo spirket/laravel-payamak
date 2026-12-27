@@ -9,6 +9,7 @@ The page is on only when `APP_ENV=local`. It has no login, so anyone who can ope
 See what your application does when a message fails:
 
 ```ini
+# .env
 PAYAMAK_FAKE_RESULT=failed        # no provider sent it
 PAYAMAK_FAKE_RESULT=unconfirmed   # the answer never came
 ```

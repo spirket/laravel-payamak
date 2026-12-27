@@ -28,19 +28,37 @@
 
 
 ```go
-payamak.New(func(cfg *payamak.Config) {
-	cfg.Accounts[payamak.PayamResan].URL = "https://www.payam-resan.com/uapi/v4/sandbox"
-})
+// bootstrap/app.go
+// In Options:
+Packages: []laravel.Package{
+	payamak.New(func(cfg *payamak.Config) {
+		cfg.Accounts[payamak.PayamResan].URL = "https://www.payam-resan.com/uapi/v4/sandbox"
+	}),
+},
 ```
 
 ```rust
-let accounts = &mut config.section_mut::<PayamakConfig>().accounts;
-accounts.entry("payamresan".to_owned()).or_default().url = "https://www.payam-resan.com/uapi/v4/sandbox".to_owned();
+// src/app.rs
+use laravel_payamak::{PayamakConfig, PayamakServiceProvider};
+
+Application::configure()
+    .with_providers(|providers| {
+        providers.add(PayamakServiceProvider::new());
+    })
+    .with_config(|config, _env| {
+        let accounts = &mut config.section_mut::<PayamakConfig>().accounts;
+        accounts.entry("payamresan".to_owned()).or_default().url = "https://www.payam-resan.com/uapi/v4/sandbox".to_owned();
+    })
 ```
 
 ```php
-// config/payamak.php, in accounts.payamresan
-'url' => 'https://www.payam-resan.com/uapi/v4/sandbox',
+// config/payamak.php
+'accounts' => [
+    'payamresan' => [
+        // Keep the other lines.
+        'url' => 'https://www.payam-resan.com/uapi/v4/sandbox',
+    ],
+],
 ```
 
 
