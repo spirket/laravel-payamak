@@ -1,10 +1,12 @@
 //! <https://kavenegar.com/rest.html>
 
 use std::borrow::Cow;
+use std::slice;
 
 use laravel::http::client::PendingRequest;
+use serde_json::Value;
 
-use super::Included;
+use super::{Included, Results, destinations, entry_of, is_to, single};
 use crate::api::{Answer, Api, answered, read, scalar};
 use crate::ask_provider::{Names, balance, messages};
 use crate::{Balance, Delivery, DeliveryStatus, ProviderError, ReceivedMessage};
@@ -24,6 +26,8 @@ pub const PROVIDER: Included = Included {
             send(api, delivery).await.map_err(ProviderError::repeated)
         })
     }),
+    many: Some(|api, deliveries| Box::pin(texts(api, deliveries))),
+    at_once: 200,
     schedules: true,
     status: Some(|api, id| Box::pin(status(api, id))),
     credit: Some(|api, _| Box::pin(credit(api))),
@@ -39,6 +43,9 @@ const TOKENS: [&str; 5] = ["token", "token2", "token3", "token10", "token20"];
 type Fields<'a> = Vec<(&'static str, Cow<'a, str>)>;
 
 async fn send(api: &Api, delivery: &Delivery) -> Result<String, ProviderError> {
+    if delivery.template.is_none() && !delivery.voice {
+        return single(texts(api, slice::from_ref(delivery)).await);
+    }
     let (path, form) = if delivery.template.is_some() {
         let mut form = template(delivery, [0, 0, 0, 5, 8])?;
         if delivery.voice {
@@ -47,26 +54,36 @@ async fn send(api: &Api, delivery: &Delivery) -> Result<String, ProviderError> {
 
         ("verify/lookup.json", form)
     } else {
-        let mut form = vec![
+        let form = vec![
             ("receptor", Cow::from(&delivery.to)),
             ("message", (&delivery.text).into()),
             ("localid", delivery.id.to_string().into()),
         ];
-        if delivery.voice {
-            ("call/maketts.json", form)
-        } else {
-            if !api.sender.is_empty() {
-                form.push(("sender", (&api.sender).into()));
-            }
-            if let Some(at) = delivery.at {
-                form.push(("date", at.as_second().to_string().into()));
-            }
 
-            ("sms/send.json", form)
-        }
+        ("call/maketts.json", form)
     };
 
-    result(&read(request(api, path).form(form)).await?)
+    single(results(
+        &read(request(api, path).form(form)).await?,
+        slice::from_ref(delivery),
+    ))
+}
+
+async fn texts(api: &Api, deliveries: &[Delivery]) -> Results {
+    let ids: Vec<String> = deliveries.iter().map(|delivery| delivery.id.to_string()).collect();
+    let mut form = vec![
+        ("receptor", Cow::from(destinations(deliveries))),
+        ("message", (&deliveries[0].text).into()),
+        ("localid", ids.join(",").into()),
+    ];
+    if !api.sender.is_empty() {
+        form.push(("sender", (&api.sender).into()));
+    }
+    if let Some(at) = deliveries[0].at {
+        form.push(("date", at.as_second().to_string().into()));
+    }
+
+    results(&read(request(api, "sms/send.json").form(form)).await?, deliveries)
 }
 
 /// The key is in the address, for Najva too.
@@ -92,7 +109,8 @@ pub(super) fn template(delivery: &Delivery, spaces: [usize; 5]) -> Result<Fields
     Ok(form)
 }
 
-pub(super) fn result(answer: &Answer) -> Result<String, ProviderError> {
+/// Reads what became of each message, for Najva too.
+pub(super) fn results(answer: &Answer, deliveries: &[Delivery]) -> Results {
     let returned = &answer.body["return"];
     let Some(code) = returned["status"].as_i64() else {
         return Err(answer.unreadable());
@@ -111,9 +129,21 @@ pub(super) fn result(answer: &Answer) -> Result<String, ProviderError> {
         _ => return Err(ProviderError::Rejected(reason)),
     }
 
-    // A call's answer has one message without a list.
     let entries = &answer.body["entries"];
-    let entry = entries.get(0).unwrap_or(entries);
+    if entries.is_object() {
+        // A call's answer has one message without a list.
+        return Ok(vec![result(answer, entries)]);
+    }
+    let results = deliveries.iter().map(|delivery| {
+        let entry = entry_of(entries, deliveries, |entry| is_to(&entry["receptor"], delivery));
+
+        result(answer, entry)
+    });
+
+    Ok(results.collect())
+}
+
+fn result(answer: &Answer, entry: &Value) -> Result<String, ProviderError> {
     let id = scalar(&entry["messageid"]);
     if id.is_empty() {
         return Err(answer.unreadable());

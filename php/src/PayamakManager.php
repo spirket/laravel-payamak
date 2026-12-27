@@ -5,6 +5,7 @@ namespace Negahi\Payamak;
 use Closure;
 use DateTimeImmutable;
 use Illuminate\Contracts\Foundation\Application;
+use Negahi\Payamak\Actions\AlertLowCredit;
 use Negahi\Payamak\Actions\SendMessage;
 use Negahi\Payamak\Contracts\Provider;
 use Negahi\Payamak\Exceptions\InvalidSettings;
@@ -25,10 +26,13 @@ final class PayamakManager
 
     public function __construct(private readonly Application $app) {}
 
-    /** Starts a message to an Iranian mobile number. It can have Persian digits, spaces, and +98. */
-    public function to(string $number): PendingMessage
+    /**
+     * Starts a message to an Iranian mobile number. It can have Persian digits, spaces, and +98. With more than one number,
+     * use sendEach().
+     */
+    public function to(string ...$numbers): PendingMessage
     {
-        return new PendingMessage($this, $number);
+        return new PendingMessage($this, array_values($numbers));
     }
 
     /**
@@ -83,6 +87,23 @@ final class PayamakManager
     }
 
     /**
+     * Asks every provider with an account for its credit: the default one, the failover providers, and then the others that
+     * have a key. A provider that can't be asked has an error, and the others still have their credit.
+     *
+     * @return list<ProviderCredit>
+     */
+    public function credits(): array
+    {
+        return $this->ask()->credits();
+    }
+
+    /** @internal The command payamak:credit uses it. */
+    public function alertLowCredit(ProviderCredit ...$credits): void
+    {
+        (new AlertLowCredit($this->app, $this->settings(), $this))->handle(array_values($credits));
+    }
+
+    /**
      * Asks a provider for the messages that people sent to your line. Some providers give each message only once, so
      * store what you get. The guide says which.
      *
@@ -111,8 +132,26 @@ final class PayamakManager
     {
         $settings = $this->settings();
 
-        return (new SendMessage($this->app, $settings, $this->custom, $this->fake, $this->findTemplate))
-            ->handle($number, $message, $failover ?? $settings->failover, $allowDuplicates ?? $settings->allowDuplicates, $id, $at);
+        return $this->sender($settings)->handle($number, $message, $failover ?? $settings->failover, $allowDuplicates ?? $settings->allowDuplicates, $id, $at);
+    }
+
+    /**
+     * @internal Use to().
+     *
+     * @param  list<string>  $numbers
+     * @param  list<string>|null  $failover
+     * @return list<SendResult>
+     */
+    public function deliverEach(array $numbers, Message $message, ?array $failover = null, ?bool $allowDuplicates = null, ?int $id = null, ?DateTimeImmutable $at = null): array
+    {
+        $settings = $this->settings();
+
+        return $this->sender($settings)->handleEach($numbers, $message, $failover ?? $settings->failover, $allowDuplicates ?? $settings->allowDuplicates, $id, $at);
+    }
+
+    private function sender(Settings $settings): SendMessage
+    {
+        return new SendMessage($this->app, $settings, $this->custom, $this->fake, $this->findTemplate);
     }
 
     private function ask(): AskProvider

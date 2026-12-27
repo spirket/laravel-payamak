@@ -3,7 +3,7 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use laravel::time::Timestamp;
 
-use crate::payamak::Service;
+use crate::payamak::{Service, service};
 use crate::{Balance, Delivery, DeliveryStatus, Error, Message, ProviderError, ReceivedMessage};
 
 /// A message that a provider of [`fake`] accepted.
@@ -111,9 +111,7 @@ pub struct PayamakFake {
 ///
 /// Panics outside an application with [`PayamakServiceProvider`](crate::PayamakServiceProvider).
 pub async fn fake() -> PayamakFake {
-    let service = laravel::resolve::<Service>()
-        .await
-        .expect("the application should have PayamakServiceProvider among its providers");
+    let service = service().await;
     let recording = Arc::new(Recording::default());
     service.set_fake(Some(Arc::clone(&recording)));
 

@@ -103,6 +103,18 @@ Variable"><code dir="ltr">PAYAMAK_FAKE_RESULT</code></td>
 </tr>
 <tr><td data-label="
 
+Variable"><code dir="ltr">PAYAMAK_LOW_CREDIT_LOG</code></td>
+<td data-label="Unless set"><code dir="ltr">true</code></td>
+<td data-label="">Write a warning to the log when the <a href="../reports/#alert">credit is low</a></td>
+</tr>
+<tr><td data-label="
+
+Variable"><code dir="ltr">PAYAMAK_LOW_CREDIT_NUMBERS</code></td>
+<td data-label="Unless set">Empty</td>
+<td data-label="">The numbers that get a text message about it, with commas</td>
+</tr>
+<tr><td data-label="
+
 Variable"><code dir="ltr">PAYAMAK_STORE</code></td>
 <td data-label="Unless set">On for <code dir="ltr">fake</code> only</td>
 <td data-label="">Keep the messages in the database</td>
@@ -114,7 +126,7 @@ Variable"><code dir="ltr">PAYAMAK_INBOX</code></td>
 <td data-label="">Show the stored messages at <code dir="ltr">/payamak</code></td>
 </tr>
 </tbody></table></div>
-<p>Each provider&#39;s variables are in <a href="../providers/">Providers</a>. In code, the settings are in <code dir="ltr">payamak.New(func(cfg *payamak.Config) { ... })</code> in Go, the <code dir="ltr">PayamakConfig</code> section in Rust, and <code dir="ltr">config/payamak.php</code> in PHP.</p>
+<p>Each provider&#39;s variables are in <a href="../providers/">Providers</a>, and each can also have <code dir="ltr">&lt;PROVIDER&gt;_LOW_CREDIT</code>, such as <code dir="ltr">KAVENEGAR_LOW_CREDIT</code>. In code, the settings are in <code dir="ltr">payamak.New(func(cfg *payamak.Config) { ... })</code> in Go, the <code dir="ltr">PayamakConfig</code> section in Rust, and <code dir="ltr">config/payamak.php</code> in PHP.</p>
 
       </div>
       <nav class="steps" aria-label="Previous / Next"><a class="previous" href="../stored/"><span>Previous</span><strong>Stored messages</strong></a><a class="next" href="../live/"><span>Next</span><strong>Before you go live</strong></a></nav>

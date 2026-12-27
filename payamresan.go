@@ -13,29 +13,19 @@ var payamresan = provider{
 	numericSender: true,
 	needsSender:   true,
 	positional:    true,
-	text: func(ctx context.Context, api api, d Delivery) result {
-		var at any
-		if !d.At.IsZero() {
-			at = d.At.In(tehran).Format("2006-01-02T15:04:05")
-		}
-
-		return payamresanSend(ctx, api, "/Send", map[string]any{
-			"apiKey":     api.Key,
-			"sender":     number(api.Sender),
-			"text":       d.Text,
-			"recipients": []map[string]any{payamresanRecipient(d)},
-			"sendTime":   at,
-		})
-	},
+	text:          first(payamresanTexts),
+	many:          payamresanTexts,
+	// The provider's examples give this limit for its version 3, and none for this one.
+	atOnce: 99,
 	template: func(ctx context.Context, api api, d Delivery) result {
 		recipient := payamresanRecipient(d)
 		recipient["parameters"] = values(d)
 
-		return payamresanSend(ctx, api, "/SendTokenMulti", map[string]any{
+		return payamresanSend(ctx, api, []Delivery{d}, "/SendTokenMulti", map[string]any{
 			"apiKey":      api.Key,
 			"templateKey": d.Template,
 			"recipients":  []map[string]any{recipient},
-		})
+		})[0]
 	},
 	callsReadCodes: true,
 	// https://github.com/Mojeshahr/go-sms-webservice has this one, and the page doesn't.
@@ -45,7 +35,7 @@ var payamresan = provider{
 		body["code"] = d.Text
 		body["repeat"] = false
 
-		return payamresanSend(ctx, api, "/SendVoiceOtp", body)
+		return payamresanSend(ctx, api, []Delivery{d}, "/SendVoiceOtp", body)[0]
 	},
 	confirm: func(ctx context.Context, api api, d Delivery) result {
 		answer, _, failure := api.json[payamresanAnswer[[]payamresanMessage]](ctx, "/StatusByUserTraceId", map[string]any{
@@ -137,6 +127,7 @@ type payamresanAnswer[T any] struct {
 
 type payamresanMessage struct {
 	ID         scalar `json:"id"`
+	TraceID    scalar `json:"userTraceId"`
 	StatusCode *int   `json:"statusCode"`
 	Status     scalar `json:"status"`
 }
@@ -162,26 +153,56 @@ func payamresanRecipient(d Delivery) map[string]any {
 	}
 }
 
-func payamresanSend(ctx context.Context, api api, path string, body any) result {
+func payamresanTexts(ctx context.Context, api api, ds []Delivery) []result {
+	var at any
+	if !ds[0].At.IsZero() {
+		at = ds[0].At.In(tehran).Format("2006-01-02T15:04:05")
+	}
+	recipients := make([]map[string]any, len(ds))
+	for i, d := range ds {
+		recipients[i] = payamresanRecipient(d)
+	}
+
+	return payamresanSend(ctx, api, ds, "/Send", map[string]any{
+		"apiKey":     api.Key,
+		"sender":     number(api.Sender),
+		"text":       ds[0].Text,
+		"recipients": recipients,
+		"sendTime":   at,
+	})
+}
+
+func payamresanSend(ctx context.Context, api api, ds []Delivery, path string, body any) []result {
 	answer, status, failure := api.json[payamresanAnswer[[]payamresanMessage]](ctx, path, body)
 	if failure != nil {
-		return *failure
+		return forAll(ds, *failure)
 	}
-	if answer.Success && len(answer.Result) > 0 && answer.Result[0].ID != "" {
-		return sent(string(answer.Result[0].ID))
+	if answer.Success {
+		results := make([]result, len(ds))
+		for i, d := range ds {
+			results[i] = fromStatus(status)
+			message := entryOf(ds, d, answer.Result, func(message payamresanMessage) bool {
+				return string(message.TraceID) == strconv.FormatInt(d.ID, 10)
+			})
+			if message != nil && message.ID != "" {
+				results[i] = sent(string(message.ID))
+			}
+		}
+
+		return results
 	}
-	if answer.Success || answer.ErrorCode == nil {
-		return fromStatus(status)
+	if answer.ErrorCode == nil {
+		return forAll(ds, fromStatus(status))
 	}
 
 	code := *answer.ErrorCode
 	reason := answered(string(answer.Error), strconv.Itoa(code))
 	switch code {
 	case 13:
-		return refuse(reason)
+		return forAll(ds, refuse(reason))
 	case 0, 100:
-		return unsure(reason)
+		return forAll(ds, unsure(reason))
 	default:
-		return reject(reason)
+		return forAll(ds, reject(reason))
 	}
 }

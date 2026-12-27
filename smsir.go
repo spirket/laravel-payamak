@@ -14,29 +14,20 @@ var smsir = provider{
 	numericSender:   true,
 	numericTemplate: true,
 	needsSender:     true,
-	text: func(ctx context.Context, api api, d Delivery) result {
-		body := map[string]any{
-			"lineNumber":  number(api.Sender),
-			"messageText": d.Text,
-			"mobiles":     []string{d.To},
-		}
-		if !d.At.IsZero() {
-			body["sendDateTime"] = d.At.Unix()
-		}
-
-		return smsirSend(ctx, api, "/send/bulk", body)
-	},
+	text:            first(smsirTexts),
+	many:            smsirTexts,
+	atOnce:          100,
 	template: func(ctx context.Context, api api, d Delivery) result {
 		parameters := make([]map[string]string, len(d.Params))
 		for i, param := range d.Params {
 			parameters[i] = map[string]string{"name": param.Name, "value": param.Value}
 		}
 
-		return smsirSend(ctx, api, "/send/verify", map[string]any{
+		return smsirSend(ctx, api, []Delivery{d}, "/send/verify", map[string]any{
 			"mobile":     d.To,
 			"templateId": number(d.Template),
 			"parameters": parameters,
-		})
+		})[0]
 	},
 	schedules: true,
 	status: func(ctx context.Context, api api, id string) (DeliveryStatus, *result) {
@@ -91,7 +82,20 @@ var smsir = provider{
 	},
 }
 
-func smsirSend(ctx context.Context, api api, path string, body any) result {
+func smsirTexts(ctx context.Context, api api, ds []Delivery) []result {
+	numbers := make([]string, len(ds))
+	for i, d := range ds {
+		numbers[i] = d.To
+	}
+	body := map[string]any{"lineNumber": number(api.Sender), "messageText": ds[0].Text, "mobiles": numbers}
+	if !ds[0].At.IsZero() {
+		body["sendDateTime"] = ds[0].At.Unix()
+	}
+
+	return smsirSend(ctx, api, ds, "/send/bulk", body)
+}
+
+func smsirSend(ctx context.Context, api api, ds []Delivery, path string, body any) []result {
 	answer, status, failure := api.header("X-API-KEY", api.Key).json[struct {
 		Status  *int   `json:"status"`
 		Message scalar `json:"message"`
@@ -101,38 +105,44 @@ func smsirSend(ctx context.Context, api api, path string, body any) result {
 		} `json:"data"`
 	}](ctx, path, body)
 	if failure != nil {
-		return *failure
+		return forAll(ds, *failure)
 	}
 	if answer.Status == nil {
-		return fromStatus(status)
+		return forAll(ds, fromStatus(status))
 	}
 
 	code := *answer.Status
 	reason := answered(string(answer.Message), strconv.Itoa(code))
 	switch {
 	case code == 104, code == 115:
-		return refuse(reason)
+		return forAll(ds, refuse(reason))
 	case code == 0, code >= 500:
-		return unsure(reason)
+		return forAll(ds, unsure(reason))
 	case code != 1:
-		return reject(reason)
+		return forAll(ds, reject(reason))
 	}
 
-	id := answer.Data.MessageID
-	if len(answer.Data.MessageIDs) > 0 {
-		// Each number has its own ID here, and these two say that it has none.
-		switch id = answer.Data.MessageIDs[0]; id {
+	ids := answer.Data.MessageIDs
+	if len(ids) == 0 && answer.Data.MessageID != "" && answer.Data.MessageID != "0" {
+		return forAll(ds, sent(string(answer.Data.MessageID)))
+	}
+	// The IDs are in the order of the numbers, so a list of another length can't be read.
+	if len(ids) == 0 || len(ids) != len(ds) && len(ds) > 1 {
+		return forAll(ds, fromStatus(status))
+	}
+	results := make([]result, len(ds))
+	for i := range ds {
+		switch ids[i] {
 		case "0":
-			return refuse("the number is on the blacklist")
+			results[i] = refuse("the number is on the blacklist")
 		case "":
-			return reject("the number is wrong or the message is too long")
+			results[i] = reject("the number is wrong or the message is too long")
+		default:
+			results[i] = sent(string(ids[i]))
 		}
 	}
-	if id == "" || id == "0" {
-		return fromStatus(status)
-	}
 
-	return sent(string(id))
+	return results
 }
 
 // smsirAsk asks a question and returns its answer's data.

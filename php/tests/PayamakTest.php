@@ -17,6 +17,7 @@ use Negahi\Payamak\Contracts\Caller;
 use Negahi\Payamak\Contracts\Provider;
 use Negahi\Payamak\Delivery;
 use Negahi\Payamak\DeliveryStatus;
+use Negahi\Payamak\Events\CreditLow;
 use Negahi\Payamak\Events\MessageFailed;
 use Negahi\Payamak\Events\MessageSent;
 use Negahi\Payamak\Exceptions\InvalidMessage;
@@ -230,6 +231,10 @@ final class PayamakTest extends TestCase
             "Failover can't use fake" => ['failover' => 'fake'],
             'PAYAMAK_TIMEOUT must be' => ['timeout' => 0],
             'PAYAMAK_FAKE_RESULT is "no"' => ['fake_result' => 'no'],
+            'SMSIR_LOW_CREDIT must be' => ['accounts.smsir' => ['key' => 'a', 'low_credit' => '1.5']],
+            'needs SMSIR_API_KEY' => ['accounts.smsir.low_credit' => '5'],
+            "can't ask amoot for credit" => ['accounts.amoot.low_credit' => '5'],
+            'PAYAMAK_LOW_CREDIT_NUMBERS' => ['low_credit_numbers' => '123'],
             "isn't a provider" => ['templates' => ['login' => ['kavengar' => ['id' => 'a']]]],
             'must be a number' => ['templates' => ['login' => ['smsir' => ['id' => 'login']]]],
             'has no templates' => ['templates' => ['login' => ['niksms' => ['id' => 'login']]]],
@@ -307,44 +312,6 @@ final class PayamakTest extends TestCase
         $this->expectExceptionMessage('the database is down');
         $send('broken');
     }
-}
-
-final class User
-{
-    use Notifiable;
-
-    public function __construct(public ?string $mobile) {}
-
-    public function routeNotificationForPayamak(): ?string
-    {
-        return $this->mobile;
-    }
-
-    public function getKey(): int
-    {
-        return 1;
-    }
-}
-
-class OrderSent extends Notification
-{
-    public function __construct(public Message|string $message) {}
-
-    /** @return list<string> */
-    public function via(): array
-    {
-        return ['payamak'];
-    }
-
-    public function toPayamak(): Message|string
-    {
-        return $this->message;
-    }
-}
-
-final class QueuedOrderSent extends OrderSent implements ShouldQueue
-{
-    use Queueable;
 
     public function test_a_text_can_wait(): void
     {
@@ -386,4 +353,98 @@ final class QueuedOrderSent extends OrderSent implements ShouldQueue
         $sms->fail('kavenegar');
         $this->assertFails(RequestFailed::class, static fn () => Payamak::status($receipt), 'kavenegar: ');
     }
+
+    public function test_a_text_goes_to_many_numbers(): void
+    {
+        $this->withFailover();
+        $sms = Payamak::fake();
+
+        $results = Payamak::to('۰۹۱۲۱۲۳۴۵۶۷', '0935 123 4567', '+989121234567')->sendEach('سلام');
+        $this->assertSame(['09121234567', '09351234567'], array_column($results, 'to'));
+        $this->assertSame('kavenegar', $results[1]->receipt?->provider);
+        $sms->assertSentCount(2);
+
+        $sms->fail('kavenegar');
+        $results = Payamak::to('09121234567', '09351234567')->sendEach('سلام');
+        $this->assertSame('smsir', $results[0]->receipt?->provider);
+        $results = Payamak::to('09121234567', '09351234567')->failover()->sendEach('سلام');
+        $this->assertNull($results[1]->receipt);
+        $this->assertInstanceOf(SendFailed::class, $results[1]->error);
+
+        $this->assertFails(InvalidMessage::class, static fn () => Payamak::to('09121234567', '123')->sendEach('سلام'), "Number 2 of the list isn't an Iranian mobile number");
+        $this->assertFails(InvalidMessage::class, static fn () => Payamak::to()->sendEach('سلام'), 'The text has no numbers to go to');
+        $this->assertFails(InvalidMessage::class, static fn () => Payamak::to('09121234567', '09351234567')->send('سلام'), 'only sendEach');
+        $sms->assertSentCount(4);
+    }
+
+    public function test_low_credit_alerts_once(): void
+    {
+        $this->settings([
+            'provider' => 'smsir', 'failover' => 'amoot', 'low_credit_numbers' => '09121234567,09351234567',
+            'accounts.smsir' => ['key' => 'a', 'low_credit' => '500'], 'accounts.amoot.key' => 'b', 'accounts.kavenegar.key' => 'c',
+        ]);
+        $low = [];
+        Event::listen(function (CreditLow $event) use (&$low): void {
+            $low[] = $event;
+        });
+        $sms = Payamak::fake()->setCredit(new Balance(501, 'toman'));
+
+        $credits = Payamak::credits();
+        $this->assertSame(['smsir', 'amoot', 'kavenegar'], array_column($credits, 'provider'));
+        $this->assertSame(500, $credits[0]->limit);
+        $this->assertFalse($credits[0]->isLow());
+
+        foreach ([[501, 0], [500, 1], [300, 1], [900, 1], [100.5, 2]] as [$credit, $alerts]) {
+            $sms->setCredit(new Balance($credit, 'toman'));
+            $this->artisan('payamak:credit', ['--alert' => true])->assertSuccessful()->run();
+            $this->assertCount($alerts, $low, "at $credit");
+            $sms->assertSentCount($alerts * 2);
+        }
+        $sms->assertSent(static fn (SentMessage $sent): bool => $sent->to === '09351234567'
+            && $sent->message->text === 'اعتبار پنل پیامک smsir کم شده است: 100.5 تومان');
+        $this->artisan('payamak:credit')->expectsOutputToContain('Low')->assertSuccessful()->run();
+        $this->artisan('schedule:list')->expectsOutputToContain('payamak:credit --alert')->run();
+
+        $sms->fail('smsir');
+        $this->artisan('payamak:credit', ['--alert' => true])->assertSuccessful()->run();
+        $this->assertCount(2, $low);
+    }
+}
+
+final class User
+{
+    use Notifiable;
+
+    public function __construct(public ?string $mobile) {}
+
+    public function routeNotificationForPayamak(): ?string
+    {
+        return $this->mobile;
+    }
+
+    public function getKey(): int
+    {
+        return 1;
+    }
+}
+
+class OrderSent extends Notification
+{
+    public function __construct(public Message|string $message) {}
+
+    /** @return list<string> */
+    public function via(): array
+    {
+        return ['payamak'];
+    }
+
+    public function toPayamak(): Message|string
+    {
+        return $this->message;
+    }
+}
+
+final class QueuedOrderSent extends OrderSent implements ShouldQueue
+{
+    use Queueable;
 }

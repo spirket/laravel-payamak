@@ -2,7 +2,7 @@
 
 Listen for each message that was sent or that failed.
 
-`MessageSent` has the number, the message, and the receipt. `MessageFailed` has the number, the message, and the error. A listener that fails is reported, and doesn't fail the message.
+`MessageSent` has the number, the message, and the receipt. `MessageFailed` has the number, the message, and the error. `CreditLow` is about [an account that runs low](../reports/#alert). A listener that fails is reported, and doesn't fail the message.
 
 ```go
 // listeners/log_failed_message.go

@@ -30,32 +30,39 @@ return [
     ],
 
     // Each account can also have a "url", which replaces the address of the provider's API, such as with its sandbox.
+    // "low_credit" is the credit that is low enough for an alert, in the provider's own unit. Alerts are off without it.
     'accounts' => [
         'kavenegar' => [
             'key' => env('KAVENEGAR_API_KEY'),
             'sender' => env('KAVENEGAR_SENDER'),
+            'low_credit' => env('KAVENEGAR_LOW_CREDIT'),
         ],
         'smsir' => [
             'key' => env('SMSIR_API_KEY'),
             'sender' => env('SMSIR_SENDER'),
+            'low_credit' => env('SMSIR_LOW_CREDIT'),
         ],
         'melipayamak' => [
             'username' => env('MELIPAYAMAK_USERNAME'),
             'key' => env('MELIPAYAMAK_API_KEY'),
             'sender' => env('MELIPAYAMAK_SENDER'),
+            'low_credit' => env('MELIPAYAMAK_LOW_CREDIT'),
         ],
         'farapayamak' => [
             'username' => env('FARAPAYAMAK_USERNAME'),
             'key' => env('FARAPAYAMAK_API_KEY'),
             'sender' => env('FARAPAYAMAK_SENDER'),
+            'low_credit' => env('FARAPAYAMAK_LOW_CREDIT'),
         ],
         'farazsms' => [
             'key' => env('FARAZSMS_API_KEY'),
             'sender' => env('FARAZSMS_SENDER'),
+            'low_credit' => env('FARAZSMS_LOW_CREDIT'),
         ],
         'payamresan' => [
             'key' => env('PAYAMRESAN_API_KEY'),
             'sender' => env('PAYAMRESAN_SENDER'),
+            'low_credit' => env('PAYAMRESAN_LOW_CREDIT'),
         ],
         'niksms' => [
             'username' => env('NIKSMS_USERNAME'),
@@ -65,21 +72,25 @@ return [
         'ghasedak' => [
             'key' => env('GHASEDAK_API_KEY'),
             'sender' => env('GHASEDAK_SENDER'),
+            'low_credit' => env('GHASEDAK_LOW_CREDIT'),
         ],
         'magfa' => [
             // The username and the domain: "user/domain".
             'username' => env('MAGFA_USERNAME'),
             'key' => env('MAGFA_PASSWORD'),
             'sender' => env('MAGFA_SENDER'),
+            'low_credit' => env('MAGFA_LOW_CREDIT'),
         ],
         'ippanel' => [
             'key' => env('IPPANEL_API_KEY'),
             'sender' => env('IPPANEL_SENDER'),
+            'low_credit' => env('IPPANEL_LOW_CREDIT'),
         ],
         'asanak' => [
             'username' => env('ASANAK_USERNAME'),
             'key' => env('ASANAK_PASSWORD'),
             'sender' => env('ASANAK_SENDER'),
+            'low_credit' => env('ASANAK_LOW_CREDIT'),
         ],
         'amoot' => [
             'key' => env('AMOOT_API_KEY'),
@@ -87,21 +98,32 @@ return [
         ],
         'msgway' => [
             'key' => env('MSGWAY_API_KEY'),
+            'low_credit' => env('MSGWAY_LOW_CREDIT'),
         ],
         'najva' => [
             'key' => env('NAJVA_API_KEY'),
             'sender' => env('NAJVA_SENDER'),
+            'low_credit' => env('NAJVA_LOW_CREDIT'),
         ],
         'mediana' => [
             'key' => env('MEDIANA_API_KEY'),
             'sender' => env('MEDIANA_SENDER'),
+            'low_credit' => env('MEDIANA_LOW_CREDIT'),
         ],
         'raygansms' => [
             'username' => env('RAYGANSMS_USERNAME'),
             'key' => env('RAYGANSMS_PASSWORD'),
             'sender' => env('RAYGANSMS_SENDER'),
+            'low_credit' => env('RAYGANSMS_LOW_CREDIT'),
         ],
     ],
+
+    // Write a warning to the log when an account's credit reaches its "low_credit".
+    'low_credit_log' => (bool) env('PAYAMAK_LOW_CREDIT_LOG', true),
+
+    // Who gets a text message about it: "09121234567,09351234567". For another kind of notification, listen to the event
+    // Negahi\Payamak\Events\CreditLow.
+    'low_credit_numbers' => env('PAYAMAK_LOW_CREDIT_NUMBERS', ''),
 
     // What the fake provider answers: sent, failed, or unconfirmed.
     'fake_result' => env('PAYAMAK_FAKE_RESULT', 'sent'),

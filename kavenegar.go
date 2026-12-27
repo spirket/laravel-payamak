@@ -19,7 +19,9 @@ var kavenegar = provider{
 	url:        "https://api.kavenegar.com/v1",
 	key:        "API_KEY",
 	positional: true,
-	text:       kavenegarText,
+	text:       first(kavenegarTexts),
+	many:       kavenegarTexts,
+	atOnce:     200,
 	template: func(ctx context.Context, api api, d Delivery) result {
 		form, failure := kavenegarTemplate(d, []int{0, 0, 0, 5, 8})
 		if failure != nil {
@@ -31,7 +33,7 @@ var kavenegar = provider{
 	callsWithTemplates: true,
 	call: func(ctx context.Context, api api, d Delivery) result {
 		if d.Template == "" {
-			return kavenegarText(ctx, api, d)
+			return kavenegarCall(ctx, api, d)
 		}
 		form, failure := kavenegarTemplate(d, []int{0, 0, 0, 5, 8})
 		if failure != nil {
@@ -43,11 +45,14 @@ var kavenegar = provider{
 	},
 	// Kavenegar doesn't send a localid twice. It returns the first message.
 	confirm: func(ctx context.Context, api api, d Delivery) result {
-		if d.Template != "" {
+		switch {
+		case d.Template != "":
 			return unsure("")
+		case d.Voice:
+			return repeated(kavenegarCall(ctx, api, d))
 		}
 
-		return repeated(kavenegarText(ctx, api, d))
+		return repeated(kavenegarTexts(ctx, api, []Delivery{d})[0])
 	},
 	schedules: true,
 	status: func(ctx context.Context, api api, id string) (DeliveryStatus, *result) {
@@ -79,19 +84,27 @@ var kavenegar = provider{
 	},
 }
 
-func kavenegarText(ctx context.Context, api api, d Delivery) result {
-	form := url.Values{"receptor": {d.To}, "message": {d.Text}, "localid": {strconv.FormatInt(d.ID, 10)}}
-	if d.Voice {
-		return kavenegarSend(ctx, api, "/call/maketts.json", form)
+func kavenegarTexts(ctx context.Context, api api, ds []Delivery) []result {
+	ids := make([]string, len(ds))
+	for i, d := range ds {
+		ids[i] = strconv.FormatInt(d.ID, 10)
 	}
+	form := url.Values{"receptor": {destinations(ds)}, "message": {ds[0].Text}, "localid": {strings.Join(ids, ",")}}
 	if api.Sender != "" {
 		form.Set("sender", api.Sender)
 	}
-	if !d.At.IsZero() {
-		form.Set("date", strconv.FormatInt(d.At.Unix(), 10))
+	if !ds[0].At.IsZero() {
+		form.Set("date", strconv.FormatInt(ds[0].At.Unix(), 10))
 	}
+	answer, status, failure := api.form[kavenegarAnswer](ctx, "/"+url.PathEscape(api.Key)+"/sms/send.json", form)
 
-	return kavenegarSend(ctx, api, "/sms/send.json", form)
+	return kavenegarResults(ds, answer, status, failure)
+}
+
+func kavenegarCall(ctx context.Context, api api, d Delivery) result {
+	return kavenegarSend(ctx, api, "/call/maketts.json", url.Values{
+		"receptor": {d.To}, "message": {d.Text}, "localid": {strconv.FormatInt(d.ID, 10)},
+	})
 }
 
 // kavenegarTemplate has a template's request. spaces says how many spaces the
@@ -125,7 +138,9 @@ func kavenegarValue(value string, spaces int) string {
 }
 
 func kavenegarSend(ctx context.Context, api api, path string, form url.Values) result {
-	return kavenegarResult(api.form[kavenegarAnswer](ctx, "/"+url.PathEscape(api.Key)+path, form))
+	answer, status, failure := api.form[kavenegarAnswer](ctx, "/"+url.PathEscape(api.Key)+path, form)
+
+	return kavenegarResults([]Delivery{{}}, answer, status, failure)[0]
 }
 
 type kavenegarAnswer struct {
@@ -134,8 +149,11 @@ type kavenegarAnswer struct {
 }
 
 // kavenegarEntries is a list, or one message without a list, as a call has it.
-type kavenegarEntries []struct {
+type kavenegarEntries []kavenegarEntry
+
+type kavenegarEntry struct {
 	MessageID  scalar `json:"messageid"`
+	Receptor   scalar `json:"receptor"`
 	Status     int    `json:"status"`
 	StatusText scalar `json:"statustext"`
 }
@@ -150,31 +168,42 @@ func (e *kavenegarEntries) UnmarshalJSON(data []byte) error {
 	return json.Unmarshal(data, (*plain)(e), json.MatchCaseInsensitiveNames(true))
 }
 
-func kavenegarResult(answer kavenegarAnswer, status int, failure *result) result {
+// kavenegarResults reads what became of each message, for Najva too.
+func kavenegarResults(ds []Delivery, answer kavenegarAnswer, status int, failure *result) []result {
 	if failure != nil {
-		return *failure
+		return forAll(ds, *failure)
 	}
 	if answer.Return == nil {
-		return fromStatus(status)
+		return forAll(ds, fromStatus(status))
 	}
 
 	code := answer.Return.Status
 	reason := answered(string(answer.Return.Message), strconv.Itoa(code))
 	switch {
 	case code == 411:
-		return refuse(reason)
+		return forAll(ds, refuse(reason))
 	case code == 431:
-		return reject(answered("a value of the template has a space, a line break, or an underscore. A value with spaces needs %token10 or %token20 in the template", "431"))
+		return forAll(ds, reject(answered("a value of the template has a space, a line break, or an underscore. A value with spaces needs %token10 or %token20 in the template", "431")))
 	case code >= 500:
-		return unsure(reason)
+		return forAll(ds, unsure(reason))
 	case code != http.StatusOK:
-		return reject(reason)
-	case len(answer.Entries) == 0 || answer.Entries[0].MessageID == "":
-		return fromStatus(status)
+		return forAll(ds, reject(reason))
 	}
 
-	entry := answer.Entries[0]
-	reason = answered(string(entry.StatusText), strconv.Itoa(entry.Status))
+	results := make([]result, len(ds))
+	for i, d := range ds {
+		results[i] = fromStatus(status)
+		entry := entryOf(ds, d, answer.Entries, func(entry kavenegarEntry) bool { return isTo(entry.Receptor, d) })
+		if entry != nil && entry.MessageID != "" {
+			results[i] = kavenegarResult(*entry)
+		}
+	}
+
+	return results
+}
+
+func kavenegarResult(entry kavenegarEntry) result {
+	reason := answered(string(entry.StatusText), strconv.Itoa(entry.Status))
 	if entry.MessageID == "0" {
 		return refuse(reason)
 	}

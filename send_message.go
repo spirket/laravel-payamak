@@ -25,33 +25,54 @@ func (p *Pending) deliver(ctx context.Context, message Message) (Receipt, error)
 	if message.ID == 0 {
 		message.ID = newID()
 	}
-	to, err := normalize(p.to)
+	if len(p.to) != 1 {
+		return Receipt{}, &InvalidError{Reason: "a message goes to one number, and only SendEach sends a text to more"}
+	}
+	to, err := normalize(p.to[0])
 	if err != nil {
 		return Receipt{}, err
 	}
-	if err := message.Validate(); err != nil {
+	steps, err := service.steps(ctx, p, to, message)
+	if err != nil {
 		return Receipt{}, err
 	}
-	if !p.at.IsZero() {
+
+	receipt, err := service.run(ctx, steps, service.allowsDuplicates(p))
+	if service.fake.Load() == nil {
+		service.record(ctx, to, message, receipt, err)
+	}
+
+	return receipt, err
+}
+
+func (s *Service) allowsDuplicates(pending *Pending) bool {
+	if pending.allowDuplicates != nil {
+		return *pending.allowDuplicates
+	}
+
+	return s.cfg.AllowDuplicates
+}
+
+// steps checks a message and plans it. In a test, the fake answers for every
+// provider.
+func (s *Service) steps(ctx context.Context, pending *Pending, to string, message Message) ([]step, error) {
+	if err := message.Validate(); err != nil {
+		return nil, err
+	}
+	if !pending.at.IsZero() {
 		switch {
 		case message.Voice:
-			return Receipt{}, &InvalidError{Reason: "a call can't wait for a time"}
-		case !p.at.After(time.Now()):
-			return Receipt{}, &InvalidError{Reason: "the time of the message is in the past"}
+			return nil, &InvalidError{Reason: "a call can't wait for a time"}
+		case !pending.at.After(time.Now()):
+			return nil, &InvalidError{Reason: "the time of the message is in the past"}
 		}
 	}
-	steps, err := service.plan(ctx, p, to, message)
+	steps, err := s.plan(ctx, pending, to, message)
 	if err != nil {
-		return Receipt{}, err
+		return nil, err
 	}
 
-	allowDuplicates := service.cfg.AllowDuplicates
-	if p.allowDuplicates != nil {
-		allowDuplicates = *p.allowDuplicates
-	}
-
-	answer := service.fake.Load()
-	if answer != nil {
+	if answer := s.fake.Load(); answer != nil {
 		for i := range steps {
 			name := steps[i].provider.name
 			steps[i].provider = provider{name: name, custom: ProviderFunc(func(_ context.Context, d Delivery) (string, error) {
@@ -60,12 +81,7 @@ func (p *Pending) deliver(ctx context.Context, message Message) (Receipt, error)
 		}
 	}
 
-	receipt, err := service.run(ctx, steps, allowDuplicates)
-	if answer == nil {
-		service.record(ctx, to, message, receipt, err)
-	}
-
-	return receipt, err
+	return steps, nil
 }
 
 // plan lists the message's providers, each with its version of the message. It
@@ -211,6 +227,10 @@ func failure(attempts []Attempt, unconfirmed, recipient bool) error {
 	return &FailedError{Attempts: attempts, Recipient: recipient}
 }
 
+func missingSender(p provider) result {
+	return reject(strings.ToUpper(p.name) + "_SENDER isn't set")
+}
+
 // try sends a message through one provider. When the answer is missing, it asks
 // the provider what became of the message, if the provider can tell.
 func (s *Service) try(ctx context.Context, step step) result {
@@ -234,7 +254,7 @@ func (s *Service) try(ctx context.Context, step step) result {
 		return reject(p.name + " sends only templates")
 	}
 	if needsSender && api.Sender == "" {
-		return reject(strings.ToUpper(p.name) + "_SENDER isn't set")
+		return missingSender(p)
 	}
 	result := send(ctx, api, d)
 	if result.outcome != unknown || p.confirm == nil {

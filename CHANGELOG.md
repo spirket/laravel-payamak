@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0
+
+- One text to many numbers, with a result for each: `To(numbers...).SendEach` in Go, `to_many(numbers).send_each` in Rust, and `Payamak::to(...$numbers)->sendEach` in PHP. Kavenegar, sms.ir, Payam Resan, Magfa, Asanak, Amoot, and Najva get the numbers in one request.
+- The credit of all your providers together: `Credits`, `credits`, `Payamak::credits`, and the command `payamak:credit`.
+- An alert when the credit is low. Set `KAVENEGAR_LOW_CREDIT`, or the same for another provider, and the schedule checks it every hour. The alert goes to the log, to the numbers in `PAYAMAK_LOW_CREDIT_NUMBERS`, and to the listeners of the new event `CreditLow`.
+
+To use the alerts in PHP with a `config/payamak.php` that you published, add the `low_credit` lines of the package's file to yours. In Rust, `Account` and `PayamakConfig` have new fields, so code that makes one with every field needs them.
+
 ## 0.3.0
 
 - Delivery reports through 13 providers: `Status` in Go, `status` in Rust, and `Payamak::status` in PHP.

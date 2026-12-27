@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"net/http/httptrace"
 	"net/url"
+	"slices"
 	"strconv"
 	"strings"
 	"sync/atomic"
@@ -41,6 +42,40 @@ func refuse(reason string) result { return result{outcome: refused, reason: reas
 
 func unsure(reason string) result { return result{reason: reason} }
 
+// forAll is the result of each message in a request that has one answer.
+func forAll(ds []Delivery, r result) []result { return slices.Repeat([]result{r}, len(ds)) }
+
+// first sends one message in the way of [provider.many].
+func first(many func(ctx context.Context, api api, ds []Delivery) []result) func(context.Context, api, Delivery) result {
+	return func(ctx context.Context, api api, d Delivery) result { return many(ctx, api, []Delivery{d})[0] }
+}
+
+// entryOf finds the entry of an answer that is about d. The only message of a
+// request gets the first entry. It returns nil when there is none.
+func entryOf[E any](ds []Delivery, d Delivery, entries []E, about func(E) bool) *E {
+	if len(ds) == 1 {
+		about = func(E) bool { return true }
+	}
+	if i := slices.IndexFunc(entries, about); i >= 0 {
+		return &entries[i]
+	}
+
+	return nil
+}
+
+// isTo says whether a provider's way to write a number means d's.
+func isTo(number scalar, d Delivery) bool { return strings.HasSuffix(string(number), d.To[1:]) }
+
+// destinations joins the numbers of a request with commas.
+func destinations(ds []Delivery) string {
+	numbers := make([]string, len(ds))
+	for i, d := range ds {
+		numbers[i] = d.To
+	}
+
+	return strings.Join(numbers, ",")
+}
+
 // repeated is what the answer to a repeated request means for the message. The
 // provider can refuse the second request and still have sent the first.
 func repeated(r result) result {
@@ -73,6 +108,11 @@ type provider struct {
 	text func(ctx context.Context, api api, d Delivery) result
 	// template is nil when the provider has no templates.
 	template func(ctx context.Context, api api, d Delivery) result
+	// many sends one text to up to atOnce numbers in one request, and returns a
+	// result for each. It is nil when the provider can't, or when it has one ID for
+	// all of them, which no delivery report can be asked with.
+	many   func(ctx context.Context, api api, ds []Delivery) []result
+	atOnce int
 	// confirm asks what became of a message whose answer is missing. It is nil
 	// when the provider can't tell.
 	confirm func(ctx context.Context, api api, d Delivery) result

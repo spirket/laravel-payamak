@@ -8,9 +8,9 @@ use laravel::notification::{self, Receives};
 use laravel::testing::prelude::*;
 use laravel::time::{Dates, ToSpan};
 use laravel_payamak::{
-    Balance, Delivery, DeliveryStatus, Error, FindTemplate, Message, MessageFailed, MessageSent, Payamak,
-    PayamakConfig, PayamakServiceProvider, Provider, ProviderError, Receipt, ReceivedMessage, Template, credit, fake,
-    received, status, to,
+    Balance, CreditLow, Delivery, DeliveryStatus, Error, FindTemplate, Message, MessageFailed, MessageSent, Payamak,
+    PayamakConfig, PayamakServiceProvider, Provider, ProviderError, Receipt, ReceivedMessage, Template, credit,
+    credits, fake, received, status, to, to_many,
 };
 use serde::{Deserialize, Serialize};
 
@@ -388,7 +388,7 @@ async fn wrong_messages_never_reach_a_provider(_app: Application) {
 
 #[tokio::test]
 async fn wrong_settings_stop_the_application() {
-    let cases: [(&str, &[(&str, &str)]); 8] = [
+    let cases: [(&str, &[(&str, &str)]); 12] = [
         (
             "no text message provider `kavengar`",
             &[("PAYAMAK_PROVIDER", "kavengar")],
@@ -410,6 +410,13 @@ async fn wrong_settings_stop_the_application() {
         ("failover can't use fake", &[("PAYAMAK_FAILOVER", "fake")]),
         ("PAYAMAK_TIMEOUT must be", &[("PAYAMAK_TIMEOUT", "0")]),
         ("PAYAMAK_FAKE_RESULT is `no`", &[("PAYAMAK_FAKE_RESULT", "no")]),
+        (
+            "SMSIR_LOW_CREDIT must be above 0",
+            &[("SMSIR_API_KEY", "a"), ("SMSIR_LOW_CREDIT", "0")],
+        ),
+        ("needs SMSIR_API_KEY", &[("SMSIR_LOW_CREDIT", "5")]),
+        ("can't ask amoot for credit", &[("AMOOT_LOW_CREDIT", "5")]),
+        ("PAYAMAK_LOW_CREDIT_NUMBERS", &[("PAYAMAK_LOW_CREDIT_NUMBERS", "123")]),
     ];
     for (expected, envs) in cases {
         let error = configure(envs).create().boot().await.unwrap_err();
@@ -610,4 +617,98 @@ async fn questions(_app: Application) -> laravel::Result<()> {
     ));
 
     Ok(())
+}
+
+#[laravel::test(app = with_accounts)]
+async fn a_text_goes_to_many_numbers(_app: Application) -> laravel::Result<()> {
+    let sms = fake().await;
+    let numbers = ["09121234567", "09351234567"];
+
+    let results = to_many(["۰۹۱۲۱۲۳۴۵۶۷", "0935 123 4567", "+989121234567"])
+        .via("kavenegar")
+        .send_each("سلام")
+        .await?;
+    assert!(results.iter().map(|sent| sent.to.as_str()).eq(numbers));
+    sms.assert_sent_count(2);
+
+    sms.fail_at("kavenegar");
+    let to_both = || to_many(numbers).via("kavenegar");
+    let results = to_both().failover(["smsir"]).send_each("سلام").await?;
+    assert_eq!(results[0].result.as_ref().unwrap().provider, "smsir");
+    let results = to_both().without_failover().send_each("سلام").await?;
+    assert!(matches!(results[1].result, Err(Error::Failed { .. })));
+
+    for (result, reason) in [
+        (
+            to_many(["09121234567", "123"]).send_each("سلام").await,
+            "number 2 of the list isn't an Iranian mobile number",
+        ),
+        (
+            to_many([""; 0]).send_each("سلام").await,
+            "the text has no numbers to go to",
+        ),
+        (
+            to_both().message_each(Message::call("1234")).await,
+            "only a text can go to many numbers",
+        ),
+    ] {
+        assert_eq!(result, Err(Error::Invalid(reason.into())));
+    }
+    assert!(matches!(to_both().send("سلام").await, Err(Error::Invalid(_))));
+    sms.assert_sent_count(4);
+
+    Ok(())
+}
+
+#[tokio::test]
+async fn low_credit_alerts_once() {
+    let low = Arc::new(Mutex::new(Vec::new()));
+    let seen = Arc::clone(&low);
+    let app = configure(&[
+        ("PAYAMAK_PROVIDER", "smsir"),
+        ("PAYAMAK_FAILOVER", "amoot"),
+        ("SMSIR_API_KEY", "a"),
+        ("AMOOT_API_KEY", "b"),
+        ("KAVENEGAR_API_KEY", "c"),
+        ("SMSIR_LOW_CREDIT", "500"),
+        ("PAYAMAK_LOW_CREDIT_NUMBERS", "09121234567,09351234567"),
+    ])
+    .with_events(move |events, _| {
+        let seen = Arc::clone(&seen);
+        events.listen(move |event: Event<CreditLow>| {
+            seen.lock().unwrap().push(event.provider.clone());
+            async {}
+        });
+    })
+    .create();
+    let left = |amount| Balance { amount, unit: "toman" };
+    let sms = app.scope(async || fake().await).await;
+
+    sms.credit(left(501.0));
+    let credits = app.scope(async || credits().await).await;
+    let names: Vec<&str> = credits.iter().map(|credit| credit.provider.as_str()).collect();
+    assert_eq!(names, ["smsir", "amoot", "kavenegar"]);
+    assert_eq!(credits[0].limit, Some(500));
+    assert!(!credits[0].is_low());
+
+    for (amount, alerts) in [(501.0, 0), (500.0, 1), (300.0, 1), (900.0, 1), (100.5, 2)] {
+        sms.credit(left(amount));
+        app.command("payamak:credit --alert").await.assert_successful();
+        assert_eq!(low.lock().unwrap().len(), alerts, "at {amount}");
+        sms.assert_sent_count(alerts * 2);
+    }
+    sms.assert_sent(|sent| {
+        sent.to == "09351234567" && sent.message.text == "اعتبار پنل پیامک smsir کم شده است: 100.5 تومان"
+    });
+    app.command("payamak:credit")
+        .await
+        .assert_successful()
+        .assert_output_contains("Low");
+    app.command("schedule:list")
+        .await
+        .assert_output_contains("payamak:credit --alert");
+
+    sms.fail_at("smsir");
+    app.command("payamak:credit --alert").await.assert_successful();
+    assert_eq!(low.lock().unwrap().len(), 2);
 }

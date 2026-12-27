@@ -63,7 +63,7 @@
       <p class="lead">Listen for each message that was sent or that failed.</p>
       
       <div class="text">
-<p><code dir="ltr">MessageSent</code> has the number, the message, and the receipt. <code dir="ltr">MessageFailed</code> has the number, the message, and the error. A listener that fails is reported, and doesn&#39;t fail the message.</p>
+<p><code dir="ltr">MessageSent</code> has the number, the message, and the receipt. <code dir="ltr">MessageFailed</code> has the number, the message, and the error. <code dir="ltr">CreditLow</code> is about <a href="../reports/#alert">an account that runs low</a>. A listener that fails is reported, and doesn&#39;t fail the message.</p>
 <figure class="code" dir="ltr"><pre class="rust" tabindex="0" data-file="src/listeners/log_failed_message.rs"><code dir="ltr"><span class="hljs-keyword">use</span> laravel::event::{Event, listener};
 <span class="hljs-keyword">use</span> laravel_payamak::MessageFailed;
 

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Send an SMS from Laravel | Laravel Payamak</title>
-  <meta name="description" content="One line sends a text message to an Iranian mobile number.">
+  <meta name="description" content="One line sends a text message to an Iranian mobile number, or one text to many numbers.">
   <meta name="author" content="Morteza Negahi">
   <link rel="canonical" href="https://spirket.github.io/laravel-payamak/send/">
   <link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-payamak/send/">
@@ -16,11 +16,11 @@
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="fa_IR">
   <meta property="og:title" content="Send an SMS from Laravel | Laravel Payamak">
-  <meta property="og:description" content="One line sends a text message to an Iranian mobile number.">
+  <meta property="og:description" content="One line sends a text message to an Iranian mobile number, or one text to many numbers.">
   <meta property="og:url" content="https://spirket.github.io/laravel-payamak/send/">
   <meta name="twitter:card" content="summary">
   <link rel="alternate" type="text/markdown" href="https://spirket.github.io/laravel-payamak/send/index.md">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Send an SMS from Laravel","description":"One line sends a text message to an Iranian mobile number.","inLanguage":"en","url":"https://spirket.github.io/laravel-payamak/send/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-payamak/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-payamak/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-payamak","item":"https://spirket.github.io/laravel-payamak/"},{"@type":"ListItem","position":2,"name":"Send an SMS from Laravel","item":"https://spirket.github.io/laravel-payamak/send/"}]}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Send an SMS from Laravel","description":"One line sends a text message to an Iranian mobile number, or one text to many numbers.","inLanguage":"en","url":"https://spirket.github.io/laravel-payamak/send/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-payamak/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-payamak/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-payamak","item":"https://spirket.github.io/laravel-payamak/"},{"@type":"ListItem","position":2,"name":"Send an SMS from Laravel","item":"https://spirket.github.io/laravel-payamak/send/"}]}]}</script>
   <link rel="icon" href="../images/icon.svg" type="image/svg+xml">
   <link rel="preload" href="../fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../style.css?v=981d147e">
@@ -60,7 +60,7 @@
     <main id="content">
       <p class="crumb"><a href="../" dir="ltr">laravel-payamak</a><i aria-hidden="true">/</i><span>Get started</span></p>
       <h1>Send an SMS from Laravel</h1>
-      <p class="lead">One line sends a text message to an Iranian mobile number.</p>
+      <p class="lead">One line sends a text message to an Iranian mobile number, or one text to many numbers.</p>
       
       <div class="text">
 <figure class="code" dir="ltr"><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-keyword">let</span> <span class="hljs-variable">receipt</span> = laravel_payamak::<span class="hljs-title function_ invoke__">to</span>(<span class="hljs-string">&quot;09121234567&quot;</span>).<span class="hljs-title function_ invoke__">send</span>(<span class="hljs-string"><bdi>&quot;سفارش شما ارسال شد.&quot;</bdi></span>).<span class="hljs-keyword">await</span>?;
@@ -74,7 +74,40 @@ receipt, err := payamak.To(<span class="hljs-string">&quot;09121234567&quot;</sp
 
 <span class="hljs-variable">$receipt</span> = <span class="hljs-title class_">Payamak</span>::<span class="hljs-title function_ invoke__">to</span>(<span class="hljs-string">&#x27;09121234567&#x27;</span>)-&gt;<span class="hljs-title function_ invoke__">send</span>(<span class="hljs-string"><bdi>&#x27;سفارش شما ارسال شد.&#x27;</bdi></span>);
 <span class="hljs-comment">// $receipt-&gt;provider is &quot;kavenegar&quot;, and $receipt-&gt;id is its number for the message.</span></code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
-<p>The number can be typed in any way: <code dir="ltr">09121234567</code>, <code dir="ltr">+98 912 123 4567</code>, <code dir="ltr">00989121234567</code>, or <code dir="rtl">۰۹۱۲۱۲۳۴۵۶۷</code>. Only Iranian mobile numbers work, and one message goes to one number.</p>
+<p>The number can be typed in any way: <code dir="ltr">09121234567</code>, <code dir="ltr">+98 912 123 4567</code>, <code dir="ltr">00989121234567</code>, or <code dir="rtl">۰۹۱۲۱۲۳۴۵۶۷</code>. Only Iranian mobile numbers work.</p>
+<h2 id="many"><a href="#many">One text to many numbers</a></h2>
+<figure class="code" dir="ltr"><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-keyword">let</span> <span class="hljs-variable">results</span> = laravel_payamak::<span class="hljs-title function_ invoke__">to_many</span>([<span class="hljs-string">&quot;09121234567&quot;</span>, <span class="hljs-string">&quot;09351234567&quot;</span>])
+    .<span class="hljs-title function_ invoke__">send_each</span>(<span class="hljs-string"><bdi>&quot;فردا تعطیل هستیم.&quot;</bdi></span>)
+    .<span class="hljs-keyword">await</span>?; <span class="hljs-comment">// With an error here, nothing was sent, such as when one of the numbers is wrong.</span>
+<span class="hljs-keyword">for</span> <span class="hljs-variable">sent</span> <span class="hljs-keyword">in</span> &amp;results {
+    <span class="hljs-keyword">if</span> <span class="hljs-keyword">let</span> <span class="hljs-variable">Err</span>(error) = &amp;sent.result {
+        <span class="hljs-built_in">println!</span>(<span class="hljs-string">&quot;a text wasn&#x27;t sent: {error}&quot;</span>);
+    }
+    <span class="hljs-comment">// Otherwise sent.result has the receipt of sent.to.</span>
+}</code></pre><pre class="go" tabindex="0"><code dir="ltr">results, err := payamak.To(<span class="hljs-string">&quot;09121234567&quot;</span>, <span class="hljs-string">&quot;09351234567&quot;</span>).SendEach(ctx, <span class="hljs-string"><bdi>&quot;فردا تعطیل هستیم.&quot;</bdi></span>)
+<span class="hljs-keyword">if</span> err != <span class="hljs-literal">nil</span> {
+	<span class="hljs-keyword">return</span> err <span class="hljs-comment">// Nothing was sent, such as when one of the numbers is wrong.</span>
+}
+<span class="hljs-keyword">for</span> _, sent := <span class="hljs-keyword">range</span> results {
+	<span class="hljs-keyword">if</span> sent.Err != <span class="hljs-literal">nil</span> {
+		slog.ErrorContext(ctx, <span class="hljs-string">&quot;A text wasn&#x27;t sent.&quot;</span>, <span class="hljs-string">&quot;error&quot;</span>, sent.Err)
+	}
+	<span class="hljs-comment">// Otherwise sent.Receipt is the receipt of sent.To.</span>
+}</code></pre><pre class="php" tabindex="0"><code dir="ltr"><span class="hljs-comment">// With an exception here, nothing was sent, such as when one of the numbers is wrong.</span>
+<span class="hljs-variable">$results</span> = <span class="hljs-title class_">Payamak</span>::<span class="hljs-title function_ invoke__">to</span>(<span class="hljs-string">&#x27;09121234567&#x27;</span>, <span class="hljs-string">&#x27;09351234567&#x27;</span>)-&gt;<span class="hljs-title function_ invoke__">sendEach</span>(<span class="hljs-string"><bdi>&#x27;فردا تعطیل هستیم.&#x27;</bdi></span>);
+<span class="hljs-keyword">foreach</span> (<span class="hljs-variable">$results</span> <span class="hljs-keyword">as</span> <span class="hljs-variable">$sent</span>) {
+    <span class="hljs-keyword">if</span> (<span class="hljs-variable">$sent</span>-&gt;error !== <span class="hljs-literal">null</span>) {
+        <span class="hljs-title function_ invoke__">report</span>(<span class="hljs-variable">$sent</span>-&gt;error);
+    }
+    <span class="hljs-comment">// Otherwise $sent-&gt;receipt is the receipt of $sent-&gt;to.</span>
+}</code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+<ul>
+<li>Each number has its own result, its own row in the <a href="../stored/">stored messages</a>, and its own <a href="../events/">event</a>. A number that is there twice gets the text once.</li>
+<li>Seven providers get the numbers in one request, up to 200 at a time. The others get a request for each number. The <a href="../features/#more">table of providers</a> says which.</li>
+<li>With <a href="../failover/">failover</a>, the next provider gets only the numbers that weren&#39;t sent.</li>
+<li>With thousands of numbers, do this in a queued job, because each request takes time. A job that runs again sends to every number again, so don&#39;t let it retry.</li>
+<li>This is for text. For a template, queue a <a href="../notifications/">notification</a> for each number.</li>
+</ul>
 
       </div>
       <nav class="steps" aria-label="Previous / Next"><a class="previous" href="../install/"><span>Previous</span><strong>Install</strong></a><a class="next" href="../providers/"><span>Next</span><strong>Providers</strong></a></nav>

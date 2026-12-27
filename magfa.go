@@ -13,48 +13,9 @@ var magfa = provider{
 	key:         "PASSWORD",
 	username:    true,
 	needsSender: true,
-	text: func(ctx context.Context, api api, d Delivery) result {
-		answer, status, failure := api.basicAuth().json[struct {
-			Status   *int `json:"status"`
-			Messages []struct {
-				Status *int   `json:"status"`
-				ID     scalar `json:"id"`
-			} `json:"messages"`
-		}](ctx, "/send", map[string]any{
-			"senders":    []string{api.Sender},
-			"recipients": []string{d.To},
-			"messages":   []string{d.Text},
-			"uids":       []int64{d.ID},
-		})
-		if failure != nil {
-			return *failure
-		}
-		if answer.Status == nil {
-			return fromStatus(status)
-		}
-
-		code := *answer.Status
-		if code == 0 {
-			if len(answer.Messages) == 0 || answer.Messages[0].Status == nil {
-				return fromStatus(status)
-			}
-			message := answer.Messages[0]
-			if code = *message.Status; code == 0 && message.ID != "" {
-				return sent(string(message.ID))
-			}
-		}
-
-		description, known := magfaCodes[code]
-		reason := answered(description, strconv.Itoa(code))
-		switch {
-		case code == 1 || code == 27:
-			return refuse(reason)
-		case code == 15 || !known:
-			return unsure(reason)
-		default:
-			return reject(reason)
-		}
-	},
+	text:        first(magfaTexts),
+	many:        magfaTexts,
+	atOnce:      100,
 	confirm: func(ctx context.Context, api api, d Delivery) result {
 		answer, _, failure := api.basicAuth().get[struct {
 			Status *int   `json:"status"`
@@ -125,6 +86,65 @@ var magfa = provider{
 
 		return messages, nil
 	},
+}
+
+func magfaTexts(ctx context.Context, api api, ds []Delivery) []result {
+	numbers, ids := make([]string, len(ds)), make([]int64, len(ds))
+	for i, d := range ds {
+		numbers[i], ids[i] = d.To, d.ID
+	}
+	answer, status, failure := api.basicAuth().json[struct {
+		Status   *int           `json:"status"`
+		Messages []magfaMessage `json:"messages"`
+	}](ctx, "/send", map[string]any{
+		"senders":    []string{api.Sender},
+		"recipients": numbers,
+		"messages":   []string{ds[0].Text},
+		"uids":       ids,
+	})
+	if failure != nil {
+		return forAll(ds, *failure)
+	}
+	if answer.Status == nil {
+		return forAll(ds, fromStatus(status))
+	}
+	if *answer.Status != 0 {
+		return forAll(ds, magfaResult(*answer.Status))
+	}
+
+	results := make([]result, len(ds))
+	for i, d := range ds {
+		message := entryOf(ds, d, answer.Messages, func(message magfaMessage) bool { return isTo(message.Recipient, d) })
+		switch {
+		case message == nil || message.Status == nil:
+			results[i] = fromStatus(status)
+		case *message.Status == 0 && message.ID != "":
+			results[i] = sent(string(message.ID))
+		default:
+			results[i] = magfaResult(*message.Status)
+		}
+	}
+
+	return results
+}
+
+type magfaMessage struct {
+	Status    *int   `json:"status"`
+	ID        scalar `json:"id"`
+	Recipient scalar `json:"recipient"`
+}
+
+func magfaResult(code int) result {
+	description, known := magfaCodes[code]
+	reason := answered(description, strconv.Itoa(code))
+	switch {
+	case code == 1 || code == 27:
+		return refuse(reason)
+	case code == 15 || !known:
+		return unsure(reason)
+	default:
+		return reject(reason)
+	}
 }
 
 // magfaFailure is why a question has no answer.

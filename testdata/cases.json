@@ -9202,6 +9202,1123 @@
     }
    },
    "at": 4102444800
+  },
+  {
+   "name": "kavenegar takes a text for two numbers",
+   "providers": [
+    "kavenegar"
+   ],
+   "each": [
+    "09121234567",
+    "09351234567"
+   ],
+   "exchanges": [
+    {
+     "url": "https://api.kavenegar.com/v1/kavenegar-key/sms/send.json",
+     "form": {
+      "receptor": "09121234567,09351234567",
+      "message": "سلام",
+      "localid": "1234567890,1234567891",
+      "sender": "2000500666"
+     },
+     "status": 200,
+     "body": {
+      "return": {
+       "status": 200,
+       "message": "تایید شد"
+      },
+      "entries": [
+       {
+        "messageid": 2,
+        "message": "سلام",
+        "status": 1,
+        "statustext": "در صف ارسال",
+        "receptor": "09351234567"
+       },
+       {
+        "messageid": 1,
+        "message": "سلام",
+        "status": 1,
+        "statustext": "در صف ارسال",
+        "receptor": "09121234567"
+       }
+      ]
+     }
+    }
+   ],
+   "result": {
+    "each": [
+     {
+      "sent": {
+       "provider": "kavenegar",
+       "id": "1"
+      }
+     },
+     {
+      "sent": {
+       "provider": "kavenegar",
+       "id": "2"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "kavenegar answers for one of two numbers",
+   "providers": [
+    "kavenegar"
+   ],
+   "each": [
+    "09121234567",
+    "09351234567"
+   ],
+   "exchanges": [
+    {
+     "url": "https://api.kavenegar.com/v1/kavenegar-key/sms/send.json",
+     "form": {
+      "receptor": "09121234567,09351234567",
+      "message": "سلام",
+      "localid": "1234567890,1234567891",
+      "sender": "2000500666"
+     },
+     "status": 200,
+     "body": {
+      "return": {
+       "status": 200,
+       "message": "تایید شد"
+      },
+      "entries": [
+       {
+        "messageid": 1,
+        "message": "سلام",
+        "status": 1,
+        "statustext": "در صف ارسال",
+        "receptor": "09121234567"
+       }
+      ]
+     }
+    },
+    {
+     "url": "https://api.kavenegar.com/v1/kavenegar-key/sms/send.json",
+     "form": {
+      "receptor": "09351234567",
+      "message": "سلام",
+      "localid": "1234567891",
+      "sender": "2000500666"
+     },
+     "status": 200,
+     "body": {
+      "return": {
+       "status": 200,
+       "message": "تایید شد"
+      },
+      "entries": [
+       {
+        "messageid": 2,
+        "message": "سلام",
+        "status": 1,
+        "statustext": "در صف ارسال",
+        "receptor": "09351234567"
+       }
+      ]
+     }
+    }
+   ],
+   "result": {
+    "each": [
+     {
+      "sent": {
+       "provider": "kavenegar",
+       "id": "1"
+      }
+     },
+     {
+      "sent": {
+       "provider": "kavenegar",
+       "id": "2"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "kavenegar blocks one of two numbers",
+   "providers": [
+    "kavenegar",
+    "smsir"
+   ],
+   "each": [
+    "09121234567",
+    "09351234567"
+   ],
+   "exchanges": [
+    {
+     "url": "https://api.kavenegar.com/v1/kavenegar-key/sms/send.json",
+     "form": {
+      "receptor": "09121234567,09351234567",
+      "message": "سلام",
+      "localid": "1234567890,1234567891",
+      "sender": "2000500666"
+     },
+     "status": 200,
+     "body": {
+      "return": {
+       "status": 200,
+       "message": "تایید شد"
+      },
+      "entries": [
+       {
+        "messageid": 1,
+        "message": "سلام",
+        "status": 1,
+        "statustext": "در صف ارسال",
+        "receptor": "09121234567"
+       },
+       {
+        "messageid": 2,
+        "message": "سلام",
+        "status": 14,
+        "statustext": "بلاک شده",
+        "receptor": "09351234567"
+       }
+      ]
+     }
+    }
+   ],
+   "result": {
+    "each": [
+     {
+      "sent": {
+       "provider": "kavenegar",
+       "id": "1"
+      }
+     },
+     {
+      "failed": [
+       {
+        "provider": "kavenegar",
+        "reason": "بلاک شده (code 14)"
+       }
+      ],
+      "recipient": true
+     }
+    ]
+   }
+  },
+  {
+   "name": "kavenegar refuses two numbers, so each goes by itself",
+   "providers": [
+    "kavenegar"
+   ],
+   "each": [
+    "09121234567",
+    "09351234567"
+   ],
+   "exchanges": [
+    {
+     "url": "https://api.kavenegar.com/v1/kavenegar-key/sms/send.json",
+     "form": {
+      "receptor": "09121234567,09351234567",
+      "message": "سلام",
+      "localid": "1234567890,1234567891",
+      "sender": "2000500666"
+     },
+     "status": 411,
+     "body": {
+      "return": {
+       "status": 411,
+       "message": "گیرنده نامعتبر است"
+      },
+      "entries": null
+     }
+    },
+    {
+     "url": "https://api.kavenegar.com/v1/kavenegar-key/sms/send.json",
+     "form": {
+      "receptor": "09121234567",
+      "message": "سلام",
+      "localid": "1234567890",
+      "sender": "2000500666"
+     },
+     "status": 200,
+     "body": {
+      "return": {
+       "status": 200,
+       "message": "تایید شد"
+      },
+      "entries": [
+       {
+        "messageid": 1,
+        "message": "سلام",
+        "status": 1,
+        "statustext": "در صف ارسال",
+        "receptor": "09121234567"
+       }
+      ]
+     }
+    },
+    {
+     "url": "https://api.kavenegar.com/v1/kavenegar-key/sms/send.json",
+     "form": {
+      "receptor": "09351234567",
+      "message": "سلام",
+      "localid": "1234567891",
+      "sender": "2000500666"
+     },
+     "status": 411,
+     "body": {
+      "return": {
+       "status": 411,
+       "message": "گیرنده نامعتبر است"
+      },
+      "entries": null
+     }
+    }
+   ],
+   "result": {
+    "each": [
+     {
+      "sent": {
+       "provider": "kavenegar",
+       "id": "1"
+      }
+     },
+     {
+      "failed": [
+       {
+        "provider": "kavenegar",
+        "reason": "گیرنده نامعتبر است (code 411)"
+       }
+      ],
+      "recipient": true
+     }
+    ]
+   }
+  },
+  {
+   "name": "kavenegar's lost answer for two numbers is found by their localids",
+   "providers": [
+    "kavenegar",
+    "smsir"
+   ],
+   "each": [
+    "09121234567",
+    "09351234567"
+   ],
+   "exchanges": [
+    {
+     "url": "https://api.kavenegar.com/v1/kavenegar-key/sms/send.json",
+     "form": {
+      "receptor": "09121234567,09351234567",
+      "message": "سلام",
+      "localid": "1234567890,1234567891",
+      "sender": "2000500666"
+     },
+     "lost": true
+    },
+    {
+     "url": "https://api.kavenegar.com/v1/kavenegar-key/sms/send.json",
+     "form": {
+      "receptor": "09121234567",
+      "message": "سلام",
+      "localid": "1234567890",
+      "sender": "2000500666"
+     },
+     "status": 200,
+     "body": {
+      "return": {
+       "status": 200,
+       "message": "تایید شد"
+      },
+      "entries": [
+       {
+        "messageid": 1,
+        "message": "سلام",
+        "status": 1,
+        "statustext": "در صف ارسال",
+        "receptor": "09121234567"
+       }
+      ]
+     }
+    },
+    {
+     "url": "https://api.kavenegar.com/v1/kavenegar-key/sms/send.json",
+     "form": {
+      "receptor": "09351234567",
+      "message": "سلام",
+      "localid": "1234567891",
+      "sender": "2000500666"
+     },
+     "status": 200,
+     "body": {
+      "return": {
+       "status": 200,
+       "message": "تایید شد"
+      },
+      "entries": [
+       {
+        "messageid": 2,
+        "message": "سلام",
+        "status": 1,
+        "statustext": "در صف ارسال",
+        "receptor": "09351234567"
+       }
+      ]
+     }
+    }
+   ],
+   "result": {
+    "each": [
+     {
+      "sent": {
+       "provider": "kavenegar",
+       "id": "1"
+      }
+     },
+     {
+      "sent": {
+       "provider": "kavenegar",
+       "id": "2"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "najva takes a text for two numbers",
+   "providers": [
+    "najva"
+   ],
+   "each": [
+    "09121234567",
+    "09351234567"
+   ],
+   "exchanges": [
+    {
+     "url": "https://sms.najva.com/v1/najva-key/sms/send.json",
+     "query": {
+      "receptor": "09121234567,09351234567",
+      "message": "سلام",
+      "sender": "30007487"
+     },
+     "form": {},
+     "status": 200,
+     "body": {
+      "return": {
+       "status": 200,
+       "message": "تایید شد"
+      },
+      "entries": [
+       {
+        "messageid": 1,
+        "message": "سلام",
+        "status": 1,
+        "statustext": "در صف ارسال",
+        "receptor": "09121234567"
+       },
+       {
+        "messageid": 2,
+        "message": "سلام",
+        "status": 1,
+        "statustext": "در صف ارسال",
+        "receptor": "09351234567"
+       }
+      ]
+     }
+    }
+   ],
+   "result": {
+    "each": [
+     {
+      "sent": {
+       "provider": "najva",
+       "id": "1"
+      }
+     },
+     {
+      "sent": {
+       "provider": "najva",
+       "id": "2"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "smsir takes a text for two numbers",
+   "providers": [
+    "smsir"
+   ],
+   "each": [
+    "09121234567",
+    "09351234567"
+   ],
+   "exchanges": [
+    {
+     "url": "https://api.sms.ir/v1/send/bulk",
+     "headers": {
+      "X-API-KEY": "smsir-key"
+     },
+     "json": {
+      "lineNumber": 30007732,
+      "messageText": "سلام",
+      "mobiles": [
+       "09121234567",
+       "09351234567"
+      ]
+     },
+     "status": 200,
+     "body": {
+      "status": 1,
+      "message": "موفق",
+      "data": {
+       "packId": "2b99e63d",
+       "messageIds": [
+        1,
+        2
+       ],
+       "cost": 2.0
+      }
+     }
+    }
+   ],
+   "result": {
+    "each": [
+     {
+      "sent": {
+       "provider": "smsir",
+       "id": "1"
+      }
+     },
+     {
+      "sent": {
+       "provider": "smsir",
+       "id": "2"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "smsir has one of two numbers on the blacklist",
+   "providers": [
+    "smsir"
+   ],
+   "each": [
+    "09121234567",
+    "09351234567"
+   ],
+   "exchanges": [
+    {
+     "url": "https://api.sms.ir/v1/send/bulk",
+     "headers": {
+      "X-API-KEY": "smsir-key"
+     },
+     "json": {
+      "lineNumber": 30007732,
+      "messageText": "سلام",
+      "mobiles": [
+       "09121234567",
+       "09351234567"
+      ]
+     },
+     "status": 200,
+     "body": {
+      "status": 1,
+      "message": "موفق",
+      "data": {
+       "packId": "2b99e63d",
+       "messageIds": [
+        1,
+        0
+       ],
+       "cost": 2.0
+      }
+     }
+    }
+   ],
+   "result": {
+    "each": [
+     {
+      "sent": {
+       "provider": "smsir",
+       "id": "1"
+      }
+     },
+     {
+      "failed": [
+       {
+        "provider": "smsir",
+        "reason": "the number is on the blacklist"
+       }
+      ],
+      "recipient": true
+     }
+    ]
+   }
+  },
+  {
+   "name": "smsir answers for one of two numbers, without saying which",
+   "providers": [
+    "smsir",
+    "kavenegar"
+   ],
+   "each": [
+    "09121234567",
+    "09351234567"
+   ],
+   "exchanges": [
+    {
+     "url": "https://api.sms.ir/v1/send/bulk",
+     "headers": {
+      "X-API-KEY": "smsir-key"
+     },
+     "json": {
+      "lineNumber": 30007732,
+      "messageText": "سلام",
+      "mobiles": [
+       "09121234567",
+       "09351234567"
+      ]
+     },
+     "status": 200,
+     "body": {
+      "status": 1,
+      "message": "موفق",
+      "data": {
+       "packId": "2b99e63d",
+       "messageIds": [
+        1
+       ],
+       "cost": 2.0
+      }
+     }
+    }
+   ],
+   "result": {
+    "each": [
+     {
+      "unconfirmed": [
+       {
+        "provider": "smsir",
+        "reason": "the provider answered with HTTP 200 and something that this package can't read"
+       }
+      ]
+     },
+     {
+      "unconfirmed": [
+       {
+        "provider": "smsir",
+        "reason": "the provider answered with HTTP 200 and something that this package can't read"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "two numbers go to the next provider together",
+   "providers": [
+    "kavenegar",
+    "smsir"
+   ],
+   "each": [
+    "09121234567",
+    "09351234567"
+   ],
+   "exchanges": [
+    {
+     "url": "https://api.kavenegar.com/v1/kavenegar-key/sms/send.json",
+     "form": {
+      "receptor": "09121234567,09351234567",
+      "message": "سلام",
+      "localid": "1234567890,1234567891",
+      "sender": "2000500666"
+     },
+     "status": 418,
+     "body": {
+      "return": {
+       "status": 418,
+       "message": "اعتبار حساب شما کافی نیست"
+      },
+      "entries": null
+     }
+    },
+    {
+     "url": "https://api.sms.ir/v1/send/bulk",
+     "headers": {
+      "X-API-KEY": "smsir-key"
+     },
+     "json": {
+      "lineNumber": 30007732,
+      "messageText": "سلام",
+      "mobiles": [
+       "09121234567",
+       "09351234567"
+      ]
+     },
+     "status": 200,
+     "body": {
+      "status": 1,
+      "message": "موفق",
+      "data": {
+       "packId": "2b99e63d",
+       "messageIds": [
+        1,
+        2
+       ],
+       "cost": 2.0
+      }
+     }
+    }
+   ],
+   "result": {
+    "each": [
+     {
+      "sent": {
+       "provider": "smsir",
+       "id": "1"
+      }
+     },
+     {
+      "sent": {
+       "provider": "smsir",
+       "id": "2"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "two numbers fail together",
+   "providers": [
+    "kavenegar"
+   ],
+   "each": [
+    "09121234567",
+    "09351234567"
+   ],
+   "exchanges": [
+    {
+     "url": "https://api.kavenegar.com/v1/kavenegar-key/sms/send.json",
+     "form": {
+      "receptor": "09121234567,09351234567",
+      "message": "سلام",
+      "localid": "1234567890,1234567891",
+      "sender": "2000500666"
+     },
+     "status": 418,
+     "body": {
+      "return": {
+       "status": 418,
+       "message": "اعتبار حساب شما کافی نیست"
+      },
+      "entries": null
+     }
+    }
+   ],
+   "result": {
+    "each": [
+     {
+      "failed": [
+       {
+        "provider": "kavenegar",
+        "reason": "اعتبار حساب شما کافی نیست (code 418)"
+       }
+      ]
+     },
+     {
+      "failed": [
+       {
+        "provider": "kavenegar",
+        "reason": "اعتبار حساب شما کافی نیست (code 418)"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "payamresan takes a text for two numbers",
+   "providers": [
+    "payamresan"
+   ],
+   "each": [
+    "09121234567",
+    "09351234567"
+   ],
+   "exchanges": [
+    {
+     "url": "https://www.payam-resan.com/uapi/v4/Send",
+     "json": {
+      "apiKey": "payamresan-key",
+      "sender": 50002220,
+      "text": "سلام",
+      "recipients": [
+       {
+        "destination": 989121234567,
+        "userTraceId": "1234567890"
+       },
+       {
+        "destination": 989351234567,
+        "userTraceId": "1234567891"
+       }
+      ],
+      "sendTime": null
+     },
+     "status": 200,
+     "body": {
+      "success": true,
+      "errorCode": 0,
+      "error": "",
+      "result": [
+       {
+        "id": "2",
+        "userTraceId": "1234567891"
+       },
+       {
+        "id": "1",
+        "userTraceId": "1234567890"
+       }
+      ]
+     }
+    }
+   ],
+   "result": {
+    "each": [
+     {
+      "sent": {
+       "provider": "payamresan",
+       "id": "1"
+      }
+     },
+     {
+      "sent": {
+       "provider": "payamresan",
+       "id": "2"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "magfa takes a text for two numbers",
+   "providers": [
+    "magfa"
+   ],
+   "each": [
+    "09121234567",
+    "09351234567"
+   ],
+   "exchanges": [
+    {
+     "url": "https://sms.magfa.com/api/http/sms/v2/send",
+     "headers": {
+      "Authorization": "Basic bWFnZmEtdXNlci9kb21haW46bWFnZmEtcGFzc3dvcmQ="
+     },
+     "json": {
+      "senders": [
+       "983000"
+      ],
+      "recipients": [
+       "09121234567",
+       "09351234567"
+      ],
+      "messages": [
+       "سلام"
+      ],
+      "uids": [
+       1234567890,
+       1234567891
+      ]
+     },
+     "status": 200,
+     "body": {
+      "status": 0,
+      "messages": [
+       {
+        "status": 0,
+        "id": 1,
+        "userId": 1234567890,
+        "recipient": "989121234567"
+       },
+       {
+        "status": 0,
+        "id": 2,
+        "userId": 1234567891,
+        "recipient": "989351234567"
+       }
+      ]
+     }
+    }
+   ],
+   "result": {
+    "each": [
+     {
+      "sent": {
+       "provider": "magfa",
+       "id": "1"
+      }
+     },
+     {
+      "sent": {
+       "provider": "magfa",
+       "id": "2"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "asanak takes a text for two numbers",
+   "providers": [
+    "asanak"
+   ],
+   "each": [
+    "09121234567",
+    "09351234567"
+   ],
+   "exchanges": [
+    {
+     "url": "https://sms.asanak.ir/webservice/v2rest/sendsms",
+     "json": {
+      "username": "asanak-user",
+      "password": "asanak-password",
+      "source": "98210000",
+      "destination": "09121234567,09351234567",
+      "message": "سلام"
+     },
+     "status": 200,
+     "body": {
+      "meta": {
+       "status": 200,
+       "message": "success"
+      },
+      "data": [
+       1,
+       2
+      ]
+     }
+    }
+   ],
+   "result": {
+    "each": [
+     {
+      "sent": {
+       "provider": "asanak",
+       "id": "1"
+      }
+     },
+     {
+      "sent": {
+       "provider": "asanak",
+       "id": "2"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "amoot takes a text for two numbers",
+   "providers": [
+    "amoot"
+   ],
+   "each": [
+    "09121234567",
+    "09351234567"
+   ],
+   "exchanges": [
+    {
+     "url": "https://portal.amootsms.com/rest/SendSimple",
+     "headers": {
+      "Authorization": "amoot-key"
+     },
+     "form": {
+      "SendDateTime": "2020-01-01 12:00:00",
+      "SMSMessageText": "سلام",
+      "LineNumber": "public",
+      "Mobiles": "9121234567,9351234567"
+     },
+     "status": 200,
+     "body": {
+      "Status": "Success",
+      "CampaignID": 12,
+      "Data": [
+       {
+        "Mobile": "9351234567",
+        "MessageID": 2,
+        "Status": "Success"
+       },
+       {
+        "Mobile": "9121234567",
+        "MessageID": 1,
+        "Status": "Success"
+       }
+      ]
+     }
+    }
+   ],
+   "result": {
+    "each": [
+     {
+      "sent": {
+       "provider": "amoot",
+       "id": "1"
+      }
+     },
+     {
+      "sent": {
+       "provider": "amoot",
+       "id": "2"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "mediana gets a request for each number",
+   "providers": [
+    "mediana"
+   ],
+   "each": [
+    "09121234567",
+    "09351234567"
+   ],
+   "exchanges": [
+    {
+     "url": "https://api.mediana.ir/sms/v1/send/sms",
+     "headers": {
+      "X-API-KEY": "mediana-key"
+     },
+     "json": {
+      "recipients": [
+       "09121234567"
+      ],
+      "messageText": "سلام",
+      "sendingNumber": "9890009999"
+     },
+     "status": 200,
+     "body": {
+      "meta": {
+       "requestId": "929de9cf",
+       "code": "OK",
+       "errorMessage": null,
+       "errors": null
+      },
+      "data": {
+       "succeed": true,
+       "requestId": "1",
+       "message": "در حال ساخت",
+       "status": "PendingApproval",
+       "smsItems": [
+        {
+         "smsItemId": "989121234567_187484315",
+         "recipient": "989121234567",
+         "isInBlackList": false
+        }
+       ]
+      }
+     }
+    },
+    {
+     "url": "https://api.mediana.ir/sms/v1/send/sms",
+     "headers": {
+      "X-API-KEY": "mediana-key"
+     },
+     "json": {
+      "recipients": [
+       "09351234567"
+      ],
+      "messageText": "سلام",
+      "sendingNumber": "9890009999"
+     },
+     "status": 200,
+     "body": {
+      "meta": {
+       "requestId": "929de9cf",
+       "code": "OK",
+       "errorMessage": null,
+       "errors": null
+      },
+      "data": {
+       "succeed": true,
+       "requestId": "2",
+       "message": "در حال ساخت",
+       "status": "PendingApproval",
+       "smsItems": [
+        {
+         "smsItemId": "989121234567_187484315",
+         "recipient": "989121234567",
+         "isInBlackList": false
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "result": {
+    "each": [
+     {
+      "sent": {
+       "provider": "mediana",
+       "id": "1"
+      }
+     },
+     {
+      "sent": {
+       "provider": "mediana",
+       "id": "2"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "a provider that rejects the first number isn't asked about the next",
+   "providers": [
+    "mediana"
+   ],
+   "each": [
+    "09121234567",
+    "09351234567"
+   ],
+   "exchanges": [
+    {
+     "url": "https://api.mediana.ir/sms/v1/send/sms",
+     "headers": {
+      "X-API-KEY": "mediana-key"
+     },
+     "json": {
+      "recipients": [
+       "09121234567"
+      ],
+      "messageText": "سلام",
+      "sendingNumber": "9890009999"
+     },
+     "status": 401,
+     "body": ""
+    }
+   ],
+   "result": {
+    "each": [
+     {
+      "failed": [
+       {
+        "provider": "mediana",
+        "reason": "the provider answered with HTTP 401"
+       }
+      ]
+     },
+     {
+      "failed": [
+       {
+        "provider": "mediana",
+        "reason": "the provider answered with HTTP 401"
+       }
+      ]
+     }
+    ]
+   }
   }
  ]
 }

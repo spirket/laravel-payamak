@@ -25,6 +25,8 @@ class Kavenegar extends HttpProvider
 
     public const SCHEDULES = true;
 
+    public const AT_ONCE = 200;
+
     public const CALLS = true;
 
     public const CALLS_WITH_TEMPLATES = true;
@@ -36,18 +38,21 @@ class Kavenegar extends HttpProvider
      */
     protected const SPACES = ['token' => 0, 'token2' => 0, 'token3' => 0, 'token10' => 5, 'token20' => 8];
 
-    protected function text(Delivery $delivery): Result
+    protected function texts(array $deliveries): array
     {
-        $form = ['receptor' => $delivery->to, 'message' => $delivery->text, 'localid' => (string) $delivery->id];
+        $form = [
+            'receptor' => implode(',', self::numbers($deliveries)),
+            'message' => $deliveries[0]->text,
+            'localid' => implode(',', array_map(static fn (Delivery $delivery): string => (string) $delivery->id, $deliveries)),
+        ];
         if ($this->account['sender'] !== '') {
             $form['sender'] = $this->account['sender'];
         }
-
-        if ($delivery->at !== null) {
-            $form['date'] = (string) $delivery->at->getTimestamp();
+        if ($deliveries[0]->at !== null) {
+            $form['date'] = (string) $deliveries[0]->at->getTimestamp();
         }
 
-        return $this->call('/sms/send.json', $form);
+        return $this->call($deliveries, '/sms/send.json', $form);
     }
 
     protected function voice(Delivery $delivery): Result
@@ -56,9 +61,9 @@ class Kavenegar extends HttpProvider
             return $this->template($delivery);
         }
 
-        return $this->call('/call/maketts.json', [
+        return $this->call([$delivery], '/call/maketts.json', [
             'receptor' => $delivery->to, 'message' => $delivery->text, 'localid' => (string) $delivery->id,
-        ]);
+        ])[0];
     }
 
     protected function template(Delivery $delivery): Result
@@ -79,7 +84,7 @@ class Kavenegar extends HttpProvider
             $form['type'] = 'call';
         }
 
-        return $this->call('/verify/lookup.json', $form);
+        return $this->call([$delivery], '/verify/lookup.json', $form)[0];
     }
 
     /**
@@ -103,36 +108,53 @@ class Kavenegar extends HttpProvider
         return self::repeated($delivery->voice ? $this->voice($delivery) : $this->text($delivery));
     }
 
-    /** @param array<string, string> $form */
-    protected function call(string $path, array $form): Result
+    /**
+     * @param  non-empty-list<Delivery>  $deliveries
+     * @param  array<string, string>  $form
+     * @return non-empty-list<Result>
+     */
+    protected function call(array $deliveries, string $path, array $form): array
     {
-        return $this->read($this->post('/'.rawurlencode($this->account['key']).$path, $form, form: true));
+        return $this->read($deliveries, $this->post('/'.rawurlencode($this->account['key']).$path, $form, form: true));
     }
 
-    /** @param array{int, array<mixed>}|Result $answer */
-    final protected function read(array|Result $answer): Result
+    /**
+     * @param  non-empty-list<Delivery>  $deliveries
+     * @param  array{int, array<mixed>}|Result  $answer
+     * @return non-empty-list<Result>
+     */
+    final protected function read(array $deliveries, array|Result $answer): array
     {
         if ($answer instanceof Result) {
-            return $answer;
+            return self::forAll($deliveries, $answer);
         }
         [$status, $body] = $answer;
         $code = $body['return']['status'] ?? null;
         if (! is_int($code)) {
-            return self::fromStatus($status);
+            return self::forAll($deliveries, self::fromStatus($status));
         }
 
         $reason = self::answered($body['return']['message'] ?? '', $code);
         if ($code !== 200) {
-            return match (true) {
+            return self::forAll($deliveries, match (true) {
                 $code === 411 => Result::refused($reason),
                 $code === 431 => Result::rejected(self::answered('a value of the template has a space, a line break, or an underscore. A value with spaces needs %token10 or %token20 in the template', 431)),
                 $code >= 500 => Result::unknown($reason),
                 default => Result::rejected($reason),
-            };
+            });
         }
 
         // A call's answer has one message without a list.
-        $entry = $body['entries'][0] ?? $body['entries'] ?? [];
+        $entries = isset($body['entries']['messageid']) ? [$body['entries']] : $body['entries'] ?? [];
+
+        return array_map(static fn (Delivery $delivery): Result => self::result(
+            self::entryOf($deliveries, $entries, 'receptor', substr($delivery->to, 1)), $status,
+        ), $deliveries);
+    }
+
+    /** @param array<mixed> $entry */
+    private static function result(array $entry, int $status): Result
+    {
         $id = self::scalar($entry['messageid'] ?? null);
         if ($id === '') {
             return self::fromStatus($status);
@@ -140,13 +162,9 @@ class Kavenegar extends HttpProvider
         $code = (int) ($entry['status'] ?? 0);
         $reason = self::answered($entry['statustext'] ?? '', $code);
 
-        if ($id === '0') {
-            return Result::refused($reason);
-        }
-
-        return match ($code) {
-            6, 11, 13, 100 => Result::rejected($reason),
-            14 => Result::refused($reason),
+        return match (true) {
+            $id === '0', $code === 14 => Result::refused($reason),
+            in_array($code, [6, 11, 13, 100], true) => Result::rejected($reason),
             default => Result::sent($id),
         };
     }

@@ -17,15 +17,17 @@ use Negahi\Payamak\Message;
 use Negahi\Payamak\Number;
 use Negahi\Payamak\Outcome;
 use Negahi\Payamak\Providers;
+use Negahi\Payamak\Providers\HttpProvider;
 use Negahi\Payamak\Receipt;
 use Negahi\Payamak\Result;
+use Negahi\Payamak\SendResult;
 use Negahi\Payamak\Settings;
 use Negahi\Payamak\TemplateVersion;
 use Negahi\Payamak\Testing\PayamakFake;
 use Throwable;
 
 /**
- * Sends one message, through the next provider when one fails.
+ * Sends a message, through the next provider when one fails.
  *
  * @internal Use the Payamak facade.
  */
@@ -47,35 +49,144 @@ final class SendMessage
     public function handle(string $number, Message $message, array $failover, bool $allowDuplicates, ?int $id = null, ?DateTimeImmutable $at = null): Receipt
     {
         $to = Number::normalize($number);
-        if ($at !== null && $message->voice) {
-            throw new InvalidMessage("A call can't wait for a time.");
-        }
-        if ($at !== null && $at->getTimestamp() <= time()) {
-            throw new InvalidMessage('The time of the message is in the past.');
-        }
-        // JavaScript and every provider can hold a number of this size.
-        $id ??= random_int(1, 2 ** 53 - 1);
-        $deliveries = $this->plan($to, $message, $failover, $id, $at);
+        $deliveries = $this->plan($to, $message, $failover, $id ?? self::newId(), $at);
 
-        $fake = $this->fake;
-        if ($fake !== null) {
-            return $this->run($deliveries, $allowDuplicates, static fn (string $name, Delivery $delivery): Result => $fake->answer($name, $delivery, $message));
-        }
-
-        $record = new RecordMessage($this->settings->store);
         try {
-            $receipt = $this->run($deliveries, $allowDuplicates, function (string $name, Delivery $delivery): Result {
+            $receipt = $this->run($deliveries, $allowDuplicates, function (string $name, Delivery $delivery) use ($message): Result {
+                if ($this->fake !== null) {
+                    return $this->fake->answer($name, $delivery, $message);
+                }
                 $provider = $this->provider($name);
 
                 return $delivery->voice && $provider instanceof Caller ? $provider->call($delivery) : $provider->send($delivery);
             });
         } catch (SendFailed|SendUnconfirmed $e) {
-            $record->handle($to, $message, $e);
+            $this->record($to, $message, $e);
             throw $e;
         }
-        $record->handle($to, $message, $receipt);
+        $this->record($to, $message, $receipt);
 
         return $receipt;
+    }
+
+    /**
+     * Sends one text to many numbers. The next provider gets only the numbers that a provider didn't send to.
+     *
+     * @param  list<string>  $numbers
+     * @param  list<string>  $failover
+     * @param  int|null  $id  The first number's ID. The others count up from it.
+     * @return list<SendResult>
+     */
+    public function handleEach(array $numbers, Message $message, array $failover, bool $allowDuplicates, ?int $id = null, ?DateTimeImmutable $at = null): array
+    {
+        if ($numbers === []) {
+            throw new InvalidMessage('The text has no numbers to go to.');
+        }
+        $ids = [];
+        foreach ($numbers as $i => $number) {
+            try {
+                $to = Number::normalize($number);
+            } catch (InvalidMessage) {
+                throw new InvalidMessage('Number '.($i + 1)." of the list isn't an Iranian mobile number.");
+            }
+            $ids[$to] ??= $id === null ? self::newId() : $id + count($ids);
+        }
+        $plan = $this->plan((string) array_key_first($ids), $message, $failover, 0, $at);
+
+        $waiting = array_map(strval(...), array_keys($ids));
+        /** @var array<string, Receipt|SendFailed|SendUnconfirmed> $done */
+        $done = [];
+        /** @var array<string, list<Attempt>> $attempts */
+        $attempts = array_fill_keys($waiting, []);
+        /** @var array<string, bool> $unconfirmed */
+        $unconfirmed = [];
+        $names = array_keys($plan);
+        foreach ($names as $i => $name) {
+            $next = [];
+            foreach ($this->sendAll($name, $plan[$name], $message, $waiting, $ids) as $to => $result) {
+                $to = (string) $to;
+                if ($result->outcome === Outcome::Sent) {
+                    $done[$to] = new Receipt($name, $result->id);
+
+                    continue;
+                }
+                $attempts[$to][] = new Attempt($name, $result->reason);
+                if ($result->outcome === Outcome::Unknown) {
+                    $unconfirmed[$to] = true;
+                }
+                if ($result->outcome === Outcome::Rejected || ($result->outcome === Outcome::Unknown && $allowDuplicates)) {
+                    $next[] = $to;
+                }
+                $done[$to] = isset($unconfirmed[$to]) ? new SendUnconfirmed($attempts[$to]) : new SendFailed($attempts[$to], $result->outcome === Outcome::Refused);
+            }
+            $waiting = $next;
+            if ($waiting === []) {
+                break;
+            }
+            if (isset($names[$i + 1])) {
+                $last = $attempts[$waiting[0]];
+                $this->app->make('log')->warning("A provider didn't send a text to some numbers, so the next one gets them.", [
+                    'provider' => $name, 'reason' => $last[count($last) - 1]->reason, 'numbers' => count($waiting), 'next' => $names[$i + 1],
+                ]);
+            }
+        }
+
+        $results = [];
+        foreach (array_keys($ids) as $to) {
+            $result = $done[$to];
+            $this->record((string) $to, $message, $result);
+            $results[] = $result instanceof Receipt ? new SendResult((string) $to, $result, null) : new SendResult((string) $to, null, $result);
+        }
+
+        return $results;
+    }
+
+    /**
+     * Sends the text through one provider. When the provider rejects a whole request, the reason isn't in a number, so the
+     * rest of the numbers get the same result without another request.
+     *
+     * @param  list<string>  $numbers
+     * @param  array<string, int>  $ids
+     * @return array<string, Result>
+     */
+    private function sendAll(string $name, Delivery $text, Message $message, array $numbers, array $ids): array
+    {
+        $provider = $this->fake === null ? $this->provider($name) : null;
+        $results = [];
+        $rejection = null;
+        foreach (array_chunk($numbers, $provider instanceof HttpProvider ? max($provider::AT_ONCE, 1) : 1) as $group) {
+            $deliveries = array_map(static fn (string $to): Delivery => new Delivery($ids[$to], $to, text: $text->text, at: $text->at), $group);
+            try {
+                $answers = match (true) {
+                    $rejection !== null => array_map(static fn (): Result => $rejection, $group),
+                    $this->fake !== null => [$this->fake->answer($name, $deliveries[0], $message)],
+                    $provider instanceof HttpProvider => $provider->sendMany($deliveries),
+                    default => [$this->provider($name)->send($deliveries[0])],
+                };
+            } catch (Throwable $e) {
+                $answers = array_map(static fn (): Result => Result::unknown($e->getMessage()), $group);
+            }
+            $results += array_combine($group, $answers);
+            $isRejected = static fn (Result $result): bool => $result->outcome === Outcome::Rejected;
+            if (count(array_filter($answers, $isRejected)) === count($answers)) {
+                $rejection = $answers[0];
+            }
+        }
+
+        return $results;
+    }
+
+    /** JavaScript and every provider can hold a number of this size. */
+    private static function newId(): int
+    {
+        return random_int(1, 2 ** 53 - 1);
+    }
+
+    private function record(string $to, Message $message, Receipt|SendFailed|SendUnconfirmed $result): void
+    {
+        if ($this->fake === null) {
+            (new RecordMessage($this->settings->store))->handle($to, $message, $result);
+        }
     }
 
     /**
@@ -87,6 +198,12 @@ final class SendMessage
      */
     private function plan(string $to, Message $message, array $failover, int $id, ?DateTimeImmutable $at): array
     {
+        if ($at !== null && $message->voice) {
+            throw new InvalidMessage("A call can't wait for a time.");
+        }
+        if ($at !== null && $at->getTimestamp() <= time()) {
+            throw new InvalidMessage('The time of the message is in the past.');
+        }
         $first = $message->provider ?? $this->settings->provider;
         $names = array_values(array_unique($first === Settings::FAKE ? [$first] : [$first, ...$failover]));
         $versions = $message->template === '' || $first === Settings::FAKE ? null : $this->versions($message->template);

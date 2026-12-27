@@ -34,27 +34,28 @@ This is what the package can do with each provider. A ✓ means that it works th
 
 This works through the package too. How to use it is in [Reports, credit, and sending later](../reports/index.md).
 
-| Provider | Delivery report | Credit | Received messages | Send later |
-| --- | --- | --- | --- | --- |
-| `kavenegar` | ✓ | ✓ In rials | ✓ | ✓ |
-| `smsir` | ✓ | ✓ | ✓ | ✓ From one hour on |
-| `melipayamak` | ✓ | ✓ In messages | — | — |
-| `farapayamak` | ✓ | ✓ In messages | — | — |
-| `farazsms` | ✓ | ✓ In tomans | ✓ | — |
-| `payamresan` | ✓ | ✓ In rials | ✓ | ✓ |
-| `niksms` | — | — | — | — |
-| `ghasedak` | ✓ | ✓ In rials | ✓ | ✓ |
-| `magfa` | ✓ | ✓ | ✓ | — |
-| `ippanel` | ✓ | ✓ | ✓ | ✓ |
-| `asanak` | — | ✓ In rials | — | — |
-| `amoot` | — | — | — | — |
-| `msgway` | ✓ | ✓ | — | — |
-| `najva` | ✓ | ✓ | ✓ | ✓ |
-| `mediana` | ✓ | ✓ | ✓ | — |
-| `raygansms` | ✓ | ✓ | — | ✓ |
+| Provider | Delivery report | Credit | Received messages | Send later | Many at once |
+| --- | --- | --- | --- | --- | --- |
+| `kavenegar` | ✓ | ✓ In rials | ✓ | ✓ | ✓ Up to 200 |
+| `smsir` | ✓ | ✓ | ✓ | ✓ From one hour on | ✓ Up to 100 |
+| `melipayamak` | ✓ | ✓ In messages | — | — | — |
+| `farapayamak` | ✓ | ✓ In messages | — | — | — |
+| `farazsms` | ✓ | ✓ In tomans | ✓ | — | — |
+| `payamresan` | ✓ | ✓ In rials | ✓ | ✓ | ✓ Up to 99 |
+| `niksms` | — | — | — | — | — |
+| `ghasedak` | ✓ | ✓ In rials | ✓ | ✓ | — |
+| `magfa` | ✓ | ✓ | ✓ | — | ✓ Up to 100 |
+| `ippanel` | ✓ | ✓ | ✓ | ✓ | — |
+| `asanak` | — | ✓ In rials | — | — | ✓ Up to 100 |
+| `amoot` | — | — | — | — | ✓ Up to 100 |
+| `msgway` | ✓ | ✓ | — | — | — |
+| `najva` | ✓ | ✓ | ✓ | ✓ | ✓ Up to 100 |
+| `mediana` | ✓ | ✓ | ✓ | — | — |
+| `raygansms` | ✓ | ✓ | — | ✓ | — |
 
 - **NikSMS and Amoot** have all of these, but their documentation doesn't show the answers, so the package can't read them. The same is true of Asanak's delivery reports, and of received messages at Melipayamak, Farapayamak, and Raygan SMS.
 - **Sending later** needs a time that both sides read the same way. FarazSMS, Asanak, Amoot, and Mediana don't document the format or the time zone, so the package skips them.
+- **Many at once:** the numbers go in one request. With a —, the package makes a request for each number, so [sending to many numbers](../send/#many) still works. Some of these providers can take many numbers too, but give one ID for all of them, and a delivery report needs one for each. MsgWay sends no text.
 
 ## Only at the provider
 
@@ -72,8 +73,6 @@ For these, use the provider's panel or its API:
 | `najva` | Messengers, email, push |
 | `mediana` | Sending later, messengers, email |
 | `raygansms` | Received messages, templates, with an access code |
-
-Every provider except MsgWay can also send one text to many numbers in one request. The package sends to one number at a time.
 
 We read the documentation in December 2026, and providers change it.
 

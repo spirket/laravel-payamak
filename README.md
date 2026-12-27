@@ -8,6 +8,8 @@ Text messages through Kavenegar, sms.ir, Melipayamak, Farapayamak, FarazSMS, Pay
 - **Templates** with one name for every provider, from the settings or from your database.
 - **Voice calls** that read a login code, through nine of the providers.
 - **Delivery reports, credit, received messages, and sending later**, wherever the provider's documentation allows it.
+- **An alert when the credit runs low**, in the log, as a text message, or as your own notification.
+- **One text to many numbers**, with a result for each.
 - **Notifications, queues, events, and a fake for tests**, with failures that you can turn on.
 - **Your own provider** works with all of this too.
 - **The same behavior in all three languages**, tested on the same requests and answers.
@@ -94,7 +96,51 @@ $receipt = Payamak::to('09121234567')->send('سفارش شما ارسال شد.'
 // $receipt->provider is "kavenegar", and $receipt->id is its number for the message.
 ```
 
-The number can be typed in any way: `09121234567`, `+98 912 123 4567`, `00989121234567`, or `۰۹۱۲۱۲۳۴۵۶۷`. Only Iranian mobile numbers work, and one message goes to one number.
+The number can be typed in any way: `09121234567`, `+98 912 123 4567`, `00989121234567`, or `۰۹۱۲۱۲۳۴۵۶۷`. Only Iranian mobile numbers work.
+
+### One text to many numbers
+
+```go
+results, err := payamak.To("09121234567", "09351234567").SendEach(ctx, "فردا تعطیل هستیم.")
+if err != nil {
+	return err // Nothing was sent, such as when one of the numbers is wrong.
+}
+for _, sent := range results {
+	if sent.Err != nil {
+		slog.ErrorContext(ctx, "A text wasn't sent.", "error", sent.Err)
+	}
+	// Otherwise sent.Receipt is the receipt of sent.To.
+}
+```
+
+```rust
+let results = laravel_payamak::to_many(["09121234567", "09351234567"])
+    .send_each("فردا تعطیل هستیم.")
+    .await?; // With an error here, nothing was sent, such as when one of the numbers is wrong.
+for sent in &results {
+    if let Err(error) = &sent.result {
+        println!("a text wasn't sent: {error}");
+    }
+    // Otherwise sent.result has the receipt of sent.to.
+}
+```
+
+```php
+// With an exception here, nothing was sent, such as when one of the numbers is wrong.
+$results = Payamak::to('09121234567', '09351234567')->sendEach('فردا تعطیل هستیم.');
+foreach ($results as $sent) {
+    if ($sent->error !== null) {
+        report($sent->error);
+    }
+    // Otherwise $sent->receipt is the receipt of $sent->to.
+}
+```
+
+- Each number has its own result, its own row in the [stored messages](#stored-messages), and its own [event](#events). A number that is there twice gets the text once.
+- Seven providers get the numbers in one request, up to 200 at a time. The others get a request for each number. The [table of providers](#reports-credit-and-more) says which.
+- With [failover](#failover), the next provider gets only the numbers that weren't sent.
+- With thousands of numbers, do this in a queued job, because each request takes time. A job that runs again sends to every number again, so don't let it retry.
+- This is for text. For a template, queue a [notification](#notifications-and-queues) for each number.
 
 ## Providers
 
@@ -196,27 +242,28 @@ This is what the package can do with each provider. A ✓ means that it works th
 
 This works through the package too. How to use it is in [Reports, credit, and sending later](#reports-credit-and-sending-later).
 
-| Provider | Delivery report | Credit | Received messages | Send later |
-| --- | --- | --- | --- | --- |
-| `kavenegar` | ✓ | ✓ In rials | ✓ | ✓ |
-| `smsir` | ✓ | ✓ | ✓ | ✓ From one hour on |
-| `melipayamak` | ✓ | ✓ In messages | — | — |
-| `farapayamak` | ✓ | ✓ In messages | — | — |
-| `farazsms` | ✓ | ✓ In tomans | ✓ | — |
-| `payamresan` | ✓ | ✓ In rials | ✓ | ✓ |
-| `niksms` | — | — | — | — |
-| `ghasedak` | ✓ | ✓ In rials | ✓ | ✓ |
-| `magfa` | ✓ | ✓ | ✓ | — |
-| `ippanel` | ✓ | ✓ | ✓ | ✓ |
-| `asanak` | — | ✓ In rials | — | — |
-| `amoot` | — | — | — | — |
-| `msgway` | ✓ | ✓ | — | — |
-| `najva` | ✓ | ✓ | ✓ | ✓ |
-| `mediana` | ✓ | ✓ | ✓ | — |
-| `raygansms` | ✓ | ✓ | — | ✓ |
+| Provider | Delivery report | Credit | Received messages | Send later | Many at once |
+| --- | --- | --- | --- | --- | --- |
+| `kavenegar` | ✓ | ✓ In rials | ✓ | ✓ | ✓ Up to 200 |
+| `smsir` | ✓ | ✓ | ✓ | ✓ From one hour on | ✓ Up to 100 |
+| `melipayamak` | ✓ | ✓ In messages | — | — | — |
+| `farapayamak` | ✓ | ✓ In messages | — | — | — |
+| `farazsms` | ✓ | ✓ In tomans | ✓ | — | — |
+| `payamresan` | ✓ | ✓ In rials | ✓ | ✓ | ✓ Up to 99 |
+| `niksms` | — | — | — | — | — |
+| `ghasedak` | ✓ | ✓ In rials | ✓ | ✓ | — |
+| `magfa` | ✓ | ✓ | ✓ | — | ✓ Up to 100 |
+| `ippanel` | ✓ | ✓ | ✓ | ✓ | — |
+| `asanak` | — | ✓ In rials | — | — | ✓ Up to 100 |
+| `amoot` | — | — | — | — | ✓ Up to 100 |
+| `msgway` | ✓ | ✓ | — | — | — |
+| `najva` | ✓ | ✓ | ✓ | ✓ | ✓ Up to 100 |
+| `mediana` | ✓ | ✓ | ✓ | — | — |
+| `raygansms` | ✓ | ✓ | — | ✓ | — |
 
 - **NikSMS and Amoot** have all of these, but their documentation doesn't show the answers, so the package can't read them. The same is true of Asanak's delivery reports, and of received messages at Melipayamak, Farapayamak, and Raygan SMS.
 - **Sending later** needs a time that both sides read the same way. FarazSMS, Asanak, Amoot, and Mediana don't document the format or the time zone, so the package skips them.
+- **Many at once:** the numbers go in one request. With a —, the package makes a request for each number, so [sending to many numbers](#one-text-to-many-numbers) still works. Some of these providers can take many numbers too, but give one ID for all of them, and a delivery report needs one for each. MsgWay sends no text.
 
 ### Only at the provider
 
@@ -234,8 +281,6 @@ For these, use the provider's panel or its API:
 | `najva` | Messengers, email, push |
 | `mediana` | Sending later, messengers, email |
 | `raygansms` | Received messages, templates, with an access code |
-
-Every provider except MsgWay can also send one text to many numbers in one request. The package sends to one number at a time.
 
 We read the documentation in December 2026, and providers change it.
 
@@ -695,7 +740,107 @@ $balance = Payamak::credit('kavenegar');
 // $balance->amount is 1500032.0, and $balance->unit is "rial".
 ```
 
-The unit is empty when the provider's documentation doesn't say what it is, so compare the number with the panel once. Use this in a scheduled task that warns you before the credit runs out.
+The unit is empty when the provider's documentation doesn't say what it is, so compare the number with the panel once.
+
+To ask every provider that has a key in the settings:
+
+```go
+credits, err := payamak.Credits(ctx)
+for _, credit := range credits {
+	// credit.Provider, credit.Balance, credit.Low(), and credit.Err when the provider didn't answer.
+}
+```
+
+```rust
+for credit in laravel_payamak::credits().await {
+    // credit.provider, credit.is_low(), and credit.result with the balance, or with the error.
+}
+```
+
+```php
+foreach (Payamak::credits() as $credit) {
+    // $credit->provider, $credit->balance, $credit->isLow(), and $credit->error when the provider didn't answer.
+}
+```
+
+The command `payamak:credit` shows the same in the terminal:
+
+```text
+Provider    Credit        Alert at  Status
+kavenegar   1500032 rial  500000    OK
+smsir       120           200       Low
+```
+
+A provider that this package can't ask, such as NikSMS and Amoot, has an error in its place.
+
+### An alert when the credit is low
+
+Set the credit that is low enough, for each provider that you want to watch:
+
+```ini
+# .env
+KAVENEGAR_LOW_CREDIT=500000
+SMSIR_LOW_CREDIT=200
+PAYAMAK_LOW_CREDIT_NUMBERS=09121234567,09351234567
+```
+
+- The number is whole, and in the provider's own unit, such as rials at Kavenegar. The [table of providers](#reports-credit-and-more) has the units.
+- The package then runs `payamak:credit --alert` every hour by itself. Your application's scheduler must be running, as for any scheduled task.
+- When the credit reaches the number, a warning goes to the log. `PAYAMAK_LOW_CREDIT_LOG=false` turns that off.
+- The numbers in `PAYAMAK_LOW_CREDIT_NUMBERS` get a text message. An empty account can't send it, so turn on [failover](#failover) for this.
+- Each alert comes once. It comes again only after the credit was above the number in between. The cache remembers this, so use a cache that every process shares, and not one in memory.
+- In PHP, a `config/payamak.php` that you published before version 0.4 needs `low_credit` in its accounts. Copy it from the package's file.
+
+For an email or any other notification, listen to `CreditLow` and send [a notification of your own](#writing-the-notification):
+
+```go
+// listeners/tell_about_credit.go
+func TellAboutCredit(ctx context.Context, e payamak.CreditLow) error {
+	admin, err := model.Find[models.User](ctx, 1)
+	if err != nil {
+		return err
+	}
+
+	return notification.Queue(ctx, notifications.LowCredit{Provider: e.Provider, Left: e.Balance.Amount}, admin)
+}
+
+// Then add it to All in listeners/listeners.go:
+// laravel.Listen(TellAboutCredit),
+```
+
+```rust
+// src/listeners/tell_about_credit.rs
+use laravel::event::{Event, listener};
+use laravel_payamak::CreditLow;
+
+use crate::models::User;
+use crate::notifications::LowCredit;
+
+#[listener]
+pub async fn tell_about_credit(event: Event<CreditLow>) -> laravel::Result<()> {
+    let admin = User::find_or_fail(1).await?;
+    let notice = LowCredit { provider: event.provider.clone(), left: event.balance.amount };
+
+    laravel::notification::to(&admin).queue(notice).await
+}
+```
+
+```php
+// app/Listeners/TellAboutCredit.php
+namespace App\Listeners;
+
+use App\Models\User;
+use App\Notifications\LowCredit;
+use Negahi\Payamak\Events\CreditLow;
+
+class TellAboutCredit
+{
+    public function handle(CreditLow $event): void
+    {
+        User::find(1)?->notify(new LowCredit($event->provider, $event->balance->amount));
+    }
+}
+```
 
 ### Received messages
 
@@ -1155,7 +1300,7 @@ For [voice calls](#voice-calls), add a `Call` method in Go (`payamak.Caller`), `
 
 ## Events
 
-`MessageSent` has the number, the message, and the receipt. `MessageFailed` has the number, the message, and the error. A listener that fails is reported, and doesn't fail the message.
+`MessageSent` has the number, the message, and the receipt. `MessageFailed` has the number, the message, and the error. `CreditLow` is about [an account that runs low](#an-alert-when-the-credit-is-low). A listener that fails is reported, and doesn't fail the message.
 
 ```go
 // listeners/log_failed_message.go
@@ -1222,10 +1367,12 @@ The table then has your users' numbers and login codes, so delete old rows on a 
 | `PAYAMAK_ALLOW_DUPLICATES` | `false` | Go on after a lost answer, even if the message can arrive twice |
 | `PAYAMAK_TIMEOUT` | `10` | The most seconds for one request |
 | `PAYAMAK_FAKE_RESULT` | `sent` | What the fake provider answers: `sent`, `failed`, or `unconfirmed` |
+| `PAYAMAK_LOW_CREDIT_LOG` | `true` | Write a warning to the log when the [credit is low](#an-alert-when-the-credit-is-low) |
+| `PAYAMAK_LOW_CREDIT_NUMBERS` | Empty | The numbers that get a text message about it, with commas |
 | `PAYAMAK_STORE` | On for `fake` only | Keep the messages in the database |
 | `PAYAMAK_INBOX` | On for `APP_ENV=local` only | Show the stored messages at `/payamak` |
 
-Each provider's variables are in [Providers](#providers). In code, the settings are in `payamak.New(func(cfg *payamak.Config) { ... })` in Go, the `PayamakConfig` section in Rust, and `config/payamak.php` in PHP.
+Each provider's variables are in [Providers](#providers), and each can also have `<PROVIDER>_LOW_CREDIT`, such as `KAVENEGAR_LOW_CREDIT`. In code, the settings are in `payamak.New(func(cfg *payamak.Config) { ... })` in Go, the `PayamakConfig` section in Rust, and `config/payamak.php` in PHP.
 
 ## Before you go live
 
@@ -1237,7 +1384,6 @@ NikSMS and Amoot are the least certain: NikSMS doesn't document the exact shape 
 
 ## Good to know
 
-- One message goes to one number. For many numbers, queue a notification for each.
 - Melipayamak, Farapayamak, NikSMS, Asanak, and Payam Resan get the key in the request's body, Kavenegar gets it in the address, and Najva gets the key and the message in the address, because their APIs work that way. The package leaves them out of its errors and logs.
 
 ## License

@@ -21,7 +21,8 @@ final class PendingMessage
 
     private ?DateTimeImmutable $at = null;
 
-    public function __construct(private readonly PayamakManager $manager, private readonly string $number) {}
+    /** @param list<string> $numbers */
+    public function __construct(private readonly PayamakManager $manager, private readonly array $numbers) {}
 
     /** Sends the message through this provider first. The failover providers still follow. */
     public function via(string $provider): self
@@ -72,6 +73,22 @@ final class PendingMessage
     }
 
     /**
+     * Sends one text to all the numbers, and returns a result for each in their order. A number that is there twice gets
+     * one message. Providers that take many numbers get them in one request, and the others get one request for each
+     * number, so send a long list from a queued job. With failover on, the next provider gets only the numbers that a
+     * provider didn't send to.
+     *
+     * @return list<SendResult>
+     *
+     * @throws InvalidMessage Such as for a wrong number. Then nothing was sent.
+     * @throws InvalidSettings
+     */
+    public function sendEach(string $text): array
+    {
+        return $this->manager->deliverEach($this->numbers, $this->message(Message::text($text)), $this->failover, $this->allowDuplicates, at: $this->at);
+    }
+
+    /**
      * Sends the template that config/payamak.php has under this name. A name that isn't there goes to the first provider
      * as it is, as the template's own name or number.
      *
@@ -119,10 +136,15 @@ final class PendingMessage
 
     private function deliver(Message $message): Receipt
     {
-        if ($this->provider !== null) {
-            $message = $message->via($this->provider);
+        if (count($this->numbers) !== 1) {
+            throw new InvalidMessage('A message goes to one number, and only sendEach() sends a text to more.');
         }
 
-        return $this->manager->deliver($this->number, $message, $this->failover, $this->allowDuplicates, at: $this->at);
+        return $this->manager->deliver($this->numbers[0], $this->message($message), $this->failover, $this->allowDuplicates, at: $this->at);
+    }
+
+    private function message(Message $message): Message
+    {
+        return $this->provider === null ? $message : $message->via($this->provider);
     }
 }

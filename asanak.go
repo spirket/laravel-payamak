@@ -16,23 +16,18 @@ var asanak = provider{
 	username:        true,
 	numericTemplate: true,
 	needsSender:     true,
-	text: func(ctx context.Context, api api, d Delivery) result {
-		return asanakSend(ctx, api, "/sendsms", map[string]any{
-			"username":    api.Username,
-			"password":    api.Key,
-			"source":      api.Sender,
-			"destination": d.To,
-			"message":     d.Text,
-		})
-	},
+	text:            first(asanakTexts),
+	many:            asanakTexts,
+	// The documentation has no limit.
+	atOnce: 100,
 	template: func(ctx context.Context, api api, d Delivery) result {
-		return asanakSend(ctx, api, "/template", map[string]any{
+		return asanakSend(ctx, api, []Delivery{d}, "/template", map[string]any{
 			"username":    api.Username,
 			"password":    api.Key,
 			"template_id": number(d.Template),
 			"destination": d.To,
 			"parameters":  named(d),
-		})
+		})[0]
 	},
 	credit: func(ctx context.Context, api api) (Balance, *result) {
 		answer, status, failure := api.json[struct {
@@ -82,7 +77,17 @@ var asanak = provider{
 	},
 }
 
-func asanakSend(ctx context.Context, api api, path string, body any) result {
+func asanakTexts(ctx context.Context, api api, ds []Delivery) []result {
+	return asanakSend(ctx, api, ds, "/sendsms", map[string]any{
+		"username":    api.Username,
+		"password":    api.Key,
+		"source":      api.Sender,
+		"destination": destinations(ds),
+		"message":     ds[0].Text,
+	})
+}
+
+func asanakSend(ctx context.Context, api api, ds []Delivery, path string, body any) []result {
 	answer, status, failure := api.json[struct {
 		Meta struct {
 			Status  *int   `json:"status"`
@@ -91,28 +96,35 @@ func asanakSend(ctx context.Context, api api, path string, body any) result {
 		Data jsontext.Value `json:"data"`
 	}](ctx, path, body)
 	if failure != nil {
-		return *failure
+		return forAll(ds, *failure)
 	}
 	if answer.Meta.Status == nil {
-		return fromStatus(status)
+		return forAll(ds, fromStatus(status))
 	}
 
 	code := *answer.Meta.Status
 	reason := answered(string(answer.Meta.Message), strconv.Itoa(code))
 	switch code {
 	case http.StatusOK:
-		// data is the list of IDs here, and something else when there is a mistake.
+		// data is the list of IDs here, in the order of the numbers, and something else
+		// when there is a mistake.
 		var ids []scalar
-		if err := json.Unmarshal(answer.Data, &ids); err == nil && len(ids) > 0 && ids[0] != "" {
-			return sent(string(ids[0]))
+		results := forAll(ds, fromStatus(status))
+		if err := json.Unmarshal(answer.Data, &ids); err != nil || len(ids) != len(ds) && len(ds) > 1 {
+			return results
+		}
+		for i := range min(len(ds), len(ids)) {
+			if ids[i] != "" {
+				results[i] = sent(string(ids[i]))
+			}
 		}
 
-		return fromStatus(status)
+		return results
 	case 1010:
-		return refuse(reason)
+		return forAll(ds, refuse(reason))
 	case 429, 1002, 1005, 1006, 1008, 1009, 1013, 1014, 1015:
-		return reject(reason)
+		return forAll(ds, reject(reason))
 	default:
-		return unsure(reason)
+		return forAll(ds, unsure(reason))
 	}
 }

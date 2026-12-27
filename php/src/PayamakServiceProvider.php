@@ -2,9 +2,11 @@
 
 namespace Negahi\Payamak;
 
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Notifications\ChannelManager;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\ServiceProvider;
+use Negahi\Payamak\Console\CreditCommand;
 
 /** Installs the package. Laravel finds it by itself. */
 final class PayamakServiceProvider extends ServiceProvider
@@ -29,6 +31,12 @@ final class PayamakServiceProvider extends ServiceProvider
         }
 
         if ($this->app->runningInConsole()) {
+            $this->commands([CreditCommand::class]);
+            $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
+                if (array_filter(array_column((array) $this->app->make('config')->get('payamak.accounts'), 'low_credit')) !== []) {
+                    $schedule->command('payamak:credit --alert')->hourly()->withoutOverlapping();
+                }
+            });
             $this->publishes(["$root/config/payamak.php" => $this->app->configPath('payamak.php')], 'payamak-config');
         }
     }

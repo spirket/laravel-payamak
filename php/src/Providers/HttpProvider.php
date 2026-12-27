@@ -24,6 +24,7 @@ use Negahi\Payamak\Outcome;
 use Negahi\Payamak\ReceivedMessage;
 use Negahi\Payamak\Result;
 use Negahi\Payamak\Settings;
+use ReflectionMethod;
 use Throwable;
 
 /** @internal */
@@ -61,6 +62,9 @@ abstract class HttpProvider implements Provider
     /** Whether text can wait at the provider until the delivery's time. */
     public const SCHEDULES = false;
 
+    /** How many numbers texts() takes in one request. */
+    public const AT_ONCE = 1;
+
     public const CALLS = false;
 
     /** Whether a call can read a template. */
@@ -94,7 +98,23 @@ abstract class HttpProvider implements Provider
         $this->url = $account['url'] ?: static::URL;
     }
 
-    abstract protected function text(Delivery $delivery): Result;
+    /** Sends one text. A provider has this or texts(). */
+    protected function text(Delivery $delivery): Result
+    {
+        return $this->texts([$delivery])[0];
+    }
+
+    /**
+     * Sends one text to up to AT_ONCE numbers in one request, and returns a result for each. A provider has none when it
+     * can't, or when it has one ID for all of them, which no delivery report can be asked with.
+     *
+     * @param  non-empty-list<Delivery>  $deliveries
+     * @return non-empty-list<Result>
+     */
+    protected function texts(array $deliveries): array
+    {
+        return array_map($this->text(...), $deliveries);
+    }
 
     abstract protected function template(Delivery $delivery): Result;
 
@@ -116,6 +136,12 @@ abstract class HttpProvider implements Provider
     public function credit(): Balance|Result|null
     {
         return null;
+    }
+
+    /** Whether the provider has a credit() of its own. */
+    final public static function hasCredit(): bool
+    {
+        return (new ReflectionMethod(static::class, 'credit'))->class !== self::class;
     }
 
     /** @return list<ReceivedMessage>|Result|null */
@@ -178,6 +204,75 @@ abstract class HttpProvider implements Provider
         $confirmed = $this->confirm($delivery);
 
         return $confirmed->outcome === Outcome::Unknown ? $result : $confirmed;
+    }
+
+    /**
+     * Sends one text to up to AT_ONCE numbers.
+     *
+     * @param  non-empty-list<Delivery>  $deliveries
+     * @return non-empty-list<Result>
+     */
+    final public function sendMany(array $deliveries): array
+    {
+        if (count($deliveries) === 1 || (static::NEEDS_SENDER && $this->account['sender'] === '')) {
+            return array_map($this->send(...), $deliveries);
+        }
+        $results = $this->texts($deliveries);
+        $outcomes = array_column($results, 'outcome');
+        if (! in_array(false, array_map(static fn (Outcome $outcome): bool => $outcome === Outcome::Refused, $outcomes), true)) {
+            // One wrong number can make a provider refuse the whole request.
+            return array_map($this->send(...), $deliveries);
+        }
+        foreach ($results as $i => $result) {
+            if ($result->outcome !== Outcome::Unknown) {
+                continue;
+            }
+            $confirmed = $this->confirm($deliveries[$i]);
+            if ($confirmed->outcome === Outcome::Unknown) {
+                break;
+            }
+            $results[$i] = $confirmed;
+        }
+
+        return $results;
+    }
+
+    /**
+     * The result of each message in a request that has one answer.
+     *
+     * @param  non-empty-list<Delivery>  $deliveries
+     * @return non-empty-list<Result>
+     */
+    protected static function forAll(array $deliveries, Result $result): array
+    {
+        return array_map(static fn (): Result => $result, $deliveries);
+    }
+
+    /**
+     * Finds the entry of an answer that is about a message. The only message of a request gets the first entry.
+     *
+     * @param  non-empty-list<Delivery>  $deliveries
+     * @param  string  $name  The entry's value that ends with $value when it is the message's.
+     * @return array<mixed>
+     */
+    protected static function entryOf(array $deliveries, mixed $entries, string $name, string $value): array
+    {
+        foreach (is_array($entries) ? $entries : [] as $entry) {
+            if (is_array($entry) && (count($deliveries) === 1 || str_ends_with(self::scalar($entry[$name] ?? null), $value))) {
+                return $entry;
+            }
+        }
+
+        return [];
+    }
+
+    /**
+     * @param  non-empty-list<Delivery>  $deliveries
+     * @return non-empty-list<string>
+     */
+    protected static function numbers(array $deliveries): array
+    {
+        return array_map(static fn (Delivery $delivery): string => $delivery->to, $deliveries);
     }
 
     /**

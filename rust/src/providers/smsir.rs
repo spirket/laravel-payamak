@@ -1,9 +1,11 @@
 //! <https://sms.ir/rest-api/>
 
+use std::slice;
+
 use laravel::http::client::PendingRequest;
 use serde_json::{Value, json};
 
-use super::Included;
+use super::{Included, Results, single};
 use crate::api::{Answer, Api, answered, number, read, scalar};
 use crate::ask_provider::{Names, balance, messages};
 use crate::{Balance, Delivery, DeliveryStatus, ProviderError, ReceivedMessage};
@@ -11,6 +13,8 @@ use crate::{Balance, Delivery, DeliveryStatus, ProviderError, ReceivedMessage};
 pub const PROVIDER: Included = Included {
     numeric_sender: true,
     numeric_templates: true,
+    many: Some(|api, deliveries| Box::pin(texts(api, deliveries))),
+    at_once: 100,
     schedules: true,
     status: Some(|api, id| Box::pin(status(api, id))),
     credit: Some(|api, _| Box::pin(credit(api))),
@@ -21,27 +25,32 @@ pub const PROVIDER: Included = Included {
 };
 
 async fn send(api: &Api, delivery: &Delivery) -> Result<String, ProviderError> {
-    let (path, body) = if let Some(template) = &delivery.template {
-        let parameters: Vec<Value> = delivery
-            .params
-            .iter()
-            .map(|param| json!({ "name": param.name, "value": param.value }))
-            .collect();
-
-        (
-            "/send/verify",
-            json!({ "mobile": delivery.to, "templateId": number(template), "parameters": parameters }),
-        )
-    } else {
-        let mut body =
-            json!({ "lineNumber": number(&api.sender), "messageText": delivery.text, "mobiles": [delivery.to] });
-        if let Some(at) = delivery.at {
-            body["sendDateTime"] = json!(at.as_second());
-        }
-
-        ("/send/bulk", body)
+    let deliveries = slice::from_ref(delivery);
+    let Some(template) = &delivery.template else {
+        return single(texts(api, deliveries).await);
     };
+    let parameters: Vec<Value> = delivery
+        .params
+        .iter()
+        .map(|param| json!({ "name": param.name, "value": param.value }))
+        .collect();
+    let body = json!({ "mobile": delivery.to, "templateId": number(template), "parameters": parameters });
 
+    single(request(api, "/send/verify", body, deliveries).await)
+}
+
+async fn texts(api: &Api, deliveries: &[Delivery]) -> Results {
+    let numbers: Vec<&str> = deliveries.iter().map(|delivery| delivery.to.as_str()).collect();
+    let text = &deliveries[0].text;
+    let mut body = json!({ "lineNumber": number(&api.sender), "messageText": text, "mobiles": numbers });
+    if let Some(at) = deliveries[0].at {
+        body["sendDateTime"] = json!(at.as_second());
+    }
+
+    request(api, "/send/bulk", body, deliveries).await
+}
+
+async fn request(api: &Api, path: &str, body: Value, deliveries: &[Delivery]) -> Results {
     let answer = read(api.post(path).header("X-API-KEY", &api.key).json(body)).await?;
     let Some(code) = answer.body["status"].as_i64() else {
         return Err(answer.unreadable());
@@ -55,21 +64,27 @@ async fn send(api: &Api, delivery: &Delivery) -> Result<String, ProviderError> {
     }
 
     let data = &answer.body["data"];
-    if let Some(id) = data["messageids"].get(0) {
-        // Each number has its own ID here, and these two say that it has none.
-        return match scalar(id).as_str() {
-            "0" => Err(ProviderError::Refused("the number is on the blacklist".into())),
-            "" => Err(ProviderError::Rejected(
-                "the number is wrong or the message is too long".into(),
-            )),
-            id => Ok(id.into()),
+    let ids = data["messageids"].as_array().map(Vec::as_slice).unwrap_or_default();
+    if ids.is_empty() {
+        return match scalar(&data["messageid"]).as_str() {
+            "" | "0" => Err(answer.unreadable()),
+            id => Ok(vec![Ok(id.into()); deliveries.len()]),
         };
     }
-
-    match scalar(&data["messageid"]).as_str() {
-        "" | "0" => Err(answer.unreadable()),
-        id => Ok(id.into()),
+    // The IDs are in the order of the numbers, so a list of another length can't be read.
+    if deliveries.len() > 1 && ids.len() != deliveries.len() {
+        return Err(answer.unreadable());
     }
+
+    let results = ids.iter().take(deliveries.len()).map(|id| match scalar(id).as_str() {
+        "0" => Err(ProviderError::Refused("the number is on the blacklist".into())),
+        "" => Err(ProviderError::Rejected(
+            "the number is wrong or the message is too long".into(),
+        )),
+        id => Ok(id.into()),
+    });
+
+    Ok(results.collect())
 }
 
 async fn status(api: &Api, id: &str) -> Result<DeliveryStatus, ProviderError> {

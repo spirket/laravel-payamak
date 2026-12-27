@@ -8,11 +8,13 @@ use std::time::Duration;
 use laravel::Application;
 use laravel::time::Timestamp;
 use laravel_payamak::{
-    Attempt, Error, Message, PayamakConfig, PayamakServiceProvider, Receipt, Template, credit, received, status, to,
+    Attempt, Error, Message, PayamakConfig, PayamakServiceProvider, Receipt, Template, credit, received, status,
+    to_many,
 };
 use serde_json::{Value, json};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::{TcpListener, TcpStream};
+use tokio::sync::Semaphore;
 
 /// The addresses that the providers have without a setting.
 const URLS: [(&str, &str); 16] = [
@@ -293,9 +295,15 @@ async fn test(contract: &Value, case: &Value) {
         );
         return;
     }
-    let result = app
+    let each = strings(&case["each"]);
+    let results = app
         .scope(async || {
-            let mut pending = to(text(&contract["to"])).allow_duplicates(case["allowDuplicates"] == true);
+            let numbers = if each.is_empty() {
+                vec![text(&contract["to"])]
+            } else {
+                each.clone()
+            };
+            let mut pending = to_many(numbers).allow_duplicates(case["allowDuplicates"] == true);
             if let Some(at) = case["at"].as_i64() {
                 pending = pending.at(Timestamp::from_second(at).unwrap());
             }
@@ -311,14 +319,33 @@ async fn test(contract: &Value, case: &Value) {
             message.voice = case["voice"] == true;
             message.id = contract["id"].as_u64().unwrap();
 
-            pending.message(message).await
+            if each.is_empty() {
+                return vec![pending.message(message).await];
+            }
+            let results = pending.message_each(message).await.unwrap();
+            assert!(results.iter().map(|sent| &sent.to).eq(&each));
+
+            results.into_iter().map(|sent| sent.result).collect()
         })
         .await;
 
     assert!(!serving.is_finished(), "a request was wrong");
     serving.abort();
-    let expected = &case["result"];
-    let expected = if expected["sent"].is_object() {
+    let expected: Vec<_> = if each.is_empty() {
+        vec![outcome(&case["result"])]
+    } else {
+        case["result"]["each"].as_array().unwrap().iter().map(outcome).collect()
+    };
+    assert_eq!(results, expected);
+    assert_eq!(
+        served.load(Ordering::SeqCst),
+        expected_requests,
+        "the number of requests"
+    );
+}
+
+fn outcome(expected: &Value) -> Result<Receipt, Error> {
+    if expected["sent"].is_object() {
         Ok(Receipt {
             provider: text(&expected["sent"]["provider"]),
             id: text(&expected["sent"]["id"]),
@@ -332,13 +359,7 @@ async fn test(contract: &Value, case: &Value) {
         Err(Error::Unconfirmed {
             attempts: attempts(&expected["unconfirmed"]),
         })
-    };
-    assert_eq!(result, expected);
-    assert_eq!(
-        served.load(Ordering::SeqCst),
-        expected_requests,
-        "the number of requests"
-    );
+    }
 }
 
 #[tokio::test(flavor = "multi_thread")]
@@ -346,13 +367,19 @@ async fn providers_and_failover() {
     let contract: Arc<Value> = Arc::new(serde_json::from_str(include_str!("../testdata/cases.json")).unwrap());
     let cases = contract["cases"].as_array().unwrap().clone();
     assert!(cases.len() > 50);
+    // All of them at once could take longer than the timeout on a busy computer.
+    let turns = Arc::new(Semaphore::new(24));
     let running: Vec<_> = cases
         .into_iter()
         .map(|case| {
-            let contract = Arc::clone(&contract);
+            let (contract, turns) = (Arc::clone(&contract), Arc::clone(&turns));
             let name = text(&case["name"]);
 
-            (name, tokio::spawn(async move { test(&contract, &case).await }))
+            let test = async move {
+                let _turn = turns.acquire().await.unwrap();
+                test(&contract, &case).await;
+            };
+            (name, tokio::spawn(test))
         })
         .collect();
 

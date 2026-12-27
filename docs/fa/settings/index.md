@@ -9,8 +9,10 @@
 | `PAYAMAK_ALLOW_DUPLICATES` | `false` | بعد از پاسخِ نرسیده هم ادامه بده، حتی اگر پیام دو بار برسد |
 | `PAYAMAK_TIMEOUT` | `10` | بیشترین زمان یک درخواست، به ثانیه |
 | `PAYAMAK_FAKE_RESULT` | `sent` | پاسخ سرویس fake: `sent`، `failed` یا `unconfirmed` |
+| `PAYAMAK_LOW_CREDIT_LOG` | `true` | وقتی [اعتبار کم شد](../reports/#alert) در لاگ هشدار بنویس |
+| `PAYAMAK_LOW_CREDIT_NUMBERS` | خالی | شماره‌هایی که برای آن پیامک می‌گیرند، با ویرگول انگلیسی |
 | `PAYAMAK_STORE` | روشن، فقط برای `fake` | پیام‌ها را در پایگاه داده نگه دار |
 | `PAYAMAK_INBOX` | روشن، فقط با `APP_ENV=local` | پیام‌های ذخیره‌شده را در `/payamak` نشان بده |
 
-متغیرهای هر سرویس در بخش [سرویس‌ها](../providers/index.md) است. در کد، تنظیمات در Go داخل `payamak.New(func(cfg *payamak.Config) { ... })`، در Rust در بخش `PayamakConfig` و در PHP در `config/payamak.php` است.
+متغیرهای هر سرویس در بخش [سرویس‌ها](../providers/index.md) است و هر کدام می‌تواند `<PROVIDER>_LOW_CREDIT` هم داشته باشد، مثل `KAVENEGAR_LOW_CREDIT`. در کد، تنظیمات در Go داخل `payamak.New(func(cfg *payamak.Config) { ... })`، در Rust در بخش `PayamakConfig` و در PHP در `config/payamak.php` است.
 

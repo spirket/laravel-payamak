@@ -1,9 +1,11 @@
 //! <https://messaging.magfa.com/ui/?public/wiki/api/http_v2>
 
+use std::slice;
+
 use laravel::http::client::PendingRequest;
 use serde_json::json;
 
-use super::Included;
+use super::{Included, Results, entry_of, is_to, single};
 use crate::api::{Answer, Api, answered, read, scalar};
 use crate::ask_provider::{Names, balance, messages};
 use crate::{Balance, Delivery, DeliveryStatus, ProviderError, ReceivedMessage};
@@ -13,42 +15,56 @@ pub const PROVIDER: Included = Included {
     username: true,
     templates: false,
     confirm: Some(|api, delivery| Box::pin(confirm(api, delivery))),
+    many: Some(|api, deliveries| Box::pin(texts(api, deliveries))),
+    at_once: 100,
     status: Some(|api, id| Box::pin(status(api, id))),
     credit: Some(|api, _| Box::pin(credit(api))),
     received: Some(|api, _| Box::pin(received(api))),
     ..Included::new("magfa", "https://sms.magfa.com/api/http/sms/v2", |api, delivery| {
-        Box::pin(send(api, delivery))
+        Box::pin(async move { single(texts(api, slice::from_ref(delivery)).await) })
     })
 };
 
-async fn send(api: &Api, delivery: &Delivery) -> Result<String, ProviderError> {
+async fn texts(api: &Api, deliveries: &[Delivery]) -> Results {
+    let numbers: Vec<&str> = deliveries.iter().map(|delivery| delivery.to.as_str()).collect();
+    let ids: Vec<u64> = deliveries.iter().map(|delivery| delivery.id).collect();
     let request = api.post("/send").basic_auth(&api.username, &api.key).json(json!({
         "senders": [api.sender],
-        "recipients": [delivery.to],
-        "messages": [delivery.text],
-        "uids": [delivery.id],
+        "recipients": numbers,
+        "messages": [deliveries[0].text],
+        "uids": ids,
     }));
     let answer = read(request).await?;
-    let message = &answer.body["messages"][0];
-    let code = match answer.body["status"].as_i64() {
-        Some(0) => message["status"].as_i64(),
-        code => code,
-    };
-    let Some(code) = code else {
-        return Err(answer.unreadable());
-    };
-    let id = scalar(&message["id"]);
-    if code == 0 && !id.is_empty() {
-        return Ok(id);
+    match answer.body["status"].as_i64() {
+        Some(0) => {}
+        Some(code) => return Err(mistake(code)),
+        None => return Err(answer.unreadable()),
     }
 
+    let results = deliveries.iter().map(|delivery| {
+        let message = entry_of(&answer.body["messages"], deliveries, |message| {
+            is_to(&message["recipient"], delivery)
+        });
+        let id = scalar(&message["id"]);
+
+        match message["status"].as_i64() {
+            Some(0) if !id.is_empty() => Ok(id),
+            Some(code) => Err(mistake(code)),
+            None => Err(answer.unreadable()),
+        }
+    });
+
+    Ok(results.collect())
+}
+
+fn mistake(code: i64) -> ProviderError {
     let known = describe(code);
     let reason = answered(known.unwrap_or_default(), code);
     match code {
-        1 | 27 => Err(ProviderError::Refused(reason)),
-        15 => Err(ProviderError::Unknown(reason)),
-        _ if known.is_none() => Err(ProviderError::Unknown(reason)),
-        _ => Err(ProviderError::Rejected(reason)),
+        1 | 27 => ProviderError::Refused(reason),
+        15 => ProviderError::Unknown(reason),
+        _ if known.is_none() => ProviderError::Unknown(reason),
+        _ => ProviderError::Rejected(reason),
     }
 }
 

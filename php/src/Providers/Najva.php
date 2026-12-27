@@ -21,6 +21,9 @@ final class Najva extends Kavenegar
 
     public const TEMPLATES_NEED_SENDER = true;
 
+    /** The documentation has no limit. The numbers are in the address, so it can't be long. */
+    public const AT_ONCE = 100;
+
     public const CALLS = false;
 
     protected const SPACES = ['token' => 0, 'token2' => 0, 'token3' => 0, 'token10' => 4, 'token20' => 8];
@@ -31,14 +34,14 @@ final class Najva extends Kavenegar
         return Result::unknown('');
     }
 
-    protected function call(string $path, array $form): Result
+    protected function call(array $deliveries, string $path, array $form): array
     {
         unset($form['localid']);
         if ($this->account['sender'] !== '') {
             $form['sender'] = $this->account['sender'];
         }
 
-        return $this->read($this->post('/'.rawurlencode($this->account['key']).$path.'?'.http_build_query($form), [], form: true));
+        return $this->read($deliveries, $this->post('/'.rawurlencode($this->account['key']).$path.'?'.http_build_query($form), [], form: true));
     }
 
     public function credit(): Balance|Result

@@ -8,6 +8,7 @@ import (
 	"go.laravel.com"
 	"go.laravel.com/config"
 	"go.laravel.com/routing"
+	"go.laravel.com/schedule"
 )
 
 // Receipt says who sent a message.
@@ -80,6 +81,12 @@ func (p *Package) Register(app *laravel.Registrar) error {
 	app.Services(&Service{cfg: cfg})
 	app.NotificationChannels(Channel)
 	app.Migrations(migration, voiceMigration)
+	app.Commands(&creditCommand{})
+	if cfg.alerts() {
+		app.Schedule(func(_ context.Context, s *schedule.Schedule) {
+			s.Command("payamak:credit --alert").Hourly().WithoutOverlapping()
+		})
+	}
 	if cfg.Inbox && cfg.Store {
 		app.Web(func(route *routing.Router, _ *config.Config) {
 			route.Get("/payamak", inbox)
@@ -91,7 +98,7 @@ func (p *Package) Register(app *laravel.Registrar) error {
 
 // Pending is a message that has a number and no content yet.
 type Pending struct {
-	to              string
+	to              []string
 	provider        string
 	failover        []string
 	setFailover     bool
@@ -100,8 +107,8 @@ type Pending struct {
 }
 
 // To starts a message to an Iranian mobile number. It can have Persian digits,
-// spaces, and +98.
-func To(number string) *Pending { return &Pending{to: number} }
+// spaces, and +98. With more than one number, use [Pending.SendEach].
+func To(numbers ...string) *Pending { return &Pending{to: numbers} }
 
 // Via sends the message through this provider first. The failover providers
 // still follow.
@@ -139,6 +146,29 @@ func (p Pending) At(at time.Time) *Pending {
 // [*InvalidError], a [*FailedError], or an [*UnconfirmedError].
 func (p *Pending) Send(ctx context.Context, text string) (Receipt, error) {
 	return p.deliver(ctx, Message{Text: text})
+}
+
+// SendResult is what became of a text for one of its numbers.
+type SendResult struct {
+	// To is the number, such as 09121234567.
+	To string
+	// Receipt is empty when Err isn't nil.
+	Receipt Receipt
+	// Err is a [*FailedError] or an [*UnconfirmedError]. It is the context's error
+	// when that ended before the number's turn.
+	Err error
+}
+
+// SendEach sends one text to all the numbers, and returns a result for each in
+// their order. A number that is there twice gets one message. Providers that take
+// many numbers get them in one request, and the others get one request for each
+// number, so send a long list from a queued job. With failover on, the next
+// provider gets only the numbers that a provider didn't send to.
+//
+// The error is an [*InvalidError], such as for a wrong number, and then nothing
+// was sent.
+func (p *Pending) SendEach(ctx context.Context, text string) ([]SendResult, error) {
+	return p.deliverEach(ctx, Message{Text: text})
 }
 
 // Template sends the template that [Config.Templates] has under this name.

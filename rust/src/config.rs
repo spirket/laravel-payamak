@@ -8,6 +8,8 @@ use laravel::foundation::ServiceProvider;
 use laravel::time::ExactDuration;
 
 use crate::api::Api;
+use crate::credits::ShowCredit;
+use crate::message::normalize;
 use crate::payamak::Service;
 use crate::provider::{AnyProvider, Provider};
 use crate::providers::{FAKE, Included, PROVIDERS, included};
@@ -44,6 +46,13 @@ pub struct PayamakConfig {
     /// `local`.
     #[env("PAYAMAK_INBOX")]
     pub inbox: Option<bool>,
+    /// Writes a warning to the log when an account's credit reaches its [`Account::low_credit`].
+    #[env("PAYAMAK_LOW_CREDIT_LOG", default = true)]
+    pub low_credit_log: bool,
+    /// The numbers that get a text message about it too. For another kind of notification, listen to
+    /// [`CreditLow`](crate::CreditLow).
+    #[env("PAYAMAK_LOW_CREDIT_NUMBERS", separator = ",")]
+    pub low_credit_numbers: Vec<String>,
     /// The templates that you made in the providers' panels, by a name that you choose and then by provider.
     #[section(default = BTreeMap::new())]
     pub templates: BTreeMap<String, BTreeMap<String, Template>>,
@@ -76,6 +85,9 @@ pub struct Account {
     /// The line that messages go out from. The guide says which providers need it, and which use a line of their own
     /// without it.
     pub sender: String,
+    /// The credit that is low enough for an alert, in the provider's own unit. It comes from variables such as
+    /// `KAVENEGAR_LOW_CREDIT`. With one, the schedule checks the credit every hour.
+    pub low_credit: Option<u64>,
     /// Replaces the address of the provider's API, such as with its sandbox.
     pub url: String,
 }
@@ -169,6 +181,25 @@ impl PayamakConfig {
                 return invalid("failover can't use fake, because it sends nothing".into());
             }
             self.check_provider(service, name)?;
+        }
+        for provider in &PROVIDERS {
+            let Some(limit) = self.accounts.get(provider.name).and_then(|account| account.low_credit) else {
+                continue;
+            };
+            let variable = format!("{}_LOW_CREDIT", provider.name.to_uppercase());
+            if limit == 0 {
+                return invalid(format!("{variable} must be above 0"));
+            }
+            if provider.credit.is_none() {
+                return invalid(format!(
+                    "{variable} can't work, because this package can't ask {} for credit",
+                    provider.name
+                ));
+            }
+            self.check_provider(service, provider.name)?;
+        }
+        if self.low_credit_numbers.iter().any(|number| normalize(number).is_err()) {
+            return invalid("PAYAMAK_LOW_CREDIT_NUMBERS has something that isn't an Iranian mobile number".into());
         }
         for (name, versions) in &self.templates {
             for (provider, version) in versions {
@@ -291,7 +322,7 @@ impl ServiceProvider for PayamakServiceProvider {
             .iter()
             .map(|provider| {
                 let prefix = provider.name.to_uppercase();
-                let read = |name: &str| env.get(&format!("{prefix}_{name}")).unwrap_or_default();
+                let read = |name: &str| env.get::<String>(&format!("{prefix}_{name}")).unwrap_or_default();
                 let account = Account {
                     username: if provider.username {
                         read("USERNAME")
@@ -300,6 +331,7 @@ impl ServiceProvider for PayamakServiceProvider {
                     },
                     key: read(provider.key),
                     sender: read("SENDER"),
+                    low_credit: env.get(&format!("{prefix}_LOW_CREDIT")),
                     url: String::new(),
                 };
 
@@ -311,13 +343,22 @@ impl ServiceProvider for PayamakServiceProvider {
     fn register(&self, app: &mut Registrar) {
         app.instance(Service::new(self.custom.clone(), self.templates.clone()));
         app.migrations().add(migrations());
+        app.commands().add::<ShowCredit>();
 
         let is_local = app.config().app.env.is_local();
         let config = app.config().section::<PayamakConfig>();
-        if config.stores() && config.inbox.unwrap_or(is_local) {
+        let has_inbox = config.stores() && config.inbox.unwrap_or(is_local);
+        let checks_credit = config.accounts.values().any(|account| account.low_credit.is_some());
+        if has_inbox {
             app.routing().web(|route| {
                 route.get("/payamak", inbox);
             });
+        }
+        if checks_credit {
+            app.schedule()
+                .command("payamak:credit --alert")
+                .hourly()
+                .without_overlapping();
         }
     }
 

@@ -45,6 +45,9 @@ type contractCase struct {
 	Voice           bool
 	// At is a Unix time.
 	At int64
+	// Each has the numbers of a text that goes to many. Their IDs count up from
+	// the contract's ID.
+	Each []string
 	// Ask is a question in place of a message: status, credit, or received.
 	Ask string
 	// ID is the message that Ask is about.
@@ -64,15 +67,41 @@ type contractCase struct {
 		Lost bool
 	}
 	Result struct {
-		Sent        *Receipt
-		Failed      []Attempt
-		Unconfirmed []Attempt
-		Recipient   bool
+		contractOutcome
+		// Each has the results for Each, in order.
+		Each []contractOutcome
 		// These are for Ask.
 		Status   DeliveryStatus
 		Balance  *Balance
 		Received []contractReceived
 		Error    string
+	}
+}
+
+type contractOutcome struct {
+	Sent        *Receipt
+	Failed      []Attempt
+	Unconfirmed []Attempt
+	Recipient   bool
+}
+
+func (want contractOutcome) check(t *testing.T, receipt Receipt, err error) {
+	t.Helper()
+	switch {
+	case want.Sent != nil:
+		if err != nil || receipt != *want.Sent {
+			t.Errorf("got %+v and the error %v, not %+v", receipt, err, *want.Sent)
+		}
+	case want.Unconfirmed != nil:
+		unconfirmed, ok := errors.AsType[*UnconfirmedError](err)
+		if !ok || !reflect.DeepEqual(unconfirmed.Attempts, want.Unconfirmed) {
+			t.Errorf("got the error %v, not unconfirmed %+v", err, want.Unconfirmed)
+		}
+	default:
+		failed, ok := errors.AsType[*FailedError](err)
+		if !ok || !reflect.DeepEqual(failed.Attempts, want.Failed) || failed.Recipient != want.Recipient {
+			t.Errorf("got the error %v, not failed %+v", err, want.Failed)
+		}
 	}
 }
 
@@ -201,26 +230,21 @@ func TestProvidersAndFailover(t *testing.T) {
 			if c.At != 0 {
 				pending = pending.At(time.Unix(c.At, 0))
 			}
-			receipt, err := pending.deliver(ctx, message)
-
+			if c.Each != nil {
+				pending.to = c.Each
+				results, err := pending.deliverEach(ctx, message)
+				if err != nil || len(results) != len(c.Result.Each) {
+					t.Fatalf("got %+v and the error %v", results, err)
+				}
+				for i, want := range c.Result.Each {
+					want.check(t, results[i].Receipt, results[i].Err)
+				}
+			} else {
+				receipt, err := pending.deliver(ctx, message)
+				c.Result.check(t, receipt, err)
+			}
 			if next := int(requests.Load()); next != len(c.Exchanges) {
 				t.Errorf("%d requests were made, not %d", next, len(c.Exchanges))
-			}
-			switch {
-			case c.Result.Sent != nil:
-				if err != nil || receipt != *c.Result.Sent {
-					t.Errorf("got %+v and the error %v, not %+v", receipt, err, *c.Result.Sent)
-				}
-			case c.Result.Unconfirmed != nil:
-				unconfirmed, ok := errors.AsType[*UnconfirmedError](err)
-				if !ok || !reflect.DeepEqual(unconfirmed.Attempts, c.Result.Unconfirmed) {
-					t.Errorf("got the error %v, not unconfirmed %+v", err, c.Result.Unconfirmed)
-				}
-			default:
-				failed, ok := errors.AsType[*FailedError](err)
-				if !ok || !reflect.DeepEqual(failed.Attempts, c.Result.Failed) || failed.Recipient != c.Result.Recipient {
-					t.Errorf("got the error %v, not failed %+v", err, c.Result.Failed)
-				}
 			}
 		})
 	}

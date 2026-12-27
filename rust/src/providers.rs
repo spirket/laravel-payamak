@@ -17,7 +17,9 @@ mod smsir;
 use std::collections::BTreeMap;
 use std::pin::Pin;
 
-use crate::api::Api;
+use serde_json::Value;
+
+use crate::api::{Api, scalar};
 use crate::config::is_number;
 use crate::provider::Sending;
 use crate::{Balance, Delivery, DeliveryStatus, ProviderError, ReceivedMessage};
@@ -46,6 +48,12 @@ pub(crate) const PROVIDERS: [Included; 16] = [
 ];
 
 type Call = for<'a> fn(&'a Api, &'a Delivery) -> Sending<'a>;
+
+/// What became of each number of a request, in order. An error on the outside is about the whole request.
+type Results = Result<Vec<Result<String, ProviderError>>, ProviderError>;
+
+/// Sends one text to some numbers in one request.
+type Many = for<'a> fn(&'a Api, &'a [Delivery]) -> Pin<Box<dyn Future<Output = Results> + Send + 'a>>;
 
 type Asking<'a, T> = Pin<Box<dyn Future<Output = Result<T, ProviderError>> + Send + 'a>>;
 
@@ -85,6 +93,10 @@ pub(crate) struct Included {
     pub credit: Option<Ask<Balance>>,
     pub received: Option<Ask<Vec<ReceivedMessage>>>,
     pub send: Call,
+    /// Sends one text to up to `at_once` numbers in one request. There is none when the provider can't, or when it has one ID
+    /// for all of them, which no delivery report can be asked with.
+    pub many: Option<Many>,
+    pub at_once: usize,
     /// Asks what became of a message whose answer is missing, if the provider can tell.
     pub confirm: Option<Call>,
 }
@@ -112,6 +124,8 @@ impl Included {
             credit: None,
             received: None,
             send,
+            many: None,
+            at_once: 1,
             confirm: None,
         }
     }
@@ -149,6 +163,65 @@ impl Included {
 
     /// Sends a message. When the answer is missing, it asks the provider what became of the message.
     pub(crate) async fn send(&self, api: &Api, delivery: &Delivery) -> Result<String, ProviderError> {
+        self.check(api, delivery)?;
+
+        let result = (self.send)(api, delivery).await;
+        let (Err(ProviderError::Unknown(_)), Some(confirm)) = (&result, self.confirm) else {
+            return result;
+        };
+
+        match confirm(api, delivery).await {
+            Err(ProviderError::Unknown(_)) => result,
+            confirmed => confirmed,
+        }
+    }
+
+    /// Sends one text to some numbers, in one request when the provider can, and returns a result for each.
+    pub(crate) async fn send_some(&self, api: &Api, deliveries: &[Delivery]) -> Vec<Result<String, ProviderError>> {
+        let many = match self.many {
+            Some(many) if deliveries.len() > 1 => many,
+            _ => return self.send_one_by_one(api, deliveries).await,
+        };
+        let all = |error: ProviderError| vec![Err(error); deliveries.len()];
+        if let Err(error) = self.check(api, &deliveries[0]) {
+            return all(error);
+        }
+
+        let mut results = many(api, deliveries).await.unwrap_or_else(all);
+        if results
+            .iter()
+            .all(|result| matches!(result, Err(ProviderError::Refused(_))))
+        {
+            // One wrong number can make a provider refuse the whole request.
+            return self.send_one_by_one(api, deliveries).await;
+        }
+        let Some(confirm) = self.confirm else {
+            return results;
+        };
+        for (result, delivery) in results.iter_mut().zip(deliveries) {
+            if !matches!(result, Err(ProviderError::Unknown(_))) {
+                continue;
+            }
+            match confirm(api, delivery).await {
+                Err(ProviderError::Unknown(_)) => break,
+                confirmed => *result = confirmed,
+            }
+        }
+
+        results
+    }
+
+    async fn send_one_by_one(&self, api: &Api, deliveries: &[Delivery]) -> Vec<Result<String, ProviderError>> {
+        let mut results = Vec::with_capacity(deliveries.len());
+        for delivery in deliveries {
+            results.push(self.send(api, delivery).await);
+        }
+
+        results
+    }
+
+    /// Finds what stops a message before the provider is asked.
+    fn check(&self, api: &Api, delivery: &Delivery) -> Result<(), ProviderError> {
         if delivery.template.is_none() && !self.texts {
             return Err(ProviderError::Rejected(format!("{} sends only templates", self.name)));
         }
@@ -164,16 +237,38 @@ impl Included {
             )));
         }
 
-        let result = (self.send)(api, delivery).await;
-        let (Err(ProviderError::Unknown(_)), Some(confirm)) = (&result, self.confirm) else {
-            return result;
-        };
-
-        match confirm(api, delivery).await {
-            Err(ProviderError::Unknown(_)) => result,
-            confirmed => confirmed,
-        }
+        Ok(())
     }
+}
+
+/// The result of a request with one message.
+fn single(results: Results) -> Result<String, ProviderError> {
+    results.and_then(|mut results| results.remove(0))
+}
+
+/// Finds the entry of an answer that is about a message. The only message of a request gets the first entry. It is null when
+/// there is none.
+fn entry_of<'a>(entries: &'a Value, deliveries: &[Delivery], about: impl Fn(&Value) -> bool) -> &'a Value {
+    let mut list = entries.as_array().into_iter().flatten();
+    let entry = if deliveries.len() == 1 {
+        list.next()
+    } else {
+        list.find(|entry| about(entry))
+    };
+
+    entry.unwrap_or(&Value::Null)
+}
+
+/// Says whether a provider's way to write a number means the message's.
+fn is_to(number: &Value, delivery: &Delivery) -> bool {
+    scalar(number).ends_with(&delivery.to[1..])
+}
+
+/// The numbers of a request, with commas.
+fn destinations(deliveries: &[Delivery]) -> String {
+    let numbers: Vec<&str> = deliveries.iter().map(|delivery| delivery.to.as_str()).collect();
+
+    numbers.join(",")
 }
 
 pub(crate) fn included(name: &str) -> Option<&'static Included> {

@@ -2,6 +2,7 @@
 
 namespace Negahi\Payamak;
 
+use Negahi\Payamak\Exceptions\InvalidMessage;
 use Negahi\Payamak\Exceptions\InvalidSettings;
 use Negahi\Payamak\Providers\Amoot;
 use Negahi\Payamak\Providers\Asanak;
@@ -63,6 +64,11 @@ final class Settings
 
     public readonly bool $store;
 
+    public readonly bool $lowCreditLog;
+
+    /** @var list<string> */
+    public readonly array $lowCreditNumbers;
+
     /** @var array<string, array<string, array{id?: string|int, params?: list<string>, text?: string}>> */
     public readonly array $templates;
 
@@ -81,6 +87,8 @@ final class Settings
         $this->timeout = (float) ($config['timeout'] ?? 10);
         $this->fakeResult = (string) ($config['fake_result'] ?? 'sent');
         $this->store = (bool) ($config['store'] ?? $this->provider === self::FAKE);
+        $this->lowCreditLog = (bool) ($config['low_credit_log'] ?? true);
+        $this->lowCreditNumbers = self::names($config['low_credit_numbers'] ?? '');
         $this->templates = $config['templates'] ?? [];
         $this->accounts = $config['accounts'] ?? [];
         $this->check();
@@ -97,6 +105,12 @@ final class Settings
             'sender' => (string) ($account['sender'] ?? ''),
             'url' => rtrim((string) ($account['url'] ?? ''), '/'),
         ];
+    }
+
+    /** The credit that is low enough for an alert. It is 0 when there is none. */
+    public function lowCredit(string $name): int
+    {
+        return (int) ($this->accounts[$name]['low_credit'] ?? 0);
     }
 
     public function isCustom(string $name): bool
@@ -171,6 +185,27 @@ final class Settings
                 throw new InvalidSettings("Failover can't use fake, because it sends nothing.");
             }
             $this->checkProvider($name);
+        }
+        foreach (array_keys(self::PROVIDERS) as $name) {
+            $limit = $this->accounts[$name]['low_credit'] ?? null;
+            if ($limit === null || $limit === '') {
+                continue;
+            }
+            $variable = strtoupper($name).'_LOW_CREDIT';
+            if (! self::isNumber((string) $limit) || (int) $limit === 0) {
+                throw new InvalidSettings("$variable must be a whole number above 0.");
+            }
+            if (! (self::PROVIDERS[$name])::hasCredit()) {
+                throw new InvalidSettings("$variable can't work, because this package can't ask $name for credit.");
+            }
+            $this->checkProvider($name);
+        }
+        foreach ($this->lowCreditNumbers as $number) {
+            try {
+                Number::normalize($number);
+            } catch (InvalidMessage) {
+                throw new InvalidSettings("PAYAMAK_LOW_CREDIT_NUMBERS has something that isn't an Iranian mobile number.");
+            }
         }
         foreach ($this->templates as $name => $versions) {
             foreach ($versions as $provider => $version) {

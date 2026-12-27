@@ -25,6 +25,8 @@ final class Magfa extends HttpProvider
 
     public const TEMPLATES = false;
 
+    public const AT_ONCE = 100;
+
     private const CODES = [
         1 => 'the number is wrong',
         2 => 'the sender line is wrong',
@@ -46,36 +48,36 @@ final class Magfa extends HttpProvider
         35 => "the text has a character that isn't allowed",
     ];
 
-    protected function text(Delivery $delivery): Result
+    protected function texts(array $deliveries): array
     {
         $answer = $this->post('/send', [
             'senders' => [$this->account['sender']],
-            'recipients' => [$delivery->to],
-            'messages' => [$delivery->text],
-            'uids' => [$delivery->id],
+            'recipients' => self::numbers($deliveries),
+            'messages' => [$deliveries[0]->text],
+            'uids' => array_map(static fn (Delivery $delivery): int => $delivery->id, $deliveries),
         ], $this->basicAuth());
         if ($answer instanceof Result) {
-            return $answer;
+            return self::forAll($deliveries, $answer);
         }
         [$status, $body] = $answer;
-        $message = $body['messages'][0] ?? [];
-        $code = $body['status'] ?? null;
-        if ($code === 0) {
-            $code = $message['status'] ?? null;
-        }
-        if (! is_int($code)) {
-            return self::fromStatus($status);
-        }
+        $whole = $body['status'] ?? null;
 
-        $id = self::scalar($message['id'] ?? null);
-        $reason = self::answered(self::CODES[$code] ?? '', $code);
+        return array_map(static function (Delivery $delivery) use ($deliveries, $body, $status, $whole): Result {
+            $message = self::entryOf($deliveries, $body['messages'] ?? null, 'recipient', substr($delivery->to, 1));
+            $code = $whole === 0 ? $message['status'] ?? null : $whole;
+            if (! is_int($code)) {
+                return self::fromStatus($status);
+            }
+            $id = self::scalar($message['id'] ?? null);
+            $reason = self::answered(self::CODES[$code] ?? '', $code);
 
-        return match (true) {
-            $code === 0 && $id !== '' => Result::sent($id),
-            $code === 1, $code === 27 => Result::refused($reason),
-            $code === 15, ! isset(self::CODES[$code]) => Result::unknown($reason),
-            default => Result::rejected($reason),
-        };
+            return match (true) {
+                $code === 0 && $id !== '' => Result::sent($id),
+                $code === 1, $code === 27 => Result::refused($reason),
+                $code === 15, ! isset(self::CODES[$code]) => Result::unknown($reason),
+                default => Result::rejected($reason),
+            };
+        }, $deliveries);
     }
 
     protected function template(Delivery $delivery): Result

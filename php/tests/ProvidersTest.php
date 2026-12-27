@@ -95,18 +95,36 @@ final class ProvidersTest extends TestCase
             isset($case['template']) => $voice ? Message::callTemplate($case['template'], $case['vars']) : Message::template($case['template'], $case['vars']),
             default => $voice ? Message::call($contract['text']) : Message::text($contract['text']),
         };
-        $result = $case['result'];
-        $attempts = static fn (array $expected): array => array_map(static fn (array $attempt): Attempt => new Attempt(...$attempt), $expected);
-        try {
-            $receipt = $this->app->make(PayamakManager::class)->deliver($contract['to'], $message, null, $case['allowDuplicates'] ?? null, $contract['id'], $at);
-            $this->assertSame($result['sent'] ?? null, ['provider' => $receipt->provider, 'id' => $receipt->id]);
-        } catch (SendFailed $e) {
-            $this->assertEquals($attempts($result['failed'] ?? []), $e->attempts, $e->getMessage());
-            $this->assertSame($result['recipient'] ?? false, $e->recipient);
-        } catch (SendUnconfirmed $e) {
-            $this->assertEquals($attempts($result['unconfirmed'] ?? []), $e->attempts, $e->getMessage());
+        $manager = $this->app->make(PayamakManager::class);
+        if (isset($case['each'])) {
+            $results = $manager->deliverEach($case['each'], $message, null, $case['allowDuplicates'] ?? null, $contract['id'], $at);
+            $this->assertSame(count($case['result']['each']), count($results));
+            foreach ($case['result']['each'] as $i => $expected) {
+                $this->assertOutcome($expected, $results[$i]->receipt ?? $results[$i]->error);
+            }
+        } else {
+            try {
+                $outcome = $manager->deliver($contract['to'], $message, null, $case['allowDuplicates'] ?? null, $contract['id'], $at);
+            } catch (SendFailed|SendUnconfirmed $e) {
+                $outcome = $e;
+            }
+            $this->assertOutcome($case['result'], $outcome);
         }
         $this->assertSame(count($case['exchanges']), $next);
+    }
+
+    /** @param array<string, mixed> $expected */
+    private function assertOutcome(array $expected, Receipt|SendFailed|SendUnconfirmed|null $outcome): void
+    {
+        $attempts = static fn (array $expected): array => array_map(static fn (array $attempt): Attempt => new Attempt(...$attempt), $expected);
+        if ($outcome instanceof Receipt) {
+            $this->assertSame($expected['sent'] ?? null, ['provider' => $outcome->provider, 'id' => $outcome->id]);
+        } elseif ($outcome instanceof SendFailed) {
+            $this->assertEquals($attempts($expected['failed'] ?? []), $outcome->attempts, $outcome->getMessage());
+            $this->assertSame($expected['recipient'] ?? false, $outcome->recipient);
+        } else {
+            $this->assertEquals($attempts($expected['unconfirmed'] ?? []), $outcome?->attempts);
+        }
     }
 
     /**

@@ -10,6 +10,8 @@
 - **پترن** با یک اسم برای همه‌ی سرویس‌ها، از تنظیمات یا از پایگاه داده‌ی خودتان.
 - **تماس صوتی** که کد ورود را می‌خواند، با نُه سرویس.
 - **گزارش تحویل، اعتبار، پیامک دریافتی و ارسال زمان‌دار**، هر جا که مستندات سرویس اجازه بدهد.
+- **هشدار کم شدن اعتبار** در لاگ، با پیامک یا با نوتیفیکیشن خودتان.
+- **یک متن به چند شماره**، با نتیجه‌ی جدا برای هر شماره.
 - **نوتیفیکیشن، صف، رویداد و fake برای تست**، که می‌توانید خطاها را هم در آن روشن کنید.
 - **سرویس دلخواه خودتان** هم با همه‌ی این‌ها کار می‌کند.
 - **رفتار یکسان در هر سه زبان:** هر سه با درخواست‌ها و پاسخ‌های یکسان تست می‌شوند.
@@ -116,7 +118,57 @@ $receipt = Payamak::to('09121234567')->send('سفارش شما ارسال شد.'
 
 <div dir="rtl">
 
-شماره را هر طور بنویسید قبول است: `09121234567`، `+98 912 123 4567`، `00989121234567` یا `۰۹۱۲۱۲۳۴۵۶۷`. فقط شماره‌ی موبایل ایران پشتیبانی می‌شود و هر پیام به یک شماره می‌رود.
+شماره را هر طور بنویسید قبول است: `09121234567`، `+98 912 123 4567`، `00989121234567` یا `۰۹۱۲۱۲۳۴۵۶۷`. فقط شماره‌ی موبایل ایران پشتیبانی می‌شود.
+
+<a name="many-fa"></a>
+
+### یک متن به چند شماره
+
+</div>
+
+```go
+results, err := payamak.To("09121234567", "09351234567").SendEach(ctx, "فردا تعطیل هستیم.")
+if err != nil {
+	return err // Nothing was sent, such as when one of the numbers is wrong.
+}
+for _, sent := range results {
+	if sent.Err != nil {
+		slog.ErrorContext(ctx, "A text wasn't sent.", "error", sent.Err)
+	}
+	// Otherwise sent.Receipt is the receipt of sent.To.
+}
+```
+
+```rust
+let results = laravel_payamak::to_many(["09121234567", "09351234567"])
+    .send_each("فردا تعطیل هستیم.")
+    .await?; // With an error here, nothing was sent, such as when one of the numbers is wrong.
+for sent in &results {
+    if let Err(error) = &sent.result {
+        println!("a text wasn't sent: {error}");
+    }
+    // Otherwise sent.result has the receipt of sent.to.
+}
+```
+
+```php
+// With an exception here, nothing was sent, such as when one of the numbers is wrong.
+$results = Payamak::to('09121234567', '09351234567')->sendEach('فردا تعطیل هستیم.');
+foreach ($results as $sent) {
+    if ($sent->error !== null) {
+        report($sent->error);
+    }
+    // Otherwise $sent->receipt is the receipt of $sent->to.
+}
+```
+
+<div dir="rtl">
+
+- هر شماره نتیجه‌ی خودش، ردیف خودش در [پیام‌های ذخیره‌شده](#stored-fa) و [رویداد](#events-fa) خودش را دارد. شماره‌ای که دو بار آمده باشد متن را یک بار می‌گیرد.
+- هفت سرویس شماره‌ها را در یک درخواست می‌گیرند، هر بار حداکثر ۲۰۰ شماره. برای بقیه، هر شماره یک درخواست جدا دارد. اینکه کدام سرویس چطور است در [جدول امکانات](#features-fa) آمده است.
+- اگر [جایگزین خودکار](#failover-fa) روشن باشد، سرویس بعدی فقط شماره‌هایی را می‌گیرد که ارسال نشده‌اند.
+- برای هزاران شماره، این کار را در یک job در صف انجام دهید، چون هر درخواست زمان می‌برد. اگر job دوباره اجرا شود به همه‌ی شماره‌ها دوباره می‌فرستد، پس تلاش دوباره را برایش خاموش کنید.
+- این فقط برای متن است. برای پترن، برای هر شماره یک [نوتیفیکیشن](#notifications-fa) در صف بگذارید.
 
 <a name="providers-fa"></a>
 
@@ -226,27 +278,28 @@ Application::configure()
 
 این‌ها هم از داخل پکیج کار می‌کنند. روش استفاده در [گزارش، اعتبار و ارسال زمان‌دار](#reports-fa) است.
 
-| سرویس | گزارش تحویل | اعتبار | پیامک دریافتی | ارسال زمان‌دار |
-| --- | --- | --- | --- | --- |
-| `kavenegar` | ✓ | ✓ به ریال | ✓ | ✓ |
-| `smsir` | ✓ | ✓ | ✓ | ✓ از یک ساعت بعد |
-| `melipayamak` | ✓ | ✓ به تعداد پیام | — | — |
-| `farapayamak` | ✓ | ✓ به تعداد پیام | — | — |
-| `farazsms` | ✓ | ✓ به تومان | ✓ | — |
-| `payamresan` | ✓ | ✓ به ریال | ✓ | ✓ |
-| `niksms` | — | — | — | — |
-| `ghasedak` | ✓ | ✓ به ریال | ✓ | ✓ |
-| `magfa` | ✓ | ✓ | ✓ | — |
-| `ippanel` | ✓ | ✓ | ✓ | ✓ |
-| `asanak` | — | ✓ به ریال | — | — |
-| `amoot` | — | — | — | — |
-| `msgway` | ✓ | ✓ | — | — |
-| `najva` | ✓ | ✓ | ✓ | ✓ |
-| `mediana` | ✓ | ✓ | ✓ | — |
-| `raygansms` | ✓ | ✓ | — | ✓ |
+| سرویس | گزارش تحویل | اعتبار | پیامک دریافتی | ارسال زمان‌دار | چند شماره یکجا |
+| --- | --- | --- | --- | --- | --- |
+| `kavenegar` | ✓ | ✓ به ریال | ✓ | ✓ | ✓ تا ۲۰۰ |
+| `smsir` | ✓ | ✓ | ✓ | ✓ از یک ساعت بعد | ✓ تا ۱۰۰ |
+| `melipayamak` | ✓ | ✓ به تعداد پیام | — | — | — |
+| `farapayamak` | ✓ | ✓ به تعداد پیام | — | — | — |
+| `farazsms` | ✓ | ✓ به تومان | ✓ | — | — |
+| `payamresan` | ✓ | ✓ به ریال | ✓ | ✓ | ✓ تا ۹۹ |
+| `niksms` | — | — | — | — | — |
+| `ghasedak` | ✓ | ✓ به ریال | ✓ | ✓ | — |
+| `magfa` | ✓ | ✓ | ✓ | — | ✓ تا ۱۰۰ |
+| `ippanel` | ✓ | ✓ | ✓ | ✓ | — |
+| `asanak` | — | ✓ به ریال | — | — | ✓ تا ۱۰۰ |
+| `amoot` | — | — | — | — | ✓ تا ۱۰۰ |
+| `msgway` | ✓ | ✓ | — | — | — |
+| `najva` | ✓ | ✓ | ✓ | ✓ | ✓ تا ۱۰۰ |
+| `mediana` | ✓ | ✓ | ✓ | — | — |
+| `raygansms` | ✓ | ✓ | — | ✓ | — |
 
 - **نیک اس‌ام‌اس و آموت** همه‌ی این‌ها را دارند، ولی مستنداتشان شکل پاسخ را نشان نمی‌دهد و پکیج نمی‌تواند آن را بخواند. گزارش تحویل آسانک و پیامک دریافتی ملی‌پیامک، فراپیامک و رایگان اس‌ام‌اس هم همین‌طور است.
 - **ارسال زمان‌دار** زمانی می‌خواهد که هر دو طرف یک جور بخوانند. فراز اس‌ام‌اس، آسانک، آموت و مدیانا شکل زمان یا منطقه‌ی زمانی را ننوشته‌اند، پس پکیج از آن‌ها رد می‌شود.
+- **چند شماره یکجا:** یعنی همه در یک درخواست می‌روند. جایی که — آمده، پکیج برای هر شماره یک درخواست می‌فرستد، پس [ارسال به چند شماره](#many-fa) باز هم کار می‌کند. بعضی از این سرویس‌ها هم چند شماره را یکجا قبول می‌کنند، ولی برای همه یک شناسه می‌دهند و گزارش تحویل برای هر شماره شناسه‌ی جدا می‌خواهد. راه پیام متن نمی‌فرستد.
 
 ### فقط در خود سرویس
 
@@ -264,8 +317,6 @@ Application::configure()
 | `najva` | پیام‌رسان‌ها، ایمیل، پوش |
 | `mediana` | ارسال زمان‌دار، پیام‌رسان‌ها، ایمیل |
 | `raygansms` | پیامک دریافتی، پترن، با کد دسترسی |
-
-همه‌ی سرویس‌ها به‌جز راه پیام می‌توانند یک متن را در یک درخواست به چند شماره هم بفرستند. پکیج هر بار به یک شماره می‌فرستد.
 
 مستندات را در دی ۱۴۰۵ خواندیم و سرویس‌ها آن را عوض می‌کنند.
 
@@ -765,7 +816,125 @@ $balance = Payamak::credit('kavenegar');
 
 <div dir="rtl">
 
-اگر مستندات سرویس واحد را نگفته باشد، واحد خالی است، پس یک بار عدد را با پنل مقایسه کنید. می‌توانید این را در یک کار زمان‌بندی‌شده بگذارید تا قبل از تمام شدن اعتبار خبرتان کند.
+اگر مستندات سرویس واحد را نگفته باشد، واحد خالی است، پس یک بار عدد را با پنل مقایسه کنید.
+
+برای پرسیدن از همه‌ی سرویس‌هایی که در تنظیمات کلید دارند:
+
+</div>
+
+```go
+credits, err := payamak.Credits(ctx)
+for _, credit := range credits {
+	// credit.Provider, credit.Balance, credit.Low(), and credit.Err when the provider didn't answer.
+}
+```
+
+```rust
+for credit in laravel_payamak::credits().await {
+    // credit.provider, credit.is_low(), and credit.result with the balance, or with the error.
+}
+```
+
+```php
+foreach (Payamak::credits() as $credit) {
+    // $credit->provider, $credit->balance, $credit->isLow(), and $credit->error when the provider didn't answer.
+}
+```
+
+<div dir="rtl">
+
+دستور `payamak:credit` همین را در ترمینال نشان می‌دهد:
+
+</div>
+
+```text
+Provider    Credit        Alert at  Status
+kavenegar   1500032 rial  500000    OK
+smsir       120           200       Low
+```
+
+<div dir="rtl">
+
+سرویسی که پکیج نمی‌تواند از آن بپرسد، مثل نیک اس‌ام‌اس و آموت، به‌جای اعتبار خطا دارد.
+
+<a name="low-credit-fa"></a>
+
+### هشدار کم شدن اعتبار
+
+برای هر سرویسی که می‌خواهید، بنویسید اعتبار به چه عددی برسد تا خبرتان کند:
+
+</div>
+
+```ini
+# .env
+KAVENEGAR_LOW_CREDIT=500000
+SMSIR_LOW_CREDIT=200
+PAYAMAK_LOW_CREDIT_NUMBERS=09121234567,09351234567
+```
+
+<div dir="rtl">
+
+- عدد باید صحیح و به واحد خود سرویس باشد، مثلاً برای کاوه‌نگار به ریال. واحدها در [جدول امکانات](#features-fa) است.
+- بعد از آن، پکیج خودش هر ساعت `payamak:credit --alert` را اجرا می‌کند. زمان‌بند (scheduler) برنامه‌ی شما باید روشن باشد، مثل هر کار زمان‌بندی‌شده‌ی دیگر.
+- وقتی اعتبار به آن عدد برسد، یک هشدار در لاگ نوشته می‌شود. با `PAYAMAK_LOW_CREDIT_LOG=false` خاموش می‌شود.
+- شماره‌های `PAYAMAK_LOW_CREDIT_NUMBERS` پیامک می‌گیرند. حساب خالی نمی‌تواند این پیامک را بفرستد، پس [جایگزین خودکار](#failover-fa) را روشن کنید.
+- هر هشدار یک بار می‌آید و فقط وقتی تکرار می‌شود که اعتبار در این بین از آن عدد بالاتر رفته باشد. این در کش می‌ماند، پس کشی داشته باشید که بین همه‌ی پردازش‌ها مشترک باشد، نه کشی که در حافظه است.
+- در PHP، اگر `config/payamak.php` را قبل از نسخه‌ی 0.4 منتشر کرده‌اید، `low_credit` را از فایل پکیج به حساب‌های آن اضافه کنید.
+
+برای ایمیل یا هر نوتیفیکیشن دیگر، به `CreditLow` گوش دهید و [نوتیفیکیشن خودتان](#notifications-fa) را بفرستید:
+
+</div>
+
+```go
+// listeners/tell_about_credit.go
+func TellAboutCredit(ctx context.Context, e payamak.CreditLow) error {
+	admin, err := model.Find[models.User](ctx, 1)
+	if err != nil {
+		return err
+	}
+
+	return notification.Queue(ctx, notifications.LowCredit{Provider: e.Provider, Left: e.Balance.Amount}, admin)
+}
+
+// Then add it to All in listeners/listeners.go:
+// laravel.Listen(TellAboutCredit),
+```
+
+```rust
+// src/listeners/tell_about_credit.rs
+use laravel::event::{Event, listener};
+use laravel_payamak::CreditLow;
+
+use crate::models::User;
+use crate::notifications::LowCredit;
+
+#[listener]
+pub async fn tell_about_credit(event: Event<CreditLow>) -> laravel::Result<()> {
+    let admin = User::find_or_fail(1).await?;
+    let notice = LowCredit { provider: event.provider.clone(), left: event.balance.amount };
+
+    laravel::notification::to(&admin).queue(notice).await
+}
+```
+
+```php
+// app/Listeners/TellAboutCredit.php
+namespace App\Listeners;
+
+use App\Models\User;
+use App\Notifications\LowCredit;
+use Negahi\Payamak\Events\CreditLow;
+
+class TellAboutCredit
+{
+    public function handle(CreditLow $event): void
+    {
+        User::find(1)?->notify(new LowCredit($event->provider, $event->balance->amount));
+    }
+}
+```
+
+<div dir="rtl">
 
 ### پیامک‌های دریافتی
 
@@ -1291,7 +1460,7 @@ public function boot(): void
 
 ## رویدادها
 
-`MessageSent` شماره، پیام و رسید را دارد و `MessageFailed` شماره، پیام و خطا را. خطای listener گزارش می‌شود، ولی ارسال پیام را خراب نمی‌کند.
+`MessageSent` شماره، پیام و رسید را دارد و `MessageFailed` شماره، پیام و خطا را. `CreditLow` برای [کم شدن اعتبار](#low-credit-fa) است. خطای listener گزارش می‌شود، ولی ارسال پیام را خراب نمی‌کند.
 
 </div>
 
@@ -1366,10 +1535,12 @@ class LogFailedMessage
 | `PAYAMAK_ALLOW_DUPLICATES` | `false` | بعد از پاسخِ نرسیده هم ادامه بده، حتی اگر پیام دو بار برسد |
 | `PAYAMAK_TIMEOUT` | `10` | بیشترین زمان یک درخواست، به ثانیه |
 | `PAYAMAK_FAKE_RESULT` | `sent` | پاسخ سرویس fake: `sent`، `failed` یا `unconfirmed` |
+| `PAYAMAK_LOW_CREDIT_LOG` | `true` | وقتی [اعتبار کم شد](#low-credit-fa) در لاگ هشدار بنویس |
+| `PAYAMAK_LOW_CREDIT_NUMBERS` | خالی | شماره‌هایی که برای آن پیامک می‌گیرند، با ویرگول انگلیسی |
 | `PAYAMAK_STORE` | روشن، فقط برای `fake` | پیام‌ها را در پایگاه داده نگه دار |
 | `PAYAMAK_INBOX` | روشن، فقط با `APP_ENV=local` | پیام‌های ذخیره‌شده را در `/payamak` نشان بده |
 
-متغیرهای هر سرویس در بخش [سرویس‌ها](#providers-fa) است. در کد، تنظیمات در Go داخل `payamak.New(func(cfg *payamak.Config) { ... })`، در Rust در بخش `PayamakConfig` و در PHP در `config/payamak.php` است.
+متغیرهای هر سرویس در بخش [سرویس‌ها](#providers-fa) است و هر کدام می‌تواند `<PROVIDER>_LOW_CREDIT` هم داشته باشد، مثل `KAVENEGAR_LOW_CREDIT`. در کد، تنظیمات در Go داخل `payamak.New(func(cfg *payamak.Config) { ... })`، در Rust در بخش `PayamakConfig` و در PHP در `config/payamak.php` است.
 
 <a name="before-live"></a>
 
@@ -1385,7 +1556,6 @@ class LogFailedMessage
 
 ## خوب است بدانید
 
-- هر پیام به یک شماره می‌رود. برای شماره‌های زیاد، برای هر کدام یک نوتیفیکیشن در صف بگذارید.
 - ملی‌پیامک، فراپیامک، نیک اس‌ام‌اس، آسانک و پیام‌رسان کلید را داخل درخواست می‌گیرند، کاوه‌نگار آن را در آدرس می‌گیرد و نجوا هم کلید و هم متن پیام را در آدرس، چون API آن‌ها این‌طور است. پکیج این‌ها را در خطاها و لاگ خودش نمی‌آورد.
 
 ## مجوز

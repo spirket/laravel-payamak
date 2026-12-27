@@ -25,66 +25,77 @@ final class SmsIr extends HttpProvider
 
     public const SCHEDULES = true;
 
-    protected function text(Delivery $delivery): Result
+    public const AT_ONCE = 100;
+
+    protected function texts(array $deliveries): array
     {
         $body = [
             'lineNumber' => (int) $this->account['sender'],
-            'messageText' => $delivery->text,
-            'mobiles' => [$delivery->to],
+            'messageText' => $deliveries[0]->text,
+            'mobiles' => self::numbers($deliveries),
         ];
-        if ($delivery->at !== null) {
-            $body['sendDateTime'] = $delivery->at->getTimestamp();
+        if ($deliveries[0]->at !== null) {
+            $body['sendDateTime'] = $deliveries[0]->at->getTimestamp();
         }
 
-        return $this->call('/send/bulk', $body);
+        return $this->call($deliveries, '/send/bulk', $body);
     }
 
     protected function template(Delivery $delivery): Result
     {
-        return $this->call('/send/verify', [
+        return $this->call([$delivery], '/send/verify', [
             'mobile' => $delivery->to,
             'templateId' => (int) $delivery->template,
             'parameters' => $delivery->params,
-        ]);
+        ])[0];
     }
 
-    /** @param array<string, mixed> $body */
-    private function call(string $path, array $body): Result
+    /**
+     * @param  non-empty-list<Delivery>  $deliveries
+     * @param  array<string, mixed>  $body
+     * @return non-empty-list<Result>
+     */
+    private function call(array $deliveries, string $path, array $body): array
     {
         $answer = $this->post($path, $body, ['X-API-KEY' => $this->account['key']]);
         if ($answer instanceof Result) {
-            return $answer;
+            return self::forAll($deliveries, $answer);
         }
         [$status, $body] = $answer;
         $code = $body['status'] ?? null;
         if (! is_int($code)) {
-            return self::fromStatus($status);
+            return self::forAll($deliveries, self::fromStatus($status));
         }
 
         $reason = self::answered($body['message'] ?? '', $code);
         if ($code !== 1) {
-            return match (true) {
+            return self::forAll($deliveries, match (true) {
                 $code === 104, $code === 115 => Result::refused($reason),
                 $code === 0, $code >= 500 => Result::unknown($reason),
                 default => Result::rejected($reason),
-            };
+            });
         }
 
         $data = is_array($body['data'] ?? null) ? $body['data'] : [];
-        $ids = $data['messageids'] ?? null;
-        if (is_array($ids) && $ids !== []) {
-            // Each number has its own ID here, and these two say that it has none.
-            $id = self::scalar($ids[0]);
+        $ids = array_values((array) ($data['messageids'] ?? []));
+        $id = self::scalar($data['messageid'] ?? null);
+        if ($ids === [] && $id !== '' && $id !== '0') {
+            return self::forAll($deliveries, Result::sent($id));
+        }
+        // The IDs are in the order of the numbers, so a list of another length can't be read.
+        if ($ids === [] || (count($ids) !== count($deliveries) && count($deliveries) > 1)) {
+            return self::forAll($deliveries, self::fromStatus($status));
+        }
+
+        return array_map(static function (int $i) use ($ids): Result {
+            $id = self::scalar($ids[$i]);
 
             return match ($id) {
                 '0' => Result::refused('the number is on the blacklist'),
                 '' => Result::rejected('the number is wrong or the message is too long'),
                 default => Result::sent($id),
             };
-        }
-        $id = self::scalar($data['messageid'] ?? null);
-
-        return $id === '' || $id === '0' ? self::fromStatus($status) : Result::sent($id);
+        }, array_keys($deliveries));
     }
 
     public function status(string $id): DeliveryStatus|Result

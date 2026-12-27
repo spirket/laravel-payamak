@@ -8,6 +8,7 @@ use Negahi\Payamak\Balance;
 use Negahi\Payamak\DeliveryStatus;
 use Negahi\Payamak\Exceptions\InvalidSettings;
 use Negahi\Payamak\Exceptions\RequestFailed;
+use Negahi\Payamak\ProviderCredit;
 use Negahi\Payamak\Providers\HttpProvider;
 use Negahi\Payamak\Receipt;
 use Negahi\Payamak\ReceivedMessage;
@@ -46,6 +47,25 @@ final class AskProvider
         }
 
         return self::answer($name, 'credit', $provider->credit());
+    }
+
+    /** @return list<ProviderCredit> */
+    public function credits(): array
+    {
+        $names = array_filter([
+            $this->settings->provider,
+            ...$this->settings->failover,
+            ...array_filter(array_keys(Settings::PROVIDERS), fn (string $name): bool => $this->settings->account($name)['key'] !== ''),
+        ], static fn (string $name): bool => $name !== Settings::FAKE);
+
+        return array_map(function (string $name): ProviderCredit {
+            $limit = $this->settings->lowCredit($name);
+            try {
+                return new ProviderCredit($name, $this->credit($name), $limit);
+            } catch (InvalidSettings|RequestFailed $e) {
+                return new ProviderCredit($name, null, $limit, $e);
+            }
+        }, array_values(array_unique($names)));
     }
 
     /** @return list<ReceivedMessage> */

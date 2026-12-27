@@ -26,38 +26,41 @@ final class PayamResan extends HttpProvider
 
     public const SCHEDULES = true;
 
+    /** The provider's examples give this limit for its version 3, and none for this one. */
+    public const AT_ONCE = 99;
+
     public const CALLS = true;
 
     public const CALLS_READ_CODES = true;
 
-    protected function text(Delivery $delivery): Result
+    protected function texts(array $deliveries): array
     {
-        return $this->call('/Send', [
+        return $this->call($deliveries, '/Send', [
             'apiKey' => $this->account['key'],
             'sender' => (int) $this->account['sender'],
-            'text' => $delivery->text,
-            'recipients' => [self::recipient($delivery)],
-            'sendTime' => $delivery->at?->setTimezone(new DateTimeZone(self::TEHRAN))->format('Y-m-d\TH:i:s'),
+            'text' => $deliveries[0]->text,
+            'recipients' => array_map(self::recipient(...), $deliveries),
+            'sendTime' => $deliveries[0]->at?->setTimezone(new DateTimeZone(self::TEHRAN))->format('Y-m-d\TH:i:s'),
         ]);
     }
 
     protected function template(Delivery $delivery): Result
     {
-        return $this->call('/SendTokenMulti', [
+        return $this->call([$delivery], '/SendTokenMulti', [
             'apiKey' => $this->account['key'],
             'templateKey' => $delivery->template,
             'recipients' => [self::recipient($delivery) + ['parameters' => $delivery->values()]],
-        ]);
+        ])[0];
     }
 
     /** https://github.com/Mojeshahr/go-sms-webservice has this one, and the page above doesn't. */
     protected function voice(Delivery $delivery): Result
     {
-        return $this->call('/SendVoiceOtp', self::recipient($delivery) + [
+        return $this->call([$delivery], '/SendVoiceOtp', self::recipient($delivery) + [
             'apiKey' => $this->account['key'],
             'code' => $delivery->text,
             'repeat' => false,
-        ]);
+        ])[0];
     }
 
     protected function confirm(Delivery $delivery): Result
@@ -84,30 +87,36 @@ final class PayamResan extends HttpProvider
         return ['destination' => (int) ('98'.substr($delivery->to, 1)), 'userTraceId' => (string) $delivery->id];
     }
 
-    /** @param array<string, mixed> $body */
-    private function call(string $path, array $body): Result
+    /**
+     * @param  non-empty-list<Delivery>  $deliveries
+     * @param  array<string, mixed>  $body
+     * @return non-empty-list<Result>
+     */
+    private function call(array $deliveries, string $path, array $body): array
     {
         $answer = $this->post($path, $body);
         if ($answer instanceof Result) {
-            return $answer;
+            return self::forAll($deliveries, $answer);
         }
         [$status, $body] = $answer;
-        $success = ($body['success'] ?? null) === true;
-        $id = self::scalar($body['result'][0]['id'] ?? null);
-        if ($success && $id !== '') {
-            return Result::sent($id);
+        if (($body['success'] ?? null) === true) {
+            return array_map(static function (Delivery $delivery) use ($deliveries, $body, $status): Result {
+                $id = self::scalar(self::entryOf($deliveries, $body['result'] ?? null, 'usertraceid', (string) $delivery->id)['id'] ?? null);
+
+                return $id === '' ? self::fromStatus($status) : Result::sent($id);
+            }, $deliveries);
         }
         $code = $body['errorcode'] ?? null;
-        if ($success || ! is_int($code)) {
-            return self::fromStatus($status);
+        if (! is_int($code)) {
+            return self::forAll($deliveries, self::fromStatus($status));
         }
         $reason = self::answered($body['error'] ?? '', $code);
 
-        return match ($code) {
+        return self::forAll($deliveries, match ($code) {
             13 => Result::refused($reason),
             0, 100 => Result::unknown($reason),
             default => Result::rejected($reason),
-        };
+        });
     }
 
     public function status(string $id): DeliveryStatus|Result

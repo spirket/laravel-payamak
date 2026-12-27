@@ -1,6 +1,6 @@
 # SMS delivery reports, credit, and sending later
 
-Ask whether a message arrived, read your credit and the messages that people sent you, and send a text later.
+Ask whether a message arrived, get an alert when the credit runs low, read the messages that people sent you, and send a text later.
 
 The package can also ask a provider about your messages and your account, and leave a message with it until later. The [table of providers](../features/#more) says which provider does what.
 
@@ -90,7 +90,107 @@ $balance = Payamak::credit('kavenegar');
 // $balance->amount is 1500032.0, and $balance->unit is "rial".
 ```
 
-The unit is empty when the provider's documentation doesn't say what it is, so compare the number with the panel once. Use this in a scheduled task that warns you before the credit runs out.
+The unit is empty when the provider's documentation doesn't say what it is, so compare the number with the panel once.
+
+To ask every provider that has a key in the settings:
+
+```go
+credits, err := payamak.Credits(ctx)
+for _, credit := range credits {
+	// credit.Provider, credit.Balance, credit.Low(), and credit.Err when the provider didn't answer.
+}
+```
+
+```rust
+for credit in laravel_payamak::credits().await {
+    // credit.provider, credit.is_low(), and credit.result with the balance, or with the error.
+}
+```
+
+```php
+foreach (Payamak::credits() as $credit) {
+    // $credit->provider, $credit->balance, $credit->isLow(), and $credit->error when the provider didn't answer.
+}
+```
+
+The command `payamak:credit` shows the same in the terminal:
+
+```text
+Provider    Credit        Alert at  Status
+kavenegar   1500032 rial  500000    OK
+smsir       120           200       Low
+```
+
+A provider that this package can't ask, such as NikSMS and Amoot, has an error in its place.
+
+## An alert when the credit is low
+
+Set the credit that is low enough, for each provider that you want to watch:
+
+```ini
+# .env
+KAVENEGAR_LOW_CREDIT=500000
+SMSIR_LOW_CREDIT=200
+PAYAMAK_LOW_CREDIT_NUMBERS=09121234567,09351234567
+```
+
+- The number is whole, and in the provider's own unit, such as rials at Kavenegar. The [table of providers](../features/#more) has the units.
+- The package then runs `payamak:credit --alert` every hour by itself. Your application's scheduler must be running, as for any scheduled task.
+- When the credit reaches the number, a warning goes to the log. `PAYAMAK_LOW_CREDIT_LOG=false` turns that off.
+- The numbers in `PAYAMAK_LOW_CREDIT_NUMBERS` get a text message. An empty account can't send it, so turn on [failover](../failover/index.md) for this.
+- Each alert comes once. It comes again only after the credit was above the number in between. The cache remembers this, so use a cache that every process shares, and not one in memory.
+- In PHP, a `config/payamak.php` that you published before version 0.4 needs `low_credit` in its accounts. Copy it from the package's file.
+
+For an email or any other notification, listen to `CreditLow` and send [a notification of your own](../notifications/#write):
+
+```go
+// listeners/tell_about_credit.go
+func TellAboutCredit(ctx context.Context, e payamak.CreditLow) error {
+	admin, err := model.Find[models.User](ctx, 1)
+	if err != nil {
+		return err
+	}
+
+	return notification.Queue(ctx, notifications.LowCredit{Provider: e.Provider, Left: e.Balance.Amount}, admin)
+}
+
+// Then add it to All in listeners/listeners.go:
+// laravel.Listen(TellAboutCredit),
+```
+
+```rust
+// src/listeners/tell_about_credit.rs
+use laravel::event::{Event, listener};
+use laravel_payamak::CreditLow;
+
+use crate::models::User;
+use crate::notifications::LowCredit;
+
+#[listener]
+pub async fn tell_about_credit(event: Event<CreditLow>) -> laravel::Result<()> {
+    let admin = User::find_or_fail(1).await?;
+    let notice = LowCredit { provider: event.provider.clone(), left: event.balance.amount };
+
+    laravel::notification::to(&admin).queue(notice).await
+}
+```
+
+```php
+// app/Listeners/TellAboutCredit.php
+namespace App\Listeners;
+
+use App\Models\User;
+use App\Notifications\LowCredit;
+use Negahi\Payamak\Events\CreditLow;
+
+class TellAboutCredit
+{
+    public function handle(CreditLow $event): void
+    {
+        User::find(1)?->notify(new LowCredit($event->provider, $event->balance->amount));
+    }
+}
+```
 
 ## Received messages
 

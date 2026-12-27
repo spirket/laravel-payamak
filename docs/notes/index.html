@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Good to know about Laravel Payamak | Laravel Payamak</title>
-  <meta name="description" content="What the package doesn't do, and how each provider gets its key.">
+  <meta name="description" content="How each provider gets its key, and what stays out of the log.">
   <meta name="author" content="Morteza Negahi">
   <link rel="canonical" href="https://spirket.github.io/laravel-payamak/notes/">
   <link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-payamak/notes/">
@@ -16,11 +16,11 @@
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="fa_IR">
   <meta property="og:title" content="Good to know about Laravel Payamak | Laravel Payamak">
-  <meta property="og:description" content="What the package doesn't do, and how each provider gets its key.">
+  <meta property="og:description" content="How each provider gets its key, and what stays out of the log.">
   <meta property="og:url" content="https://spirket.github.io/laravel-payamak/notes/">
   <meta name="twitter:card" content="summary">
   <link rel="alternate" type="text/markdown" href="https://spirket.github.io/laravel-payamak/notes/index.md">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Good to know about Laravel Payamak","description":"What the package doesn't do, and how each provider gets its key.","inLanguage":"en","url":"https://spirket.github.io/laravel-payamak/notes/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-payamak/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-payamak/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-payamak","item":"https://spirket.github.io/laravel-payamak/"},{"@type":"ListItem","position":2,"name":"Good to know about Laravel Payamak","item":"https://spirket.github.io/laravel-payamak/notes/"}]}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Good to know about Laravel Payamak","description":"How each provider gets its key, and what stays out of the log.","inLanguage":"en","url":"https://spirket.github.io/laravel-payamak/notes/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-payamak/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-payamak/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-payamak","item":"https://spirket.github.io/laravel-payamak/"},{"@type":"ListItem","position":2,"name":"Good to know about Laravel Payamak","item":"https://spirket.github.io/laravel-payamak/notes/"}]}]}</script>
   <link rel="icon" href="../images/icon.svg" type="image/svg+xml">
   <link rel="preload" href="../fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../style.css?v=981d147e">
@@ -60,11 +60,10 @@
     <main id="content">
       <p class="crumb"><a href="../" dir="ltr">laravel-payamak</a><i aria-hidden="true">/</i><span>Reference</span></p>
       <h1>Good to know about Laravel Payamak</h1>
-      <p class="lead">What the package doesn't do, and how each provider gets its key.</p>
+      <p class="lead">How each provider gets its key, and what stays out of the log.</p>
       
       <div class="text">
 <ul>
-<li>One message goes to one number. For many numbers, queue a notification for each.</li>
 <li>Melipayamak, Farapayamak, NikSMS, Asanak, and Payam Resan get the key in the request&#39;s body, Kavenegar gets it in the address, and Najva gets the key and the message in the address, because their APIs work that way. The package leaves them out of its errors and logs.</li>
 </ul>
 

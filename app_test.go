@@ -275,9 +275,13 @@ func TestWrongSettingsStopTheApplication(t *testing.T) {
 		"needs KAVENEGAR_API_KEY":       {"PAYAMAK_PROVIDER": "kavenegar"},
 		"needs MELIPAYAMAK_USERNAME":    {"PAYAMAK_PROVIDER": "melipayamak", "MELIPAYAMAK_API_KEY": "a"},
 		"SMSIR_SENDER":                  {"PAYAMAK_PROVIDER": "smsir", "SMSIR_API_KEY": "a", "SMSIR_SENDER": "+98"},
-		"needs SMSIR_API_KEY":           {"PAYAMAK_FAILOVER": "smsir"},
+		"smsir needs SMSIR_API_KEY":     {"PAYAMAK_FAILOVER": "smsir"},
 		"failover can't use fake":       {"PAYAMAK_FAILOVER": "fake"},
 		"PAYAMAK_TIMEOUT must be":       {"PAYAMAK_TIMEOUT": "0"},
+		"SMSIR_LOW_CREDIT must be":      {"SMSIR_LOW_CREDIT": "-1"},
+		"needs SMSIR_API_KEY":           {"SMSIR_LOW_CREDIT": "5"},
+		"can't ask amoot for credit":    {"AMOOT_LOW_CREDIT": "5"},
+		"PAYAMAK_LOW_CREDIT_NUMBERS":    {"PAYAMAK_LOW_CREDIT_NUMBERS": "123"},
 		"PAYAMAK_FAKE_RESULT is \"no\"": {"PAYAMAK_FAKE_RESULT": "no"},
 	} {
 		vars["APP_ENV"] = "testing"
@@ -452,5 +456,96 @@ func TestQuestions(t *testing.T) {
 	var failed *payamak.RequestError
 	if _, err := payamak.Status(ctx, receipt); !errors.As(err, &failed) || failed.Provider != payamak.Kavenegar {
 		t.Errorf("got %v", err)
+	}
+}
+
+func TestATextGoesToManyNumbers(t *testing.T) {
+	client := boot(t, accounts(), laravel.Options{})
+	ctx := client.Context()
+	sms := payamaktest.New(t, client)
+
+	results, err := payamak.To("۰۹۱۲۱۲۳۴۵۶۷", "0935 123 4567", "+989121234567").Via("kavenegar").SendEach(ctx, "سلام")
+	if err != nil || len(results) != 2 || results[0].To != "09121234567" || results[1].To != "09351234567" {
+		t.Fatalf("got %+v and %v", results, err)
+	}
+	sms.AssertSentCount(2)
+
+	sms.Fail("kavenegar")
+	results, err = payamak.To("09121234567", "09351234567").Via("kavenegar").Failover("smsir").SendEach(ctx, "سلام")
+	if err != nil || results[0].Receipt.Provider != "smsir" || results[1].Err != nil {
+		t.Errorf("got %+v and %v", results, err)
+	}
+	results, err = payamak.To("09121234567", "09351234567").Via("kavenegar").Failover().SendEach(ctx, "سلام")
+	var failed *payamak.FailedError
+	if err != nil || !errors.As(results[1].Err, &failed) {
+		t.Errorf("got %+v and %v", results, err)
+	}
+
+	for want, pending := range map[string]*payamak.Pending{
+		"number 2 of the list isn't an Iranian mobile number": payamak.To("09121234567", "123"),
+		"the text has no numbers to go to":                    payamak.To(),
+	} {
+		if _, err := pending.SendEach(ctx, "سلام"); err == nil || err.Error() != "payamak: "+want {
+			t.Errorf("got %v, not %q", err, want)
+		}
+	}
+	var invalid *payamak.InvalidError
+	if _, err := payamak.To("09121234567", "09351234567").Send(ctx, "سلام"); !errors.As(err, &invalid) {
+		t.Errorf("got %v", err)
+	}
+	sms.AssertSentCount(4)
+
+	canceled, cancel := context.WithCancel(ctx)
+	cancel()
+	results, err = payamak.To("09121234567").Via("smsir").SendEach(canceled, "سلام")
+	if err != nil || !errors.Is(results[0].Err, context.Canceled) {
+		t.Errorf("got %+v and %v", results, err)
+	}
+}
+
+func TestLowCreditAlertsOnce(t *testing.T) {
+	vars := accounts()
+	vars["PAYAMAK_PROVIDER"], vars["PAYAMAK_FAILOVER"] = "smsir", "amoot"
+	vars["AMOOT_API_KEY"], vars["AMOOT_SENDER"] = "key", "public"
+	vars["SMSIR_LOW_CREDIT"], vars["PAYAMAK_LOW_CREDIT_NUMBERS"] = "500", "09121234567,09351234567"
+	var low []payamak.CreditLow
+	client := boot(t, vars, laravel.Options{Listeners: []laravel.Listener{
+		laravel.Listen(func(_ context.Context, credit payamak.CreditLow) error {
+			low = append(low, credit)
+
+			return nil
+		}),
+	}})
+	sms := payamaktest.New(t, client).Credit(payamak.Balance{Amount: 501, Unit: "toman"})
+
+	credits, err := payamak.Credits(client.Context())
+	if err != nil || len(credits) < 3 || credits[0].Provider != "smsir" || credits[0].Limit != 500 || credits[1].Provider != "amoot" || credits[0].Low() {
+		t.Fatalf("got %+v and %v", credits, err)
+	}
+
+	check := func(credit float64, alerts int) {
+		t.Helper()
+		sms.Credit(payamak.Balance{Amount: credit, Unit: "toman"})
+		client.Command("payamak:credit --alert").AssertSuccessful()
+		if len(low) != alerts {
+			t.Errorf("at %v there were %d alerts, not %d", credit, len(low), alerts)
+		}
+		sms.AssertSentCount(alerts * 2)
+	}
+	check(501, 0)
+	check(500, 1)
+	check(300, 1)
+	check(900, 1)
+	check(100.5, 2)
+	sms.AssertSent(func(sent payamaktest.Sent) bool {
+		return sent.To == "09351234567" && sent.Message.Text == "اعتبار پنل پیامک smsir کم شده است: 100.5 تومان"
+	})
+	client.Command("payamak:credit").AssertSuccessful().AssertOutputContains("Low")
+	client.Command("schedule:list").AssertOutputContains("payamak:credit --alert")
+
+	sms.Fail("smsir")
+	client.Command("payamak:credit --alert").AssertSuccessful().AssertOutputContains("smsir")
+	if len(low) != 2 {
+		t.Errorf("a provider that doesn't answer isn't low")
 	}
 }

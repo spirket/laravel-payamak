@@ -5,6 +5,7 @@ import (
 	"encoding/json/v2"
 	"net/http"
 	"net/url"
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -17,15 +18,10 @@ var amoot = provider{
 	numericTemplate: true,
 	needsSender:     true,
 	positional:      true,
-	text: func(ctx context.Context, api api, d Delivery) result {
-		return amootSend(ctx, api, "/SendSimple", url.Values{
-			// A time in the past sends the message now. This one is the documentation's.
-			"SendDateTime":   {"2020-01-01 12:00:00"},
-			"SMSMessageText": {d.Text},
-			"LineNumber":     {api.Sender},
-			"Mobiles":        {d.To[1:]},
-		})
-	},
+	text:            first(amootTexts),
+	many:            amootTexts,
+	// The documentation has no limit.
+	atOnce: 100,
 	template: func(ctx context.Context, api api, d Delivery) result {
 		text := strings.Join(values(d), ",")
 		if strings.Count(text, ",") >= max(len(d.Params), 1) {
@@ -41,57 +37,78 @@ var amoot = provider{
 			form.Set("LineNumber", api.Sender)
 		}
 
-		return amootSend(ctx, api, path, form)
+		return amootSend(ctx, api, []Delivery{d}, path, form)[0]
 	},
 }
 
-// amootMessage reads one message, or the first one of a list.
+func amootTexts(ctx context.Context, api api, ds []Delivery) []result {
+	numbers := make([]string, len(ds))
+	for i, d := range ds {
+		numbers[i] = d.To[1:]
+	}
+
+	return amootSend(ctx, api, ds, "/SendSimple", url.Values{
+		// A time in the past sends the message now. This one is the documentation's.
+		"SendDateTime":   {"2020-01-01 12:00:00"},
+		"SMSMessageText": {ds[0].Text},
+		"LineNumber":     {api.Sender},
+		"Mobiles":        {strings.Join(numbers, ",")},
+	})
+}
+
+// amootMessages is a list, or one message without a list, as a template has it.
+type amootMessages []amootMessage
+
 type amootMessage struct {
+	Mobile scalar `json:"Mobile"`
 	ID     scalar `json:"MessageID"`
 	Status scalar `json:"Status"`
 }
 
 // UnmarshalJSON implements [json.Unmarshaler].
-func (m *amootMessage) UnmarshalJSON(data []byte) error {
-	type message amootMessage
-	ignoreCase := json.MatchCaseInsensitiveNames(true)
+func (m *amootMessages) UnmarshalJSON(data []byte) error {
 	switch data[0] {
 	case '{':
-		return json.Unmarshal(data, (*message)(m), ignoreCase)
+		data = slices.Concat([]byte("["), data, []byte("]"))
 	case '[':
-		var list []message
-		if err := json.Unmarshal(data, &list, ignoreCase); err != nil {
-			return err
-		}
-		if len(list) > 0 {
-			*m = amootMessage(list[0])
-		}
+	default:
+		return nil
 	}
+	type plain amootMessages
 
-	return nil
+	return json.Unmarshal(data, (*plain)(m), json.MatchCaseInsensitiveNames(true))
 }
 
-func amootSend(ctx context.Context, api api, path string, form url.Values) result {
+func amootSend(ctx context.Context, api api, ds []Delivery, path string, form url.Values) []result {
 	answer, status, failure := api.header("Authorization", api.Key).form[struct {
-		Status scalar       `json:"Status"`
-		Data   amootMessage `json:"Data"`
+		Status scalar        `json:"Status"`
+		Data   amootMessages `json:"Data"`
 	}](ctx, path, form)
 	if failure != nil {
-		return *failure
+		return forAll(ds, *failure)
 	}
 
-	state := answer.Status
-	if state == "Success" && answer.Data.Status != "" {
-		state = answer.Data.Status
+	results := make([]result, len(ds))
+	for i, d := range ds {
+		var message amootMessage
+		if found := entryOf(ds, d, answer.Data, func(message amootMessage) bool { return isTo(message.Mobile, d) }); found != nil {
+			message = *found
+		}
+		state := answer.Status
+		if state == "Success" && message.Status != "" {
+			state = message.Status
+		}
+		switch {
+		case state == "" || state == "Success" && message.ID == "":
+			results[i] = fromStatus(status)
+		case state == "Success":
+			results[i] = sent(string(message.ID))
+		case status >= http.StatusInternalServerError:
+			results[i] = unsure(answered(string(state), strconv.Itoa(status)))
+		default:
+			results[i] = reject("the message's status is " + string(state))
+		}
 	}
-	switch {
-	case state == "" || state == "Success" && answer.Data.ID == "":
-		return fromStatus(status)
-	case state == "Success":
-		return sent(string(answer.Data.ID))
-	case status >= http.StatusInternalServerError:
-		return unsure(answered(string(state), strconv.Itoa(status)))
-	default:
-		return reject("the message's status is " + string(state))
-	}
+
+	return results
 }

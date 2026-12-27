@@ -81,6 +81,14 @@ type Config struct {
 	// It is on only when APP_ENV is local, unless PAYAMAK_INBOX is set.
 	Inbox bool
 
+	// LowCreditLog writes a warning to the log when an account's credit reaches its
+	// [Account.LowCredit]. It is on unless PAYAMAK_LOW_CREDIT_LOG is false.
+	LowCreditLog bool
+	// LowCreditNumbers get a text message about it too. They come from
+	// PAYAMAK_LOW_CREDIT_NUMBERS. For another kind of notification, listen to
+	// [CreditLow].
+	LowCreditNumbers []string
+
 	// Accounts has your account at each provider, by the provider's name. [New]
 	// reads them from variables such as KAVENEGAR_API_KEY and KAVENEGAR_SENDER.
 	Accounts map[string]*Account
@@ -96,6 +104,9 @@ type Account struct {
 	// Sender is the line that messages go out from. The guide says which
 	// providers need it, and which use a line of their own without it.
 	Sender string
+	// LowCredit is the credit that is low enough for an alert, in the provider's own
+	// unit. Alerts are off when it is zero.
+	LowCredit int
 	// URL replaces the address of the provider's API, such as with its sandbox.
 	URL string
 }
@@ -121,7 +132,7 @@ func fromEnv(env *config.Env) Config {
 	accounts := map[string]*Account{}
 	for name, p := range providers {
 		prefix := strings.ToUpper(name)
-		account := &Account{Key: env.String(prefix+"_"+p.key, ""), Sender: env.String(prefix+"_SENDER", "")}
+		account := &Account{Key: env.String(prefix+"_"+p.key, ""), Sender: env.String(prefix+"_SENDER", ""), LowCredit: env.Int(prefix+"_LOW_CREDIT", 0)}
 		if p.username {
 			account.Username = env.String(prefix+"_USERNAME", "")
 		}
@@ -129,14 +140,16 @@ func fromEnv(env *config.Env) Config {
 	}
 
 	return Config{
-		Provider:        provider,
-		Failover:        env.List("PAYAMAK_FAILOVER"),
-		AllowDuplicates: env.Bool("PAYAMAK_ALLOW_DUPLICATES", false),
-		FakeResult:      env.String("PAYAMAK_FAKE_RESULT", "sent"),
-		Store:           env.Bool("PAYAMAK_STORE", provider == Fake),
-		Inbox:           env.Bool("PAYAMAK_INBOX", local),
-		Timeout:         time.Duration(env.Int("PAYAMAK_TIMEOUT", 10)) * time.Second,
-		Accounts:        accounts,
+		Provider:         provider,
+		Failover:         env.List("PAYAMAK_FAILOVER"),
+		AllowDuplicates:  env.Bool("PAYAMAK_ALLOW_DUPLICATES", false),
+		FakeResult:       env.String("PAYAMAK_FAKE_RESULT", "sent"),
+		Store:            env.Bool("PAYAMAK_STORE", provider == Fake),
+		Inbox:            env.Bool("PAYAMAK_INBOX", local),
+		Timeout:          time.Duration(env.Int("PAYAMAK_TIMEOUT", 10)) * time.Second,
+		LowCreditLog:     env.Bool("PAYAMAK_LOW_CREDIT_LOG", true),
+		LowCreditNumbers: env.List("PAYAMAK_LOW_CREDIT_NUMBERS"),
+		Accounts:         accounts,
 	}
 }
 
@@ -147,6 +160,17 @@ func (cfg Config) account(name string) Account {
 	}
 
 	return Account{}
+}
+
+// alerts says whether an account has a limit for its credit.
+func (cfg Config) alerts() bool {
+	for _, account := range cfg.Accounts {
+		if account != nil && account.LowCredit > 0 {
+			return true
+		}
+	}
+
+	return false
 }
 
 // check finds settings that would stop messages later.
@@ -171,6 +195,26 @@ func (cfg Config) check() error {
 		}
 		if err := cfg.checkProvider(name); err != nil {
 			return err
+		}
+	}
+	for name, p := range providers {
+		account := cfg.account(name)
+		switch {
+		case account.LowCredit == 0:
+		case account.LowCredit < 0:
+			return fmt.Errorf("payamak: %s_LOW_CREDIT must be above 0", strings.ToUpper(name))
+		case p.credit == nil:
+			return fmt.Errorf("payamak: %s_LOW_CREDIT can't work, because this package can't ask %s for credit", strings.ToUpper(name), name)
+		}
+		if account.LowCredit != 0 {
+			if err := cfg.checkProvider(name); err != nil {
+				return err
+			}
+		}
+	}
+	for _, number := range cfg.LowCreditNumbers {
+		if _, err := normalize(number); err != nil {
+			return fmt.Errorf("payamak: PAYAMAK_LOW_CREDIT_NUMBERS has something that isn't an Iranian mobile number")
 		}
 	}
 	for name, versions := range cfg.Templates {

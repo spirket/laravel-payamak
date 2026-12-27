@@ -63,7 +63,7 @@
       <p class="lead">به هر پیامی که ارسال شده یا خطا داده گوش کنید.</p>
       
       <div class="text">
-<p><code dir="ltr">MessageSent</code> شماره، پیام و رسید را دارد و <code dir="ltr">MessageFailed</code> شماره، پیام و خطا را. خطای listener گزارش می‌شود، ولی ارسال پیام را خراب نمی‌کند.</p>
+<p><code dir="ltr">MessageSent</code> شماره، پیام و رسید را دارد و <code dir="ltr">MessageFailed</code> شماره، پیام و خطا را. <code dir="ltr">CreditLow</code> برای <a href="../reports/#alert">کم شدن اعتبار</a> است. خطای listener گزارش می‌شود، ولی ارسال پیام را خراب نمی‌کند.</p>
 <figure class="code" dir="ltr"><pre class="rust" tabindex="0" data-file="src/listeners/log_failed_message.rs"><code dir="ltr"><span class="hljs-keyword">use</span> laravel::event::{Event, listener};
 <span class="hljs-keyword">use</span> laravel_payamak::MessageFailed;
 

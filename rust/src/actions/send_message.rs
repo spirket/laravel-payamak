@@ -1,13 +1,11 @@
 use std::collections::BTreeMap;
 
-use laravel::time::Timestamp;
-
 use super::record_message;
 use crate::config::check_template;
 use crate::fake::Recording;
 use crate::message::{fill, normalize};
-use crate::payamak::Service;
-use crate::providers::{FAKE, included};
+use crate::payamak::{Options, Service};
+use crate::providers::{FAKE, Included, included};
 use crate::{Attempt, Delivery, Error, Message, Param, PayamakConfig, ProviderError, Receipt, Template};
 
 /// Sends one message, through the next provider when one fails.
@@ -15,29 +13,12 @@ pub(crate) async fn send_message(
     service: &Service,
     number: &str,
     message: Message,
-    failover: Option<&[String]>,
-    allow_duplicates: Option<bool>,
-    at: Option<Timestamp>,
+    options: &Options,
 ) -> Result<Receipt, Error> {
     let config = laravel::config().section::<PayamakConfig>().clone();
     let to = normalize(number)?;
-    message.check()?;
-    if at.is_some() && message.voice {
-        return Err(Error::Invalid("a call can't wait for a time".into()));
-    }
-    if at.is_some_and(|at| at <= laravel::now().timestamp()) {
-        return Err(Error::Invalid("the time of the message is in the past".into()));
-    }
-    let deliveries = plan(
-        service,
-        &config,
-        &to,
-        &message,
-        failover.unwrap_or(&config.failover),
-        at,
-    )
-    .await?;
-    let allow_duplicates = allow_duplicates.unwrap_or(config.allow_duplicates);
+    let deliveries = plan(service, &config, &to, &message, options).await?;
+    let allow_duplicates = options.allow_duplicates.unwrap_or(config.allow_duplicates);
 
     let fake = service.fake();
     let sender = Sender {
@@ -56,18 +37,26 @@ pub(crate) async fn send_message(
 
 /// Lists the message's providers, each with its version of the message. It finds mistakes before any provider is asked,
 /// so a wrong template doesn't wait for the day that failover is needed.
-async fn plan(
+pub(super) async fn plan(
     service: &Service,
     config: &PayamakConfig,
     to: &str,
     message: &Message,
-    failover: &[String],
-    at: Option<Timestamp>,
+    options: &Options,
 ) -> Result<Vec<(String, Delivery)>, Error> {
+    let at = options.at;
+    message.check()?;
+    if at.is_some() && message.voice {
+        return Err(Error::Invalid("a call can't wait for a time".into()));
+    }
+    if at.is_some_and(|at| at <= laravel::now().timestamp()) {
+        return Err(Error::Invalid("the time of the message is in the past".into()));
+    }
+
     let first = message.provider.as_ref().unwrap_or(&config.provider);
     let mut names = vec![first];
     if first != FAKE {
-        for name in failover {
+        for name in options.failover.as_ref().unwrap_or(&config.failover) {
             if !names.contains(&name) {
                 names.push(name);
             }
@@ -190,12 +179,21 @@ fn cannot_call(service: &Service, name: &str, delivery: &Delivery) -> Option<Str
     included(name).and_then(|provider| provider.cannot_call(delivery))
 }
 
-/// Sends one message.
-struct Sender<'a> {
-    service: &'a Service,
-    config: &'a PayamakConfig,
-    message: &'a Message,
-    fake: Option<&'a Recording>,
+/// The error of a message that no provider accepted.
+pub(super) fn failure(attempts: Vec<Attempt>, unconfirmed: bool, recipient: bool) -> Error {
+    if unconfirmed {
+        Error::Unconfirmed { attempts }
+    } else {
+        Error::Failed { attempts, recipient }
+    }
+}
+
+/// Sends messages with the same content.
+pub(super) struct Sender<'a> {
+    pub service: &'a Service,
+    pub config: &'a PayamakConfig,
+    pub message: &'a Message,
+    pub fake: Option<&'a Recording>,
 }
 
 impl Sender<'_> {
@@ -239,11 +237,35 @@ impl Sender<'_> {
             }
         }
 
-        Err(if unconfirmed {
-            Error::Unconfirmed { attempts }
-        } else {
-            Error::Failed { attempts, recipient }
-        })
+        Err(failure(attempts, unconfirmed, recipient))
+    }
+
+    /// How many numbers one request to the provider can have.
+    pub fn at_once(&self, name: &str) -> usize {
+        self.included(name).map_or(1, |provider| provider.at_once)
+    }
+
+    /// Sends one text to at most [`at_once`](Self::at_once) numbers, and returns a result for each.
+    pub async fn send_some(&self, name: &str, deliveries: &[Delivery]) -> Vec<Result<String, ProviderError>> {
+        if let Some(provider) = self.included(name) {
+            return provider.send_some(&self.config.api(provider, false), deliveries).await;
+        }
+
+        let mut results = Vec::with_capacity(deliveries.len());
+        for delivery in deliveries {
+            results.push(self.send(name, delivery).await);
+        }
+
+        results
+    }
+
+    /// The provider of this package that gets the messages, unless a fake or the application's own provider does.
+    fn included(&self, name: &str) -> Option<&'static Included> {
+        if self.fake.is_some() || self.service.custom.contains_key(name) {
+            return None;
+        }
+
+        included(name)
     }
 
     async fn send(&self, name: &str, delivery: &Delivery) -> Result<String, ProviderError> {

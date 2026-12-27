@@ -103,6 +103,18 @@
 </tr>
 <tr><td data-label="
 
+متغیر"><code dir="ltr">PAYAMAK_LOW_CREDIT_LOG</code></td>
+<td data-label="پیش‌فرض"><code dir="ltr">true</code></td>
+<td data-label="">وقتی <a href="../reports/#alert">اعتبار کم شد</a> در لاگ هشدار بنویس</td>
+</tr>
+<tr><td data-label="
+
+متغیر"><code dir="ltr">PAYAMAK_LOW_CREDIT_NUMBERS</code></td>
+<td data-label="پیش‌فرض">خالی</td>
+<td data-label="">شماره‌هایی که برای آن پیامک می‌گیرند، با ویرگول انگلیسی</td>
+</tr>
+<tr><td data-label="
+
 متغیر"><code dir="ltr">PAYAMAK_STORE</code></td>
 <td data-label="پیش‌فرض">روشن، فقط برای <code dir="ltr">fake</code></td>
 <td data-label="">پیام‌ها را در پایگاه داده نگه دار</td>
@@ -114,7 +126,7 @@
 <td data-label="">پیام‌های ذخیره‌شده را در <code dir="ltr">/payamak</code> نشان بده</td>
 </tr>
 </tbody></table></div>
-<p>متغیرهای هر سرویس در بخش <a href="../providers/">سرویس‌ها</a> است. در کد، تنظیمات در Go داخل <code dir="ltr">payamak.New(func(cfg *payamak.Config) { ... })</code>، در Rust در بخش <code dir="ltr">PayamakConfig</code> و در PHP در <code dir="ltr">config/payamak.php</code> است.</p>
+<p>متغیرهای هر سرویس در بخش <a href="../providers/">سرویس‌ها</a> است و هر کدام می‌تواند <code dir="ltr">&lt;PROVIDER&gt;_LOW_CREDIT</code> هم داشته باشد، مثل <code dir="ltr">KAVENEGAR_LOW_CREDIT</code>. در کد، تنظیمات در Go داخل <code dir="ltr">payamak.New(func(cfg *payamak.Config) { ... })</code>، در Rust در بخش <code dir="ltr">PayamakConfig</code> و در PHP در <code dir="ltr">config/payamak.php</code> است.</p>
 
       </div>
       <nav class="steps" aria-label="قبلی / بعدی"><a class="previous" href="../stored/"><span>قبلی</span><strong>ذخیره‌ی پیام‌ها</strong></a><a class="next" href="../live/"><span>بعدی</span><strong>قبل از استفاده‌ی واقعی</strong></a></nav>

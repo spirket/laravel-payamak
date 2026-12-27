@@ -1,8 +1,10 @@
 //! <https://payam-resan.com/web-service/>
 
+use std::slice;
+
 use serde_json::{Value, json};
 
-use super::Included;
+use super::{Included, Results, entry_of, single};
 use crate::api::{Answer, Api, answered, number, scalar};
 use crate::ask_provider::{Names, balance, messages, tehran};
 use crate::{Balance, Delivery, DeliveryStatus, ProviderError, ReceivedMessage};
@@ -13,6 +15,9 @@ pub const PROVIDER: Included = Included {
     calls: true,
     calls_read_codes: true,
     confirm: Some(|api, delivery| Box::pin(find(api, delivery))),
+    many: Some(|api, deliveries| Box::pin(texts(api, deliveries))),
+    // The provider's examples give this limit for its version 3, and none for this one.
+    at_once: 99,
     schedules: true,
     status: Some(|api, id| Box::pin(status(api, id))),
     credit: Some(|api, _| Box::pin(credit(api))),
@@ -23,10 +28,10 @@ pub const PROVIDER: Included = Included {
 };
 
 async fn send(api: &Api, delivery: &Delivery) -> Result<String, ProviderError> {
-    let destination = number(&format!("98{}", &delivery.to[1..]));
-    let trace_id = delivery.id.to_string();
+    let deliveries = slice::from_ref(delivery);
     let answer = if let Some(template) = &delivery.template {
-        let recipient = json!({ "destination": destination, "userTraceId": trace_id, "parameters": delivery.values() });
+        let mut recipient = recipient(delivery);
+        recipient["parameters"] = json!(delivery.values());
 
         api.json(
             "/SendTokenMulti",
@@ -39,41 +44,64 @@ async fn send(api: &Api, delivery: &Delivery) -> Result<String, ProviderError> {
             "/SendVoiceOtp",
             json!({
                 "apiKey": api.key,
-                "destination": destination,
-                "userTraceId": trace_id,
+                "destination": destination(delivery),
+                "userTraceId": delivery.id.to_string(),
                 "code": delivery.text,
                 "repeat": false,
             }),
         )
         .await?
     } else {
-        let at = delivery.at.map(|at| {
-            let local = at.to_zoned_datetime(tehran());
-
-            local.strftime("%Y-%m-%dT%H:%M:%S").to_string()
-        });
-
-        api.json(
-            "/Send",
-            json!({
-                "apiKey": api.key,
-                "sender": number(&api.sender),
-                "text": delivery.text,
-                "recipients": [{ "destination": destination, "userTraceId": trace_id }],
-                "sendTime": at,
-            }),
-        )
-        .await?
+        return single(texts(api, deliveries).await);
     };
 
-    let success = answer.body["success"].as_bool() == Some(true);
-    let id = scalar(&answer.body["result"][0]["id"]);
-    if success && !id.is_empty() {
-        return Ok(id);
+    single(results(&answer, deliveries))
+}
+
+async fn texts(api: &Api, deliveries: &[Delivery]) -> Results {
+    let at = deliveries[0].at.map(|at| {
+        let local = at.to_zoned_datetime(tehran());
+
+        local.strftime("%Y-%m-%dT%H:%M:%S").to_string()
+    });
+    let recipients: Vec<Value> = deliveries.iter().map(recipient).collect();
+    let body = json!({
+        "apiKey": api.key,
+        "sender": number(&api.sender),
+        "text": deliveries[0].text,
+        "recipients": recipients,
+        "sendTime": at,
+    });
+
+    results(&api.json("/Send", body).await?, deliveries)
+}
+
+fn recipient(delivery: &Delivery) -> Value {
+    json!({ "destination": destination(delivery), "userTraceId": delivery.id.to_string() })
+}
+
+fn destination(delivery: &Delivery) -> i64 {
+    number(&format!("98{}", &delivery.to[1..]))
+}
+
+fn results(answer: &Answer, deliveries: &[Delivery]) -> Results {
+    if answer.body["success"].as_bool() == Some(true) {
+        let results = deliveries.iter().map(|delivery| {
+            let trace_id = delivery.id.to_string();
+            let message = entry_of(&answer.body["result"], deliveries, |message| {
+                scalar(&message["usertraceid"]) == trace_id
+            });
+
+            match scalar(&message["id"]) {
+                id if id.is_empty() => Err(answer.unreadable()),
+                id => Ok(id),
+            }
+        });
+
+        return Ok(results.collect());
     }
-    let code = match answer.body["errorcode"].as_i64() {
-        Some(code) if !success => code,
-        _ => return Err(answer.unreadable()),
+    let Some(code) = answer.body["errorcode"].as_i64() else {
+        return Err(answer.unreadable());
     };
     let reason = answered(&scalar(&answer.body["error"]), code);
     Err(match code {

@@ -2,7 +2,9 @@
 //!
 //! <https://developers.najva.com/>
 
-use super::{Included, kavenegar};
+use std::slice;
+
+use super::{Included, Results, destinations, kavenegar, single};
 use crate::api::{Api, read};
 use crate::ask_provider::balance;
 use crate::{Balance, Delivery, DeliveryStatus, ProviderError, ReceivedMessage};
@@ -11,6 +13,9 @@ pub const PROVIDER: Included = Included {
     needs_sender: false,
     templates_need_sender: true,
     positional: true,
+    many: Some(|api, deliveries| Box::pin(texts(api, deliveries))),
+    // The documentation has no limit. The numbers are in the address, so it can't be long.
+    at_once: 100,
     schedules: true,
     status: Some(|api, id| Box::pin(status(api, id))),
     credit: Some(|api, _| Box::pin(credit(api))),
@@ -21,25 +26,33 @@ pub const PROVIDER: Included = Included {
 };
 
 async fn send(api: &Api, delivery: &Delivery) -> Result<String, ProviderError> {
-    let (path, mut query) = if delivery.template.is_some() {
-        ("verify/lookup.json", kavenegar::template(delivery, [0, 0, 0, 4, 8])?)
-    } else {
-        (
-            "sms/send.json",
-            vec![
-                ("receptor", (&delivery.to).into()),
-                ("message", (&delivery.text).into()),
-            ],
-        )
-    };
+    let deliveries = slice::from_ref(delivery);
+    if delivery.template.is_none() {
+        return single(texts(api, deliveries).await);
+    }
+    let mut query = kavenegar::template(delivery, [0, 0, 0, 4, 8])?;
     if !api.sender.is_empty() {
         query.push(("sender", (&api.sender).into()));
     }
-    if let Some(at) = delivery.at {
-        query.push(("date", at.as_second().to_string().into()));
-    }
+    let answer = read(kavenegar::request(api, "verify/lookup.json").query(query)).await?;
 
-    kavenegar::result(&read(kavenegar::request(api, path).query(query)).await?)
+    single(kavenegar::results(&answer, deliveries))
+}
+
+async fn texts(api: &Api, deliveries: &[Delivery]) -> Results {
+    let mut query = vec![
+        ("receptor", destinations(deliveries)),
+        ("message", deliveries[0].text.clone()),
+    ];
+    if !api.sender.is_empty() {
+        query.push(("sender", api.sender.clone()));
+    }
+    if let Some(at) = deliveries[0].at {
+        query.push(("date", at.as_second().to_string()));
+    }
+    let answer = read(kavenegar::request(api, "sms/send.json").query(query)).await?;
+
+    kavenegar::results(&answer, deliveries)
 }
 
 async fn status(api: &Api, id: &str) -> Result<DeliveryStatus, ProviderError> {

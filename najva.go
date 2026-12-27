@@ -17,17 +17,10 @@ var najva = provider{
 	key:                 "API_KEY",
 	templatesNeedSender: true,
 	positional:          true,
-	text: func(ctx context.Context, api api, d Delivery) result {
-		query := url.Values{"receptor": {d.To}, "message": {d.Text}}
-		if api.Sender != "" {
-			query.Set("sender", api.Sender)
-		}
-		if !d.At.IsZero() {
-			query.Set("date", strconv.FormatInt(d.At.Unix(), 10))
-		}
-
-		return najvaSend(ctx, api, "/sms/send.json", query)
-	},
+	text:                first(najvaTexts),
+	many:                najvaTexts,
+	// The documentation has no limit. The numbers are in the address, so it can't be long.
+	atOnce: 100,
 	template: func(ctx context.Context, api api, d Delivery) result {
 		query, failure := kavenegarTemplate(d, []int{0, 0, 0, 4, 8})
 		if failure != nil {
@@ -35,7 +28,7 @@ var najva = provider{
 		}
 		query.Set("sender", api.Sender)
 
-		return najvaSend(ctx, api, "/verify/lookup.json", query)
+		return najvaSend(ctx, api, []Delivery{d}, "/verify/lookup.json", query)[0]
 	},
 	schedules: true,
 	status: func(ctx context.Context, api api, id string) (DeliveryStatus, *result) {
@@ -67,8 +60,22 @@ var najva = provider{
 	},
 }
 
-func najvaSend(ctx context.Context, api api, path string, query url.Values) result {
-	return kavenegarResult(api.form[kavenegarAnswer](ctx, najvaPath(api, path, query), nil))
+func najvaTexts(ctx context.Context, api api, ds []Delivery) []result {
+	query := url.Values{"receptor": {destinations(ds)}, "message": {ds[0].Text}}
+	if api.Sender != "" {
+		query.Set("sender", api.Sender)
+	}
+	if !ds[0].At.IsZero() {
+		query.Set("date", strconv.FormatInt(ds[0].At.Unix(), 10))
+	}
+
+	return najvaSend(ctx, api, ds, "/sms/send.json", query)
+}
+
+func najvaSend(ctx context.Context, api api, ds []Delivery, path string, query url.Values) []result {
+	answer, status, failure := api.form[kavenegarAnswer](ctx, najvaPath(api, path, query), nil)
+
+	return kavenegarResults(ds, answer, status, failure)
 }
 
 func najvaPath(api api, path string, query url.Values) string {

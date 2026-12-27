@@ -6,7 +6,7 @@ use serde_json::Value;
 use crate::api::{Answer, Api, scalar};
 use crate::fake::Recording;
 use crate::message::normalize;
-use crate::payamak::Service;
+use crate::payamak::service;
 use crate::providers::{Ask, FAKE, Included, included};
 use crate::{Error, PayamakConfig, ProviderError, Receipt};
 
@@ -120,9 +120,7 @@ enum Found<T> {
 
 /// Finds the provider and how it answers a question. `subject` names the question.
 async fn find<T>(name: &str, subject: &str, question: impl Fn(&Included) -> Option<Ask<T>>) -> Result<Found<T>, Error> {
-    let service = laravel::resolve::<Service>()
-        .await
-        .expect("the application should have PayamakServiceProvider among its providers");
+    let service = service().await;
     let config = laravel::config().section::<PayamakConfig>().clone();
     config.check_provider(&service, name)?;
     let fake = service.fake();

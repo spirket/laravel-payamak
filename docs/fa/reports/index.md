@@ -1,6 +1,6 @@
 # گزارش تحویل پیامک، اعتبار و ارسال زمان‌دار
 
-بپرسید پیام رسیده یا نه، اعتبار و پیامک‌های دریافتی را بخوانید و متن را بعداً بفرستید.
+بپرسید پیام رسیده یا نه، هشدار کم شدن اعتبار بگیرید، پیامک‌های دریافتی را بخوانید و متن را بعداً بفرستید.
 
 پکیج می‌تواند درباره‌ی پیام‌ها و حسابتان از سرویس بپرسد، یا پیامی را به آن بدهد تا بعداً ارسال کند. اینکه هر سرویس کدام را دارد در [امکانات هر سرویس](../features/index.md) است.
 
@@ -96,7 +96,115 @@ $balance = Payamak::credit('kavenegar');
 ```
 
 
-اگر مستندات سرویس واحد را نگفته باشد، واحد خالی است، پس یک بار عدد را با پنل مقایسه کنید. می‌توانید این را در یک کار زمان‌بندی‌شده بگذارید تا قبل از تمام شدن اعتبار خبرتان کند.
+اگر مستندات سرویس واحد را نگفته باشد، واحد خالی است، پس یک بار عدد را با پنل مقایسه کنید.
+
+برای پرسیدن از همه‌ی سرویس‌هایی که در تنظیمات کلید دارند:
+
+
+```go
+credits, err := payamak.Credits(ctx)
+for _, credit := range credits {
+	// credit.Provider, credit.Balance, credit.Low(), and credit.Err when the provider didn't answer.
+}
+```
+
+```rust
+for credit in laravel_payamak::credits().await {
+    // credit.provider, credit.is_low(), and credit.result with the balance, or with the error.
+}
+```
+
+```php
+foreach (Payamak::credits() as $credit) {
+    // $credit->provider, $credit->balance, $credit->isLow(), and $credit->error when the provider didn't answer.
+}
+```
+
+
+دستور `payamak:credit` همین را در ترمینال نشان می‌دهد:
+
+
+```text
+Provider    Credit        Alert at  Status
+kavenegar   1500032 rial  500000    OK
+smsir       120           200       Low
+```
+
+
+سرویسی که پکیج نمی‌تواند از آن بپرسد، مثل نیک اس‌ام‌اس و آموت، به‌جای اعتبار خطا دارد.
+
+## هشدار کم شدن اعتبار
+
+برای هر سرویسی که می‌خواهید، بنویسید اعتبار به چه عددی برسد تا خبرتان کند:
+
+
+```ini
+# .env
+KAVENEGAR_LOW_CREDIT=500000
+SMSIR_LOW_CREDIT=200
+PAYAMAK_LOW_CREDIT_NUMBERS=09121234567,09351234567
+```
+
+
+- عدد باید صحیح و به واحد خود سرویس باشد، مثلاً برای کاوه‌نگار به ریال. واحدها در [جدول امکانات](../features/index.md) است.
+- بعد از آن، پکیج خودش هر ساعت `payamak:credit --alert` را اجرا می‌کند. زمان‌بند (scheduler) برنامه‌ی شما باید روشن باشد، مثل هر کار زمان‌بندی‌شده‌ی دیگر.
+- وقتی اعتبار به آن عدد برسد، یک هشدار در لاگ نوشته می‌شود. با `PAYAMAK_LOW_CREDIT_LOG=false` خاموش می‌شود.
+- شماره‌های `PAYAMAK_LOW_CREDIT_NUMBERS` پیامک می‌گیرند. حساب خالی نمی‌تواند این پیامک را بفرستد، پس [جایگزین خودکار](../failover/index.md) را روشن کنید.
+- هر هشدار یک بار می‌آید و فقط وقتی تکرار می‌شود که اعتبار در این بین از آن عدد بالاتر رفته باشد. این در کش می‌ماند، پس کشی داشته باشید که بین همه‌ی پردازش‌ها مشترک باشد، نه کشی که در حافظه است.
+- در PHP، اگر `config/payamak.php` را قبل از نسخه‌ی 0.4 منتشر کرده‌اید، `low_credit` را از فایل پکیج به حساب‌های آن اضافه کنید.
+
+برای ایمیل یا هر نوتیفیکیشن دیگر، به `CreditLow` گوش دهید و [نوتیفیکیشن خودتان](../notifications/index.md) را بفرستید:
+
+
+```go
+// listeners/tell_about_credit.go
+func TellAboutCredit(ctx context.Context, e payamak.CreditLow) error {
+	admin, err := model.Find[models.User](ctx, 1)
+	if err != nil {
+		return err
+	}
+
+	return notification.Queue(ctx, notifications.LowCredit{Provider: e.Provider, Left: e.Balance.Amount}, admin)
+}
+
+// Then add it to All in listeners/listeners.go:
+// laravel.Listen(TellAboutCredit),
+```
+
+```rust
+// src/listeners/tell_about_credit.rs
+use laravel::event::{Event, listener};
+use laravel_payamak::CreditLow;
+
+use crate::models::User;
+use crate::notifications::LowCredit;
+
+#[listener]
+pub async fn tell_about_credit(event: Event<CreditLow>) -> laravel::Result<()> {
+    let admin = User::find_or_fail(1).await?;
+    let notice = LowCredit { provider: event.provider.clone(), left: event.balance.amount };
+
+    laravel::notification::to(&admin).queue(notice).await
+}
+```
+
+```php
+// app/Listeners/TellAboutCredit.php
+namespace App\Listeners;
+
+use App\Models\User;
+use App\Notifications\LowCredit;
+use Negahi\Payamak\Events\CreditLow;
+
+class TellAboutCredit
+{
+    public function handle(CreditLow $event): void
+    {
+        User::find(1)?->notify(new LowCredit($event->provider, $event->balance->amount));
+    }
+}
+```
+
 
 ## پیامک‌های دریافتی
 
