@@ -454,3 +454,6 @@ code[dir="rtl"], pre bdi { font-family: Vazirmatn, system-ui, sans-serif; font-v
 .works li img { flex: none; inline-size: 2.75rem; block-size: 2.75rem; padding: .35rem; border-radius: 8px; background: #fff; object-fit: contain; }
 .works li span { display: grid; gap: .1rem; min-inline-size: 0; }
 @media (max-width: 40rem) { .works li { padding: .6rem .7rem; gap: .6rem; } .works li img { inline-size: 2.25rem; block-size: 2.25rem; padding: .25rem; } .works li strong { font-size: .9375rem; } }
+
+/* The name of the file that a block of code belongs in */
+pre[data-file]::before { content: attr(data-file); display: block; position: sticky; left: 0; margin: -1.1rem -1.15rem 1rem; padding: .55rem 1.15rem; border-block-end: 1px solid var(--line); color: var(--quiet); font: 500 .8125rem/1.5 var(--code); }
