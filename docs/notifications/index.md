@@ -2,6 +2,8 @@
 
 Send a text message as a notification, now or from the queue.
 
+## The user's number
+
 First, say where a user's number is:
 
 ```go
@@ -30,6 +32,8 @@ public function routeNotificationForPayamak(): ?string
     return $this->mobile;
 }
 ```
+
+## Writing the notification
 
 Then write the notification:
 
@@ -97,6 +101,8 @@ class OrderSent extends Notification implements ShouldQueue
 }
 ```
 
+## Sending it
+
 And send it:
 
 ```go
@@ -110,6 +116,8 @@ laravel::notification::to(&user).queue(OrderSent { number: "1405".into() }).awai
 ```php
 $user->notify(new OrderSent('1405'));
 ```
+
+## Queues and other rules
 
 - Send without a queue with `notification.Send` in Go, `.send()` in Rust, or without `ShouldQueue` in PHP.
 - A user without a number is skipped.

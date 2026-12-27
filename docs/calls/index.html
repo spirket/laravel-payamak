@@ -61,13 +61,15 @@
       <p class="crumb"><a href="../" dir="ltr">laravel-payamak</a><i aria-hidden="true">/</i><span>Messages</span></p>
       <h1>Voice calls with a login code</h1>
       <p class="lead">A call reads a text or a login code to the person, through the nine providers that have it.</p>
-      
+      <details class="jump"><summary>On this page</summary><ul><li><a href="#call">Making a call</a></li><li><a href="#reads">What each provider reads</a></li><li><a href="#code">A login code for every provider</a></li><li><a href="#rules">Rules for calls</a></li></ul></details>
       <div class="text">
 <p>A call reads a text or a login code to the person who answers. Use it when a text message doesn&#39;t arrive, such as a &quot;Call me with the code&quot; button.</p>
+<h2 id="call"><a href="#call">Making a call</a></h2>
 <figure class="code" dir="ltr"><pre class="rust" tabindex="0"><code dir="ltr">laravel_payamak::<span class="hljs-title function_ invoke__">to</span>(mobile).<span class="hljs-title function_ invoke__">call</span>(<span class="hljs-string"><bdi>&quot;کد ورود شما چهار، هشت، دو، یک است.&quot;</bdi></span>).<span class="hljs-keyword">await</span>?;
 laravel_payamak::<span class="hljs-title function_ invoke__">to</span>(mobile).<span class="hljs-title function_ invoke__">call_template</span>(<span class="hljs-string">&quot;login-call&quot;</span>, [(<span class="hljs-string">&quot;code&quot;</span>, <span class="hljs-number">4821</span>)]).<span class="hljs-keyword">await</span>?;</code></pre><pre class="go" tabindex="0"><code dir="ltr">_, err := payamak.To(mobile).Call(ctx, <span class="hljs-string"><bdi>&quot;کد ورود شما چهار، هشت، دو، یک است.&quot;</bdi></span>)
 _, err = payamak.To(mobile).CallTemplate(ctx, <span class="hljs-string">&quot;login-call&quot;</span>, payamak.Vars{<span class="hljs-string">&quot;code&quot;</span>: <span class="hljs-string">&quot;4821&quot;</span>})</code></pre><pre class="php" tabindex="0"><code dir="ltr"><span class="hljs-title class_">Payamak</span>::<span class="hljs-title function_ invoke__">to</span>(<span class="hljs-variable">$mobile</span>)-&gt;<span class="hljs-title function_ invoke__">call</span>(<span class="hljs-string"><bdi>&#x27;کد ورود شما چهار، هشت، دو، یک است.&#x27;</bdi></span>);
 <span class="hljs-title class_">Payamak</span>::<span class="hljs-title function_ invoke__">to</span>(<span class="hljs-variable">$mobile</span>)-&gt;<span class="hljs-title function_ invoke__">callTemplate</span>(<span class="hljs-string">&#x27;login-call&#x27;</span>, [<span class="hljs-string">&#x27;code&#x27;</span> =&gt; <span class="hljs-number">4821</span>]);</code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+<h2 id="reads"><a href="#reads">What each provider reads</a></h2>
 <p>Nine providers make calls, and each one takes something different:</p>
 <div class="table" tabindex="0"><table>
 <thead>
@@ -90,7 +92,8 @@ _, err = payamak.To(mobile).CallTemplate(ctx, <span class="hljs-string">&quot;lo
 </tr>
 </tbody></table></div>
 <p>The documentation of the other seven has no calls: sms.ir, Farapayamak, NikSMS, Magfa, Amoot, Najva, and Raygan SMS. A provider that can&#39;t make the call is skipped, so with failover on, the next one gets it. When none of them can, nothing is sent, and the error says why for each one.</p>
-<p>So a login code needs a template with a version for each provider:</p>
+<h2 id="code"><a href="#code">A login code for every provider</a></h2>
+<p>A login code needs a template with a version for each provider:</p>
 <figure class="code" dir="ltr"><pre class="rust" tabindex="0" data-file="src/app.rs"><code dir="ltr"><span class="hljs-comment">// In with_config:</span>
 config.section_mut::&lt;PayamakConfig&gt;().templates = [(
     <span class="hljs-string">&quot;login-call&quot;</span>.<span class="hljs-title function_ invoke__">to_owned</span>(),
@@ -121,6 +124,7 @@ Packages: []laravel.Package{
         <span class="hljs-string">&#x27;melipayamak&#x27;</span> =&gt; [<span class="hljs-string">&#x27;text&#x27;</span> =&gt; <span class="hljs-string"><bdi>&#x27;کُدِ وُرودِ شُما {code} اَست.&#x27;</bdi></span>],
     ],
 ],</code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+<h2 id="rules"><a href="#rules">Rules for calls</a></h2>
 <ul>
 <li>A call needs no sender.</li>
 <li><strong>Kavenegar</strong> reads only digits in the values of a template for a call, and the template must be allowed for calls in its panel.</li>
@@ -137,7 +141,7 @@ Packages: []laravel.Package{
     </main>
     <div class="side">
       <button type="button" class="markdown"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg><span>Copy as Markdown</span></button>
-      
+      <nav class="toc" aria-label="On this page"><strong>On this page</strong><ul><li><a href="#call">Making a call</a></li><li><a href="#reads">What each provider reads</a></li><li><a href="#code">A login code for every provider</a></li><li><a href="#rules">Rules for calls</a></li></ul></nav>
     </div>
   </div>
   <p class="unseen" role="status" data-copied="Copied"></p>

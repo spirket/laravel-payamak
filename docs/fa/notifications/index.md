@@ -2,6 +2,8 @@
 
 پیامک را به شکل نوتیفیکیشن بفرستید، همان لحظه یا از صف.
 
+## شماره‌ی کاربر
+
 اول بگویید شماره‌ی کاربر کجاست:
 
 
@@ -32,6 +34,8 @@ public function routeNotificationForPayamak(): ?string
 }
 ```
 
+
+## نوشتن نوتیفیکیشن
 
 بعد نوتیفیکیشن را بنویسید:
 
@@ -101,6 +105,8 @@ class OrderSent extends Notification implements ShouldQueue
 ```
 
 
+## فرستادن نوتیفیکیشن
+
 و آن را بفرستید:
 
 
@@ -116,6 +122,8 @@ laravel::notification::to(&user).queue(OrderSent { number: "1405".into() }).awai
 $user->notify(new OrderSent('1405'));
 ```
 
+
+## صف و قانون‌های دیگر
 
 - برای ارسال بدون صف، در Go از `notification.Send` و در Rust از `.send()` استفاده کنید و در PHP `ShouldQueue` را بردارید.
 - کاربری که شماره ندارد رد می‌شود.

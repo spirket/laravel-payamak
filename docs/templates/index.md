@@ -2,7 +2,11 @@
 
 One name of your own for a template at every provider, for login codes and orders.
 
-Providers send templates (<span dir="rtl">پترن</span>) from their own lines, faster than normal text and to numbers that blocked advertising. Make the template in the provider's panel, and give it a name of your own here:
+Providers send templates (<span dir="rtl">پترن</span>) from their own lines, faster than normal text and to numbers that blocked advertising.
+
+## Naming your templates
+
+Make the template in the provider's panel, and give it a name of your own here:
 
 ```go
 // bootstrap/app.go
@@ -74,7 +78,11 @@ Application::configure()
 ],
 ```
 
-In PHP, get the file with `php artisan vendor:publish --tag=payamak-config`. Then send it by your name:
+In PHP, get the file with `php artisan vendor:publish --tag=payamak-config`.
+
+## Sending a template
+
+Send it by the name that you gave it:
 
 ```go
 _, err := payamak.To(mobile).Template(ctx, "login", payamak.Vars{"code": "4821"})
@@ -90,6 +98,10 @@ laravel_payamak::to(mobile).template("order", [("name", "علی"), ("number", "1
 Payamak::to($mobile)->template('login', ['code' => 4821]);
 Payamak::to($mobile)->template('order', ['name' => 'علی', 'number' => '1405']);
 ```
+
+With one provider and no failover you can skip the settings, and send the template's own name: `template('login-code', ...)` at Kavenegar.
+
+## Id, params, and text
 
 - **`id`** is the template's name, number, or code at the provider.
 - **`params`** lists the values that the provider gets, in order. `CODE=code` means that the provider calls it `CODE` and you call it `code`. Without `params`, every variable goes under its own name.
@@ -114,7 +126,7 @@ Each provider refuses some values:
 
 A refused value is never lost silently. The error has the reason, and with failover on, the next provider gets the message.
 
-**Kavenegar, Najva, and spaces.** For a value with spaces, such as a name, write `%token10` in the template and `token10=name` in `params`. The template still needs `%token` somewhere, because Kavenegar requires it. When a value has more spaces than its token takes, the package puts no-break spaces (U+00A0) in their place, which look the same on a phone, and a line break becomes a space. Their documentation doesn't say that they take no-break spaces, so [try it](../live/index.md) before you depend on it. If Kavenegar refuses them, you get the error that says to use `%token10`.
+## Names with spaces
 
-With one provider and no failover you can skip the settings, and send the template's own name: `template('login-code', ...)` at Kavenegar.
+This is about Kavenegar and Najva. For a value with spaces, such as a name, write `%token10` in the template and `token10=name` in `params`. The template still needs `%token` somewhere, because Kavenegar requires it. When a value has more spaces than its token takes, the package puts no-break spaces (U+00A0) in their place, which look the same on a phone, and a line break becomes a space. Their documentation doesn't say that they take no-break spaces, so [try it](../live/index.md) before you depend on it. If Kavenegar refuses them, you get the error that says to use `%token10`.
 

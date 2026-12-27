@@ -4,6 +4,8 @@ Read templates from a table of your own, so that an admin changes them without a
 
 With templates in a table, an admin can change them without a new release. The package asks your function for each template, by the name that you gave it. When your function finds nothing, the template comes from the settings, so you can keep both. No table is required, and the package doesn't make one: how you store templates is up to you.
 
+## Making the table
+
 For example, make a migration for a table with the name `sms_templates`:
 
 | Column | Type | Example |
@@ -14,7 +16,11 @@ For example, make a migration for a table with the name `sms_templates`:
 | `params` | String, empty by default | `token=number,token10=name` |
 | `text` | String, empty by default | `Order {number} was sent.` It is for a provider without templates |
 
-Make `name` and `provider` unique together. Each row is one provider's version of a template. Then give the package a function that reads the rows:
+Make `name` and `provider` unique together. Each row is one provider's version of a template.
+
+## Reading the templates
+
+Give the package a function that reads the rows:
 
 ```go
 // models/sms_template.go
@@ -128,7 +134,12 @@ public function boot(): void
 }
 ```
 
-- **The cache** is there because the function runs for every message with a template. When an admin saves a template, remove its key, and the change works at once: `cache.Forget(ctx, "sms-template:"+name)` in Go, `cache::forget(&format!("sms-template:{name}")).await?` in Rust, or `Cache::forget("sms-template:$name")` in PHP.
+## Caching
+
+The cache is there because the function runs for every message with a template. When an admin saves a template, remove its key, and the change works at once: `cache.Forget(ctx, "sms-template:"+name)` in Go, `cache::forget(&format!("sms-template:{name}")).await?` in Rust, or `Cache::forget("sms-template:$name")` in PHP.
+
+## When something is wrong
+
 - **A mistake in a row**, such as letters in the number of an sms.ir template, is an error when you send, not when the application starts. So let the admin send a test message after a change.
 - **When the database is down**, you get its error, and nothing is sent. The package doesn't use the settings in secret.
 - With the `fake` provider, the function isn't asked, so the inbox shows the template's name and variables without it.

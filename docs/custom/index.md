@@ -2,6 +2,8 @@
 
 A provider of your own works with failover, templates, and tests.
 
+## Writing the provider
+
 ```go
 // bootstrap/app.go
 // In Options:
@@ -87,7 +89,11 @@ public function boot(): void
 }
 ```
 
+## Using it
+
 Then `PAYAMAK_PROVIDER=mypanel`, failover, templates, and tests work with it. For a template, `text` is empty and the delivery has the template and its params. When the number is the problem, answer `payamak.Refused(...)`, `ProviderError::Refused(...)`, or `Result::refused(...)`, and failover stops.
+
+## Adding voice calls
 
 For [voice calls](../calls/index.md), add a `Call` method in Go (`payamak.Caller`), `const CALLS: bool = true` in Rust and look at `delivery.voice` in `send`, or implement `Negahi\Payamak\Contracts\Caller` in PHP. Without it, a call skips your provider.
 

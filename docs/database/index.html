@@ -61,9 +61,10 @@
       <p class="crumb"><a href="../" dir="ltr">laravel-payamak</a><i aria-hidden="true">/</i><span>Messages</span></p>
       <h1>Keep SMS templates in your database</h1>
       <p class="lead">Read templates from a table of your own, so that an admin changes them without a new release.</p>
-      
+      <details class="jump"><summary>On this page</summary><ul><li><a href="#table">Making the table</a></li><li><a href="#read">Reading the templates</a></li><li><a href="#cache">Caching</a></li><li><a href="#problems">When something is wrong</a></li></ul></details>
       <div class="text">
 <p>With templates in a table, an admin can change them without a new release. The package asks your function for each template, by the name that you gave it. When your function finds nothing, the template comes from the settings, so you can keep both. No table is required, and the package doesn&#39;t make one: how you store templates is up to you.</p>
+<h2 id="table"><a href="#table">Making the table</a></h2>
 <p>For example, make a migration for a table with the name <code dir="ltr">sms_templates</code>:</p>
 <div class="table" tabindex="0"><table>
 <thead>
@@ -99,7 +100,9 @@
 <td><code dir="ltr">Order {number} was sent.</code> It is for a provider without templates</td>
 </tr>
 </tbody></table></div>
-<p>Make <code dir="ltr">name</code> and <code dir="ltr">provider</code> unique together. Each row is one provider&#39;s version of a template. Then give the package a function that reads the rows:</p>
+<p>Make <code dir="ltr">name</code> and <code dir="ltr">provider</code> unique together. Each row is one provider&#39;s version of a template.</p>
+<h2 id="read"><a href="#read">Reading the templates</a></h2>
+<p>Give the package a function that reads the rows:</p>
 <figure class="code prompt" dir="ltr"><pre tabindex="0" data-file="models/sms_template.go"><code dir="ltr"><span class="hljs-keyword">type</span> SMSTemplate <span class="hljs-keyword">struct</span> {
 	Provider   <span class="hljs-type">string</span>
 	TemplateID <span class="hljs-type">string</span>
@@ -192,8 +195,10 @@ providers.<span class="hljs-title function_ invoke__">add</span>(PayamakServiceP
             -&gt;<span class="hljs-title function_ invoke__">all</span>(),
     ));
 }</code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+<h2 id="cache"><a href="#cache">Caching</a></h2>
+<p>The cache is there because the function runs for every message with a template. When an admin saves a template, remove its key, and the change works at once: <code dir="ltr">cache.Forget(ctx, &quot;sms-template:&quot;+name)</code> in Go, <code dir="ltr">cache::forget(&amp;format!(&quot;sms-template:{name}&quot;)).await?</code> in Rust, or <code dir="ltr">Cache::forget(&quot;sms-template:$name&quot;)</code> in PHP.</p>
+<h2 id="problems"><a href="#problems">When something is wrong</a></h2>
 <ul>
-<li><strong>The cache</strong> is there because the function runs for every message with a template. When an admin saves a template, remove its key, and the change works at once: <code dir="ltr">cache.Forget(ctx, &quot;sms-template:&quot;+name)</code> in Go, <code dir="ltr">cache::forget(&amp;format!(&quot;sms-template:{name}&quot;)).await?</code> in Rust, or <code dir="ltr">Cache::forget(&quot;sms-template:$name&quot;)</code> in PHP.</li>
 <li><strong>A mistake in a row</strong>, such as letters in the number of an sms.ir template, is an error when you send, not when the application starts. So let the admin send a test message after a change.</li>
 <li><strong>When the database is down</strong>, you get its error, and nothing is sent. The package doesn&#39;t use the settings in secret.</li>
 <li>With the <code dir="ltr">fake</code> provider, the function isn&#39;t asked, so the inbox shows the template&#39;s name and variables without it.</li>
@@ -206,7 +211,7 @@ providers.<span class="hljs-title function_ invoke__">add</span>(PayamakServiceP
     </main>
     <div class="side">
       <button type="button" class="markdown"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg><span>Copy as Markdown</span></button>
-      
+      <nav class="toc" aria-label="On this page"><strong>On this page</strong><ul><li><a href="#table">Making the table</a></li><li><a href="#read">Reading the templates</a></li><li><a href="#cache">Caching</a></li><li><a href="#problems">When something is wrong</a></li></ul></nav>
     </div>
   </div>
   <p class="unseen" role="status" data-copied="Copied"></p>

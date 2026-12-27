@@ -2,6 +2,8 @@
 
 The 16 providers, the variables that each one needs, and how each one takes templates.
 
+## Variables of each provider
+
 | Name | Variables | Templates |
 | --- | --- | --- |
 | `kavenegar` | `KAVENEGAR_API_KEY`, `KAVENEGAR_SENDER` (optional) | By name, up to five values |
@@ -22,7 +24,11 @@ The 16 providers, the variables that each one needs, and how each one takes temp
 | `raygansms` | `RAYGANSMS_USERNAME`, `RAYGANSMS_PASSWORD`, `RAYGANSMS_SENDER` | None. Use a [text](../templates/index.md) |
 | `fake` | None | Any |
 
+## The sender line
+
 The sender is your line's number. An application that sends only templates doesn't need one, except at FarazSMS, IPPanel, and Najva. Najva also needs your server's IP address in its panel. The application doesn't start, or in PHP doesn't send, when the chosen provider has no key.
+
+## Using a sandbox
 
 A provider's sandbox has another address:
 

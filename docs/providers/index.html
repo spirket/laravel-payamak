@@ -61,8 +61,9 @@
       <p class="crumb"><a href="../" dir="ltr">laravel-payamak</a><i aria-hidden="true">/</i><span>Get started</span></p>
       <h1>Iranian SMS providers for Laravel: Kavenegar, sms.ir, Melipayamak, and 13 more</h1>
       <p class="lead">The 16 providers, the variables that each one needs, and how each one takes templates.</p>
-      
+      <details class="jump"><summary>On this page</summary><ul><li><a href="#variables">Variables of each provider</a></li><li><a href="#sender">The sender line</a></li><li><a href="#sandbox">Using a sandbox</a></li></ul></details>
       <div class="text">
+<h2 id="variables"><a href="#variables">Variables of each provider</a></h2>
 <div class="table" tabindex="0"><table>
 <thead>
 <tr>
@@ -157,7 +158,9 @@
 <td>Any</td>
 </tr>
 </tbody></table></div>
+<h2 id="sender"><a href="#sender">The sender line</a></h2>
 <p>The sender is your line&#39;s number. An application that sends only templates doesn&#39;t need one, except at FarazSMS, IPPanel, and Najva. Najva also needs your server&#39;s IP address in its panel. The application doesn&#39;t start, or in PHP doesn&#39;t send, when the chosen provider has no key.</p>
+<h2 id="sandbox"><a href="#sandbox">Using a sandbox</a></h2>
 <p>A provider&#39;s sandbox has another address:</p>
 <figure class="code" dir="ltr"><pre class="rust" tabindex="0" data-file="src/app.rs"><code dir="ltr"><span class="hljs-keyword">use</span> laravel_payamak::{PayamakConfig, PayamakServiceProvider};
 
@@ -186,7 +189,7 @@ Packages: []laravel.Package{
     </main>
     <div class="side">
       <button type="button" class="markdown"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg><span>Copy as Markdown</span></button>
-      
+      <nav class="toc" aria-label="On this page"><strong>On this page</strong><ul><li><a href="#variables">Variables of each provider</a></li><li><a href="#sender">The sender line</a></li><li><a href="#sandbox">Using a sandbox</a></li></ul></nav>
     </div>
   </div>
   <p class="unseen" role="status" data-copied="Copied"></p>

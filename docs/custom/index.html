@@ -61,8 +61,9 @@
       <p class="crumb"><a href="../" dir="ltr">laravel-payamak</a><i aria-hidden="true">/</i><span>Develop and test</span></p>
       <h1>Add your own SMS provider</h1>
       <p class="lead">A provider of your own works with failover, templates, and tests.</p>
-      
+      <details class="jump"><summary>On this page</summary><ul><li><a href="#write">Writing the provider</a></li><li><a href="#use">Using it</a></li><li><a href="#calls">Adding voice calls</a></li></ul></details>
       <div class="text">
+<h2 id="write"><a href="#write">Writing the provider</a></h2>
 <figure class="code prompt" dir="ltr"><pre tabindex="0" data-file="bootstrap/app.go"><code dir="ltr"><span class="hljs-comment">// In Options:</span>
 Packages: []laravel.Package{
 	payamak.New(<span class="hljs-function"><span class="hljs-keyword">func</span><span class="hljs-params">(cfg *payamak.Config)</span></span> {
@@ -128,7 +129,9 @@ providers.<span class="hljs-title function_ invoke__">add</span>(PayamakServiceP
 </span>{
     <span class="hljs-title class_">Payamak</span>::<span class="hljs-title function_ invoke__">extend</span>(<span class="hljs-string">&#x27;mypanel&#x27;</span>, fn () =&gt; <span class="hljs-keyword">new</span> <span class="hljs-title class_">MyPanel</span>);
 }</code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+<h2 id="use"><a href="#use">Using it</a></h2>
 <p>Then <code dir="ltr">PAYAMAK_PROVIDER=mypanel</code>, failover, templates, and tests work with it. For a template, <code dir="ltr">text</code> is empty and the delivery has the template and its params. When the number is the problem, answer <code dir="ltr">payamak.Refused(...)</code>, <code dir="ltr">ProviderError::Refused(...)</code>, or <code dir="ltr">Result::refused(...)</code>, and failover stops.</p>
+<h2 id="calls"><a href="#calls">Adding voice calls</a></h2>
 <p>For <a href="../calls/">voice calls</a>, add a <code dir="ltr">Call</code> method in Go (<code dir="ltr">payamak.Caller</code>), <code dir="ltr">const CALLS: bool = true</code> in Rust and look at <code dir="ltr">delivery.voice</code> in <code dir="ltr">send</code>, or implement <code dir="ltr">Negahi\Payamak\Contracts\Caller</code> in PHP. Without it, a call skips your provider.</p>
 
       </div>
@@ -137,7 +140,7 @@ providers.<span class="hljs-title function_ invoke__">add</span>(PayamakServiceP
     </main>
     <div class="side">
       <button type="button" class="markdown"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg><span>Copy as Markdown</span></button>
-      
+      <nav class="toc" aria-label="On this page"><strong>On this page</strong><ul><li><a href="#write">Writing the provider</a></li><li><a href="#use">Using it</a></li><li><a href="#calls">Adding voice calls</a></li></ul></nav>
     </div>
   </div>
   <p class="unseen" role="status" data-copied="Copied"></p>

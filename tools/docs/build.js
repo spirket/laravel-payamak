@@ -22,7 +22,16 @@ const version = require("crypto")
 // The pages, in the order of the "##" headings of both guides, without "Contents" and "License".
 const order = ["install", "send", "providers", "features", "templates", "database", "calls", "failover", "errors", "notifications", "fake", "tests", "custom", "events", "stored", "settings", "live", "notes"];
 // The parts of a page that "On this page" lists, in the order of its "###" headings.
-const parts = { templates: ["values"] };
+const parts = {
+  providers: ["variables", "sender", "sandbox"],
+  features: ["package", "table", "provider"],
+  templates: ["name", "send", "fields", "values", "spaces"],
+  database: ["table", "read", "cache", "problems"],
+  calls: ["call", "reads", "code", "rules"],
+  notifications: ["number", "write", "send", "rules"],
+  tests: ["sent", "failover", "messages"],
+  custom: ["write", "use", "calls"],
+};
 const guides = { en: "README.md", fa: "README.fa.md" };
 // The providers of the first page: the name in .env, in English, and in Persian.
 const providers = [["kavenegar", "Kavenegar", "کاوه‌نگار"], ["smsir", "sms.ir", "sms.ir"], ["melipayamak", "Melipayamak", "ملی‌پیامک"], ["farapayamak", "Farapayamak", "فراپیامک"], ["farazsms", "FarazSMS", "فراز اس‌ام‌اس"], ["payamresan", "Payam Resan", "پیام‌رسان"], ["niksms", "NikSMS", "نیک اس‌ام‌اس"], ["ghasedak", "Ghasedak", "قاصدک"], ["magfa", "Magfa", "مگفا"], ["ippanel", "IPPanel", "آی‌پی‌پنل"], ["asanak", "Asanak", "آسانک"], ["amoot", "Amoot", "آموت"], ["msgway", "MsgWay", "راه پیام"], ["najva", "Najva", "نجوا"], ["mediana", "Mediana", "مدیانا"], ["raygansms", "Raygan SMS", "رایگان اس‌ام‌اس"]];

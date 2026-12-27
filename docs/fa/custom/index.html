@@ -61,8 +61,9 @@
       <p class="crumb"><a href="../" dir="ltr">laravel-payamak</a><i aria-hidden="true">/</i><span>توسعه و تست</span></p>
       <h1>اضافه کردن سرویس پیامک دلخواه</h1>
       <p class="lead">سرویس دلخواه شما هم با جایگزین خودکار، پترن و تست کار می‌کند.</p>
-      
+      <details class="jump"><summary>در این صفحه</summary><ul><li><a href="#write">نوشتن سرویس</a></li><li><a href="#use">استفاده از آن</a></li><li><a href="#calls">اضافه کردن تماس صوتی</a></li></ul></details>
       <div class="text">
+<h2 id="write"><a href="#write">نوشتن سرویس</a></h2>
 <figure class="code prompt" dir="ltr"><pre tabindex="0" data-file="bootstrap/app.go"><code dir="ltr"><span class="hljs-comment">// In Options:</span>
 Packages: []laravel.Package{
 	payamak.New(<span class="hljs-function"><span class="hljs-keyword">func</span><span class="hljs-params">(cfg *payamak.Config)</span></span> {
@@ -128,7 +129,9 @@ providers.<span class="hljs-title function_ invoke__">add</span>(PayamakServiceP
 </span>{
     <span class="hljs-title class_">Payamak</span>::<span class="hljs-title function_ invoke__">extend</span>(<span class="hljs-string">&#x27;mypanel&#x27;</span>, fn () =&gt; <span class="hljs-keyword">new</span> <span class="hljs-title class_">MyPanel</span>);
 }</code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+<h2 id="use"><a href="#use">استفاده از آن</a></h2>
 <p>حالا <code dir="ltr">PAYAMAK_PROVIDER=mypanel</code>، جایگزین خودکار، پترن و تست با آن کار می‌کنند. برای پترن، <code dir="ltr">text</code> خالی است و اسم پترن و مقدارهایش در delivery هست. اگر مشکل از شماره است، <code dir="ltr">payamak.Refused(...)</code>، <code dir="ltr">ProviderError::Refused(...)</code> یا <code dir="ltr">Result::refused(...)</code> برگردانید تا سراغ سرویس بعدی نرود.</p>
+<h2 id="calls"><a href="#calls">اضافه کردن تماس صوتی</a></h2>
 <p>برای <a href="../calls/">تماس صوتی</a> در Go متد <code dir="ltr">Call</code> را هم بنویسید (<code dir="ltr">payamak.Caller</code>)، در Rust خط <code dir="ltr">const CALLS: bool = true</code> را اضافه کنید و در <code dir="ltr">send</code> به <code dir="ltr">delivery.voice</code> نگاه کنید، و در PHP از <code dir="ltr">Negahi\Payamak\Contracts\Caller</code> استفاده کنید. بدون آن، تماس از سرویس شما رد می‌شود.</p>
 
       </div>
@@ -137,7 +140,7 @@ providers.<span class="hljs-title function_ invoke__">add</span>(PayamakServiceP
     </main>
     <div class="side">
       <button type="button" class="markdown"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg><span>کپی به‌صورت Markdown</span></button>
-      
+      <nav class="toc" aria-label="در این صفحه"><strong>در این صفحه</strong><ul><li><a href="#write">نوشتن سرویس</a></li><li><a href="#use">استفاده از آن</a></li><li><a href="#calls">اضافه کردن تماس صوتی</a></li></ul></nav>
     </div>
   </div>
   <p class="unseen" role="status" data-copied="کپی شد"></p>

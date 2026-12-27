@@ -2,6 +2,8 @@
 
 بررسی کنید چه پیامی فرستاده شده، و خطا را برای هر سرویس جدا روشن کنید.
 
+## تست فرستادن پیام
+
 
 ```go
 // tests/feature/orders_test.go
@@ -50,7 +52,11 @@ public function test_an_order_sends_a_message(): void
 ```
 
 
-هیچ درخواستی فرستاده نمی‌شود، ولی شماره یا پترن اشتباه باز هم خطا می‌دهد. می‌توانید برای هر سرویس مشکل بسازید و جایگزین خودکار را تست کنید:
+هیچ درخواستی فرستاده نمی‌شود، ولی شماره یا پترن اشتباه باز هم خطا می‌دهد. در Go پکیج `github.com/spirket/laravel-payamak/payamaktest` را import کنید.
+
+## تست جایگزین خودکار
+
+می‌توانید برای هر سرویس مشکل بسازید:
 
 | Go | Rust | PHP | |
 | --- | --- | --- | --- |
@@ -59,8 +65,11 @@ public function test_an_order_sends_a_message(): void
 | `sms.LoseAnswer("kavenegar")` | `sms.lose_answer_at("kavenegar")` | `$sms->loseAnswer('kavenegar')` | پاسخ کاوه‌نگار نمی‌رسد |
 | `sms.Fail()` | `sms.fail()` | `$sms->fail()` | همه‌ی سرویس‌ها خطا می‌دهند. دو مورد بالا هم همین‌طور کار می‌کنند |
 | `sms.Work()` | `sms.work()` | `$sms->work()` | همه‌ی سرویس‌ها دوباره کار می‌کنند |
+
+## دیدن پیام‌ها
+
+| Go | Rust | PHP | |
+| --- | --- | --- | --- |
 | `sms.Sent()` | `sms.sent()` | `$sms->sent()` | پیام‌ها، با سرویس هر کدام |
 | `sms.AssertNothingSent()` | `sms.assert_nothing_sent()` | `$sms->assertNothingSent()` | اگر پیامی ارسال شده باشد تست خطا می‌دهد |
-
-در Go پکیج `github.com/spirket/laravel-payamak/payamaktest` را import کنید.
 

@@ -4,6 +4,8 @@ A call reads a text or a login code to the person, through the nine providers th
 
 A call reads a text or a login code to the person who answers. Use it when a text message doesn't arrive, such as a "Call me with the code" button.
 
+## Making a call
+
 ```go
 _, err := payamak.To(mobile).Call(ctx, "کد ورود شما چهار، هشت، دو، یک است.")
 _, err = payamak.To(mobile).CallTemplate(ctx, "login-call", payamak.Vars{"code": "4821"})
@@ -19,6 +21,8 @@ Payamak::to($mobile)->call('کد ورود شما چهار، هشت، دو، یک
 Payamak::to($mobile)->callTemplate('login-call', ['code' => 4821]);
 ```
 
+## What each provider reads
+
 Nine providers make calls, and each one takes something different:
 
 | What it reads | Providers |
@@ -29,7 +33,9 @@ Nine providers make calls, and each one takes something different:
 
 The documentation of the other seven has no calls: sms.ir, Farapayamak, NikSMS, Magfa, Amoot, Najva, and Raygan SMS. A provider that can't make the call is skipped, so with failover on, the next one gets it. When none of them can, nothing is sent, and the error says why for each one.
 
-So a login code needs a template with a version for each provider:
+## A login code for every provider
+
+A login code needs a template with a version for each provider:
 
 ```go
 // bootstrap/app.go
@@ -74,6 +80,8 @@ config.section_mut::<PayamakConfig>().templates = [(
     ],
 ],
 ```
+
+## Rules for calls
 
 - A call needs no sender.
 - **Kavenegar** reads only digits in the values of a template for a call, and the template must be allowed for calls in its panel.

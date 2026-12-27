@@ -61,8 +61,9 @@
       <p class="crumb"><a href="../" dir="ltr">laravel-payamak</a><i aria-hidden="true">/</i><span>Messages</span></p>
       <h1>SMS notifications and queues in Laravel</h1>
       <p class="lead">Send a text message as a notification, now or from the queue.</p>
-      
+      <details class="jump"><summary>On this page</summary><ul><li><a href="#number">The user&#39;s number</a></li><li><a href="#write">Writing the notification</a></li><li><a href="#send">Sending it</a></li><li><a href="#rules">Queues and other rules</a></li></ul></details>
       <div class="text">
+<h2 id="number"><a href="#number">The user&#39;s number</a></h2>
 <p>First, say where a user&#39;s number is:</p>
 <figure class="code" dir="ltr"><pre class="rust" tabindex="0" data-file="src/models/user.rs"><code dir="ltr"><span class="hljs-keyword">use</span> laravel::notification::Receives;
 <span class="hljs-keyword">use</span> laravel_payamak::Payamak;
@@ -77,6 +78,7 @@
 </span>{
     <span class="hljs-keyword">return</span> <span class="hljs-variable language_">$this</span>-&gt;mobile;
 }</code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+<h2 id="write"><a href="#write">Writing the notification</a></h2>
 <p>Then write the notification:</p>
 <figure class="code" dir="ltr"><pre class="rust" tabindex="0" data-file="src/notifications.rs"><code dir="ltr"><span class="hljs-keyword">use</span> laravel_payamak::{Message, Payamak};
 <span class="hljs-keyword">use</span> serde::{Deserialize, Serialize};
@@ -128,8 +130,10 @@
         <span class="hljs-keyword">return</span> <span class="hljs-title class_">Message</span>::<span class="hljs-title function_ invoke__">text</span>(<span class="hljs-string">&quot;سفارش <span class="hljs-subst">{$this-&gt;number}</span> ارسال شد.&quot;</span>);
     }
 }</code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+<h2 id="send"><a href="#send">Sending it</a></h2>
 <p>And send it:</p>
 <figure class="code" dir="ltr"><pre class="rust" tabindex="0"><code dir="ltr">laravel::notification::<span class="hljs-title function_ invoke__">to</span>(&amp;user).<span class="hljs-title function_ invoke__">queue</span>(OrderSent { number: <span class="hljs-string">&quot;1405&quot;</span>.<span class="hljs-title function_ invoke__">into</span>() }).<span class="hljs-keyword">await</span>?;</code></pre><pre class="go" tabindex="0"><code dir="ltr">err := notification.Queue(ctx, notifications.OrderSent{Number: <span class="hljs-string">&quot;1405&quot;</span>}, user)</code></pre><pre class="php" tabindex="0"><code dir="ltr"><span class="hljs-variable">$user</span>-&gt;<span class="hljs-title function_ invoke__">notify</span>(<span class="hljs-keyword">new</span> <span class="hljs-title class_">OrderSent</span>(<span class="hljs-string">&#x27;1405&#x27;</span>));</code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+<h2 id="rules"><a href="#rules">Queues and other rules</a></h2>
 <ul>
 <li>Send without a queue with <code dir="ltr">notification.Send</code> in Go, <code dir="ltr">.send()</code> in Rust, or without <code dir="ltr">ShouldQueue</code> in PHP.</li>
 <li>A user without a number is skipped.</li>
@@ -143,7 +147,7 @@
     </main>
     <div class="side">
       <button type="button" class="markdown"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg><span>Copy as Markdown</span></button>
-      
+      <nav class="toc" aria-label="On this page"><strong>On this page</strong><ul><li><a href="#number">The user&#39;s number</a></li><li><a href="#write">Writing the notification</a></li><li><a href="#send">Sending it</a></li><li><a href="#rules">Queues and other rules</a></li></ul></nav>
     </div>
   </div>
   <p class="unseen" role="status" data-copied="Copied"></p>

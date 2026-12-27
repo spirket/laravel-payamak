@@ -97,6 +97,8 @@ The number can be typed in any way: `09121234567`, `+98 912 123 4567`, `00989121
 
 ## Providers
 
+### Variables of each provider
+
 | Name | Variables | Templates |
 | --- | --- | --- |
 | `kavenegar` | `KAVENEGAR_API_KEY`, `KAVENEGAR_SENDER` (optional) | By name, up to five values |
@@ -117,7 +119,11 @@ The number can be typed in any way: `09121234567`, `+98 912 123 4567`, `00989121
 | `raygansms` | `RAYGANSMS_USERNAME`, `RAYGANSMS_PASSWORD`, `RAYGANSMS_SENDER` | None. Use a [text](#templates-and-login-codes) |
 | `fake` | None | Any |
 
+### The sender line
+
 The sender is your line's number. An application that sends only templates doesn't need one, except at FarazSMS, IPPanel, and Najva. Najva also needs your server's IP address in its panel. The application doesn't start, or in PHP doesn't send, when the chosen provider has no key.
+
+### Using a sandbox
 
 A provider's sandbox has another address:
 
@@ -157,6 +163,8 @@ Application::configure()
 
 ## What each provider can do
 
+### Through this package
+
 This is what the package can do with each provider. A ✓ means that it works through the package, and a — means that it doesn't.
 
 | Provider | Text | Templates | Spaces in a template's value | Voice call | Finds a message after a lost answer |
@@ -178,8 +186,12 @@ This is what the package can do with each provider. A ✓ means that it works th
 | `mediana` | ✓ | ✓ | ✓ | ✓ Only a code | — |
 | `raygansms` | ✓ | — | — | — | — |
 
+### Reading the table
+
 - **Spaces in a template's value:** a ✓ means that we found no rule against spaces. The other limits are in [What a value can have](#what-a-value-can-have).
 - **A message after a lost answer:** when an answer never comes, the package can find out whether the message was sent. For Kavenegar this works for text, and not for templates.
+
+### Only at the provider
 
 The providers have more than this. The package **doesn't** do what is in the next table, so use the provider's panel or its API for it. A — means that we didn't find it in the documentation that we read, so ask the provider before you rule it out.
 
@@ -206,7 +218,11 @@ We read the documentation in December 2026, and providers change it.
 
 ## Templates and login codes
 
-Providers send templates (<span dir="rtl">پترن</span>) from their own lines, faster than normal text and to numbers that blocked advertising. Make the template in the provider's panel, and give it a name of your own here:
+Providers send templates (<span dir="rtl">پترن</span>) from their own lines, faster than normal text and to numbers that blocked advertising.
+
+### Naming your templates
+
+Make the template in the provider's panel, and give it a name of your own here:
 
 ```go
 // bootstrap/app.go
@@ -278,7 +294,11 @@ Application::configure()
 ],
 ```
 
-In PHP, get the file with `php artisan vendor:publish --tag=payamak-config`. Then send it by your name:
+In PHP, get the file with `php artisan vendor:publish --tag=payamak-config`.
+
+### Sending a template
+
+Send it by the name that you gave it:
 
 ```go
 _, err := payamak.To(mobile).Template(ctx, "login", payamak.Vars{"code": "4821"})
@@ -294,6 +314,10 @@ laravel_payamak::to(mobile).template("order", [("name", "علی"), ("number", "1
 Payamak::to($mobile)->template('login', ['code' => 4821]);
 Payamak::to($mobile)->template('order', ['name' => 'علی', 'number' => '1405']);
 ```
+
+With one provider and no failover you can skip the settings, and send the template's own name: `template('login-code', ...)` at Kavenegar.
+
+### Id, params, and text
 
 - **`id`** is the template's name, number, or code at the provider.
 - **`params`** lists the values that the provider gets, in order. `CODE=code` means that the provider calls it `CODE` and you call it `code`. Without `params`, every variable goes under its own name.
@@ -318,13 +342,15 @@ Each provider refuses some values:
 
 A refused value is never lost silently. The error has the reason, and with failover on, the next provider gets the message.
 
-**Kavenegar, Najva, and spaces.** For a value with spaces, such as a name, write `%token10` in the template and `token10=name` in `params`. The template still needs `%token` somewhere, because Kavenegar requires it. When a value has more spaces than its token takes, the package puts no-break spaces (U+00A0) in their place, which look the same on a phone, and a line break becomes a space. Their documentation doesn't say that they take no-break spaces, so [try it](#before-you-go-live) before you depend on it. If Kavenegar refuses them, you get the error that says to use `%token10`.
+### Names with spaces
 
-With one provider and no failover you can skip the settings, and send the template's own name: `template('login-code', ...)` at Kavenegar.
+This is about Kavenegar and Najva. For a value with spaces, such as a name, write `%token10` in the template and `token10=name` in `params`. The template still needs `%token` somewhere, because Kavenegar requires it. When a value has more spaces than its token takes, the package puts no-break spaces (U+00A0) in their place, which look the same on a phone, and a line break becomes a space. Their documentation doesn't say that they take no-break spaces, so [try it](#before-you-go-live) before you depend on it. If Kavenegar refuses them, you get the error that says to use `%token10`.
 
 ## Templates in your database
 
 With templates in a table, an admin can change them without a new release. The package asks your function for each template, by the name that you gave it. When your function finds nothing, the template comes from the settings, so you can keep both. No table is required, and the package doesn't make one: how you store templates is up to you.
+
+### Making the table
 
 For example, make a migration for a table with the name `sms_templates`:
 
@@ -336,7 +362,11 @@ For example, make a migration for a table with the name `sms_templates`:
 | `params` | String, empty by default | `token=number,token10=name` |
 | `text` | String, empty by default | `Order {number} was sent.` It is for a provider without templates |
 
-Make `name` and `provider` unique together. Each row is one provider's version of a template. Then give the package a function that reads the rows:
+Make `name` and `provider` unique together. Each row is one provider's version of a template.
+
+### Reading the templates
+
+Give the package a function that reads the rows:
 
 ```go
 // models/sms_template.go
@@ -450,7 +480,12 @@ public function boot(): void
 }
 ```
 
-- **The cache** is there because the function runs for every message with a template. When an admin saves a template, remove its key, and the change works at once: `cache.Forget(ctx, "sms-template:"+name)` in Go, `cache::forget(&format!("sms-template:{name}")).await?` in Rust, or `Cache::forget("sms-template:$name")` in PHP.
+### Caching
+
+The cache is there because the function runs for every message with a template. When an admin saves a template, remove its key, and the change works at once: `cache.Forget(ctx, "sms-template:"+name)` in Go, `cache::forget(&format!("sms-template:{name}")).await?` in Rust, or `Cache::forget("sms-template:$name")` in PHP.
+
+### When something is wrong
+
 - **A mistake in a row**, such as letters in the number of an sms.ir template, is an error when you send, not when the application starts. So let the admin send a test message after a change.
 - **When the database is down**, you get its error, and nothing is sent. The package doesn't use the settings in secret.
 - With the `fake` provider, the function isn't asked, so the inbox shows the template's name and variables without it.
@@ -459,6 +494,8 @@ public function boot(): void
 ## Voice calls
 
 A call reads a text or a login code to the person who answers. Use it when a text message doesn't arrive, such as a "Call me with the code" button.
+
+### Making a call
 
 ```go
 _, err := payamak.To(mobile).Call(ctx, "کد ورود شما چهار، هشت، دو، یک است.")
@@ -475,6 +512,8 @@ Payamak::to($mobile)->call('کد ورود شما چهار، هشت، دو، یک
 Payamak::to($mobile)->callTemplate('login-call', ['code' => 4821]);
 ```
 
+### What each provider reads
+
 Nine providers make calls, and each one takes something different:
 
 | What it reads | Providers |
@@ -485,7 +524,9 @@ Nine providers make calls, and each one takes something different:
 
 The documentation of the other seven has no calls: sms.ir, Farapayamak, NikSMS, Magfa, Amoot, Najva, and Raygan SMS. A provider that can't make the call is skipped, so with failover on, the next one gets it. When none of them can, nothing is sent, and the error says why for each one.
 
-So a login code needs a template with a version for each provider:
+### A login code for every provider
+
+A login code needs a template with a version for each provider:
 
 ```go
 // bootstrap/app.go
@@ -530,6 +571,8 @@ config.section_mut::<PayamakConfig>().templates = [(
     ],
 ],
 ```
+
+### Rules for calls
 
 - A call needs no sender.
 - **Kavenegar** reads only digits in the values of a template for a call, and the template must be allowed for calls in its panel.
@@ -639,6 +682,8 @@ A request can take 10 seconds (`PAYAMAK_TIMEOUT`), and with failover each provid
 
 ## Notifications and queues
 
+### The user's number
+
 First, say where a user's number is:
 
 ```go
@@ -667,6 +712,8 @@ public function routeNotificationForPayamak(): ?string
     return $this->mobile;
 }
 ```
+
+### Writing the notification
 
 Then write the notification:
 
@@ -734,6 +781,8 @@ class OrderSent extends Notification implements ShouldQueue
 }
 ```
 
+### Sending it
+
 And send it:
 
 ```go
@@ -747,6 +796,8 @@ laravel::notification::to(&user).queue(OrderSent { number: "1405".into() }).awai
 ```php
 $user->notify(new OrderSent('1405'));
 ```
+
+### Queues and other rules
 
 - Send without a queue with `notification.Send` in Go, `.send()` in Rust, or without `ShouldQueue` in PHP.
 - A user without a number is skipped.
@@ -768,6 +819,8 @@ PAYAMAK_FAKE_RESULT=unconfirmed   # the answer never came
 ```
 
 ## Tests
+
+### Testing that a message is sent
 
 ```go
 // tests/feature/orders_test.go
@@ -815,7 +868,11 @@ public function test_an_order_sends_a_message(): void
 }
 ```
 
-No request is made, but a wrong number or template still fails. The fake can also have problems, one provider at a time, so you can test your failover:
+No request is made, but a wrong number or template still fails. In Go, import `github.com/spirket/laravel-payamak/payamaktest`.
+
+### Testing your failover
+
+The fake can also have problems, one provider at a time:
 
 | Go | Rust | PHP | |
 | --- | --- | --- | --- |
@@ -824,12 +881,17 @@ No request is made, but a wrong number or template still fails. The fake can als
 | `sms.LoseAnswer("kavenegar")` | `sms.lose_answer_at("kavenegar")` | `$sms->loseAnswer('kavenegar')` | Kavenegar's answer never comes |
 | `sms.Fail()` | `sms.fail()` | `$sms->fail()` | Every provider fails. The other two work this way too |
 | `sms.Work()` | `sms.work()` | `$sms->work()` | Every provider works again |
+
+### Looking at the messages
+
+| Go | Rust | PHP | |
+| --- | --- | --- | --- |
 | `sms.Sent()` | `sms.sent()` | `$sms->sent()` | The messages, with the provider of each |
 | `sms.AssertNothingSent()` | `sms.assert_nothing_sent()` | `$sms->assertNothingSent()` | Fails the test if a message was sent |
 
-In Go, import `github.com/spirket/laravel-payamak/payamaktest`.
-
 ## Your own provider
+
+### Writing the provider
 
 ```go
 // bootstrap/app.go
@@ -916,7 +978,11 @@ public function boot(): void
 }
 ```
 
+### Using it
+
 Then `PAYAMAK_PROVIDER=mypanel`, failover, templates, and tests work with it. For a template, `text` is empty and the delivery has the template and its params. When the number is the problem, answer `payamak.Refused(...)`, `ProviderError::Refused(...)`, or `Result::refused(...)`, and failover stops.
+
+### Adding voice calls
 
 For [voice calls](#voice-calls), add a `Call` method in Go (`payamak.Caller`), `const CALLS: bool = true` in Rust and look at `delivery.voice` in `send`, or implement `Negahi\Payamak\Contracts\Caller` in PHP. Without it, a call skips your provider.
 

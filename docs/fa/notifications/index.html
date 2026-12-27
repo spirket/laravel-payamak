@@ -61,8 +61,9 @@
       <p class="crumb"><a href="../" dir="ltr">laravel-payamak</a><i aria-hidden="true">/</i><span>پیام‌ها</span></p>
       <h1>نوتیفیکیشن پیامکی و صف در لاراول</h1>
       <p class="lead">پیامک را به شکل نوتیفیکیشن بفرستید، همان لحظه یا از صف.</p>
-      
+      <details class="jump"><summary>در این صفحه</summary><ul><li><a href="#number">شماره‌ی کاربر</a></li><li><a href="#write">نوشتن نوتیفیکیشن</a></li><li><a href="#send">فرستادن نوتیفیکیشن</a></li><li><a href="#rules">صف و قانون‌های دیگر</a></li></ul></details>
       <div class="text">
+<h2 id="number"><a href="#number">شماره‌ی کاربر</a></h2>
 <p>اول بگویید شماره‌ی کاربر کجاست:</p>
 <figure class="code" dir="ltr"><pre class="rust" tabindex="0" data-file="src/models/user.rs"><code dir="ltr"><span class="hljs-keyword">use</span> laravel::notification::Receives;
 <span class="hljs-keyword">use</span> laravel_payamak::Payamak;
@@ -77,6 +78,7 @@
 </span>{
     <span class="hljs-keyword">return</span> <span class="hljs-variable language_">$this</span>-&gt;mobile;
 }</code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+<h2 id="write"><a href="#write">نوشتن نوتیفیکیشن</a></h2>
 <p>بعد نوتیفیکیشن را بنویسید:</p>
 <figure class="code" dir="ltr"><pre class="rust" tabindex="0" data-file="src/notifications.rs"><code dir="ltr"><span class="hljs-keyword">use</span> laravel_payamak::{Message, Payamak};
 <span class="hljs-keyword">use</span> serde::{Deserialize, Serialize};
@@ -128,8 +130,10 @@
         <span class="hljs-keyword">return</span> <span class="hljs-title class_">Message</span>::<span class="hljs-title function_ invoke__">text</span>(<span class="hljs-string">&quot;سفارش <span class="hljs-subst">{$this-&gt;number}</span> ارسال شد.&quot;</span>);
     }
 }</code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+<h2 id="send"><a href="#send">فرستادن نوتیفیکیشن</a></h2>
 <p>و آن را بفرستید:</p>
 <figure class="code" dir="ltr"><pre class="rust" tabindex="0"><code dir="ltr">laravel::notification::<span class="hljs-title function_ invoke__">to</span>(&amp;user).<span class="hljs-title function_ invoke__">queue</span>(OrderSent { number: <span class="hljs-string">&quot;1405&quot;</span>.<span class="hljs-title function_ invoke__">into</span>() }).<span class="hljs-keyword">await</span>?;</code></pre><pre class="go" tabindex="0"><code dir="ltr">err := notification.Queue(ctx, notifications.OrderSent{Number: <span class="hljs-string">&quot;1405&quot;</span>}, user)</code></pre><pre class="php" tabindex="0"><code dir="ltr"><span class="hljs-variable">$user</span>-&gt;<span class="hljs-title function_ invoke__">notify</span>(<span class="hljs-keyword">new</span> <span class="hljs-title class_">OrderSent</span>(<span class="hljs-string">&#x27;1405&#x27;</span>));</code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+<h2 id="rules"><a href="#rules">صف و قانون‌های دیگر</a></h2>
 <ul>
 <li>برای ارسال بدون صف، در Go از <code dir="ltr">notification.Send</code> و در Rust از <code dir="ltr">.send()</code> استفاده کنید و در PHP <code dir="ltr">ShouldQueue</code> را بردارید.</li>
 <li>کاربری که شماره ندارد رد می‌شود.</li>
@@ -143,7 +147,7 @@
     </main>
     <div class="side">
       <button type="button" class="markdown"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg><span>کپی به‌صورت Markdown</span></button>
-      
+      <nav class="toc" aria-label="در این صفحه"><strong>در این صفحه</strong><ul><li><a href="#number">شماره‌ی کاربر</a></li><li><a href="#write">نوشتن نوتیفیکیشن</a></li><li><a href="#send">فرستادن نوتیفیکیشن</a></li><li><a href="#rules">صف و قانون‌های دیگر</a></li></ul></nav>
     </div>
   </div>
   <p class="unseen" role="status" data-copied="کپی شد"></p>

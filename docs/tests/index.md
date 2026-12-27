@@ -2,6 +2,8 @@
 
 Assert what was sent, and turn failures on, one provider at a time.
 
+## Testing that a message is sent
+
 ```go
 // tests/feature/orders_test.go
 func TestAnOrderSendsAMessage(t *testing.T) {
@@ -48,7 +50,11 @@ public function test_an_order_sends_a_message(): void
 }
 ```
 
-No request is made, but a wrong number or template still fails. The fake can also have problems, one provider at a time, so you can test your failover:
+No request is made, but a wrong number or template still fails. In Go, import `github.com/spirket/laravel-payamak/payamaktest`.
+
+## Testing your failover
+
+The fake can also have problems, one provider at a time:
 
 | Go | Rust | PHP | |
 | --- | --- | --- | --- |
@@ -57,8 +63,11 @@ No request is made, but a wrong number or template still fails. The fake can als
 | `sms.LoseAnswer("kavenegar")` | `sms.lose_answer_at("kavenegar")` | `$sms->loseAnswer('kavenegar')` | Kavenegar's answer never comes |
 | `sms.Fail()` | `sms.fail()` | `$sms->fail()` | Every provider fails. The other two work this way too |
 | `sms.Work()` | `sms.work()` | `$sms->work()` | Every provider works again |
+
+## Looking at the messages
+
+| Go | Rust | PHP | |
+| --- | --- | --- | --- |
 | `sms.Sent()` | `sms.sent()` | `$sms->sent()` | The messages, with the provider of each |
 | `sms.AssertNothingSent()` | `sms.assert_nothing_sent()` | `$sms->assertNothingSent()` | Fails the test if a message was sent |
-
-In Go, import `github.com/spirket/laravel-payamak/payamaktest`.
 

@@ -2,6 +2,8 @@
 
 سرویس دلخواه شما هم با جایگزین خودکار، پترن و تست کار می‌کند.
 
+## نوشتن سرویس
+
 
 ```go
 // bootstrap/app.go
@@ -89,7 +91,11 @@ public function boot(): void
 ```
 
 
+## استفاده از آن
+
 حالا `PAYAMAK_PROVIDER=mypanel`، جایگزین خودکار، پترن و تست با آن کار می‌کنند. برای پترن، `text` خالی است و اسم پترن و مقدارهایش در delivery هست. اگر مشکل از شماره است، `payamak.Refused(...)`، `ProviderError::Refused(...)` یا `Result::refused(...)` برگردانید تا سراغ سرویس بعدی نرود.
+
+## اضافه کردن تماس صوتی
 
 برای [تماس صوتی](../calls/index.md) در Go متد `Call` را هم بنویسید (`payamak.Caller`)، در Rust خط `const CALLS: bool = true` را اضافه کنید و در `send` به `delivery.voice` نگاه کنید، و در PHP از `Negahi\Payamak\Contracts\Caller` استفاده کنید. بدون آن، تماس از سرویس شما رد می‌شود.
 
