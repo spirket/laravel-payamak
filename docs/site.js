@@ -468,33 +468,106 @@ if (sim) {
   draw();
 }
 
-// A table of marks gets a button for each column, which keeps only the providers that have it.
+// A table of marks is filtered from the table itself: a click on a column's heading keeps only the rows that
+// have it, the groups of rows are tabs, and a box finds a row by its name. A narrow screen has no headings,
+// so there the columns are in a menu.
 document.querySelectorAll(".ticks").forEach((box) => {
-  const rows = [...box.querySelectorAll("tbody tr")];
+  const persian = document.documentElement.lang === "fa";
+  const words = persian
+    ? { all: "همه", find: "جست‌وجوی نام…", columns: "امکانات", clear: "پاک کردن", more: "نمایش همه" }
+    : { all: "All", find: "Find by name…", columns: "Features", clear: "Clear", more: "Show all" };
+  const digits = (n) => (persian ? n.toLocaleString("fa-IR") : String(n));
+  const make = (tag, props = {}, ...children) => {
+    const el = Object.assign(document.createElement(tag), props);
+    el.append(...children);
+    return el;
+  };
+  const groups = [...box.querySelectorAll("tbody tr.group")];
+  const rows = [...box.querySelectorAll("tbody tr:not(.group)")];
+  const groupOf = new Map();
+  for (let row = box.querySelector("tbody tr"), at = -1; row; row = row.nextElementSibling) row.classList.contains("group") ? (at = groups.indexOf(row)) : groupOf.set(row, at);
   const heads = [...box.querySelectorAll("thead th")].slice(1);
+  // A cell with only words is something that the provider has and the package doesn't call.
   const has = (row, at) => row.children[at + 1].classList.contains("yes");
   const columns = heads.map((head, at) => at).filter((at) => rows.some((row) => has(row, at)) && rows.some((row) => !has(row, at)));
-  if (!columns.length) return;
-  const bar = Object.assign(document.createElement("div"), { className: "only" });
-  bar.setAttribute("role", "group");
-  bar.setAttribute("aria-label", box.dataset.only);
-  const count = document.createElement("output");
-  const label = document.createElement("span");
-  label.textContent = box.dataset.only;
-  const digits = (n) => (document.documentElement.lang === "fa" ? n.toLocaleString("fa-IR") : String(n));
-  const apply = () => {
-    const wanted = [...bar.querySelectorAll('[aria-pressed="true"]')].map((button) => +button.dataset.at);
-    rows.forEach((row) => (row.hidden = !wanted.every((at) => has(row, at))));
-    count.textContent = wanted.length ? box.dataset.shown.replace("{n}", digits(rows.filter((row) => !row.hidden).length)).replace("{all}", digits(rows.length)) : "";
-  };
-  bar.append(label, ...columns.map((at) => {
-    const button = Object.assign(document.createElement("button"), { type: "button", textContent: heads[at].textContent });
-    button.dataset.at = at;
-    button.setAttribute("aria-pressed", "false");
-    button.addEventListener("click", () => (button.setAttribute("aria-pressed", button.getAttribute("aria-pressed") !== "true"), apply()));
+  if (!columns.length && !groups.length) return;
+
+  const wanted = new Set();
+  let group = -1;
+  let folded = matchMedia("(max-width: 40rem)").matches && rows.length > 9;
+  const name = (row) => row.children[0].textContent.toLowerCase();
+
+  const tabs = groups.length ? make("div", { className: "tabs" }) : "";
+  if (tabs) {
+    tabs.setAttribute("role", "group");
+    [-1, ...groups.map((_, at) => at)].forEach((at) => {
+      const button = make("button", { type: "button" }, at < 0 ? words.all : groups[at].textContent.trim(), make("small"));
+      button.dataset.group = at;
+      button.addEventListener("click", () => ((group = at), apply()));
+      tabs.append(button);
+    });
+  }
+  const query = make("input", { type: "search", placeholder: words.find });
+  query.setAttribute("aria-label", words.find);
+  query.addEventListener("input", () => apply());
+  const menu = make("details", { className: "pick" }, make("summary", {}, words.columns, make("small")));
+  const picks = columns.map((at) => {
+    const button = make("button", { type: "button", textContent: heads[at].textContent.trim() });
+    button.addEventListener("click", () => toggle(at));
+    menu.append(button);
     return button;
-  }), count);
+  });
+  const state = make("p", { className: "state" });
+  state.setAttribute("aria-live", "polite");
+  const clear = make("button", { type: "button", textContent: words.clear });
+  clear.addEventListener("click", () => (wanted.clear(), (group = -1), (query.value = ""), apply()));
+  const more = make("button", { type: "button", className: "unfold" });
+  more.addEventListener("click", () => ((folded = false), apply()));
+
+  const toggle = (at) => (wanted.has(at) ? wanted.delete(at) : wanted.add(at), apply());
+  columns.forEach((at) => {
+    const button = make("button", { type: "button", title: box.dataset.only });
+    button.append(...heads[at].childNodes);
+    button.setAttribute("aria-pressed", "false");
+    button.addEventListener("click", () => toggle(at));
+    heads[at].append(button);
+  });
+
+  function apply() {
+    const text = query.value.trim().toLowerCase();
+    const fits = (row) => [...wanted].every((at) => has(row, at)) && (!text || name(row).includes(text));
+    const active = wanted.size > 0 || group >= 0 || text !== "";
+    let shown = 0;
+    rows.forEach((row) => {
+      const show = fits(row) && (group < 0 || groupOf.get(row) === group);
+      row.hidden = !show || (folded && !active && shown >= 6);
+      if (show) shown++;
+      row.querySelectorAll("td").forEach((cell, at) => cell.classList.toggle("on", wanted.has(at)));
+    });
+    groups.forEach((heading, at) => (heading.hidden = group >= 0 || !rows.some((row) => groupOf.get(row) === at && !row.hidden)));
+    if (tabs) {
+      tabs.querySelectorAll("button").forEach((button) => {
+        const at = +button.dataset.group;
+        button.setAttribute("aria-pressed", at === group);
+        button.querySelector("small").textContent = digits(rows.filter((row) => fits(row) && (at < 0 || groupOf.get(row) === at)).length);
+      });
+    }
+    columns.forEach((at, order) => {
+      heads[at].querySelector("button").setAttribute("aria-pressed", wanted.has(at));
+      picks[order].setAttribute("aria-pressed", wanted.has(at));
+    });
+    menu.querySelector("small").textContent = wanted.size ? digits(wanted.size) : "";
+    state.textContent = active ? box.dataset.shown.replace("{n}", digits(shown)).replace("{all}", digits(rows.length)) + " " : "";
+    if (active) state.append(clear);
+    more.textContent = `${words.more} (${digits(shown)})`;
+    more.hidden = !(folded && !active && shown > 6);
+  }
+
+  const bar = make("div", { className: "filter" }, tabs, make("div", { className: "finds" }, columns.length ? menu : "", query), state);
   box.prepend(bar);
+  box.append(more);
+  document.addEventListener("click", (event) => menu.open && !menu.contains(event.target) && (menu.open = false));
+  apply();
 });
 
 // Each cell of a table knows the name of its column, which a phone shows where the head of the table doesn't fit.
@@ -569,6 +642,8 @@ if (matchMedia("(max-width: 40rem)").matches) {
   };
   for (const list of document.querySelectorAll(".works ul")) fold([...list.children], 8, list);
   for (const table of document.querySelectorAll(".table")) {
+    // A table of marks folds with its own filter.
+    if (table.closest(".ticks")) continue;
     // A row that the address points at stays in view.
     if (location.hash && table.querySelector(`[id="${CSS.escape(location.hash.slice(1))}"]`)) continue;
     fold([...table.querySelectorAll("tbody tr")], 6, table);
