@@ -486,7 +486,10 @@ function article(page, text) {
     .replace(/<p>\{\{code (\d+)\}\}<\/p>/g, (_, at) => figure(found[at], text))
     .replace(/<table>[^]*?<\/table>/g, (table) => (table.includes("✓") ? ticks(table, text, tables++ > 0) : `<div class="table names" tabindex="0">${withNames(table, text)}</div>`))
     // Where the text says what a mark of the table means, it shows the mark as the table draws it.
-    .replace(/(^|[\s>])(?:<strong>([✓—])<\/strong>|([✓—])(?=\s(?:means|یعنی)))/gm, (_, before, bold, plain, mark = bold ?? plain) => `${before}<span class="mark ${mark === "✓" ? "yes" : "no"}" aria-label="${mark}"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="${mark === "✓" ? "m4 10.5 4 4 8-9" : "m5.5 5.5 9 9m0-9-9 9"}"/></svg></span>`);
+    .replace(/(^|[\s>])(?:<strong>([✓—])<\/strong>|([✓—])(?=\s(?:means|یعنی)))/gm, (_, before, bold, plain) => {
+      const [name, label, path] = (bold ?? plain) === "✓" ? ["yes", text.yes, "m4 10.5 4 4 8-9"] : ["no", text.no, "m5.5 5.5 9 9m0-9-9 9"];
+      return `${before}<span class="mark ${name}" role="img" aria-label="${label}"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="${path}"/></svg></span>`;
+    });
   if (/\{\{|\{#/.test(body)) throw new Error(`${page.id} has a mark that wasn't replaced`);
 
   return {
