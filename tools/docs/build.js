@@ -24,6 +24,8 @@ const order = ["install", "send", "providers", "templates", "failover", "errors"
 // The parts of a page that "On this page" lists, in the order of its "###" headings.
 const parts = { templates: ["values"] };
 const guides = { en: "README.md", fa: "README.fa.md" };
+// The providers of the first page: the name in .env, in English, and in Persian.
+const providers = [["kavenegar", "Kavenegar", "کاوه‌نگار"], ["smsir", "sms.ir", "sms.ir"], ["melipayamak", "Melipayamak", "ملی‌پیامک"], ["farapayamak", "Farapayamak", "فراپیامک"], ["farazsms", "FarazSMS", "فراز اس‌ام‌اس"], ["payamresan", "Payam Resan", "پیام‌رسان"], ["niksms", "NikSMS", "نیک اس‌ام‌اس"], ["ghasedak", "Ghasedak", "قاصدک"], ["magfa", "Magfa", "مگفا"], ["ippanel", "IPPanel", "آی‌پی‌پنل"], ["asanak", "Asanak", "آسانک"], ["amoot", "Amoot", "آموت"], ["msgway", "MsgWay", "راه پیام"], ["najva", "Najva", "نجوا"], ["mediana", "Mediana", "مدیانا"], ["raygansms", "Raygan SMS", "رایگان اس‌ام‌اس"]];
 const commands = { go: "go get github.com/spirket/laravel-payamak", rust: "cargo add laravel-payamak", php: "composer require spirket/laravel-payamak" };
 
 const languages = {
@@ -106,6 +108,7 @@ const languages = {
       more: "The fake provider",
       caption: "A picture of the page at /payamak",
     },
+    with: { title: "Works with 16 providers", lead: "Write a provider's name in .env. The code stays the same.", more: "What each provider needs", note: "The names belong to their owners. The package works with their public APIs and isn't made with them." },
     does: "What it does",
     features: [
       ["providers", "16 providers, one way to send", "Change the provider in .env, not in the code."],
@@ -220,6 +223,7 @@ const languages = {
       more: "سرویس fake",
       caption: "تصویری از صفحه‌ی ‎/payamak‎",
     },
+    with: { title: "با ۱۶ سرویس کار می‌کند", lead: "اسم سرویس را در ‎.env‎ بنویسید. کد همان می‌ماند.", more: "هر سرویس چه چیزی لازم دارد", note: "نام‌ها متعلق به صاحبانشان است. پکیج با API عمومی این سرویس‌ها کار می‌کند و با همکاری آن‌ها ساخته نشده است." },
     does: "چه کاری می‌کند",
     features: [
       ["providers", "یک روش ارسال برای ۱۶ سرویس", "سرویس را در ‎.env‎ عوض می‌کنید، نه در کد."],
@@ -593,6 +597,14 @@ function homePage(id, pages) {
         <div class="command" dir="ltr">${install}${copyButton(text)}</div>
         ${figure(code("send", 0), text)}
       </div>
+    </section>
+    <section class="does works">
+      <h2>${text.with.title}</h2>
+      <p class="lead">${text.with.lead} <a href="providers/">${text.with.more}${icons.forward}</a></p>
+      <ul>
+        ${providers.map(([name, en, fa]) => `<li><strong>${id === "fa" ? fa : en}</strong><code dir="ltr">${name}</code></li>`).join("\n        ")}
+      </ul>
+      <p class="honest">${text.with.note}</p>
     </section>
     <section class="does">
       <h2>${text.does}</h2>

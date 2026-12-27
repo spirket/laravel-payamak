@@ -23,10 +23,10 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://spirket.github.io/laravel-payamak/#site","name":"laravel-payamak","alternateName":"Laravel Payamak: Iranian SMS for PHP, Golang, and Rust","url":"https://spirket.github.io/laravel-payamak/","inLanguage":"en"},{"@type":"SoftwareSourceCode","@id":"https://spirket.github.io/laravel-payamak/#package","name":"laravel-payamak","alternateName":["Laravel Payamak","Laravel Iranian SMS","پیامک لاراول"],"description":"Text messages (SMS) through Kavenegar, sms.ir, Melipayamak, and 13 more Iranian providers for Laravel PHP, Laravel Go (Golang), and Laravel Rust, with failover, templates, and a fake provider.","url":"https://spirket.github.io/laravel-payamak/","codeRepository":"https://github.com/spirket/laravel-payamak","programmingLanguage":["Rust","Go","PHP"],"license":"https://opensource.org/license/mit","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"}}]}</script>
   <link rel="icon" href="images/icon.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=c29a805a">
+  <link rel="stylesheet" href="style.css?v=09aa7cfb">
   <script src="https://spirket.github.io/assets/packages-menu.js" defer></script>
   <script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") ?? ""; const code = new URLSearchParams(location.search).get("code") ?? localStorage.getItem("code"); document.documentElement.dataset.code = ['rust','go','php'].includes(code) ? code : "rust"; } catch {}</script>
-  <script src="site.js?v=c29a805a" defer></script>
+  <script src="site.js?v=09aa7cfb" defer></script>
 </head>
 <body class="home" data-home="./">
   <a class="skip" href="#content">Skip to content</a>
@@ -95,6 +95,29 @@ receipt, err := payamak.To(<span class="hljs-string">&quot;09121234567&quot;</sp
 <span class="hljs-variable">$receipt</span> = <span class="hljs-title class_">Payamak</span>::<span class="hljs-title function_ invoke__">to</span>(<span class="hljs-string">&#x27;09121234567&#x27;</span>)-&gt;<span class="hljs-title function_ invoke__">send</span>(<span class="hljs-string"><bdi>&#x27;سفارش شما ارسال شد.&#x27;</bdi></span>);
 <span class="hljs-comment">// $receipt-&gt;provider is &quot;kavenegar&quot;, and $receipt-&gt;id is its number for the message.</span></code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
       </div>
+    </section>
+    <section class="does works">
+      <h2>Works with 16 providers</h2>
+      <p class="lead">Write a provider's name in .env. The code stays the same. <a href="providers/">What each provider needs<svg class="icon arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5"/></svg></a></p>
+      <ul>
+        <li><strong>Kavenegar</strong><code dir="ltr">kavenegar</code></li>
+        <li><strong>sms.ir</strong><code dir="ltr">smsir</code></li>
+        <li><strong>Melipayamak</strong><code dir="ltr">melipayamak</code></li>
+        <li><strong>Farapayamak</strong><code dir="ltr">farapayamak</code></li>
+        <li><strong>FarazSMS</strong><code dir="ltr">farazsms</code></li>
+        <li><strong>Payam Resan</strong><code dir="ltr">payamresan</code></li>
+        <li><strong>NikSMS</strong><code dir="ltr">niksms</code></li>
+        <li><strong>Ghasedak</strong><code dir="ltr">ghasedak</code></li>
+        <li><strong>Magfa</strong><code dir="ltr">magfa</code></li>
+        <li><strong>IPPanel</strong><code dir="ltr">ippanel</code></li>
+        <li><strong>Asanak</strong><code dir="ltr">asanak</code></li>
+        <li><strong>Amoot</strong><code dir="ltr">amoot</code></li>
+        <li><strong>MsgWay</strong><code dir="ltr">msgway</code></li>
+        <li><strong>Najva</strong><code dir="ltr">najva</code></li>
+        <li><strong>Mediana</strong><code dir="ltr">mediana</code></li>
+        <li><strong>Raygan SMS</strong><code dir="ltr">raygansms</code></li>
+      </ul>
+      <p class="honest">The names belong to their owners. The package works with their public APIs and isn't made with them.</p>
     </section>
     <section class="does">
       <h2>What it does</h2>
