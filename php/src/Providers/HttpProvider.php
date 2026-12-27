@@ -4,7 +4,8 @@ namespace Negahi\Payamak\Providers;
 
 use Closure;
 use GuzzleHttp\Exception\ConnectException;
-use GuzzleHttp\Exception\RequestException;
+use GuzzleHttp\Exception\NetworkTimeoutException;
+use GuzzleHttp\Exception\ResponseTimeoutException;
 use GuzzleHttp\Exception\TransferException;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Factory;
@@ -61,6 +62,12 @@ abstract class HttpProvider implements Provider
     private const NEVER_CONNECTED = [5, 6, 7, 35, 60];
 
     private const TIMED_OUT = 28;
+
+    private const NO_CONNECTION = "couldn't connect to the provider";
+
+    private const NO_ANSWER_IN_TIME = "the provider didn't answer in time";
+
+    private const BROKEN_CONNECTION = 'the connection broke before the provider answered';
 
     /** The address for the message that is being sent. */
     protected string $url = '';
@@ -208,18 +215,24 @@ abstract class HttpProvider implements Provider
     private static function fromException(Throwable $e): Result
     {
         $cause = $e instanceof ConnectionException ? $e->getPrevious() : $e;
-        $context = $cause instanceof ConnectException || $cause instanceof RequestException ? $cause->getHandlerContext() : [];
+        // Guzzle 7 has libcurl's code and times, and Guzzle 8 has a class for each kind of failure.
+        $context = $cause !== null && method_exists($cause, 'getHandlerContext') ? $cause->getHandlerContext() : null;
+        if ($context === null) {
+            return match (true) {
+                $cause instanceof ConnectException => Result::rejected(self::NO_CONNECTION),
+                $cause instanceof NetworkTimeoutException, $cause instanceof ResponseTimeoutException => Result::unknown(self::NO_ANSWER_IN_TIME),
+                default => Result::unknown(self::BROKEN_CONNECTION),
+            };
+        }
         $code = $context['errno'] ?? null;
 
         // Nothing was sent before this time, and it is 0 when the connection was never ready.
         $neverReady = isset($context['pretransfer_time']) && (float) $context['pretransfer_time'] === 0.0;
         if ($neverReady || in_array($code, self::NEVER_CONNECTED, true)) {
-            return Result::rejected("couldn't connect to the provider");
+            return Result::rejected(self::NO_CONNECTION);
         }
 
-        return Result::unknown($code === self::TIMED_OUT
-            ? "the provider didn't answer in time"
-            : 'the connection broke before the provider answered');
+        return Result::unknown($code === self::TIMED_OUT ? self::NO_ANSWER_IN_TIME : self::BROKEN_CONNECTION);
     }
 
     /** What an answer means when only its status can be read. */

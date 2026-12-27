@@ -3,6 +3,7 @@
 namespace Negahi\Payamak\Tests;
 
 use GuzzleHttp\Exception\ConnectException;
+use GuzzleHttp\Exception\NetworkTimeoutException;
 use GuzzleHttp\Promise\Create;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
@@ -15,6 +16,7 @@ use Negahi\Payamak\Number;
 use Negahi\Payamak\PayamakManager;
 use Negahi\Payamak\Settings;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Throwable;
 
 /** Tests testdata/cases.json, which the Go and Rust packages test too. */
 final class ProvidersTest extends TestCase
@@ -49,7 +51,7 @@ final class ProvidersTest extends TestCase
         Http::fake(function (Request $request) use ($case, $unreachable, &$next) {
             foreach ($unreachable as $url) {
                 if (str_starts_with($request->url(), $url)) {
-                    return Create::rejectionFor(new ConnectException('refused', $request->toPsrRequest(), null, ['errno' => 7]));
+                    return Create::rejectionFor(self::failure($request, 7));
                 }
             }
             $exchange = $case['exchanges'][$next++] ?? $this->fail('One request too many: '.$request->url());
@@ -68,7 +70,7 @@ final class ProvidersTest extends TestCase
                 $this->assertEquals($exchange['form'] ?? [], $form);
             }
             if ($exchange['lost'] ?? false) {
-                return Create::rejectionFor(new ConnectException('timed out', $request->toPsrRequest(), null, ['errno' => 28, 'pretransfer_time' => 0.1]));
+                return Create::rejectionFor(self::failure($request, 28));
             }
 
             return Http::response($exchange['body'], $exchange['status']);
@@ -103,6 +105,18 @@ final class ProvidersTest extends TestCase
         }
 
         return $value;
+    }
+
+    /** What Guzzle throws for one of libcurl's codes. Only Guzzle 7 has the code in it. */
+    private static function failure(Request $request, int $code): Throwable
+    {
+        $psr = $request->toPsrRequest();
+
+        return match (true) {
+            method_exists(ConnectException::class, 'getHandlerContext') => new ConnectException('', $psr, null, ['errno' => $code, 'pretransfer_time' => $code === 28 ? 0.1 : 0]),
+            $code === 28 => new NetworkTimeoutException('', $psr),
+            default => new ConnectException('', $psr),
+        };
     }
 
     public function test_numbers(): void
