@@ -341,8 +341,18 @@ function blocks(source) {
       code,
     }));
     // Two of the three languages are tabs too: the third one has nothing to add at that step.
-    const tabs = parts.length > 1 && parts.every((part) => part.tab) && new Set(parts.map((part) => part.tab)).size === parts.length;
-    return (tabs ? [parts] : parts.map((part) => [part]))
+    const tabs = parts.length > 1 && parts.every((part) => part.tab) && new Set(parts.map((part) => part.tab)).size > 1;
+    // A language can have more than one file at a step. Its first file goes with the first file of the others,
+    // its second with their second, so that the reader sees only the files of the chosen language.
+    const rows = [];
+    if (tabs) {
+      const seen = {};
+      for (const part of parts) {
+        const at = (seen[part.tab] = (seen[part.tab] ?? -1) + 1);
+        (rows[at] ??= Object.assign([], { tabs: true })).push(part);
+      }
+    }
+    return (tabs ? rows : parts.map((part) => [part]))
       .map((members) => {
         found.push(members);
         return `{{code ${found.length - 1}}}\n\n`;
@@ -360,7 +370,7 @@ function named(code) {
 }
 
 function figure(members, text) {
-  if (members.length === 1) {
+  if (members.length === 1 && !members.tabs) {
     const [{ language, code }] = members;
     const [file, rest] = named(code);
     return `<figure class="code prompt" dir="ltr"><pre tabindex="0"${file}><code>${highlight(rest, language)}</code></pre>${copyButton(text)}</figure>`;

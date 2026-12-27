@@ -103,39 +103,7 @@
 <p>Make <code dir="ltr">name</code> and <code dir="ltr">provider</code> unique together. Each row is one provider&#39;s version of a template.</p>
 <h2 id="read"><a href="#read">Reading the templates</a></h2>
 <p>Give the package a function that reads the rows:</p>
-<figure class="code prompt" dir="ltr"><pre tabindex="0" data-file="models/sms_template.go"><code dir="ltr"><span class="hljs-keyword">type</span> SMSTemplate <span class="hljs-keyword">struct</span> {
-	Provider   <span class="hljs-type">string</span>
-	TemplateID <span class="hljs-type">string</span>
-	Params     <span class="hljs-type">string</span>
-	Text       <span class="hljs-type">string</span>
-}
-
-<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-title">FindSMSTemplate</span><span class="hljs-params">(ctx context.Context, name <span class="hljs-type">string</span>)</span></span> (<span class="hljs-keyword">map</span>[<span class="hljs-type">string</span>]payamak.Template, <span class="hljs-type">error</span>) {
-	<span class="hljs-keyword">return</span> cache.Remember(ctx, <span class="hljs-string">&quot;sms-template:&quot;</span>+name, <span class="hljs-number">10</span>*time.Minute, <span class="hljs-function"><span class="hljs-keyword">func</span><span class="hljs-params">(ctx context.Context)</span></span> (<span class="hljs-keyword">map</span>[<span class="hljs-type">string</span>]payamak.Template, <span class="hljs-type">error</span>) {
-		rows, err := db.Table(<span class="hljs-string">&quot;sms_templates&quot;</span>).
-			Select(<span class="hljs-string">&quot;provider&quot;</span>, <span class="hljs-string">&quot;template_id&quot;</span>, <span class="hljs-string">&quot;params&quot;</span>, <span class="hljs-string">&quot;text&quot;</span>).
-			Where(<span class="hljs-string">&quot;name&quot;</span>, <span class="hljs-string">&quot;=&quot;</span>, name).
-			Get[SMSTemplate](ctx)
-
-		templates := <span class="hljs-keyword">map</span>[<span class="hljs-type">string</span>]payamak.Template{}
-		<span class="hljs-keyword">for</span> _, row := <span class="hljs-keyword">range</span> rows {
-			template := payamak.Template{ID: row.TemplateID, Text: row.Text}
-			<span class="hljs-keyword">if</span> row.Params != <span class="hljs-string">&quot;&quot;</span> {
-				template.Params = strings.Split(row.Params, <span class="hljs-string">&quot;,&quot;</span>)
-			}
-			templates[row.Provider] = template
-		}
-
-		<span class="hljs-keyword">return</span> templates, err
-	})
-}</code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
-<figure class="code prompt" dir="ltr"><pre tabindex="0" data-file="bootstrap/app.go"><code dir="ltr"><span class="hljs-comment">// In Options:</span>
-Packages: []laravel.Package{
-	payamak.New(<span class="hljs-function"><span class="hljs-keyword">func</span><span class="hljs-params">(cfg *payamak.Config)</span></span> {
-		cfg.FindTemplate = models.FindSMSTemplate
-	}),
-},</code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
-<figure class="code prompt" dir="ltr"><pre tabindex="0" data-file="src/models/sms_template.rs"><code dir="ltr"><span class="hljs-keyword">use</span> std::collections::BTreeMap;
+<figure class="code" dir="ltr"><pre class="rust" tabindex="0" data-file="src/models/sms_template.rs"><code dir="ltr"><span class="hljs-keyword">use</span> std::collections::BTreeMap;
 
 <span class="hljs-keyword">use</span> laravel::db::{<span class="hljs-keyword">self</span>, col};
 <span class="hljs-keyword">use</span> laravel::cache;
@@ -174,10 +142,32 @@ Packages: []laravel.Package{
             })
             .<span class="hljs-title function_ invoke__">collect</span>())
     }
-}</code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
-<figure class="code prompt" dir="ltr"><pre tabindex="0" data-file="src/app.rs"><code dir="ltr"><span class="hljs-comment">// In with_providers:</span>
-providers.<span class="hljs-title function_ invoke__">add</span>(PayamakServiceProvider::<span class="hljs-title function_ invoke__">new</span>().<span class="hljs-title function_ invoke__">with_templates</span>(SmsTemplates));</code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
-<figure class="code prompt" dir="ltr"><pre tabindex="0" data-file="app/Providers/AppServiceProvider.php"><code dir="ltr"><span class="hljs-keyword">use</span> <span class="hljs-title">Illuminate</span>\<span class="hljs-title">Support</span>\<span class="hljs-title">Facades</span>\<span class="hljs-title">Cache</span>;
+}</code></pre><pre class="go" tabindex="0" data-file="models/sms_template.go"><code dir="ltr"><span class="hljs-keyword">type</span> SMSTemplate <span class="hljs-keyword">struct</span> {
+	Provider   <span class="hljs-type">string</span>
+	TemplateID <span class="hljs-type">string</span>
+	Params     <span class="hljs-type">string</span>
+	Text       <span class="hljs-type">string</span>
+}
+
+<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-title">FindSMSTemplate</span><span class="hljs-params">(ctx context.Context, name <span class="hljs-type">string</span>)</span></span> (<span class="hljs-keyword">map</span>[<span class="hljs-type">string</span>]payamak.Template, <span class="hljs-type">error</span>) {
+	<span class="hljs-keyword">return</span> cache.Remember(ctx, <span class="hljs-string">&quot;sms-template:&quot;</span>+name, <span class="hljs-number">10</span>*time.Minute, <span class="hljs-function"><span class="hljs-keyword">func</span><span class="hljs-params">(ctx context.Context)</span></span> (<span class="hljs-keyword">map</span>[<span class="hljs-type">string</span>]payamak.Template, <span class="hljs-type">error</span>) {
+		rows, err := db.Table(<span class="hljs-string">&quot;sms_templates&quot;</span>).
+			Select(<span class="hljs-string">&quot;provider&quot;</span>, <span class="hljs-string">&quot;template_id&quot;</span>, <span class="hljs-string">&quot;params&quot;</span>, <span class="hljs-string">&quot;text&quot;</span>).
+			Where(<span class="hljs-string">&quot;name&quot;</span>, <span class="hljs-string">&quot;=&quot;</span>, name).
+			Get[SMSTemplate](ctx)
+
+		templates := <span class="hljs-keyword">map</span>[<span class="hljs-type">string</span>]payamak.Template{}
+		<span class="hljs-keyword">for</span> _, row := <span class="hljs-keyword">range</span> rows {
+			template := payamak.Template{ID: row.TemplateID, Text: row.Text}
+			<span class="hljs-keyword">if</span> row.Params != <span class="hljs-string">&quot;&quot;</span> {
+				template.Params = strings.Split(row.Params, <span class="hljs-string">&quot;,&quot;</span>)
+			}
+			templates[row.Provider] = template
+		}
+
+		<span class="hljs-keyword">return</span> templates, err
+	})
+}</code></pre><pre class="php" tabindex="0" data-file="app/Providers/AppServiceProvider.php"><code dir="ltr"><span class="hljs-keyword">use</span> <span class="hljs-title">Illuminate</span>\<span class="hljs-title">Support</span>\<span class="hljs-title">Facades</span>\<span class="hljs-title">Cache</span>;
 <span class="hljs-keyword">use</span> <span class="hljs-title">Illuminate</span>\<span class="hljs-title">Support</span>\<span class="hljs-title">Facades</span>\<span class="hljs-title">DB</span>;
 <span class="hljs-keyword">use</span> <span class="hljs-title">Negahi</span>\<span class="hljs-title">Payamak</span>\<span class="hljs-title">Facades</span>\<span class="hljs-title">Payamak</span>;
 
@@ -195,6 +185,13 @@ providers.<span class="hljs-title function_ invoke__">add</span>(PayamakServiceP
             -&gt;<span class="hljs-title function_ invoke__">all</span>(),
     ));
 }</code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+<figure class="code" dir="ltr"><pre class="rust" tabindex="0" data-file="src/app.rs"><code dir="ltr"><span class="hljs-comment">// In with_providers:</span>
+providers.<span class="hljs-title function_ invoke__">add</span>(PayamakServiceProvider::<span class="hljs-title function_ invoke__">new</span>().<span class="hljs-title function_ invoke__">with_templates</span>(SmsTemplates));</code></pre><pre class="go" tabindex="0" data-file="bootstrap/app.go"><code dir="ltr"><span class="hljs-comment">// In Options:</span>
+Packages: []laravel.Package{
+	payamak.New(<span class="hljs-function"><span class="hljs-keyword">func</span><span class="hljs-params">(cfg *payamak.Config)</span></span> {
+		cfg.FindTemplate = models.FindSMSTemplate
+	}),
+},</code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
 <h2 id="cache"><a href="#cache">Caching</a></h2>
 <p>The cache is there because the function runs for every message with a template. When an admin saves a template, remove its key, and the change works at once: <code dir="ltr">cache.Forget(ctx, &quot;sms-template:&quot;+name)</code> in Go, <code dir="ltr">cache::forget(&amp;format!(&quot;sms-template:{name}&quot;)).await?</code> in Rust, or <code dir="ltr">Cache::forget(&quot;sms-template:$name&quot;)</code> in PHP.</p>
 <h2 id="problems"><a href="#problems">When something is wrong</a></h2>
