@@ -23,10 +23,10 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://spirket.github.io/laravel-payamak/fa/#site","name":"laravel-payamak","alternateName":"پیامک برای لاراول: پکیج Laravel Payamak برای PHP، Go و Rust","url":"https://spirket.github.io/laravel-payamak/fa/","inLanguage":"fa"},{"@type":"SoftwareSourceCode","@id":"https://spirket.github.io/laravel-payamak/#package","name":"laravel-payamak","alternateName":["Laravel Payamak","Laravel Iranian SMS","پیامک لاراول"],"description":"Text messages (SMS) through Kavenegar, sms.ir, Melipayamak, and 13 more Iranian providers for Laravel PHP, Laravel Go (Golang), and Laravel Rust, with failover, templates, and a fake provider.","url":"https://spirket.github.io/laravel-payamak/","codeRepository":"https://github.com/spirket/laravel-payamak","programmingLanguage":["Rust","Go","PHP"],"license":"https://opensource.org/license/mit","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"}}]}</script>
   <link rel="icon" href="../images/icon.svg" type="image/svg+xml">
   <link rel="preload" href="../fonts/vazirmatn-arabic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../style.css?v=330c8afb">
+  <link rel="stylesheet" href="../style.css?v=65db7957">
   <script src="https://spirket.github.io/assets/packages-menu.js" defer></script>
   <script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") ?? ""; const code = new URLSearchParams(location.search).get("code") ?? localStorage.getItem("code"); document.documentElement.dataset.code = ['rust','go','php'].includes(code) ? code : "rust"; } catch {}</script>
-  <script src="../site.js?v=330c8afb" defer></script>
+  <script src="../site.js?v=65db7957" defer></script>
 </head>
 <body class="home" data-home="./">
   <a class="skip" href="#content">رفتن به محتوا</a>
@@ -76,7 +76,7 @@
     <section class="day add">
       <div>
         <h2>به برنامه‌تان اضافه کنید</h2>
-        <p>یک دستور و سه خط در ‎.env‎. تا آن موقع سرویس fake است و چیزی واقعاً ارسال نمی‌شود.</p>
+        <p>یک دستور و سه خط در <bdi dir="ltr">.env</bdi>. تا آن موقع سرویس fake است و چیزی واقعاً ارسال نمی‌شود.</p>
         <p class="more"><a href="install/">شروع با نصب<svg class="icon arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5"/></svg></a><a href="send/">ارسال پیام<svg class="icon arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5"/></svg></a></p>
       </div>
       <div class="try">
@@ -98,7 +98,7 @@ receipt, err := payamak.To(<span class="hljs-string">&quot;09121234567&quot;</sp
     </section>
     <section class="does works">
       <h2>با ۱۶ سرویس کار می‌کند</h2>
-      <p class="lead">اسم سرویس را در ‎.env‎ بنویسید. کد همان می‌ماند. <a href="providers/">هر سرویس چه چیزی لازم دارد<svg class="icon arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5"/></svg></a></p>
+      <p class="lead">اسم سرویس را در <bdi dir="ltr">.env</bdi> بنویسید. کد همان می‌ماند. <a href="providers/">هر سرویس چه چیزی لازم دارد<svg class="icon arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5"/></svg></a></p>
       <ul>
         <li><img src="../images/providers/kavenegar.webp" width="44" height="44" alt="" loading="lazy"><span><strong>کاوه‌نگار</strong><code dir="ltr">kavenegar</code></span></li>
         <li><img src="../images/providers/smsir.webp" width="44" height="44" alt="" loading="lazy"><span><strong>sms.ir</strong><code dir="ltr">smsir</code></span></li>
@@ -122,7 +122,7 @@ receipt, err := payamak.To(<span class="hljs-string">&quot;09121234567&quot;</sp
     <section class="does">
       <h2>چه کاری می‌کند</h2>
       <ul>
-        <li><a href="providers/"><strong>یک روش ارسال برای ۱۶ سرویس</strong><span>سرویس را در ‎.env‎ عوض می‌کنید، نه در کد.</span></a></li>
+        <li><a href="providers/"><strong>یک روش ارسال برای ۱۶ سرویس</strong><span>سرویس را در <bdi dir="ltr">.env</bdi> عوض می‌کنید، نه در کد.</span></a></li>
         <li><a href="failover/"><strong>جایگزین خودکار که خودتان روشن می‌کنید</strong><span>پیامی که شاید ارسال شده باشد دوباره فرستاده نمی‌شود.</span></a></li>
         <li><a href="templates/"><strong>پترن با یک اسم</strong><span>یک اسم دلخواه برای همه‌ی سرویس‌ها، برای کد ورود و سفارش.</span></a></li>
         <li><a href="calls/"><strong>تماس صوتی</strong><span>وقتی پیامک نمی‌رسد، تماس کد ورود را می‌خواند. نُه سرویس آن را دارند.</span></a></li>
@@ -136,7 +136,7 @@ receipt, err := payamak.To(<span class="hljs-string">&quot;09121234567&quot;</sp
     <section class="day add">
       <div>
         <h2>کد ورود را بدون گوشی ببینید</h2>
-        <p>با سرویس fake، هر پیام به صفحه‌ی ‎/payamak‎ در برنامه‌ی خودتان می‌رود. این صفحه فقط در محیط local روشن است.</p>
+        <p>با سرویس fake، هر پیام به صفحه‌ی <bdi dir="ltr">/payamak</bdi> در برنامه‌ی خودتان می‌رود. این صفحه فقط در محیط local روشن است.</p>
         <p class="more"><a href="fake/">سرویس fake<svg class="icon arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5"/></svg></a></p>
       </div>
       <figure class="inbox" dir="ltr" lang="en">
@@ -148,7 +148,7 @@ receipt, err := payamak.To(<span class="hljs-string">&quot;09121234567&quot;</sp
             <li><p class="about"><strong>09121234567</strong><span class="sent">sent</span><span>fake</span><time>2026-12-26 09:38:52 UTC</time></p><p dir="auto" lang="fa">سفارش شما ارسال شد.</p></li>
           </ul>
         </div>
-        <figcaption dir="rtl" lang="fa">تصویری از صفحه‌ی ‎/payamak‎</figcaption>
+        <figcaption dir="rtl" lang="fa">تصویری از صفحه‌ی <bdi dir="ltr">/payamak</bdi></figcaption>
       </figure>
     </section>
     <section class="index" id="guide">
