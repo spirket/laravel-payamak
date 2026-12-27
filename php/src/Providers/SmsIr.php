@@ -2,7 +2,10 @@
 
 namespace Negahi\Payamak\Providers;
 
+use Negahi\Payamak\Balance;
 use Negahi\Payamak\Delivery;
+use Negahi\Payamak\DeliveryStatus;
+use Negahi\Payamak\ReceivedMessage;
 use Negahi\Payamak\Result;
 
 /**
@@ -20,13 +23,20 @@ final class SmsIr extends HttpProvider
 
     public const NUMERIC_TEMPLATES = true;
 
+    public const SCHEDULES = true;
+
     protected function text(Delivery $delivery): Result
     {
-        return $this->call('/send/bulk', [
+        $body = [
             'lineNumber' => (int) $this->account['sender'],
             'messageText' => $delivery->text,
             'mobiles' => [$delivery->to],
-        ]);
+        ];
+        if ($delivery->at !== null) {
+            $body['sendDateTime'] = $delivery->at->getTimestamp();
+        }
+
+        return $this->call('/send/bulk', $body);
     }
 
     protected function template(Delivery $delivery): Result
@@ -75,5 +85,60 @@ final class SmsIr extends HttpProvider
         $id = self::scalar($data['messageid'] ?? null);
 
         return $id === '' || $id === '0' ? self::fromStatus($status) : Result::sent($id);
+    }
+
+    public function status(string $id): DeliveryStatus|Result
+    {
+        $answer = $this->ask('/send/'.rawurlencode($id));
+        if ($answer instanceof Result) {
+            return $answer;
+        }
+
+        return match ($answer['data']['deliverystate'] ?? null) {
+            null => DeliveryStatus::Pending,
+            1 => DeliveryStatus::Delivered,
+            2 => DeliveryStatus::Undelivered,
+            3, 5 => DeliveryStatus::Sent,
+            4, 6 => DeliveryStatus::Failed,
+            7 => DeliveryStatus::Blocked,
+            default => DeliveryStatus::Unknown,
+        };
+    }
+
+    public function credit(): Balance|Result
+    {
+        $answer = $this->ask('/credit');
+
+        return $answer instanceof Result ? $answer : self::balance($answer['data'] ?? null, '');
+    }
+
+    /** @return list<ReceivedMessage>|Result */
+    public function received(): array|Result
+    {
+        $answer = $this->ask('/receive/latest', ['count' => '100']);
+
+        return $answer instanceof Result ? $answer : self::messages($answer['data'] ?? null, [
+            'from' => 'mobile', 'to' => 'number', 'text' => 'messagetext', 'at' => 'receiveddatetime',
+        ]);
+    }
+
+    /**
+     * @param  array<string, string>  $query
+     * @return array<mixed>|Result
+     */
+    private function ask(string $path, array $query = []): array|Result
+    {
+        $answer = $this->get($path, $query, ['X-API-KEY' => $this->account['key']]);
+        if ($answer instanceof Result) {
+            return $answer;
+        }
+        [$status, $body] = $answer;
+        $code = $body['status'] ?? null;
+
+        return match (true) {
+            ! is_int($code) => self::fromStatus($status),
+            $code !== 1 => Result::rejected(self::answered($body['message'] ?? '', $code)),
+            default => $body,
+        };
     }
 }

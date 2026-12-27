@@ -1,16 +1,22 @@
 //! <https://ghasedak.me/docs>
 
+use laravel::http::client::PendingRequest;
 use serde_json::{Value, json};
 
 use super::Included;
-use crate::api::{Api, answered, read, scalar};
-use crate::{Delivery, ProviderError};
+use crate::api::{Answer, Api, answered, read, scalar};
+use crate::ask_provider::{Names, balance, messages};
+use crate::{Balance, Delivery, DeliveryStatus, ProviderError, ReceivedMessage};
 
 pub const PROVIDER: Included = Included {
     needs_sender: false,
     calls: true,
     calls_with_templates: true,
     confirm: Some(|api, delivery| Box::pin(confirm(api, delivery))),
+    schedules: true,
+    status: Some(|api, id| Box::pin(status(api, id))),
+    credit: Some(|api, _| Box::pin(credit(api))),
+    received: Some(|api, _| Box::pin(received(api))),
     ..Included::new(
         "ghasedak",
         "https://gateway.ghasedak.me/rest/api/v1/WebService",
@@ -41,6 +47,9 @@ async fn send(api: &Api, delivery: &Delivery) -> Result<String, ProviderError> {
         let mut body = json!({ "message": delivery.text, "receptor": delivery.to, "clientReferenceId": id });
         if !api.sender.is_empty() {
             body["lineNumber"] = json!(api.sender);
+        }
+        if let Some(at) = delivery.at {
+            body["sendDate"] = json!(at.strftime("%Y-%m-%dT%H:%M:%SZ").to_string());
         }
 
         ("/SendSingleSMS", body)
@@ -108,5 +117,62 @@ async fn confirm(api: &Api, delivery: &Delivery) -> Result<String, ProviderError
         Some(2) => Err(ProviderError::Refused("the number is on the blacklist".into())),
         Some(3..=5) => Ok(scalar(&message["messageid"])),
         _ => Err(ProviderError::Unknown(String::new())),
+    }
+}
+
+async fn status(api: &Api, id: &str) -> Result<DeliveryStatus, ProviderError> {
+    let answer = ask(api, api.get("/CheckSmsStatus").query([("Ids", id), ("Type", "1")])).await?;
+
+    Ok(match answer.body["data"][0]["status"].as_i64() {
+        Some(1) => DeliveryStatus::Failed,
+        Some(2) => DeliveryStatus::Blocked,
+        Some(3) => DeliveryStatus::Sent,
+        Some(4) => DeliveryStatus::Undelivered,
+        Some(5) => DeliveryStatus::Delivered,
+        _ => DeliveryStatus::Unknown,
+    })
+}
+
+async fn credit(api: &Api) -> Result<Balance, ProviderError> {
+    let answer = ask(api, api.get("/GetAccountInformation")).await?;
+
+    balance(&answer, &answer.body["data"]["credit"], "rial")
+}
+
+async fn received(api: &Api) -> Result<Vec<ReceivedMessage>, ProviderError> {
+    if api.sender.is_empty() {
+        return Err(ProviderError::Rejected("GHASEDAK_SENDER isn't set".into()));
+    }
+    let answer = ask(
+        api,
+        api.get("/GetReceivedSmses")
+            .query([("LineNumber", api.sender.as_str()), ("IsRead", "false")]),
+    )
+    .await?;
+    let names = Names {
+        id: "id",
+        from: "sender",
+        to: "linenumber",
+        text: "message",
+        at: "receivedate",
+    };
+
+    Ok(messages(&answer.body["data"]["items"], &names))
+}
+
+/// Makes a request that sends nothing.
+async fn ask(api: &Api, request: PendingRequest) -> Result<Answer, ProviderError> {
+    let answer = read(request.header("ApiKey", &api.key)).await?;
+    match answer.body["issuccess"].as_bool() {
+        Some(true) => Ok(answer),
+        Some(false) => {
+            let code = answer.body["statuscode"].as_i64().unwrap_or(answer.status.into());
+
+            Err(ProviderError::Rejected(answered(
+                &scalar(&answer.body["message"]),
+                code,
+            )))
+        }
+        None => Err(answer.unreadable()),
     }
 }

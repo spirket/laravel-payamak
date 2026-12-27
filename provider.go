@@ -77,6 +77,16 @@ type provider struct {
 	// when the provider can't tell.
 	confirm func(ctx context.Context, api api, d Delivery) result
 
+	// schedules says whether text can wait at the provider until [Delivery.At].
+	schedules bool
+
+	// status asks what became of a message. It is nil when the provider can't
+	// tell, or its documentation doesn't say what the answer means. So are credit
+	// and received.
+	status   func(ctx context.Context, api api, id string) (DeliveryStatus, *result)
+	credit   func(ctx context.Context, api api) (Balance, *result)
+	received func(ctx context.Context, api api) ([]ReceivedMessage, *result)
+
 	// call makes a voice call. It is nil when the provider has none.
 	call func(ctx context.Context, api api, d Delivery) result
 	// callURL is the address for calls, when it isn't url.
@@ -105,6 +115,21 @@ func (p provider) cannotCall(d Delivery) string {
 		return p.name + " can't read a template in a call, so give the template a text for it"
 	case d.Template == "" && p.callsReadCodes && !isNumber(d.Text):
 		return p.name + " reads only a code in a call, so the text must have only digits"
+	}
+
+	return ""
+}
+
+// cannotWait says why the provider can't keep this message until its time. It is
+// empty when it can.
+func (p provider) cannotWait(d Delivery) string {
+	switch {
+	case p.name == Fake:
+		return ""
+	case !p.schedules:
+		return p.name + " can't send at a later time"
+	case d.Template != "":
+		return p.name + " can't send a template at a later time, so give the template a text for it"
 	}
 
 	return ""

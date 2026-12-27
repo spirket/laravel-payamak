@@ -6,7 +6,10 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::Duration;
 
 use laravel::Application;
-use laravel_payamak::{Attempt, Error, Message, PayamakConfig, PayamakServiceProvider, Receipt, Template, to};
+use laravel::time::Timestamp;
+use laravel_payamak::{
+    Attempt, Error, Message, PayamakConfig, PayamakServiceProvider, Receipt, Template, credit, received, status, to,
+};
 use serde_json::{Value, json};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::{TcpListener, TcpStream};
@@ -217,6 +220,48 @@ fn application(contract: &Value, case: &Value, server: &str, closed: &str) -> Ap
         .create()
 }
 
+/// Asks a question, and writes its answer as the cases do.
+async fn answer(ask: &str, provider: &str, id: &str) -> Value {
+    let receipt = Receipt {
+        provider: provider.into(),
+        id: id.into(),
+    };
+    let answer = match ask {
+        "status" => status(&receipt)
+            .await
+            .map(|status| json!({ "status": format!("{status:?}").to_lowercase() })),
+        "credit" => credit(provider).await.map(|balance| {
+            let mut amount = json!(balance.amount);
+            if balance.amount.fract() == 0.0 {
+                amount = json!(balance.amount as i64);
+            }
+
+            json!({ "balance": { "amount": amount, "unit": balance.unit } })
+        }),
+        _ => received(provider).await.map(|messages| {
+            let messages: Vec<Value> = messages
+                .iter()
+                .map(|message| {
+                    json!({
+                        "id": message.id,
+                        "from": message.from,
+                        "to": message.to,
+                        "text": message.text,
+                        "at": message.at.map(Timestamp::as_second),
+                    })
+                })
+                .collect();
+
+            json!({ "received": messages })
+        }),
+    };
+
+    answer.unwrap_or_else(|error| match error {
+        Error::Request { provider: name, reason } if name == provider => json!({ "error": reason }),
+        error => panic!("{error}"),
+    })
+}
+
 async fn test(contract: &Value, case: &Value) {
     let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
     let server = listener.local_addr().unwrap().to_string();
@@ -232,9 +277,28 @@ async fn test(contract: &Value, case: &Value) {
     let serving = tokio::spawn(serve(listener, exchanges, case["voice"] == true, Arc::clone(&served)));
 
     let app = application(contract, case, &server, &closed);
+    if let Some(ask) = case["ask"].as_str() {
+        let provider = text(&case["providers"][0]);
+        let answer = app
+            .scope(async || answer(ask, &provider, &text(&case["id"])).await)
+            .await;
+
+        assert!(!serving.is_finished(), "a request was wrong");
+        serving.abort();
+        assert_eq!(answer, case["result"]);
+        assert_eq!(
+            served.load(Ordering::SeqCst),
+            expected_requests,
+            "the number of requests"
+        );
+        return;
+    }
     let result = app
         .scope(async || {
-            let pending = to(text(&contract["to"])).allow_duplicates(case["allowDuplicates"] == true);
+            let mut pending = to(text(&contract["to"])).allow_duplicates(case["allowDuplicates"] == true);
+            if let Some(at) = case["at"].as_i64() {
+                pending = pending.at(Timestamp::from_second(at).unwrap());
+            }
             let vars = case["vars"]
                 .as_object()
                 .into_iter()

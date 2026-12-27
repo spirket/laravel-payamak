@@ -4,6 +4,7 @@ import (
 	"context"
 	"log/slog"
 	"strconv"
+	"time"
 )
 
 // Provider sends messages through a service that this package doesn't have. Add
@@ -49,6 +50,9 @@ type Delivery struct {
 	Params []Param
 	// Voice says that this is a voice call.
 	Voice bool
+	// At is when the provider should send the message. It is zero for now, and
+	// always for your own provider.
+	At time.Time
 }
 
 // Param is one value of a template.
@@ -109,6 +113,9 @@ func fake(answer string) Provider {
 				vars[i] = slog.String(param.Name, param.Value)
 			}
 			args = append(args, "template", d.Template, slog.Group("vars", vars...))
+		}
+		if !d.At.IsZero() {
+			args = append(args, "at", d.At)
 		}
 		if d.Voice {
 			args = append(args, "voice", true)

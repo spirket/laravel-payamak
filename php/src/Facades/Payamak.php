@@ -9,6 +9,9 @@ use Negahi\Payamak\PayamakManager;
  * @method static \Negahi\Payamak\PendingMessage to(string $number)
  * @method static \Negahi\Payamak\PayamakManager extend(string $name, \Closure $make)
  * @method static \Negahi\Payamak\PayamakManager findTemplatesUsing(\Closure $find)
+ * @method static \Negahi\Payamak\DeliveryStatus status(\Negahi\Payamak\Receipt $receipt)
+ * @method static \Negahi\Payamak\Balance credit(string $provider)
+ * @method static list<\Negahi\Payamak\ReceivedMessage> received(string $provider)
  * @method static \Negahi\Payamak\Testing\PayamakFake fake()
  *
  * @see PayamakManager

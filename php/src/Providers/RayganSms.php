@@ -2,7 +2,9 @@
 
 namespace Negahi\Payamak\Providers;
 
+use Negahi\Payamak\Balance;
 use Negahi\Payamak\Delivery;
+use Negahi\Payamak\DeliveryStatus;
 use Negahi\Payamak\Result;
 
 /**
@@ -22,6 +24,8 @@ final class RayganSms extends HttpProvider
 
     public const TEMPLATES = false;
 
+    public const SCHEDULES = true;
+
     protected function text(Delivery $delivery): Result
     {
         $answer = $this->post('/SendMessage', [
@@ -30,7 +34,7 @@ final class RayganSms extends HttpProvider
             'Mobiles' => [$delivery->to],
             'UserGroupID' => (string) $delivery->id,
             // A time in the past sends the message now.
-            'SendDateInTimeStamp' => 0,
+            'SendDateInTimeStamp' => $delivery->at?->getTimestamp() ?? 0,
         ], $this->basicAuth());
         if ($answer instanceof Result) {
             return $answer;
@@ -54,5 +58,54 @@ final class RayganSms extends HttpProvider
     protected function template(Delivery $delivery): Result
     {
         return Result::rejected('Raygan SMS has no templates');
+    }
+
+    public function status(string $id): DeliveryStatus|Result
+    {
+        $answer = $this->ask('/GroupMessageStatus', ['GroupMessageId' => $id]);
+        if ($answer instanceof Result) {
+            return $answer;
+        }
+        $group = $answer['result'][0] ?? [];
+
+        return match ($group['statuscode'] ?? null) {
+            2 => DeliveryStatus::Pending,
+            3 => DeliveryStatus::Failed,
+            default => match (self::scalar($group['receivedmsgs'][0]['status'] ?? null)) {
+                'x' => DeliveryStatus::Pending,
+                '1' => DeliveryStatus::Delivered,
+                '2' => DeliveryStatus::Undelivered,
+                '8' => DeliveryStatus::Sent,
+                '16', '23', '27' => DeliveryStatus::Failed,
+                default => DeliveryStatus::Unknown,
+            },
+        };
+    }
+
+    public function credit(): Balance|Result
+    {
+        $answer = $this->ask('/GetCredit');
+
+        return $answer instanceof Result ? $answer : self::balance($answer['result'] ?? null, '');
+    }
+
+    /**
+     * @param  array<string, string>  $body
+     * @return array<mixed>|Result
+     */
+    private function ask(string $path, array $body = []): array|Result
+    {
+        $answer = $this->post($path, $body, $this->basicAuth());
+        if ($answer instanceof Result) {
+            return $answer;
+        }
+        [$status, $body] = $answer;
+        $code = $body['code'] ?? null;
+
+        return match (true) {
+            ! is_int($code) => self::fromStatus($status),
+            $code !== 0 => Result::rejected(self::answered($body['message'] ?? '', $code)),
+            default => $body,
+        };
     }
 }

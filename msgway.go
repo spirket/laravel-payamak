@@ -1,6 +1,7 @@
 package payamak
 
 import (
+	"cmp"
 	"context"
 	"net/http"
 	"strconv"
@@ -20,6 +21,64 @@ var msgway = provider{
 	call: func(ctx context.Context, api api, d Delivery) result {
 		return msgwaySend(ctx, api, "ivr", d)
 	},
+	status: func(ctx context.Context, api api, id string) (DeliveryStatus, *result) {
+		answer, status, failure := api.header("apiKey", api.Key).json[struct {
+			msgwayAnswer
+			State string `json:"OTPStatus"`
+		}](ctx, "/status", map[string]string{"OTPReferenceID": id})
+		if failure = answer.failure(status, failure); failure != nil {
+			return "", failure
+		}
+		switch answer.State {
+		case "pending":
+			return DeliveryPending, nil
+		case "sent", "operatorDelivered":
+			return DeliverySent, nil
+		case "delivered", "seen":
+			return DeliveryDelivered, nil
+		case "notDelivered":
+			return DeliveryUndelivered, nil
+		case "failed":
+			return DeliveryFailed, nil
+		default:
+			return DeliveryUnknown, nil
+		}
+	},
+	credit: func(ctx context.Context, api api) (Balance, *result) {
+		answer, status, failure := api.header("apiKey", api.Key).form[struct {
+			msgwayAnswer
+			Data struct {
+				Balance scalar `json:"balance"`
+			} `json:"data"`
+		}](ctx, "/balance/get", nil)
+		if failure = answer.failure(status, failure); failure != nil {
+			return Balance{}, failure
+		}
+
+		return balance(answer.Data.Balance, "", status)
+	},
+}
+
+type msgwayAnswer struct {
+	Status string `json:"status"`
+	Error  *struct {
+		Code    scalar `json:"code"`
+		Message scalar `json:"message"`
+	} `json:"error"`
+}
+
+// failure is why a question has no answer.
+func (a msgwayAnswer) failure(status int, failure *result) *result {
+	switch {
+	case failure != nil:
+		return failure
+	case a.Status == "success":
+		return nil
+	case a.Status != "error" || a.Error == nil:
+		return unreadable(status)
+	}
+
+	return failed(answered(string(a.Error.Message), cmp.Or(string(a.Error.Code), strconv.Itoa(status))))
 }
 
 func msgwaySend(ctx context.Context, api api, method string, d Delivery) result {
@@ -42,12 +101,8 @@ func msgwaySend(ctx context.Context, api api, method string, d Delivery) result 
 	}
 
 	answer, status, failure := api.header("apiKey", api.Key).json[struct {
-		Status      string `json:"status"`
+		msgwayAnswer
 		ReferenceID scalar `json:"referenceID"`
-		Error       *struct {
-			Code    scalar `json:"code"`
-			Message scalar `json:"message"`
-		} `json:"error"`
 	}](ctx, "/send", body)
 	if failure != nil {
 		return *failure

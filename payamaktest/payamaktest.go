@@ -19,6 +19,7 @@ import (
 	"strconv"
 	"sync"
 	"testing"
+	"time"
 
 	"github.com/spirket/laravel-payamak"
 	"go.laravel.com"
@@ -32,6 +33,8 @@ type Sent struct {
 	To string
 	// Message is what the application sent.
 	Message payamak.Message
+	// At is when the provider should send it. It is zero for now.
+	At time.Time
 }
 
 // Fake records messages. A message still fails when its number or its template
@@ -41,6 +44,10 @@ type Fake struct {
 	mu      sync.Mutex
 	sent    []Sent
 	answers map[string]error
+
+	status   payamak.DeliveryStatus
+	balance  payamak.Balance
+	received []payamak.ReceivedMessage
 }
 
 // all is the key for every provider.
@@ -48,8 +55,10 @@ const all = "*"
 
 // New records the messages of the application that client tests.
 func New(t testing.TB, client interface{ Context() context.Context }) *Fake {
-	fake := &Fake{t: t, answers: map[string]error{}}
-	laravel.ServicesOf[*payamak.Service](client.Context()).Fake(fake.answer)
+	fake := &Fake{t: t, answers: map[string]error{}, status: payamak.DeliveryDelivered}
+	service := laravel.ServicesOf[*payamak.Service](client.Context())
+	service.Fake(fake.answer)
+	service.FakeReads(reader{fake})
 
 	return fake
 }
@@ -62,7 +71,7 @@ func (f *Fake) answer(provider string, message payamak.Message, d payamak.Delive
 			return "", err
 		}
 	}
-	f.sent = append(f.sent, Sent{Provider: provider, To: d.To, Message: message})
+	f.sent = append(f.sent, Sent{Provider: provider, To: d.To, Message: message, At: d.At})
 
 	return strconv.FormatInt(d.ID, 10), nil
 }
@@ -104,6 +113,74 @@ func (f *Fake) set(err error, providers []string) *Fake {
 	}
 
 	return f
+}
+
+// Report makes [payamak.Status] answer this for every message. It answers
+// [payamak.DeliveryDelivered] otherwise.
+func (f *Fake) Report(status payamak.DeliveryStatus) *Fake {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.status = status
+
+	return f
+}
+
+// Credit makes [payamak.Credit] answer this for every provider.
+func (f *Fake) Credit(balance payamak.Balance) *Fake {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.balance = balance
+
+	return f
+}
+
+// Receive makes [payamak.Received] answer these messages, once.
+func (f *Fake) Receive(messages ...payamak.ReceivedMessage) *Fake {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.received = append(f.received, messages...)
+
+	return f
+}
+
+// reader answers the application's questions with what the test set.
+type reader struct{ fake *Fake }
+
+func (r reader) Status(receipt payamak.Receipt) (payamak.DeliveryStatus, error) {
+	r.fake.mu.Lock()
+	defer r.fake.mu.Unlock()
+
+	return r.fake.status, r.fake.problem(receipt.Provider)
+}
+
+func (r reader) Credit(provider string) (payamak.Balance, error) {
+	r.fake.mu.Lock()
+	defer r.fake.mu.Unlock()
+
+	return r.fake.balance, r.fake.problem(provider)
+}
+
+func (r reader) Received(provider string) ([]payamak.ReceivedMessage, error) {
+	r.fake.mu.Lock()
+	defer r.fake.mu.Unlock()
+	if err := r.fake.problem(provider); err != nil {
+		return nil, err
+	}
+	received := r.fake.received
+	r.fake.received = nil
+
+	return received, nil
+}
+
+// problem is the error of a provider that the test made fail.
+func (f *Fake) problem(provider string) error {
+	for _, name := range []string{provider, all} {
+		if err, ok := f.answers[name]; ok {
+			return &payamak.RequestError{Provider: provider, Reason: err.Error()}
+		}
+	}
+
+	return nil
 }
 
 // Sent returns the accepted messages, in order.

@@ -3,6 +3,9 @@
 namespace Negahi\Payamak\Providers;
 
 use Closure;
+use DateTimeImmutable;
+use DateTimeZone;
+use Exception;
 use GuzzleHttp\Exception\ConnectException;
 use GuzzleHttp\Exception\NetworkTimeoutException;
 use GuzzleHttp\Exception\ResponseTimeoutException;
@@ -11,9 +14,14 @@ use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Factory;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
+use Negahi\Payamak\Balance;
 use Negahi\Payamak\Contracts\Provider;
 use Negahi\Payamak\Delivery;
+use Negahi\Payamak\DeliveryStatus;
+use Negahi\Payamak\Exceptions\InvalidMessage;
+use Negahi\Payamak\Number;
 use Negahi\Payamak\Outcome;
+use Negahi\Payamak\ReceivedMessage;
 use Negahi\Payamak\Result;
 use Negahi\Payamak\Settings;
 use Throwable;
@@ -50,6 +58,9 @@ abstract class HttpProvider implements Provider
     /** Whether the provider gets a template's values by their order, without names. */
     public const POSITIONAL = false;
 
+    /** Whether text can wait at the provider until the delivery's time. */
+    public const SCHEDULES = false;
+
     public const CALLS = false;
 
     /** Whether a call can read a template. */
@@ -61,6 +72,9 @@ abstract class HttpProvider implements Provider
     /** libcurl's codes for a name that wasn't found, a refused connection, and a failed handshake. */
     private const NEVER_CONNECTED = [5, 6, 7, 35, 60];
 
+    /** Tehran has had no daylight saving time since 2022. */
+    protected const TEHRAN = '+03:30';
+
     private const TIMED_OUT = 28;
 
     private const NO_CONNECTION = "couldn't connect to the provider";
@@ -69,15 +83,16 @@ abstract class HttpProvider implements Provider
 
     private const BROKEN_CONNECTION = 'the connection broke before the provider answered';
 
-    /** The address for the message that is being sent. */
-    protected string $url = '';
+    protected string $url;
 
     /** @param array{username: string, key: string, sender: string, url: string} $account */
     final public function __construct(
         private readonly Factory $http,
         protected readonly array $account,
         private readonly float $timeout,
-    ) {}
+    ) {
+        $this->url = $account['url'] ?: static::URL;
+    }
 
     abstract protected function text(Delivery $delivery): Result;
 
@@ -87,6 +102,36 @@ abstract class HttpProvider implements Provider
     protected function voice(Delivery $delivery): Result
     {
         return Result::rejected(static::NAME.' has no voice calls');
+    }
+
+    /**
+     * Asks what became of a message. It is null when the provider can't tell, or its documentation doesn't say what the
+     * answer means. So are credit() and received().
+     */
+    public function status(string $id): DeliveryStatus|Result|null
+    {
+        return null;
+    }
+
+    public function credit(): Balance|Result|null
+    {
+        return null;
+    }
+
+    /** @return list<ReceivedMessage>|Result|null */
+    public function received(): array|Result|null
+    {
+        return null;
+    }
+
+    /** Says why the provider can't keep this message until its time. */
+    final public static function cannotWait(Delivery $delivery): ?string
+    {
+        return match (true) {
+            ! static::SCHEDULES => static::NAME." can't send at a later time",
+            $delivery->template !== '' => static::NAME." can't send a template at a later time, so give the template a text for it",
+            default => null,
+        };
     }
 
     /** Says why the provider can't make this call. */
@@ -119,7 +164,9 @@ abstract class HttpProvider implements Provider
             return Result::rejected(strtoupper(static::NAME)."_SENDER isn't set");
         }
 
-        $this->url = $this->account['url'] ?: ($delivery->voice && static::CALL_URL !== '' ? static::CALL_URL : static::URL);
+        if ($delivery->voice && static::CALL_URL !== '' && $this->account['url'] === '') {
+            $this->url = static::CALL_URL;
+        }
         $result = match (true) {
             $delivery->voice => $this->voice($delivery),
             $isTemplate => $this->template($delivery),
@@ -153,6 +200,7 @@ abstract class HttpProvider implements Provider
     {
         return $this->request(fn (PendingRequest $request) => $request
             ->when($form, static fn (PendingRequest $request) => $request->asForm())
+            ->when(! $form && $body === [], static fn (PendingRequest $request) => $request->withBody('{}'))
             ->post($this->url.$path, $body), $headers);
     }
 
@@ -246,6 +294,47 @@ abstract class HttpProvider implements Provider
             $status === 408, $status >= 500 => Result::unknown($reason),
             default => Result::rejected($reason),
         };
+    }
+
+    /** Reads an amount. Without one, the answer can't be read. */
+    protected static function balance(mixed $amount, string $unit): Balance|Result
+    {
+        return is_numeric($amount) ? new Balance((float) $amount, $unit) : self::fromStatus(200);
+    }
+
+    /**
+     * Makes messages of what a provider says. Some providers give a message only once, so nothing here fails.
+     *
+     * @param  array{id?: string, from: string, to: string, text: string, at: string}  $names  What the provider calls each value, in lowercase.
+     * @return list<ReceivedMessage>
+     */
+    protected static function messages(mixed $items, array $names): array
+    {
+        $messages = [];
+        foreach (is_array($items) ? $items : [] as $item) {
+            $value = static fn (string $name): string => is_array($item) ? self::scalar($item[$names[$name] ?? ''] ?? null) : '';
+            try {
+                $from = Number::normalize($value('from'));
+            } catch (InvalidMessage) {
+                $from = $value('from');
+            }
+            $messages[] = new ReceivedMessage($from, $value('text'), $value('to'), self::moment($value('at')), $value('id'));
+        }
+
+        return $messages;
+    }
+
+    /** Reads a Unix time or a date. A date without a zone is in Tehran's time. */
+    private static function moment(string $text): ?DateTimeImmutable
+    {
+        if (! preg_match('/^(\d+|\d{4}-\d\d-\d\d[T ]\d.*)$/D', $text)) {
+            return null;
+        }
+        try {
+            return new DateTimeImmutable(ctype_digit($text) ? "@$text" : $text, new DateTimeZone(self::TEHRAN));
+        } catch (Exception) {
+            return null;
+        }
     }
 
     /** Describes a provider's own message and code. */

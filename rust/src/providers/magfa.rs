@@ -1,16 +1,21 @@
 //! <https://messaging.magfa.com/ui/?public/wiki/api/http_v2>
 
+use laravel::http::client::PendingRequest;
 use serde_json::json;
 
 use super::Included;
-use crate::api::{Api, answered, read, scalar};
-use crate::{Delivery, ProviderError};
+use crate::api::{Answer, Api, answered, read, scalar};
+use crate::ask_provider::{Names, balance, messages};
+use crate::{Balance, Delivery, DeliveryStatus, ProviderError, ReceivedMessage};
 
 pub const PROVIDER: Included = Included {
     key: "PASSWORD",
     username: true,
     templates: false,
     confirm: Some(|api, delivery| Box::pin(confirm(api, delivery))),
+    status: Some(|api, id| Box::pin(status(api, id))),
+    credit: Some(|api, _| Box::pin(credit(api))),
+    received: Some(|api, _| Box::pin(received(api))),
     ..Included::new("magfa", "https://sms.magfa.com/api/http/sms/v2", |api, delivery| {
         Box::pin(send(api, delivery))
     })
@@ -82,4 +87,49 @@ fn describe(code: i64) -> Option<&'static str> {
         35 => "the text has a character that isn't allowed",
         _ => return None,
     })
+}
+
+async fn status(api: &Api, id: &str) -> Result<DeliveryStatus, ProviderError> {
+    let answer = ask(api, api.get("/statuses/{id}").url_parameters([("id", id)])).await?;
+
+    Ok(match answer.body["dlrs"][0]["status"].as_i64() {
+        Some(0) => DeliveryStatus::Pending,
+        Some(1) => DeliveryStatus::Delivered,
+        Some(2) => DeliveryStatus::Undelivered,
+        Some(8) => DeliveryStatus::Sent,
+        Some(16) => DeliveryStatus::Failed,
+        _ => DeliveryStatus::Unknown,
+    })
+}
+
+async fn credit(api: &Api) -> Result<Balance, ProviderError> {
+    let answer = ask(api, api.get("/balance")).await?;
+
+    balance(&answer, &answer.body["balance"], "")
+}
+
+async fn received(api: &Api) -> Result<Vec<ReceivedMessage>, ProviderError> {
+    let answer = ask(api, api.get("/messages/100")).await?;
+    let names = Names {
+        id: "",
+        from: "sendernumber",
+        to: "recipientnumber",
+        text: "body",
+        at: "date",
+    };
+
+    Ok(messages(&answer.body["messages"], &names))
+}
+
+/// Makes a request that sends nothing.
+async fn ask(api: &Api, request: PendingRequest) -> Result<Answer, ProviderError> {
+    let answer = read(request.basic_auth(&api.username, &api.key)).await?;
+    match answer.body["status"].as_i64() {
+        Some(0) => Ok(answer),
+        Some(code) => Err(ProviderError::Rejected(answered(
+            describe(code).unwrap_or_default(),
+            code,
+        ))),
+        None => Err(answer.unreadable()),
+    }
 }

@@ -4,7 +4,8 @@ use serde_json::json;
 
 use super::{Included, named};
 use crate::api::{Api, answered, number, scalar};
-use crate::{Delivery, ProviderError};
+use crate::ask_provider::balance;
+use crate::{Balance, Delivery, ProviderError};
 
 pub const PROVIDER: Included = Included {
     key: "PASSWORD",
@@ -13,6 +14,7 @@ pub const PROVIDER: Included = Included {
     calls: true,
     call_url: Some("https://callapi.asanak.com/v1"),
     calls_read_codes: true,
+    credit: Some(|api, _| Box::pin(credit(api))),
     ..Included::new("asanak", "https://sms.asanak.ir/webservice/v2rest", |api, delivery| {
         Box::pin(async move {
             if delivery.voice {
@@ -78,5 +80,16 @@ async fn send(api: &Api, delivery: &Delivery) -> Result<String, ProviderError> {
         1010 => Err(ProviderError::Refused(reason)),
         429 | 1002 | 1005 | 1006 | 1008 | 1009 | 1013 | 1014 | 1015 => Err(ProviderError::Rejected(reason)),
         _ => Err(ProviderError::Unknown(reason)),
+    }
+}
+
+async fn credit(api: &Api) -> Result<Balance, ProviderError> {
+    let body = json!({ "username": api.username, "password": api.key });
+    let answer = api.json("/getrialcredit", body).await?;
+    let meta = &answer.body["meta"];
+    match meta["status"].as_i64() {
+        Some(200) => balance(&answer, &answer.body["data"]["credit"], "rial"),
+        Some(code) => Err(ProviderError::Rejected(answered(&scalar(&meta["message"]), code))),
+        None => Err(answer.unreadable()),
     }
 }

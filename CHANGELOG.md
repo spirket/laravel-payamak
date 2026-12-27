@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.0
+
+- Delivery reports through 13 providers: `Status` in Go, `status` in Rust, and `Payamak::status` in PHP.
+- The account's credit through 14 providers: `Credit`, `credit`, and `Payamak::credit`.
+- Received messages through nine providers: `Received`, `received`, and `Payamak::received`.
+- Sending a text later through seven providers: `At`, `at`, and `->at()`. The others are skipped, as for calls.
+- The fake for tests answers these too.
+
+In Rust, `Delivery` and `Sent` have a new `at` field, so code that makes one with every field needs it.
+
 ## 0.2.0
 
 - Voice calls that read a login code or a text, through Kavenegar, Ghasedak, Melipayamak, FarazSMS, Payam Resan, IPPanel, Asanak, Mediana, and MsgWay: `Call` and `CallTemplate` in Go, `call` and `call_template` in Rust, and `call` and `callTemplate` in PHP.

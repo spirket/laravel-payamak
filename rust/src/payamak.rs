@@ -2,6 +2,7 @@ use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex, PoisonError};
 
 use laravel::event::Event;
+use laravel::time::Timestamp;
 
 use crate::actions::send_message;
 use crate::fake::Recording;
@@ -73,6 +74,7 @@ pub struct Pending {
     provider: Option<String>,
     failover: Option<Vec<String>>,
     allow_duplicates: Option<bool>,
+    at: Option<Timestamp>,
 }
 
 /// Starts a message to an Iranian mobile number. It can have Persian digits, spaces, and +98.
@@ -90,6 +92,7 @@ pub fn to(number: impl Into<String>) -> Pending {
         provider: None,
         failover: None,
         allow_duplicates: None,
+        at: None,
     }
 }
 
@@ -115,6 +118,13 @@ impl Pending {
     /// Changes [`PayamakConfig::allow_duplicates`](crate::PayamakConfig::allow_duplicates) for this message.
     pub fn allow_duplicates(mut self, allow: bool) -> Self {
         self.allow_duplicates = Some(allow);
+        self
+    }
+
+    /// Makes the provider keep the message until this time, such as `laravel::now().plus(1.hour())`. Only text can wait, and
+    /// providers that can't keep it are skipped. It is sent to the provider now, and this package can't take it back.
+    pub fn at(mut self, time: impl Into<Timestamp>) -> Self {
+        self.at = Some(time.into());
         self
     }
 
@@ -209,6 +219,7 @@ impl Pending {
             message,
             self.failover.as_deref(),
             self.allow_duplicates,
+            self.at,
         )
         .await
     }

@@ -1,6 +1,7 @@
 package payamak
 
 import (
+	"cmp"
 	"context"
 	"encoding/xml"
 	"net/http"
@@ -85,15 +86,66 @@ func payamakPanel(name string) provider {
 				"bodyId":   number(d.Template),
 			})
 		},
+		status: func(ctx context.Context, api api, id string) (DeliveryStatus, *result) {
+			code, _, failure := payamakPanelAsk(ctx, api, "/GetDeliveries2", map[string]any{
+				"username": api.Username, "password": api.Key, "recID": id,
+			})
+			if failure != nil {
+				return "", failure
+			}
+			switch code {
+			case "400":
+				return DeliveryPending, nil
+			case "0", "8", "200":
+				return DeliverySent, nil
+			case "1":
+				return DeliveryDelivered, nil
+			case "2":
+				return DeliveryUndelivered, nil
+			case "35":
+				return DeliveryBlocked, nil
+			case "3", "16", "300", "500":
+				return DeliveryFailed, nil
+			default:
+				return DeliveryUnknown, nil
+			}
+		},
+		credit: func(ctx context.Context, api api) (Balance, *result) {
+			amount, status, failure := payamakPanelAsk(ctx, api, "/GetCredit", map[string]any{
+				"username": api.Username, "password": api.Key,
+			})
+			if failure != nil {
+				return Balance{}, failure
+			}
+
+			return balance(amount, "messages", status)
+		},
 	}
 }
 
+// payamakPanelAsk asks a question and returns its answer's value.
+func payamakPanelAsk(ctx context.Context, api api, path string, body any) (scalar, int, *result) {
+	answer, status, failure := api.json[payamakPanelAnswer](ctx, path, body)
+	switch {
+	case failure != nil:
+		return "", status, failure
+	case answer.Value == nil || answer.Status == nil:
+		return "", status, unreadable(status)
+	case *answer.Status != 1:
+		return "", status, failed(answered(cmp.Or(payamakPanelCodes[*answer.Status], string(answer.Text)), strconv.Itoa(*answer.Status)))
+	}
+
+	return *answer.Value, status, nil
+}
+
+type payamakPanelAnswer struct {
+	Value  *scalar `json:"Value"`
+	Status *int    `json:"RetStatus"`
+	Text   scalar  `json:"StrRetStatus"`
+}
+
 func payamakPanelSend(ctx context.Context, api api, name, path string, body any) result {
-	answer, status, failure := api.json[struct {
-		Value  *scalar `json:"Value"`
-		Status *int    `json:"RetStatus"`
-		Text   scalar  `json:"StrRetStatus"`
-	}](ctx, path, body)
+	answer, status, failure := api.json[payamakPanelAnswer](ctx, path, body)
 	if failure != nil {
 		return *failure
 	}

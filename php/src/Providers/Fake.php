@@ -21,6 +21,9 @@ final class Fake implements Provider
         $content = $delivery->template === ''
             ? ['text' => $delivery->text]
             : ['template' => $delivery->template, 'vars' => array_column($delivery->params, 'value', 'name')];
+        if ($delivery->at !== null) {
+            $content['at'] = $delivery->at->format(DATE_ATOM);
+        }
         if ($delivery->voice) {
             $content['voice'] = true;
         }

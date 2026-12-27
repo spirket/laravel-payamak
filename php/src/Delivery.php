@@ -2,6 +2,8 @@
 
 namespace Negahi\Payamak;
 
+use DateTimeImmutable;
+
 /** A message as one provider gets it. */
 final class Delivery
 {
@@ -19,6 +21,8 @@ final class Delivery
         public readonly array $params = [],
         /** Whether this is a voice call. */
         public readonly bool $voice = false,
+        /** When the provider should send the message. It is null for now, and always for your own provider. */
+        public readonly ?DateTimeImmutable $at = null,
     ) {}
 
     /** @return list<string> */

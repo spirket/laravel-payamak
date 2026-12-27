@@ -2,7 +2,9 @@
 
 namespace Negahi\Payamak\Providers;
 
+use Negahi\Payamak\Balance;
 use Negahi\Payamak\Delivery;
+use Negahi\Payamak\DeliveryStatus;
 use Negahi\Payamak\Result;
 
 /**
@@ -70,5 +72,52 @@ final class MsgWay extends HttpProvider
         $reason = self::answered($error['message'] ?? '', is_numeric($code) ? (int) $code : $status);
 
         return $status < 500 ? Result::rejected($reason) : Result::unknown($reason);
+    }
+
+    public function status(string $id): DeliveryStatus|Result
+    {
+        $answer = $this->ask('/status', ['OTPReferenceID' => $id]);
+        if ($answer instanceof Result) {
+            return $answer;
+        }
+
+        return match ($answer['otpstatus'] ?? null) {
+            'pending' => DeliveryStatus::Pending,
+            'sent', 'operatorDelivered' => DeliveryStatus::Sent,
+            'delivered', 'seen' => DeliveryStatus::Delivered,
+            'notDelivered' => DeliveryStatus::Undelivered,
+            'failed' => DeliveryStatus::Failed,
+            default => DeliveryStatus::Unknown,
+        };
+    }
+
+    public function credit(): Balance|Result
+    {
+        $answer = $this->ask('/balance/get');
+
+        return $answer instanceof Result ? $answer : self::balance($answer['data']['balance'] ?? null, '');
+    }
+
+    /**
+     * @param  array<string, string>  $body
+     * @return array<mixed>|Result
+     */
+    private function ask(string $path, array $body = []): array|Result
+    {
+        $answer = $this->post($path, $body, ['apiKey' => $this->account['key']], form: $body === []);
+        if ($answer instanceof Result) {
+            return $answer;
+        }
+        [$status, $body] = $answer;
+        if (($body['status'] ?? null) === 'success') {
+            return $body;
+        }
+        $error = $body['error'] ?? null;
+        if (! is_array($error)) {
+            return self::fromStatus($status);
+        }
+        $code = self::scalar($error['code'] ?? null);
+
+        return Result::rejected(self::answered($error['message'] ?? '', is_numeric($code) ? (int) $code : $status));
     }
 }

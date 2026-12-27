@@ -2,6 +2,7 @@
 
 namespace Negahi\Payamak\Providers;
 
+use Negahi\Payamak\Balance;
 use Negahi\Payamak\Delivery;
 use Negahi\Payamak\Result;
 
@@ -38,5 +39,17 @@ final class Najva extends Kavenegar
         }
 
         return $this->read($this->post('/'.rawurlencode($this->account['key']).$path.'?'.http_build_query($form), [], form: true));
+    }
+
+    public function credit(): Balance|Result
+    {
+        $answer = self::entries($this->get('/'.rawurlencode($this->account['key']).'/balance.json'));
+
+        return $answer instanceof Result ? $answer : self::balance($answer['balance'] ?? null, '');
+    }
+
+    protected function ask(string $path, array $form = []): array|Result
+    {
+        return self::entries($this->post('/'.rawurlencode($this->account['key']).$path.'?'.http_build_query($form), [], form: true));
     }
 }

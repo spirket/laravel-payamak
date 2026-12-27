@@ -12,18 +12,23 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Notification as Notifications;
 use Illuminate\Support\Facades\Schema;
+use Negahi\Payamak\Balance;
 use Negahi\Payamak\Contracts\Caller;
 use Negahi\Payamak\Contracts\Provider;
 use Negahi\Payamak\Delivery;
+use Negahi\Payamak\DeliveryStatus;
 use Negahi\Payamak\Events\MessageFailed;
 use Negahi\Payamak\Events\MessageSent;
 use Negahi\Payamak\Exceptions\InvalidMessage;
 use Negahi\Payamak\Exceptions\InvalidSettings;
 use Negahi\Payamak\Exceptions\PayamakException;
+use Negahi\Payamak\Exceptions\RequestFailed;
 use Negahi\Payamak\Exceptions\SendFailed;
 use Negahi\Payamak\Exceptions\SendUnconfirmed;
 use Negahi\Payamak\Facades\Payamak;
 use Negahi\Payamak\Message;
+use Negahi\Payamak\Receipt;
+use Negahi\Payamak\ReceivedMessage;
 use Negahi\Payamak\Result;
 use Negahi\Payamak\Testing\SentMessage;
 use RuntimeException;
@@ -340,4 +345,45 @@ class OrderSent extends Notification
 final class QueuedOrderSent extends OrderSent implements ShouldQueue
 {
     use Queueable;
+
+    public function test_a_text_can_wait(): void
+    {
+        $this->settings(['accounts.mediana.key' => 'a', 'accounts.smsir.key' => 'b', 'accounts.magfa' => ['username' => 'c', 'key' => 'd']]);
+        $sms = Payamak::fake();
+        $at = now()->addHour();
+
+        Payamak::to('09121234567')->via('mediana')->failover('smsir')->at($at)->send('سلام');
+        $sms->assertSent(static fn (SentMessage $sent): bool => $sent->provider === 'smsir' && $sent->at?->getTimestamp() === $at->getTimestamp());
+
+        $pending = static fn (string $provider) => Payamak::to('09121234567')->via($provider)->failover();
+        $this->assertFails(InvalidMessage::class, static fn () => $pending('magfa')->at($at)->send('سلام'), "magfa can't send at a later time");
+        $this->assertFails(InvalidMessage::class, static fn () => $pending('smsir')->at($at)->template('123'), "smsir can't send a template at a later time");
+        $this->assertFails(InvalidMessage::class, static fn () => $pending('smsir')->at(now()->subMinute())->send('سلام'), 'in the past');
+        $this->assertFails(InvalidMessage::class, static fn () => $pending('smsir')->at($at)->call('1234'), "A call can't wait");
+        $sms->assertSentCount(1);
+    }
+
+    public function test_questions(): void
+    {
+        $this->withFailover();
+        $this->settings(['accounts.amoot.key' => 'c']);
+        $receipt = new Receipt('kavenegar', '1');
+
+        // The fake provider answers without Payamak::fake().
+        $this->assertSame(DeliveryStatus::Delivered, Payamak::status(new Receipt('fake', '1')));
+        $this->assertSame([], Payamak::received('fake'));
+        $this->assertFails(InvalidSettings::class, static fn () => Payamak::status(new Receipt('amoot', '1')), "can't ask amoot for delivery reports");
+        $this->assertFails(InvalidSettings::class, static fn () => Payamak::credit('nobody'));
+
+        $sms = Payamak::fake()
+            ->reportAs(DeliveryStatus::Blocked)
+            ->setCredit(new Balance(5000, 'rial'))
+            ->receive(new ReceivedMessage('09351234567', 'لغو'));
+        $this->assertSame(DeliveryStatus::Blocked, Payamak::status($receipt));
+        $this->assertSame(5000.0, Payamak::credit('kavenegar')->amount);
+        $this->assertCount(1, Payamak::received('kavenegar'));
+        $this->assertCount(0, Payamak::received('kavenegar'));
+        $sms->fail('kavenegar');
+        $this->assertFails(RequestFailed::class, static fn () => Payamak::status($receipt), 'kavenegar: ');
+    }
 }

@@ -34,6 +34,31 @@ var asanak = provider{
 			"parameters":  named(d),
 		})
 	},
+	credit: func(ctx context.Context, api api) (Balance, *result) {
+		answer, status, failure := api.json[struct {
+			Meta struct {
+				Status  *int   `json:"status"`
+				Message scalar `json:"message"`
+			} `json:"meta"`
+			Data jsontext.Value `json:"data"`
+		}](ctx, "/getrialcredit", map[string]any{"username": api.Username, "password": api.Key})
+		switch {
+		case failure != nil:
+			return Balance{}, failure
+		case answer.Meta.Status == nil:
+			return Balance{}, unreadable(status)
+		case *answer.Meta.Status != http.StatusOK:
+			return Balance{}, failed(answered(string(answer.Meta.Message), strconv.Itoa(*answer.Meta.Status)))
+		}
+		var data struct {
+			Credit scalar `json:"credit"`
+		}
+		if err := json.Unmarshal(answer.Data, &data); err != nil {
+			return Balance{}, unreadable(status)
+		}
+
+		return balance(data.Credit, "rial", status)
+	},
 	callURL:        "https://callapi.asanak.com/v1",
 	callsReadCodes: true,
 	call: func(ctx context.Context, api api, d Delivery) result {

@@ -2,7 +2,9 @@
 
 namespace Negahi\Payamak\Providers;
 
+use Negahi\Payamak\Balance;
 use Negahi\Payamak\Delivery;
+use Negahi\Payamak\DeliveryStatus;
 use Negahi\Payamak\Result;
 
 /**
@@ -116,6 +118,48 @@ abstract class PayamakPanel extends HttpProvider
             $code === 18 => Result::refused($reason),
             $code === -6, $code === -100, ! $known && $returned === 1 => Result::unknown($reason),
             default => Result::rejected($reason),
+        };
+    }
+
+    public function status(string $id): DeliveryStatus|Result
+    {
+        $answer = $this->ask('/GetDeliveries2', ['recID' => $id]);
+        if ($answer instanceof Result) {
+            return $answer;
+        }
+
+        return match ($answer) {
+            '400' => DeliveryStatus::Pending,
+            '0', '8', '200' => DeliveryStatus::Sent,
+            '1' => DeliveryStatus::Delivered,
+            '2' => DeliveryStatus::Undelivered,
+            '35' => DeliveryStatus::Blocked,
+            '3', '16', '300', '500' => DeliveryStatus::Failed,
+            default => DeliveryStatus::Unknown,
+        };
+    }
+
+    public function credit(): Balance|Result
+    {
+        $answer = $this->ask('/GetCredit');
+
+        return $answer instanceof Result ? $answer : self::balance($answer, 'messages');
+    }
+
+    /** @param array<string, string> $body */
+    private function ask(string $path, array $body = []): string|Result
+    {
+        $answer = $this->post($path, ['username' => $this->account['username'], 'password' => $this->account['key'], ...$body]);
+        if ($answer instanceof Result) {
+            return $answer;
+        }
+        [$status, $body] = $answer;
+        $returned = $body['retstatus'] ?? null;
+
+        return match (true) {
+            ! isset($body['value']) || ! is_int($returned) => self::fromStatus($status),
+            $returned !== 1 => Result::rejected(self::answered(self::CODES[$returned] ?? $body['strretstatus'] ?? '', $returned)),
+            default => self::scalar($body['value']),
         };
     }
 }

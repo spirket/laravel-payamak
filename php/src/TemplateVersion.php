@@ -2,6 +2,7 @@
 
 namespace Negahi\Payamak;
 
+use DateTimeImmutable;
 use Negahi\Payamak\Exceptions\InvalidMessage;
 
 /**
@@ -15,7 +16,7 @@ final class TemplateVersion
      * @param  array{id?: string|int, params?: list<string>, text?: string}  $version
      * @param  array<string, string>  $vars
      */
-    public static function fill(array $version, string $name, string $provider, bool $positional, array $vars, int $id, string $to, bool $voice = false): Delivery
+    public static function fill(array $version, string $name, string $provider, bool $positional, array $vars, int $id, string $to, bool $voice = false, ?DateTimeImmutable $at = null): Delivery
     {
         if (($version['text'] ?? '') !== '') {
             // In one pass, so a value with braces stays as it is.
@@ -25,7 +26,7 @@ final class TemplateVersion
                 $version['text'],
             );
 
-            return new Delivery($id, $to, text: (string) $text, voice: $voice);
+            return new Delivery($id, $to, text: (string) $text, voice: $voice, at: $at);
         }
 
         $items = $version['params'] ?? [];
@@ -42,7 +43,7 @@ final class TemplateVersion
             $params[] = ['name' => $label, 'value' => $vars[$variable] ?? throw self::missing($name, $variable)];
         }
 
-        return new Delivery($id, $to, template: (string) ($version['id'] ?? ''), params: $params, voice: $voice);
+        return new Delivery($id, $to, template: (string) ($version['id'] ?? ''), params: $params, voice: $voice, at: $at);
     }
 
     private static function missing(string $name, string $variable): InvalidMessage

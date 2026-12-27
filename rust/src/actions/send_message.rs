@@ -1,5 +1,7 @@
 use std::collections::BTreeMap;
 
+use laravel::time::Timestamp;
+
 use super::record_message;
 use crate::config::check_template;
 use crate::fake::Recording;
@@ -15,11 +17,26 @@ pub(crate) async fn send_message(
     message: Message,
     failover: Option<&[String]>,
     allow_duplicates: Option<bool>,
+    at: Option<Timestamp>,
 ) -> Result<Receipt, Error> {
     let config = laravel::config().section::<PayamakConfig>().clone();
     let to = normalize(number)?;
     message.check()?;
-    let deliveries = plan(service, &config, &to, &message, failover.unwrap_or(&config.failover)).await?;
+    if at.is_some() && message.voice {
+        return Err(Error::Invalid("a call can't wait for a time".into()));
+    }
+    if at.is_some_and(|at| at <= laravel::now().timestamp()) {
+        return Err(Error::Invalid("the time of the message is in the past".into()));
+    }
+    let deliveries = plan(
+        service,
+        &config,
+        &to,
+        &message,
+        failover.unwrap_or(&config.failover),
+        at,
+    )
+    .await?;
     let allow_duplicates = allow_duplicates.unwrap_or(config.allow_duplicates);
 
     let fake = service.fake();
@@ -45,6 +62,7 @@ async fn plan(
     to: &str,
     message: &Message,
     failover: &[String],
+    at: Option<Timestamp>,
 ) -> Result<Vec<(String, Delivery)>, Error> {
     let first = message.provider.as_ref().unwrap_or(&config.provider);
     let mut names = vec![first];
@@ -64,9 +82,17 @@ async fn plan(
     let mut cannot = Vec::new();
     let mut add = |name: &String, mut delivery: Delivery| {
         delivery.voice = message.voice;
-        match cannot_call(service, name, &delivery) {
-            Some(reason) if message.voice => cannot.push(reason),
-            _ => deliveries.push((name.clone(), delivery)),
+        delivery.at = at;
+        let reason = if message.voice {
+            cannot_call(service, name, &delivery)
+        } else if at.is_some() {
+            cannot_wait(service, name, &delivery)
+        } else {
+            None
+        };
+        match reason {
+            Some(reason) => cannot.push(reason),
+            None => deliveries.push((name.clone(), delivery)),
         }
     };
     for (i, &name) in names.iter().enumerate() {
@@ -107,10 +133,13 @@ async fn plan(
         add(name, fill(version, template, name, positional, message, to)?);
     }
     if deliveries.is_empty() && !cannot.is_empty() {
-        return Err(Error::Invalid(format!(
-            "no provider can make this call: {}",
-            cannot.join("; ")
-        )));
+        let what = if message.voice {
+            "make this call"
+        } else {
+            "send this message later"
+        };
+
+        return Err(Error::Invalid(format!("no provider can {what}: {}", cannot.join("; "))));
     }
     if deliveries.is_empty() {
         let names = names.iter().map(|name| name.as_str()).collect::<Vec<_>>().join(" or ");
@@ -141,6 +170,15 @@ async fn versions(
     }
 
     Ok(config.templates.get(name).cloned())
+}
+
+/// Says why the provider can't keep this message until its time.
+fn cannot_wait(service: &Service, name: &str, delivery: &Delivery) -> Option<String> {
+    if service.custom.contains_key(name) {
+        return Some(format!("{name} can't send at a later time"));
+    }
+
+    included(name).and_then(|provider| provider.cannot_wait(delivery))
 }
 
 /// Says why the provider can't make this call.
@@ -229,9 +267,11 @@ impl Sender<'_> {
                     .iter()
                     .map(|param| (param.name.as_str(), param.value.as_str()))
                     .collect();
-                tracing::info!(to = %delivery.to, %template, ?vars, voice = delivery.voice, "{NOTE}");
+                tracing::info!(to = %delivery.to, %template, ?vars, voice = delivery.voice, at = delivery.at.map(tracing::field::display), "{NOTE}");
             }
-            None => tracing::info!(to = %delivery.to, text = %delivery.text, voice = delivery.voice, "{NOTE}"),
+            None => {
+                tracing::info!(to = %delivery.to, text = %delivery.text, voice = delivery.voice, at = delivery.at.map(tracing::field::display), "{NOTE}");
+            }
         }
 
         match self.config.fake_result.as_str() {

@@ -7,6 +7,7 @@ import (
 	"maps"
 	"slices"
 	"strings"
+	"time"
 
 	"go.laravel.com"
 )
@@ -30,6 +31,14 @@ func (p *Pending) deliver(ctx context.Context, message Message) (Receipt, error)
 	}
 	if err := message.Validate(); err != nil {
 		return Receipt{}, err
+	}
+	if !p.at.IsZero() {
+		switch {
+		case message.Voice:
+			return Receipt{}, &InvalidError{Reason: "a call can't wait for a time"}
+		case !p.at.After(time.Now()):
+			return Receipt{}, &InvalidError{Reason: "the time of the message is in the past"}
+		}
 	}
 	steps, err := service.plan(ctx, p, to, message)
 	if err != nil {
@@ -62,16 +71,16 @@ func (p *Pending) deliver(ctx context.Context, message Message) (Receipt, error)
 // plan lists the message's providers, each with its version of the message. It
 // finds mistakes before any provider is asked, so a wrong template doesn't wait
 // for the day that failover is needed.
-func (s *Service) plan(ctx context.Context, p *Pending, to string, message Message) ([]step, error) {
+func (s *Service) plan(ctx context.Context, pending *Pending, to string, message Message) ([]step, error) {
 	first, failover := s.cfg.Provider, s.cfg.Failover
 	if message.Provider != "" {
 		first = message.Provider
 	}
-	if p.provider != "" {
-		first = p.provider
+	if pending.provider != "" {
+		first = pending.provider
 	}
-	if p.setFailover {
-		failover = p.failover
+	if pending.setFailover {
+		failover = pending.failover
 	}
 	if first == Fake {
 		failover = nil
@@ -99,7 +108,7 @@ func (s *Service) plan(ctx context.Context, p *Pending, to string, message Messa
 		}
 
 		p, _ := s.cfg.provider(name)
-		d := Delivery{ID: message.ID, To: to, Text: message.Text, Voice: message.Voice}
+		d := Delivery{ID: message.ID, To: to, Text: message.Text, Voice: message.Voice, At: pending.at}
 		if message.Template != "" && name == Fake {
 			d.Template = message.Template
 			for _, name := range slices.Sorted(maps.Keys(message.Vars)) {
@@ -126,11 +135,21 @@ func (s *Service) plan(ctx context.Context, p *Pending, to string, message Messa
 				cannot = append(cannot, reason)
 				continue
 			}
+		} else if !d.At.IsZero() {
+			if reason := p.cannotWait(d); reason != "" {
+				cannot = append(cannot, reason)
+				continue
+			}
 		}
 		steps = append(steps, step{provider: p, delivery: d})
 	}
 	if len(steps) == 0 && len(cannot) > 0 {
-		return nil, &InvalidError{Reason: "no provider can make this call: " + strings.Join(cannot, "; ")}
+		what := "make this call"
+		if !message.Voice {
+			what = "send this message later"
+		}
+
+		return nil, &InvalidError{Reason: "no provider can " + what + ": " + strings.Join(cannot, "; ")}
 	}
 	if len(steps) == 0 {
 		return nil, &InvalidError{Reason: fmt.Sprintf("the template %q has no version for %s", message.Template, strings.Join(seen, " or "))}

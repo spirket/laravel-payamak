@@ -49,6 +49,34 @@ var kavenegar = provider{
 
 		return repeated(kavenegarText(ctx, api, d))
 	},
+	schedules: true,
+	status: func(ctx context.Context, api api, id string) (DeliveryStatus, *result) {
+		return kavenegarStatus(api.form[kavenegarAnswer](ctx, "/"+url.PathEscape(api.Key)+"/sms/status.json", url.Values{"messageid": {id}}))
+	},
+	credit: func(ctx context.Context, api api) (Balance, *result) {
+		answer, status, failure := api.form[struct {
+			Return  *kavenegarReturn `json:"return"`
+			Entries struct {
+				Credit scalar `json:"remaincredit"`
+			} `json:"entries"`
+		}](ctx, "/"+url.PathEscape(api.Key)+"/account/info.json", nil)
+		if failure != nil {
+			return Balance{}, failure
+		}
+		if answer.Return != nil && answer.Return.Status != http.StatusOK {
+			return Balance{}, failed(answered(string(answer.Return.Message), strconv.Itoa(answer.Return.Status)))
+		}
+
+		return balance(answer.Entries.Credit, "rial", status)
+	},
+	received: func(ctx context.Context, api api) ([]ReceivedMessage, *result) {
+		if api.Sender == "" {
+			return nil, failed("KAVENEGAR_SENDER isn't set")
+		}
+
+		return kavenegarInbox(api.form[kavenegarReceived](ctx, "/"+url.PathEscape(api.Key)+"/sms/receive.json",
+			url.Values{"linenumber": {api.Sender}, "isread": {"0"}}))
+	},
 }
 
 func kavenegarText(ctx context.Context, api api, d Delivery) result {
@@ -58,6 +86,9 @@ func kavenegarText(ctx context.Context, api api, d Delivery) result {
 	}
 	if api.Sender != "" {
 		form.Set("sender", api.Sender)
+	}
+	if !d.At.IsZero() {
+		form.Set("date", strconv.FormatInt(d.At.Unix(), 10))
 	}
 
 	return kavenegarSend(ctx, api, "/sms/send.json", form)
@@ -98,10 +129,7 @@ func kavenegarSend(ctx context.Context, api api, path string, form url.Values) r
 }
 
 type kavenegarAnswer struct {
-	Return *struct {
-		Status  int    `json:"status"`
-		Message scalar `json:"message"`
-	} `json:"return"`
+	Return  *kavenegarReturn `json:"return"`
 	Entries kavenegarEntries `json:"entries"`
 }
 
@@ -158,4 +186,68 @@ func kavenegarResult(answer kavenegarAnswer, status int, failure *result) result
 	default:
 		return sent(string(entry.MessageID))
 	}
+}
+
+// kavenegarStatus reads a message's status, for Najva too.
+func kavenegarStatus(answer kavenegarAnswer, status int, failure *result) (DeliveryStatus, *result) {
+	switch {
+	case failure != nil:
+		return "", failure
+	case answer.Return == nil:
+		return "", unreadable(status)
+	case answer.Return.Status != http.StatusOK:
+		return "", failed(answered(string(answer.Return.Message), strconv.Itoa(answer.Return.Status)))
+	case len(answer.Entries) == 0:
+		return DeliveryUnknown, nil
+	}
+	switch answer.Entries[0].Status {
+	case 1, 2:
+		return DeliveryPending, nil
+	case 4, 5:
+		return DeliverySent, nil
+	case 10:
+		return DeliveryDelivered, nil
+	case 11:
+		return DeliveryUndelivered, nil
+	case 14:
+		return DeliveryBlocked, nil
+	case 6, 13:
+		return DeliveryFailed, nil
+	default:
+		return DeliveryUnknown, nil
+	}
+}
+
+// kavenegarInbox reads the received messages, for Najva too.
+func kavenegarInbox(answer kavenegarReceived, status int, failure *result) ([]ReceivedMessage, *result) {
+	switch {
+	case failure != nil:
+		return nil, failure
+	case answer.Return == nil:
+		return nil, unreadable(status)
+	case answer.Return.Status != http.StatusOK:
+		return nil, failed(answered(string(answer.Return.Message), strconv.Itoa(answer.Return.Status)))
+	}
+	messages := make([]ReceivedMessage, len(answer.Entries))
+	for i, entry := range answer.Entries {
+		messages[i] = received(entry.MessageID, entry.Sender, entry.Receptor, entry.Message, entry.Date)
+	}
+
+	return messages, nil
+}
+
+type kavenegarReturn struct {
+	Status  int    `json:"status"`
+	Message scalar `json:"message"`
+}
+
+type kavenegarReceived struct {
+	Return  *kavenegarReturn `json:"return"`
+	Entries []struct {
+		MessageID scalar `json:"messageid"`
+		Message   scalar `json:"message"`
+		Sender    scalar `json:"sender"`
+		Receptor  scalar `json:"receptor"`
+		Date      scalar `json:"date"`
+	} `json:"entries"`
 }

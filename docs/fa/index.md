@@ -11,6 +11,7 @@
 - [پترن پیامک و کد ورود در لاراول](https://spirket.github.io/laravel-payamak/fa/templates/index.md): یک اسم دلخواه برای پترن در همه‌ی سرویس‌ها، برای کد ورود و سفارش.
 - [نگه داشتن پترن پیامک در پایگاه داده](https://spirket.github.io/laravel-payamak/fa/database/index.md): پترن‌ها را از جدول خودتان بخوانید تا مدیر سایت بدون انتشار نسخه‌ی جدید آن‌ها را عوض کند.
 - [تماس صوتی برای کد ورود](https://spirket.github.io/laravel-payamak/fa/calls/index.md): تماس صوتی یک متن یا کد ورود را برای مخاطب می‌خواند، با نُه سرویسی که آن را دارند.
+- [گزارش تحویل پیامک، اعتبار و ارسال زمان‌دار](https://spirket.github.io/laravel-payamak/fa/reports/index.md): بپرسید پیام رسیده یا نه، اعتبار و پیامک‌های دریافتی را بخوانید و متن را بعداً بفرستید.
 - [جایگزین خودکار بین سرویس‌های پیامک](https://spirket.github.io/laravel-payamak/fa/failover/index.md): اگر سرویسی پیام را رد کند یا قطع باشد، سرویس بعدی آن را می‌فرستد. پیامی که شاید ارسال شده باشد دوباره فرستاده نمی‌شود.
 - [خطاهای ارسال پیامک](https://spirket.github.io/laravel-payamak/fa/errors/index.md): سه نوع خطا، و اینکه بعد از کدام‌ها تلاش دوباره بی‌خطر است.
 - [نوتیفیکیشن پیامکی و صف در لاراول](https://spirket.github.io/laravel-payamak/fa/notifications/index.md): پیامک را به شکل نوتیفیکیشن بفرستید، همان لحظه یا از صف.

@@ -2,6 +2,7 @@ package payamak
 
 import (
 	"context"
+	"net/url"
 	"strconv"
 )
 
@@ -65,6 +66,79 @@ var magfa = provider{
 
 		return sent(string(answer.MID))
 	},
+	status: func(ctx context.Context, api api, id string) (DeliveryStatus, *result) {
+		answer, status, failure := api.basicAuth().get[struct {
+			Status  *int `json:"status"`
+			Reports []struct {
+				Status int `json:"status"`
+			} `json:"dlrs"`
+		}](ctx, "/statuses/"+url.PathEscape(id))
+		if failure = magfaFailure(answer.Status, status, failure); failure != nil {
+			return "", failure
+		}
+		if len(answer.Reports) == 0 {
+			return DeliveryUnknown, nil
+		}
+		switch answer.Reports[0].Status {
+		case 0:
+			return DeliveryPending, nil
+		case 1:
+			return DeliveryDelivered, nil
+		case 2:
+			return DeliveryUndelivered, nil
+		case 8:
+			return DeliverySent, nil
+		case 16:
+			return DeliveryFailed, nil
+		default:
+			return DeliveryUnknown, nil
+		}
+	},
+	credit: func(ctx context.Context, api api) (Balance, *result) {
+		answer, status, failure := api.basicAuth().get[struct {
+			Status  *int   `json:"status"`
+			Balance scalar `json:"balance"`
+		}](ctx, "/balance")
+		if failure = magfaFailure(answer.Status, status, failure); failure != nil {
+			return Balance{}, failure
+		}
+
+		return balance(answer.Balance, "", status)
+	},
+	received: func(ctx context.Context, api api) ([]ReceivedMessage, *result) {
+		answer, status, failure := api.basicAuth().get[struct {
+			Status   *int `json:"status"`
+			Messages []struct {
+				Text scalar `json:"body"`
+				From scalar `json:"senderNumber"`
+				To   scalar `json:"recipientNumber"`
+				At   scalar `json:"date"`
+			} `json:"messages"`
+		}](ctx, "/messages/100")
+		if failure = magfaFailure(answer.Status, status, failure); failure != nil {
+			return nil, failure
+		}
+		messages := make([]ReceivedMessage, len(answer.Messages))
+		for i, message := range answer.Messages {
+			messages[i] = received("", message.From, message.To, message.Text, message.At)
+		}
+
+		return messages, nil
+	},
+}
+
+// magfaFailure is why a question has no answer.
+func magfaFailure(code *int, status int, failure *result) *result {
+	switch {
+	case failure != nil:
+		return failure
+	case code == nil:
+		return unreadable(status)
+	case *code != 0:
+		return failed(answered(magfaCodes[*code], strconv.Itoa(*code)))
+	}
+
+	return nil
 }
 
 var magfaCodes = map[int]string{

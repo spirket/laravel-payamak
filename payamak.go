@@ -3,6 +3,7 @@ package payamak
 import (
 	"context"
 	"sync/atomic"
+	"time"
 
 	"go.laravel.com"
 	"go.laravel.com/config"
@@ -38,8 +39,9 @@ type MessageFailed struct {
 
 // Service sends an application's messages. Use it through [To].
 type Service struct {
-	cfg  Config
-	fake atomic.Pointer[FakeFunc]
+	cfg    Config
+	fake   atomic.Pointer[FakeFunc]
+	reader atomic.Pointer[FakeReader]
 }
 
 // FakeFunc answers for every provider in a test. It gets the provider's name,
@@ -49,6 +51,10 @@ type FakeFunc func(provider string, message Message, delivery Delivery) (id stri
 // Fake passes each message to answer in place of sending it. Tests use it
 // through the payamaktest package.
 func (s *Service) Fake(answer FakeFunc) { s.fake.Store(&answer) }
+
+// FakeReads passes each question of [Status], [Credit], and [Received] to
+// reader. Tests use it through the payamaktest package.
+func (s *Service) FakeReads(reader FakeReader) { s.reader.Store(&reader) }
 
 // Package installs the service and the notification channel in a Laravel
 // application. List [New] in laravel.Options.Packages.
@@ -90,6 +96,7 @@ type Pending struct {
 	failover        []string
 	setFailover     bool
 	allowDuplicates *bool
+	at              time.Time
 }
 
 // To starts a message to an Iranian mobile number. It can have Persian digits,
@@ -115,6 +122,15 @@ func (p Pending) Failover(providers ...string) *Pending {
 // AllowDuplicates changes [Config.AllowDuplicates] for this message.
 func (p Pending) AllowDuplicates(allow bool) *Pending {
 	p.allowDuplicates = &allow
+
+	return &p
+}
+
+// At makes the provider keep the message until this time. Only text can wait, and
+// providers that can't keep it are skipped. It returns once a provider accepts
+// the message, and this package can't take it back.
+func (p Pending) At(at time.Time) *Pending {
+	p.at = at
 
 	return &p
 }

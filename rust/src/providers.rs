@@ -15,11 +15,12 @@ mod raygansms;
 mod smsir;
 
 use std::collections::BTreeMap;
+use std::pin::Pin;
 
 use crate::api::Api;
 use crate::config::is_number;
 use crate::provider::Sending;
-use crate::{Delivery, ProviderError};
+use crate::{Balance, Delivery, DeliveryStatus, ProviderError, ReceivedMessage};
 
 /// The provider that sends nothing.
 pub(crate) const FAKE: &str = "fake";
@@ -46,6 +47,11 @@ pub(crate) const PROVIDERS: [Included; 16] = [
 
 type Call = for<'a> fn(&'a Api, &'a Delivery) -> Sending<'a>;
 
+type Asking<'a, T> = Pin<Box<dyn Future<Output = Result<T, ProviderError>> + Send + 'a>>;
+
+/// Asks a provider a question that sends nothing. The text is the ID of the message that it is about, if there is one.
+pub(crate) type Ask<T> = for<'a> fn(&'a Api, &'a str) -> Asking<'a, T>;
+
 /// One provider's API.
 pub(crate) struct Included {
     pub name: &'static str,
@@ -71,6 +77,13 @@ pub(crate) struct Included {
     pub calls_with_templates: bool,
     /// Whether a call reads only a code, and no other text.
     pub calls_read_codes: bool,
+    /// Whether text can wait at the provider until [`Delivery::at`].
+    pub schedules: bool,
+    /// Asks what became of a message. There is none when the provider can't tell, or its documentation doesn't say what the
+    /// answer means. So are `credit` and `received`.
+    pub status: Option<Ask<DeliveryStatus>>,
+    pub credit: Option<Ask<Balance>>,
+    pub received: Option<Ask<Vec<ReceivedMessage>>>,
     pub send: Call,
     /// Asks what became of a message whose answer is missing, if the provider can tell.
     pub confirm: Option<Call>,
@@ -94,9 +107,26 @@ impl Included {
             call_url: None,
             calls_with_templates: false,
             calls_read_codes: false,
+            schedules: false,
+            status: None,
+            credit: None,
+            received: None,
             send,
             confirm: None,
         }
+    }
+
+    /// Says why the provider can't keep this message until its time.
+    pub(crate) fn cannot_wait(&self, delivery: &Delivery) -> Option<String> {
+        let reason = if !self.schedules {
+            "can't send at a later time"
+        } else if delivery.template.is_some() {
+            "can't send a template at a later time, so give the template a text for it"
+        } else {
+            return None;
+        };
+
+        Some(format!("{} {reason}", self.name))
     }
 
     /// Says why the provider can't make this call.

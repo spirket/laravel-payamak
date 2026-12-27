@@ -2,11 +2,12 @@
 //!
 //! <https://www.melipayamak.com/api/> and <https://farapayamak.ir/content/webservice/>
 
-use serde_json::json;
+use serde_json::{Value, json};
 
 use super::Included;
-use crate::api::{Api, answered, number, read_xml, scalar};
-use crate::{Delivery, ProviderError};
+use crate::api::{Answer, Api, answered, number, read_xml, scalar};
+use crate::ask_provider::balance;
+use crate::{Balance, Delivery, DeliveryStatus, ProviderError};
 
 const URL: &str = "https://rest.payamak-panel.com/api/SendSMS";
 
@@ -17,6 +18,8 @@ pub const MELIPAYAMAK: Included = Included {
     // Only Melipayamak's documentation has voice calls.
     calls: true,
     call_url: Some("https://api.payamak-panel.com/post/Voice.asmx"),
+    status: Some(|api, id| Box::pin(status(api, id))),
+    credit: Some(|api, _| Box::pin(credit(api))),
     ..Included::new("melipayamak", URL, |api, delivery| {
         Box::pin(async move {
             if delivery.voice {
@@ -32,6 +35,8 @@ pub const FARAPAYAMAK: Included = Included {
     username: true,
     numeric_templates: true,
     positional: true,
+    status: Some(|api, id| Box::pin(status(api, id))),
+    credit: Some(|api, _| Box::pin(credit(api))),
     ..Included::new("farapayamak", URL, |api, delivery| Box::pin(send(api, delivery, false)))
 };
 
@@ -123,6 +128,42 @@ async fn call(api: &Api, delivery: &Delivery) -> Result<String, ProviderError> {
     } else {
         ProviderError::Rejected(reason)
     })
+}
+
+async fn status(api: &Api, id: &str) -> Result<DeliveryStatus, ProviderError> {
+    let body = json!({ "username": api.username, "password": api.key, "recID": id });
+    let answer = ask(api, "/GetDeliveries2", body).await?;
+
+    Ok(match scalar(&answer.body["value"]).as_str() {
+        "400" => DeliveryStatus::Pending,
+        "0" | "8" | "200" => DeliveryStatus::Sent,
+        "1" => DeliveryStatus::Delivered,
+        "2" => DeliveryStatus::Undelivered,
+        "35" => DeliveryStatus::Blocked,
+        "3" | "16" | "300" | "500" => DeliveryStatus::Failed,
+        _ => DeliveryStatus::Unknown,
+    })
+}
+
+async fn credit(api: &Api) -> Result<Balance, ProviderError> {
+    let body = json!({ "username": api.username, "password": api.key });
+    let answer = ask(api, "/GetCredit", body).await?;
+
+    balance(&answer, &answer.body["value"], "messages")
+}
+
+/// Makes a request that sends nothing.
+async fn ask(api: &Api, path: &str, body: Value) -> Result<Answer, ProviderError> {
+    let answer = api.json(path, body).await?;
+    match answer.body["retstatus"].as_i64() {
+        Some(1) if !answer.body["value"].is_null() => Ok(answer),
+        Some(code) if code != 1 => {
+            let text = scalar(&answer.body["strretstatus"]);
+
+            Err(ProviderError::Rejected(answered(describe(code).unwrap_or(&text), code)))
+        }
+        _ => Err(answer.unreadable()),
+    }
 }
 
 /// What the codes mean, which come without a text.

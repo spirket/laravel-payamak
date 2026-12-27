@@ -20,14 +20,15 @@ const version = require("crypto")
   .slice(0, 8);
 
 // The pages, in the order of the "##" headings of both guides, without "Contents" and "License".
-const order = ["install", "send", "providers", "features", "templates", "database", "calls", "failover", "errors", "notifications", "fake", "tests", "custom", "events", "stored", "settings", "live", "notes"];
+const order = ["install", "send", "providers", "features", "templates", "database", "calls", "reports", "failover", "errors", "notifications", "fake", "tests", "custom", "events", "stored", "settings", "live", "notes"];
 // The parts of a page that "On this page" lists, in the order of its "###" headings.
 const parts = {
   providers: ["variables", "sender", "sandbox"],
-  features: ["package", "table", "provider"],
+  features: ["package", "table", "more", "provider"],
   templates: ["name", "send", "fields", "values", "spaces"],
   database: ["table", "read", "cache", "problems"],
   calls: ["call", "reads", "code", "rules"],
+  reports: ["later", "status", "credit", "received", "problems", "fake"],
   notifications: ["number", "write", "send", "rules"],
   tests: ["sent", "failover", "messages"],
   custom: ["write", "use", "calls"],
@@ -53,6 +54,7 @@ const languages = {
       templates: "SMS templates and login codes in Laravel",
       database: "Keep SMS templates in your database",
       calls: "Voice calls with a login code",
+      reports: "SMS delivery reports, credit, and sending later",
       failover: "SMS failover between providers",
       errors: "Errors when a text message isn't sent",
       notifications: "SMS notifications and queues in Laravel",
@@ -73,6 +75,7 @@ const languages = {
       templates: "One name of your own for a template at every provider, for login codes and orders.",
       database: "Read templates from a table of your own, so that an admin changes them without a new release.",
       calls: "A call reads a text or a login code to the person, through the nine providers that have it.",
+      reports: "Ask whether a message arrived, read your credit and the messages that people sent you, and send a text later.",
       failover: "When a provider refuses a message or is down, the next one sends it. A message that may have been sent already isn't sent again.",
       errors: "The three kinds of failure, and which of them are safe to try again.",
       notifications: "Send a text message as a notification, now or from the queue.",
@@ -87,7 +90,7 @@ const languages = {
     },
     groups: {
       "Get started": ["install", "send", "providers", "features"],
-      Messages: ["templates", "database", "calls", "failover", "errors", "notifications"],
+      Messages: ["templates", "database", "calls", "reports", "failover", "errors", "notifications"],
       "Develop and test": ["fake", "tests", "custom"],
       Reference: ["events", "stored", "settings", "live", "notes"],
     },
@@ -134,6 +137,7 @@ const languages = {
       ["failover", "Failover that you turn on", "A message that may have been sent already isn't sent again."],
       ["templates", "Templates with one name", "One name of your own for every provider, for login codes and orders."],
       ["calls", "Voice calls", "A call reads a login code when a text message doesn't arrive, through nine of the providers."],
+      ["reports", "Reports, credit, and sending later", "Ask whether a message arrived, and read your credit and the messages that people sent you."],
       ["database", "Templates from your database", "An admin changes a template without a new release."],
       ["notifications", "Notifications and queues", "A text message is a channel of Laravel's notifications."],
       ["tests", "A fake for tests", "Assert what was sent, and turn failures on, one provider at a time."],
@@ -180,6 +184,7 @@ const languages = {
       templates: "پترن پیامک و کد ورود در لاراول",
       database: "نگه داشتن پترن پیامک در پایگاه داده",
       calls: "تماس صوتی برای کد ورود",
+      reports: "گزارش تحویل پیامک، اعتبار و ارسال زمان‌دار",
       failover: "جایگزین خودکار بین سرویس‌های پیامک",
       errors: "خطاهای ارسال پیامک",
       notifications: "نوتیفیکیشن پیامکی و صف در لاراول",
@@ -200,6 +205,7 @@ const languages = {
       templates: "یک اسم دلخواه برای پترن در همه‌ی سرویس‌ها، برای کد ورود و سفارش.",
       database: "پترن‌ها را از جدول خودتان بخوانید تا مدیر سایت بدون انتشار نسخه‌ی جدید آن‌ها را عوض کند.",
       calls: "تماس صوتی یک متن یا کد ورود را برای مخاطب می‌خواند، با نُه سرویسی که آن را دارند.",
+      reports: "بپرسید پیام رسیده یا نه، اعتبار و پیامک‌های دریافتی را بخوانید و متن را بعداً بفرستید.",
       failover: "اگر سرویسی پیام را رد کند یا قطع باشد، سرویس بعدی آن را می‌فرستد. پیامی که شاید ارسال شده باشد دوباره فرستاده نمی‌شود.",
       errors: "سه نوع خطا، و اینکه بعد از کدام‌ها تلاش دوباره بی‌خطر است.",
       notifications: "پیامک را به شکل نوتیفیکیشن بفرستید، همان لحظه یا از صف.",
@@ -214,7 +220,7 @@ const languages = {
     },
     groups: {
       شروع: ["install", "send", "providers", "features"],
-      پیام‌ها: ["templates", "database", "calls", "failover", "errors", "notifications"],
+      پیام‌ها: ["templates", "database", "calls", "reports", "failover", "errors", "notifications"],
       "توسعه و تست": ["fake", "tests", "custom"],
       مرجع: ["events", "stored", "settings", "live", "notes"],
     },
@@ -261,6 +267,7 @@ const languages = {
       ["failover", "جایگزین خودکار که خودتان روشن می‌کنید", "پیامی که شاید ارسال شده باشد دوباره فرستاده نمی‌شود."],
       ["templates", "پترن با یک اسم", "یک اسم دلخواه برای همه‌ی سرویس‌ها، برای کد ورود و سفارش."],
       ["calls", "تماس صوتی", "وقتی پیامک نمی‌رسد، تماس کد ورود را می‌خواند. نُه سرویس آن را دارند."],
+      ["reports", "گزارش، اعتبار و ارسال زمان‌دار", "بپرسید پیام رسیده یا نه، و اعتبار و پیامک‌های دریافتی را بخوانید."],
       ["database", "پترن از پایگاه داده", "مدیر سایت بدون انتشار نسخه‌ی جدید پترن را عوض می‌کند."],
       ["notifications", "نوتیفیکیشن و صف", "پیامک یکی از کانال‌های نوتیفیکیشن لاراول است."],
       ["tests", "fake برای تست", "بررسی کنید چه پیامی فرستاده شده، و خطا را برای هر سرویس جدا روشن کنید."],
@@ -451,7 +458,7 @@ function withNames(table, text) {
 
 // ticks makes a table of providers and what each can do easy to scan: a logo and a name for each provider,
 // a mark in place of "✓" and "—", and the column's name in each cell, which a phone shows in place of the head.
-function ticks(table, text, theirs) {
+function ticks(table, text) {
   const labels = [...table.matchAll(/<th[^>]*>([^]*?)<\/th>/g)].map(([, label]) => label.replace(/<[^>]+>/g, ""));
   const body = table.replace(/<tr>\s*((?:<td[^>]*>[^]*?<\/td>\s*)+)<\/tr>/g, (_, row) => {
     const cells = [...row.matchAll(/<td[^>]*>([^]*?)<\/td>/g)].map(([, cell]) => cell.trim());
@@ -469,14 +476,12 @@ function ticks(table, text, theirs) {
     return `<tr>${head}${rest.join("")}</tr>`;
   });
 
-  return `<div class="ticks${theirs ? " theirs" : ""}" data-only="${escape(text.only)}" data-shown="${escape(text.shown)}"><div class="table" tabindex="0">${body}</div></div>`;
+  return `<div class="ticks" data-only="${escape(text.only)}" data-shown="${escape(text.shown)}"><div class="table" tabindex="0">${body}</div></div>`;
 }
 
 function article(page, text) {
   const contents = [];
   const { body: source, found } = blocks(page.body);
-  // The first table of marks on a page is what the package does. A later one is what only the provider has, and is drawn more quietly.
-  let tables = 0;
   const body = marked
     .parse(source)
     .replace(/<h3>(.*?) \{#([a-z-]+)\}<\/h3>/g, (_, title, anchor) => {
@@ -484,7 +489,7 @@ function article(page, text) {
       return `<h2 id="${anchor}"><a href="#${anchor}">${title}</a></h2>`;
     })
     .replace(/<p>\{\{code (\d+)\}\}<\/p>/g, (_, at) => figure(found[at], text))
-    .replace(/<table>[^]*?<\/table>/g, (table) => (table.includes("✓") ? ticks(table, text, tables++ > 0) : `<div class="table names" tabindex="0">${withNames(table, text)}</div>`))
+    .replace(/<table>[^]*?<\/table>/g, (table) => (table.includes("✓") ? ticks(table, text) : `<div class="table names" tabindex="0">${withNames(table, text)}</div>`))
     // Where the text says what a mark of the table means, it shows the mark as the table draws it.
     .replace(/(^|[\s>])(?:<strong>([✓—])<\/strong>|([✓—])(?=\s(?:means|یعنی)))/gm, (_, before, bold, plain) => {
       const [name, label, path] = (bold ?? plain) === "✓" ? ["yes", text.yes, "m4 10.5 4 4 8-9"] : ["no", text.no, "m5.5 5.5 9 9m0-9-9 9"];

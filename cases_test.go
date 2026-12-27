@@ -43,8 +43,14 @@ type contractCase struct {
 	Vars            Vars
 	AllowDuplicates bool
 	Voice           bool
-	Unreachable     []string
-	Exchanges       []struct {
+	// At is a Unix time.
+	At int64
+	// Ask is a question in place of a message: status, credit, or received.
+	Ask string
+	// ID is the message that Ask is about.
+	ID          string
+	Unreachable []string
+	Exchanges   []struct {
 		// Method is POST when it is empty.
 		Method  string
 		URL     string
@@ -62,7 +68,18 @@ type contractCase struct {
 		Failed      []Attempt
 		Unconfirmed []Attempt
 		Recipient   bool
+		// These are for Ask.
+		Status   DeliveryStatus
+		Balance  *Balance
+		Received []contractReceived
+		Error    string
 	}
+}
+
+type contractReceived struct {
+	ID, From, To, Text string
+	// At is a Unix time.
+	At int64
 }
 
 func readContract(t *testing.T) contract {
@@ -171,7 +188,20 @@ func TestProvidersAndFailover(t *testing.T) {
 			if c.Template != "" {
 				message = Message{ID: contract.ID, Template: c.Template, Vars: c.Vars, Voice: c.Voice}
 			}
-			receipt, err := To(contract.To).AllowDuplicates(c.AllowDuplicates).deliver(boot(t, cfg).Context(), message)
+			ctx := boot(t, cfg).Context()
+			if c.Ask != "" {
+				checkAnswer(ctx, t, c)
+				if next := int(requests.Load()); next != len(c.Exchanges) {
+					t.Errorf("%d requests were made, not %d", next, len(c.Exchanges))
+				}
+
+				return
+			}
+			pending := To(contract.To).AllowDuplicates(c.AllowDuplicates)
+			if c.At != 0 {
+				pending = pending.At(time.Unix(c.At, 0))
+			}
+			receipt, err := pending.deliver(ctx, message)
 
 			if next := int(requests.Load()); next != len(c.Exchanges) {
 				t.Errorf("%d requests were made, not %d", next, len(c.Exchanges))
@@ -193,6 +223,42 @@ func TestProvidersAndFailover(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+func checkAnswer(ctx context.Context, t *testing.T, c contractCase) {
+	t.Helper()
+	var got, want any
+	var err error
+	switch c.Ask {
+	case "status":
+		want = c.Result.Status
+		got, err = Status(ctx, Receipt{Provider: c.Providers[0], ID: c.ID})
+	case "credit":
+		if c.Result.Balance != nil {
+			want = *c.Result.Balance
+		}
+		got, err = Credit(ctx, c.Providers[0])
+	case "received":
+		var messages []ReceivedMessage
+		messages, err = Received(ctx, c.Providers[0])
+		received := []contractReceived{}
+		for _, message := range messages {
+			received = append(received, contractReceived{message.ID, message.From, message.To, message.Text, message.At.Unix()})
+		}
+		got, want = received, c.Result.Received
+	}
+
+	if c.Result.Error != "" {
+		failure, ok := errors.AsType[*RequestError](err)
+		if !ok || failure.Reason != c.Result.Error || failure.Provider != c.Providers[0] {
+			t.Errorf("got the error %v, not %q", err, c.Result.Error)
+		}
+
+		return
+	}
+	if err != nil || !reflect.DeepEqual(got, want) {
+		t.Errorf("got %+v and the error %v, not %+v", got, err, want)
 	}
 }
 

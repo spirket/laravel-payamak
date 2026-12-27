@@ -3,6 +3,7 @@
 
 mod actions;
 mod api;
+mod ask_provider;
 mod channel;
 mod config;
 mod error;
@@ -15,6 +16,7 @@ mod providers;
 mod queries;
 mod templates;
 
+pub use ask_provider::{Balance, DeliveryStatus, ReceivedMessage, credit, received, status};
 pub use channel::Payamak;
 pub use config::{Account, PayamakConfig, PayamakServiceProvider, Template};
 pub use error::{Attempt, Error};

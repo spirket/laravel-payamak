@@ -1,5 +1,6 @@
 use std::collections::BTreeMap;
 
+use laravel::time::Timestamp;
 use serde::{Deserialize, Serialize};
 
 use crate::{Error, Template};
@@ -111,6 +112,8 @@ pub struct Delivery {
     pub params: Vec<Param>,
     /// Whether this is a voice call.
     pub voice: bool,
+    /// When the provider should send the message. There is none for now, and always for your own provider.
+    pub at: Option<Timestamp>,
 }
 
 /// One value of a template.
@@ -131,6 +134,7 @@ impl Delivery {
             template: None,
             params: Vec::new(),
             voice: false,
+            at: None,
         }
     }
 
@@ -190,6 +194,7 @@ pub(crate) fn fill(
         template: Some(version.id.clone()),
         params,
         voice: false,
+        at: None,
     })
 }
 

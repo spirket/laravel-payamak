@@ -4,6 +4,7 @@ import (
 	"cmp"
 	"context"
 	"net/http"
+	"net/url"
 	"strconv"
 )
 
@@ -24,6 +25,65 @@ var mediana = provider{
 			"patternCode": d.Template,
 			"parameters":  named(d),
 		}))
+	},
+	status: func(ctx context.Context, api api, id string) (DeliveryStatus, *result) {
+		request, _, failure := medianaAsk[struct {
+			Status string `json:"status"`
+			Items  []struct {
+				Status string `json:"status"`
+			} `json:"smsItems"`
+		}](ctx, api, "/sms/v1/send-requests/status/"+url.PathEscape(id))
+		if failure != nil {
+			return "", failure
+		}
+		state := request.Status
+		if len(request.Items) > 0 {
+			state = request.Items[0].Status
+		}
+		switch state {
+		case "PendingApproval":
+			return DeliveryPending, nil
+		case "SendToOperator":
+			return DeliverySent, nil
+		case "Delivered":
+			return DeliveryDelivered, nil
+		case "Undelivered":
+			return DeliveryUndelivered, nil
+		case "MessageBlackListed":
+			return DeliveryBlocked, nil
+		case "Failed", "Canceled":
+			return DeliveryFailed, nil
+		default:
+			return DeliveryUnknown, nil
+		}
+	},
+	credit: func(ctx context.Context, api api) (Balance, *result) {
+		account, status, failure := medianaAsk[struct {
+			Balance scalar `json:"balance"`
+		}](ctx, api, "/sms/v1/account/balance")
+		if failure != nil {
+			return Balance{}, failure
+		}
+
+		return balance(account.Balance, "", status)
+	},
+	received: func(ctx context.Context, api api) ([]ReceivedMessage, *result) {
+		list, _, failure := medianaAsk[[]struct {
+			ID   scalar `json:"receiveId"`
+			From scalar `json:"sourceAddress"`
+			To   scalar `json:"destinationAddress"`
+			Text scalar `json:"messageText"`
+			At   scalar `json:"receiveDateTime"`
+		}](ctx, api, "/sms/v1/send-requests/inbox?skip=0&take=100&sort=ReceiveDateTime%3Adesc")
+		if failure != nil {
+			return nil, failure
+		}
+		messages := make([]ReceivedMessage, len(list))
+		for i, message := range list {
+			messages[i] = received(message.ID, message.From, message.To, message.Text, message.At)
+		}
+
+		return messages, nil
 	},
 	callsReadCodes: true,
 	call: func(ctx context.Context, api api, d Delivery) result {
@@ -94,4 +154,23 @@ func medianaSend(ctx context.Context, api api, path string, body map[string]any)
 	default:
 		return sent(string(answer.Data.RequestID))
 	}
+}
+
+// medianaAsk asks a question and returns its answer's data.
+func medianaAsk[T any](ctx context.Context, api api, path string) (T, int, *result) {
+	answer, status, failure := api.header("X-API-KEY", api.Key).get[struct {
+		Meta *struct {
+			Message scalar `json:"errorMessage"`
+		} `json:"meta"`
+		Data T `json:"data"`
+	}](ctx, path)
+	switch {
+	case failure != nil:
+	case answer.Meta == nil:
+		failure = unreadable(status)
+	case status >= http.StatusMultipleChoices:
+		failure = failed(answered(string(answer.Meta.Message), strconv.Itoa(status)))
+	}
+
+	return answer.Data, status, failure
 }

@@ -23,10 +23,10 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://spirket.github.io/laravel-payamak/fa/#site","name":"laravel-payamak","alternateName":"پیامک برای لاراول: پکیج Laravel Payamak برای PHP، Go و Rust","url":"https://spirket.github.io/laravel-payamak/fa/","inLanguage":"fa"},{"@type":"SoftwareSourceCode","@id":"https://spirket.github.io/laravel-payamak/#package","name":"laravel-payamak","alternateName":["Laravel Payamak","Laravel Iranian SMS","پیامک لاراول"],"description":"Text messages (SMS) through Kavenegar, sms.ir, Melipayamak, and 13 more Iranian providers for Laravel PHP, Laravel Go (Golang), and Laravel Rust, with failover, templates, and a fake provider.","url":"https://spirket.github.io/laravel-payamak/","codeRepository":"https://github.com/spirket/laravel-payamak","programmingLanguage":["Rust","Go","PHP"],"license":"https://opensource.org/license/mit","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"}}]}</script>
   <link rel="icon" href="../images/icon.svg" type="image/svg+xml">
   <link rel="preload" href="../fonts/vazirmatn-arabic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../style.css?v=0a01c84d">
+  <link rel="stylesheet" href="../style.css?v=c49f24c4">
   <script src="https://spirket.github.io/assets/packages-menu.js" defer></script>
   <script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") ?? ""; const code = new URLSearchParams(location.search).get("code") ?? localStorage.getItem("code"); document.documentElement.dataset.code = ['rust','go','php'].includes(code) ? code : "rust"; } catch {}</script>
-  <script src="../site.js?v=0a01c84d" defer></script>
+  <script src="../site.js?v=c49f24c4" defer></script>
 </head>
 <body class="home" data-home="./">
   <a class="skip" href="#content">رفتن به محتوا</a>
@@ -126,6 +126,7 @@ receipt, err := payamak.To(<span class="hljs-string">&quot;09121234567&quot;</sp
         <li><a href="failover/"><strong>جایگزین خودکار که خودتان روشن می‌کنید</strong><span>پیامی که شاید ارسال شده باشد دوباره فرستاده نمی‌شود.</span></a></li>
         <li><a href="templates/"><strong>پترن با یک اسم</strong><span>یک اسم دلخواه برای همه‌ی سرویس‌ها، برای کد ورود و سفارش.</span></a></li>
         <li><a href="calls/"><strong>تماس صوتی</strong><span>وقتی پیامک نمی‌رسد، تماس کد ورود را می‌خواند. نُه سرویس آن را دارند.</span></a></li>
+        <li><a href="reports/"><strong>گزارش، اعتبار و ارسال زمان‌دار</strong><span>بپرسید پیام رسیده یا نه، و اعتبار و پیامک‌های دریافتی را بخوانید.</span></a></li>
         <li><a href="database/"><strong>پترن از پایگاه داده</strong><span>مدیر سایت بدون انتشار نسخه‌ی جدید پترن را عوض می‌کند.</span></a></li>
         <li><a href="notifications/"><strong>نوتیفیکیشن و صف</strong><span>پیامک یکی از کانال‌های نوتیفیکیشن لاراول است.</span></a></li>
         <li><a href="tests/"><strong>fake برای تست</strong><span>بررسی کنید چه پیامی فرستاده شده، و خطا را برای هر سرویس جدا روشن کنید.</span></a></li>
@@ -155,7 +156,7 @@ receipt, err := payamak.To(<span class="hljs-string">&quot;09121234567&quot;</sp
       <h2>راهنما</h2>
       <div>
         <div><h3>شروع</h3><ul><li><a href="install/">نصب</a></li><li><a href="send/">ارسال پیام</a></li><li><a href="providers/">سرویس‌ها</a></li><li><a href="features/">امکانات هر سرویس</a></li></ul></div>
-        <div><h3>پیام‌ها</h3><ul><li><a href="templates/">پترن و کد ورود</a></li><li><a href="database/">پترن در پایگاه داده</a></li><li><a href="calls/">تماس صوتی</a></li><li><a href="failover/">جایگزین خودکار</a></li><li><a href="errors/">خطاها</a></li><li><a href="notifications/">نوتیفیکیشن و صف</a></li></ul></div>
+        <div><h3>پیام‌ها</h3><ul><li><a href="templates/">پترن و کد ورود</a></li><li><a href="database/">پترن در پایگاه داده</a></li><li><a href="calls/">تماس صوتی</a></li><li><a href="reports/">گزارش، اعتبار و ارسال زمان‌دار</a></li><li><a href="failover/">جایگزین خودکار</a></li><li><a href="errors/">خطاها</a></li><li><a href="notifications/">نوتیفیکیشن و صف</a></li></ul></div>
         <div><h3>توسعه و تست</h3><ul><li><a href="fake/">سرویس fake</a></li><li><a href="tests/">تست</a></li><li><a href="custom/">سرویس دلخواه خودتان</a></li></ul></div>
         <div><h3>مرجع</h3><ul><li><a href="events/">رویدادها</a></li><li><a href="stored/">ذخیره‌ی پیام‌ها</a></li><li><a href="settings/">تنظیمات</a></li><li><a href="live/">قبل از استفاده‌ی واقعی</a></li><li><a href="notes/">خوب است بدانید</a></li></ul></div>
       </div>

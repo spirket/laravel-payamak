@@ -2,7 +2,10 @@
 
 namespace Negahi\Payamak\Providers;
 
+use Negahi\Payamak\Balance;
 use Negahi\Payamak\Delivery;
+use Negahi\Payamak\DeliveryStatus;
+use Negahi\Payamak\ReceivedMessage;
 use Negahi\Payamak\Result;
 
 /**
@@ -20,6 +23,8 @@ class Kavenegar extends HttpProvider
 
     public const POSITIONAL = true;
 
+    public const SCHEDULES = true;
+
     public const CALLS = true;
 
     public const CALLS_WITH_TEMPLATES = true;
@@ -36,6 +41,10 @@ class Kavenegar extends HttpProvider
         $form = ['receptor' => $delivery->to, 'message' => $delivery->text, 'localid' => (string) $delivery->id];
         if ($this->account['sender'] !== '') {
             $form['sender'] = $this->account['sender'];
+        }
+
+        if ($delivery->at !== null) {
+            $form['date'] = (string) $delivery->at->getTimestamp();
         }
 
         return $this->call('/sms/send.json', $form);
@@ -139,6 +148,72 @@ class Kavenegar extends HttpProvider
             6, 11, 13, 100 => Result::rejected($reason),
             14 => Result::refused($reason),
             default => Result::sent($id),
+        };
+    }
+
+    public function status(string $id): DeliveryStatus|Result
+    {
+        $answer = $this->ask('/sms/status.json', ['messageid' => $id]);
+        if ($answer instanceof Result) {
+            return $answer;
+        }
+
+        return match ($answer[0]['status'] ?? null) {
+            1, 2 => DeliveryStatus::Pending,
+            4, 5 => DeliveryStatus::Sent,
+            10 => DeliveryStatus::Delivered,
+            11 => DeliveryStatus::Undelivered,
+            14 => DeliveryStatus::Blocked,
+            6, 13 => DeliveryStatus::Failed,
+            default => DeliveryStatus::Unknown,
+        };
+    }
+
+    public function credit(): Balance|Result
+    {
+        $answer = $this->ask('/account/info.json');
+
+        return $answer instanceof Result ? $answer : self::balance($answer['remaincredit'] ?? null, 'rial');
+    }
+
+    /** @return list<ReceivedMessage>|Result */
+    public function received(): array|Result
+    {
+        if ($this->account['sender'] === '') {
+            return Result::rejected(strtoupper(static::NAME)."_SENDER isn't set");
+        }
+        $answer = $this->ask('/sms/receive.json', ['linenumber' => $this->account['sender'], 'isread' => '0']);
+
+        return $answer instanceof Result ? $answer : self::messages($answer, [
+            'id' => 'messageid', 'from' => 'sender', 'to' => 'receptor', 'text' => 'message', 'at' => 'date',
+        ]);
+    }
+
+    /**
+     * @param  array<string, string>  $form
+     * @return array<mixed>|Result The answer's entries.
+     */
+    protected function ask(string $path, array $form = []): array|Result
+    {
+        return self::entries($this->post('/'.rawurlencode($this->account['key']).$path, $form, form: true));
+    }
+
+    /**
+     * @param  array{int, array<mixed>}|Result  $answer
+     * @return array<mixed>|Result
+     */
+    final protected static function entries(array|Result $answer): array|Result
+    {
+        if ($answer instanceof Result) {
+            return $answer;
+        }
+        [$status, $body] = $answer;
+        $code = $body['return']['status'] ?? null;
+
+        return match (true) {
+            ! is_int($code) => self::fromStatus($status),
+            $code !== 200 => Result::rejected(self::answered($body['return']['message'] ?? '', $code)),
+            default => is_array($body['entries'] ?? null) ? $body['entries'] : [],
         };
     }
 }

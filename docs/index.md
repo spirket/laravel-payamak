@@ -11,6 +11,7 @@ One way to send through 16 providers, with failover that stops when a message ma
 - [SMS templates and login codes in Laravel](https://spirket.github.io/laravel-payamak/templates/index.md): One name of your own for a template at every provider, for login codes and orders.
 - [Keep SMS templates in your database](https://spirket.github.io/laravel-payamak/database/index.md): Read templates from a table of your own, so that an admin changes them without a new release.
 - [Voice calls with a login code](https://spirket.github.io/laravel-payamak/calls/index.md): A call reads a text or a login code to the person, through the nine providers that have it.
+- [SMS delivery reports, credit, and sending later](https://spirket.github.io/laravel-payamak/reports/index.md): Ask whether a message arrived, read your credit and the messages that people sent you, and send a text later.
 - [SMS failover between providers](https://spirket.github.io/laravel-payamak/failover/index.md): When a provider refuses a message or is down, the next one sends it. A message that may have been sent already isn't sent again.
 - [Errors when a text message isn't sent](https://spirket.github.io/laravel-payamak/errors/index.md): The three kinds of failure, and which of them are safe to try again.
 - [SMS notifications and queues in Laravel](https://spirket.github.io/laravel-payamak/notifications/index.md): Send a text message as a notification, now or from the queue.

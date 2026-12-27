@@ -6,7 +6,8 @@ use laravel::http::client::PendingRequest;
 
 use super::Included;
 use crate::api::{Answer, Api, answered, read, scalar};
-use crate::{Delivery, ProviderError};
+use crate::ask_provider::{Names, balance, messages};
+use crate::{Balance, Delivery, DeliveryStatus, ProviderError, ReceivedMessage};
 
 pub const PROVIDER: Included = Included {
     needs_sender: false,
@@ -23,6 +24,10 @@ pub const PROVIDER: Included = Included {
             send(api, delivery).await.map_err(ProviderError::repeated)
         })
     }),
+    schedules: true,
+    status: Some(|api, id| Box::pin(status(api, id))),
+    credit: Some(|api, _| Box::pin(credit(api))),
+    received: Some(|api, _| Box::pin(received(api))),
     ..Included::new("kavenegar", "https://api.kavenegar.com/v1", |api, delivery| {
         Box::pin(send(api, delivery))
     })
@@ -52,6 +57,9 @@ async fn send(api: &Api, delivery: &Delivery) -> Result<String, ProviderError> {
         } else {
             if !api.sender.is_empty() {
                 form.push(("sender", (&api.sender).into()));
+            }
+            if let Some(at) = delivery.at {
+                form.push(("date", at.as_second().to_string().into()));
             }
 
             ("sms/send.json", form)
@@ -128,4 +136,63 @@ fn value(value: &str, spaces: usize) -> String {
     let words: Vec<&str> = value.split_whitespace().collect();
 
     words.join(if words.len() > spaces + 1 { "\u{a0}" } else { " " })
+}
+
+async fn status(api: &Api, id: &str) -> Result<DeliveryStatus, ProviderError> {
+    let answer = ask(request(api, "sms/status.json").form([("messageid", id)])).await?;
+
+    Ok(delivery_status(&answer))
+}
+
+async fn credit(api: &Api) -> Result<Balance, ProviderError> {
+    let answer = ask(request(api, "account/info.json")).await?;
+
+    balance(&answer, &answer.body["entries"]["remaincredit"], "rial")
+}
+
+async fn received(api: &Api) -> Result<Vec<ReceivedMessage>, ProviderError> {
+    if api.sender.is_empty() {
+        return Err(ProviderError::Rejected("KAVENEGAR_SENDER isn't set".into()));
+    }
+    let form = [("linenumber", api.sender.as_str()), ("isread", "0")];
+    let answer = ask(request(api, "sms/receive.json").form(form)).await?;
+
+    Ok(inbox(&answer))
+}
+
+/// Reads a message's status, for Najva too.
+pub(super) fn delivery_status(answer: &Answer) -> DeliveryStatus {
+    match answer.body["entries"][0]["status"].as_i64() {
+        Some(1 | 2) => DeliveryStatus::Pending,
+        Some(4 | 5) => DeliveryStatus::Sent,
+        Some(10) => DeliveryStatus::Delivered,
+        Some(11) => DeliveryStatus::Undelivered,
+        Some(14) => DeliveryStatus::Blocked,
+        Some(6 | 13) => DeliveryStatus::Failed,
+        _ => DeliveryStatus::Unknown,
+    }
+}
+
+/// Reads the received messages, for Najva too.
+pub(super) fn inbox(answer: &Answer) -> Vec<ReceivedMessage> {
+    let names = Names {
+        id: "messageid",
+        from: "sender",
+        to: "receptor",
+        text: "message",
+        at: "date",
+    };
+
+    messages(&answer.body["entries"], &names)
+}
+
+/// Makes a request that sends nothing, for Najva too.
+pub(super) async fn ask(request: PendingRequest) -> Result<Answer, ProviderError> {
+    let answer = read(request).await?;
+    let returned = &answer.body["return"];
+    match returned["status"].as_i64() {
+        Some(200) => Ok(answer),
+        Some(code) => Err(ProviderError::Rejected(answered(&scalar(&returned["message"]), code))),
+        None => Err(answer.unreadable()),
+    }
 }

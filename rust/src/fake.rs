@@ -1,8 +1,10 @@
 use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
+use laravel::time::Timestamp;
+
 use crate::payamak::Service;
-use crate::{Delivery, Message, ProviderError};
+use crate::{Balance, Delivery, DeliveryStatus, Error, Message, ProviderError, ReceivedMessage};
 
 /// A message that a provider of [`fake`] accepted.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -13,12 +15,17 @@ pub struct Sent {
     pub to: String,
     /// What the application sent.
     pub message: Message,
+    /// When the provider should send it. There is none for now.
+    pub at: Option<Timestamp>,
 }
 
 #[derive(Default)]
 struct State {
     sent: Vec<Sent>,
     answers: BTreeMap<String, ProviderError>,
+    status: Option<DeliveryStatus>,
+    balance: Balance,
+    received: Vec<ReceivedMessage>,
 }
 
 /// What a fake keeps while it is in use.
@@ -42,9 +49,37 @@ impl Recording {
             provider: provider.into(),
             to: delivery.to.clone(),
             message: message.clone(),
+            at: delivery.at,
         });
 
         Ok(delivery.id.to_string())
+    }
+
+    pub fn status(&self, provider: &str) -> Result<DeliveryStatus, Error> {
+        let state = self.asked(provider)?;
+
+        Ok(state.status.unwrap_or(DeliveryStatus::Delivered))
+    }
+
+    pub fn credit(&self, provider: &str) -> Result<Balance, Error> {
+        Ok(self.asked(provider)?.balance.clone())
+    }
+
+    pub fn received(&self, provider: &str) -> Result<Vec<ReceivedMessage>, Error> {
+        Ok(std::mem::take(&mut self.asked(provider)?.received))
+    }
+
+    /// The state, unless the test made the provider fail.
+    fn asked(&self, provider: &str) -> Result<MutexGuard<'_, State>, Error> {
+        let state = self.state();
+        if let Some(error) = state.answers.get(provider).or_else(|| state.answers.get(ALL)) {
+            return Err(Error::Request {
+                provider: provider.into(),
+                reason: error.reason().into(),
+            });
+        }
+
+        Ok(state)
     }
 }
 
@@ -133,6 +168,24 @@ impl PayamakFake {
 
     fn set(&self, provider: &str, error: ProviderError) -> &Self {
         self.recording.state().answers.insert(provider.into(), error);
+        self
+    }
+
+    /// Makes [`status`](crate::status) answer this for every message. It answers [`DeliveryStatus::Delivered`] otherwise.
+    pub fn report(&self, status: DeliveryStatus) -> &Self {
+        self.recording.state().status = Some(status);
+        self
+    }
+
+    /// Makes [`credit`](crate::credit) answer this for every provider.
+    pub fn credit(&self, balance: Balance) -> &Self {
+        self.recording.state().balance = balance;
+        self
+    }
+
+    /// Makes [`received`](crate::received) answer these messages, once.
+    pub fn receive(&self, messages: impl IntoIterator<Item = ReceivedMessage>) -> &Self {
+        self.recording.state().received.extend(messages);
         self
     }
 

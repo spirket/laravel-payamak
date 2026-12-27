@@ -2,6 +2,7 @@
 
 namespace Negahi\Payamak\Providers;
 
+use Negahi\Payamak\Balance;
 use Negahi\Payamak\Delivery;
 use Negahi\Payamak\Result;
 
@@ -84,6 +85,22 @@ final class Asanak extends HttpProvider
             1010 => Result::refused($reason),
             429, 1002, 1005, 1006, 1008, 1009, 1013, 1014, 1015 => Result::rejected($reason),
             default => Result::unknown($reason),
+        };
+    }
+
+    public function credit(): Balance|Result
+    {
+        $answer = $this->post('/getrialcredit', ['username' => $this->account['username'], 'password' => $this->account['key']]);
+        if ($answer instanceof Result) {
+            return $answer;
+        }
+        [$status, $body] = $answer;
+        $code = $body['meta']['status'] ?? null;
+
+        return match (true) {
+            ! is_int($code) => self::fromStatus($status),
+            $code !== 200 => Result::rejected(self::answered($body['meta']['message'] ?? '', $code)),
+            default => self::balance($body['data']['credit'] ?? null, 'rial'),
         };
     }
 }

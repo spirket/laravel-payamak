@@ -2,7 +2,11 @@
 
 namespace Negahi\Payamak\Providers;
 
+use DateTimeZone;
+use Negahi\Payamak\Balance;
 use Negahi\Payamak\Delivery;
+use Negahi\Payamak\DeliveryStatus;
+use Negahi\Payamak\ReceivedMessage;
 use Negahi\Payamak\Result;
 
 /**
@@ -18,18 +22,25 @@ final class IpPanel extends HttpProvider
 
     public const TEMPLATES_NEED_SENDER = true;
 
+    public const SCHEDULES = true;
+
     public const CALLS = true;
 
     public const CALLS_READ_CODES = true;
 
     protected function text(Delivery $delivery): Result
     {
-        return $this->call([
+        $body = [
             'sending_type' => 'webservice',
             'from_number' => $this->account['sender'],
             'message' => $delivery->text,
             'params' => ['recipients' => ['+98'.substr($delivery->to, 1)]],
-        ]);
+        ];
+        if ($delivery->at !== null) {
+            $body['send_time'] = $delivery->at->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s');
+        }
+
+        return $this->call($body);
     }
 
     protected function template(Delivery $delivery): Result
@@ -72,5 +83,60 @@ final class IpPanel extends HttpProvider
         $id = self::scalar($body['data']['message_outbox_ids'][0] ?? null);
 
         return $id === '' ? self::fromStatus($status) : Result::sent($id);
+    }
+
+    public function status(string $id): DeliveryStatus|Result
+    {
+        $answer = $this->ask($this->get('/api/report/recipients', ['bulk_id' => $id], ['Authorization' => $this->account['key']]));
+        if ($answer instanceof Result) {
+            return $answer;
+        }
+        if ($answer === []) {
+            return DeliveryStatus::Unknown;
+        }
+
+        return match (self::scalar($answer[0]['message_status'] ?? null)) {
+            '' => DeliveryStatus::Pending,
+            '0', '1' => DeliveryStatus::Sent,
+            '2' => DeliveryStatus::Delivered,
+            '3' => DeliveryStatus::Undelivered,
+            '4' => DeliveryStatus::Blocked,
+            default => DeliveryStatus::Unknown,
+        };
+    }
+
+    public function credit(): Balance|Result
+    {
+        $answer = $this->ask($this->get('/api/payment/credit/mine', headers: ['Authorization' => $this->account['key']]));
+
+        return $answer instanceof Result ? $answer : self::balance($answer['credit'] ?? null, '');
+    }
+
+    /** @return list<ReceivedMessage>|Result */
+    public function received(): array|Result
+    {
+        $answer = $this->ask($this->post('/api/report/messages-inbox', ['page' => 1, 'per_page' => 100], ['Authorization' => $this->account['key']]));
+
+        return $answer instanceof Result ? $answer : self::messages($answer, [
+            'id' => 'messages_inbox_id', 'from' => 'from', 'to' => 'number', 'text' => 'message', 'at' => 'time',
+        ]);
+    }
+
+    /**
+     * @param  array{int, array<mixed>}|Result  $answer
+     * @return array<mixed>|Result The answer's data.
+     */
+    private function ask(array|Result $answer): array|Result
+    {
+        if ($answer instanceof Result) {
+            return $answer;
+        }
+        [$status, $body] = $answer;
+
+        return match (true) {
+            ! is_array($body['meta'] ?? null) => self::fromStatus($status),
+            ($body['meta']['status'] ?? false) !== true => Result::rejected(self::answered($body['meta']['message'] ?? '', $status)),
+            default => is_array($body['data'] ?? null) ? $body['data'] : [],
+        };
     }
 }

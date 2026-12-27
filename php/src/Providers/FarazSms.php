@@ -2,8 +2,11 @@
 
 namespace Negahi\Payamak\Providers;
 
+use Negahi\Payamak\Balance;
 use Negahi\Payamak\Delivery;
+use Negahi\Payamak\DeliveryStatus;
 use Negahi\Payamak\Outcome;
+use Negahi\Payamak\ReceivedMessage;
 use Negahi\Payamak\Result;
 
 /**
@@ -89,5 +92,61 @@ final class FarazSms extends HttpProvider
         return in_array($state, ['rejected', 'insufficient-balance', 'cancelled', 'canceled'], true)
             ? Result::rejected("the message's status is $state")
             : Result::sent($id);
+    }
+
+    public function status(string $id): DeliveryStatus|Result
+    {
+        $answer = $this->ask('/send_request/'.rawurlencode($id).'/items');
+        if ($answer instanceof Result) {
+            return $answer;
+        }
+
+        return match ($answer['data'][0]['status'] ?? null) {
+            'not-started', 'in-queue' => DeliveryStatus::Pending,
+            'sent' => DeliveryStatus::Sent,
+            'delivered' => DeliveryStatus::Delivered,
+            'delivery-failure' => DeliveryStatus::Undelivered,
+            'blacklist' => DeliveryStatus::Blocked,
+            'send-failure', 'system-error' => DeliveryStatus::Failed,
+            default => DeliveryStatus::Unknown,
+        };
+    }
+
+    public function credit(): Balance|Result
+    {
+        $answer = $this->ask('/account/balance');
+
+        return $answer instanceof Result ? $answer : self::balance($answer['balanceamount'] ?? null, 'toman');
+    }
+
+    /** @return list<ReceivedMessage>|Result */
+    public function received(): array|Result
+    {
+        $answer = $this->ask('/inbox', ['limit' => '100']);
+
+        return $answer instanceof Result ? $answer : self::messages($answer['data'] ?? null, [
+            // The provider writes the time's name this way.
+            'from' => 'from', 'to' => 'to', 'text' => 'text', 'at' => 'recievedat',
+        ]);
+    }
+
+    /**
+     * @param  array<string, string>  $query
+     * @return array<mixed>|Result The answer's data.
+     */
+    private function ask(string $path, array $query = []): array|Result
+    {
+        $answer = $this->get($path, $query, ['Api-Key' => $this->account['key']]);
+        if ($answer instanceof Result) {
+            return $answer;
+        }
+        [$status, $body] = $answer;
+        $message = self::scalar($body['message'] ?? null);
+
+        return match (true) {
+            $status < 300 && ($body['status'] ?? null) === 'success' => is_array($body['data'] ?? null) ? $body['data'] : [],
+            $message !== '' => Result::rejected(self::answered($message, $status)),
+            default => self::fromStatus($status),
+        };
     }
 }

@@ -6,9 +6,11 @@ use laravel::event::Event;
 use laravel::foundation::ApplicationBuilder;
 use laravel::notification::{self, Receives};
 use laravel::testing::prelude::*;
+use laravel::time::{Dates, ToSpan};
 use laravel_payamak::{
-    Delivery, Error, FindTemplate, Message, MessageFailed, MessageSent, Payamak, PayamakConfig, PayamakServiceProvider,
-    Provider, ProviderError, Template, fake, to,
+    Balance, Delivery, DeliveryStatus, Error, FindTemplate, Message, MessageFailed, MessageSent, Payamak,
+    PayamakConfig, PayamakServiceProvider, Provider, ProviderError, Receipt, ReceivedMessage, Template, credit, fake,
+    received, status, to,
 };
 use serde::{Deserialize, Serialize};
 
@@ -512,4 +514,100 @@ async fn the_application_can_find_templates(_app: Application) {
         "{error}"
     );
     sms.assert_sent_count(3);
+}
+
+fn with_accounts() -> Application {
+    configure(&[
+        ("MEDIANA_API_KEY", "a"),
+        ("SMSIR_API_KEY", "b"),
+        ("MAGFA_USERNAME", "c"),
+        ("MAGFA_PASSWORD", "d"),
+        ("KAVENEGAR_API_KEY", "e"),
+        ("AMOOT_API_KEY", "f"),
+    ])
+    .create()
+}
+
+#[laravel::test(app = with_accounts)]
+async fn a_text_can_wait(_app: Application) -> laravel::Result<()> {
+    let sms = fake().await;
+    let at = laravel::now().plus(1.hour());
+
+    to("09121234567")
+        .via("mediana")
+        .failover(["smsir"])
+        .at(at.clone())
+        .send("سلام")
+        .await?;
+    sms.assert_sent(|sent| sent.provider == "smsir" && sent.at == Some(at.timestamp()));
+
+    let pending = |provider: &str| to("09121234567").via(provider).without_failover();
+    let past = laravel::now().minus(1.minute());
+    let no_vars = [("", ""); 0];
+    for (result, reason) in [
+        (
+            pending("magfa").at(at.clone()).send("سلام").await,
+            "no provider can send this message later: magfa can't send at a later time",
+        ),
+        (
+            pending("smsir").at(at.clone()).template("123", no_vars).await,
+            "no provider can send this message later: smsir can't send a template at a later time, so give the template a text for it",
+        ),
+        (
+            pending("smsir").at(past).send("سلام").await,
+            "the time of the message is in the past",
+        ),
+        (
+            pending("smsir").at(at).call("1234").await,
+            "a call can't wait for a time",
+        ),
+    ] {
+        assert_eq!(result, Err(Error::Invalid(reason.into())));
+    }
+    sms.assert_sent_count(1);
+
+    Ok(())
+}
+
+#[laravel::test(app = with_accounts)]
+async fn questions(_app: Application) -> laravel::Result<()> {
+    let receipt = |provider: &str| Receipt {
+        provider: provider.into(),
+        id: "1".into(),
+    };
+
+    // The fake provider answers without a test's fake.
+    assert_eq!(status(&receipt("fake")).await?, DeliveryStatus::Delivered);
+    assert!(received("fake").await?.is_empty());
+    assert_eq!(
+        status(&receipt("amoot")).await,
+        Err(Error::Invalid(
+            "this package can't ask amoot for delivery reports".into()
+        ))
+    );
+    assert!(matches!(credit("nobody").await, Err(Error::Invalid(_))));
+
+    let sms = fake().await;
+    let balance = Balance {
+        amount: 5000.0,
+        unit: "rial",
+    };
+    sms.report(DeliveryStatus::Blocked)
+        .credit(balance.clone())
+        .receive([ReceivedMessage {
+            from: "09351234567".into(),
+            text: "لغو".into(),
+            ..ReceivedMessage::default()
+        }]);
+    assert_eq!(status(&receipt("kavenegar")).await?, DeliveryStatus::Blocked);
+    assert_eq!(credit("kavenegar").await?, balance);
+    assert_eq!(received("kavenegar").await?.len(), 1);
+    assert!(received("kavenegar").await?.is_empty());
+    sms.fail_at("kavenegar");
+    assert!(matches!(
+        status(&receipt("kavenegar")).await,
+        Err(Error::Request { provider, .. }) if provider == "kavenegar"
+    ));
+
+    Ok(())
 }

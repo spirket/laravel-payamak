@@ -6,6 +6,7 @@ import (
 	"net/url"
 	"regexp"
 	"strconv"
+	"time"
 )
 
 // https://ghasedak.me/docs
@@ -22,6 +23,9 @@ var ghasedak = provider{
 		if api.Sender != "" {
 			body["lineNumber"] = api.Sender
 		}
+		if !d.At.IsZero() {
+			body["sendDate"] = d.At.UTC().Format(time.RFC3339)
+		}
 
 		return ghasedakSend(ctx, api, "/SendSingleSMS", body)
 	},
@@ -36,6 +40,65 @@ var ghasedak = provider{
 			"templateName": d.Template,
 			"inputs":       inputs,
 		})
+	},
+	schedules: true,
+	status: func(ctx context.Context, api api, id string) (DeliveryStatus, *result) {
+		messages, _, failure := ghasedakAsk[[]struct {
+			Status int `json:"Status"`
+		}](ctx, api, "/CheckSmsStatus?"+url.Values{"Ids": {id}, "Type": {"1"}}.Encode())
+		if failure != nil {
+			return "", failure
+		}
+		if len(messages) == 0 {
+			return DeliveryUnknown, nil
+		}
+		switch messages[0].Status {
+		case 1:
+			return DeliveryFailed, nil
+		case 2:
+			return DeliveryBlocked, nil
+		case 3:
+			return DeliverySent, nil
+		case 4:
+			return DeliveryUndelivered, nil
+		case 5:
+			return DeliveryDelivered, nil
+		default:
+			return DeliveryUnknown, nil
+		}
+	},
+	credit: func(ctx context.Context, api api) (Balance, *result) {
+		account, status, failure := ghasedakAsk[struct {
+			Credit scalar `json:"Credit"`
+		}](ctx, api, "/GetAccountInformation")
+		if failure != nil {
+			return Balance{}, failure
+		}
+
+		return balance(account.Credit, "rial", status)
+	},
+	received: func(ctx context.Context, api api) ([]ReceivedMessage, *result) {
+		if api.Sender == "" {
+			return nil, failed("GHASEDAK_SENDER isn't set")
+		}
+		list, _, failure := ghasedakAsk[struct {
+			Items []struct {
+				ID   scalar `json:"Id"`
+				Text scalar `json:"Message"`
+				From scalar `json:"Sender"`
+				To   scalar `json:"LineNumber"`
+				At   scalar `json:"ReceiveDate"`
+			} `json:"Items"`
+		}](ctx, api, "/GetReceivedSmses?"+url.Values{"LineNumber": {api.Sender}, "IsRead": {"false"}}.Encode())
+		if failure != nil {
+			return nil, failure
+		}
+		messages := make([]ReceivedMessage, len(list.Items))
+		for i, message := range list.Items {
+			messages[i] = received(message.ID, message.From, message.To, message.Text, message.At)
+		}
+
+		return messages, nil
 	},
 	callsWithTemplates: true,
 	call: func(ctx context.Context, api api, d Delivery) result {
@@ -138,4 +201,23 @@ func ghasedakSend(ctx context.Context, api api, path string, body any) result {
 	default:
 		return unsure(reason)
 	}
+}
+
+// ghasedakAsk asks a question and returns its answer's data.
+func ghasedakAsk[T any](ctx context.Context, api api, path string) (T, int, *result) {
+	answer, status, failure := api.header("ApiKey", api.Key).get[struct {
+		IsSuccess  *bool  `json:"IsSuccess"`
+		StatusCode int    `json:"StatusCode"`
+		Message    scalar `json:"Message"`
+		Data       T      `json:"Data"`
+	}](ctx, path)
+	switch {
+	case failure != nil:
+	case answer.IsSuccess == nil:
+		failure = unreadable(status)
+	case !*answer.IsSuccess:
+		failure = failed(answered(string(answer.Message), strconv.Itoa(answer.StatusCode)))
+	}
+
+	return answer.Data, status, failure
 }

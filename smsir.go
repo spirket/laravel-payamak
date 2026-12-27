@@ -2,6 +2,7 @@ package payamak
 
 import (
 	"context"
+	"net/url"
 	"strconv"
 )
 
@@ -14,11 +15,16 @@ var smsir = provider{
 	numericTemplate: true,
 	needsSender:     true,
 	text: func(ctx context.Context, api api, d Delivery) result {
-		return smsirSend(ctx, api, "/send/bulk", map[string]any{
+		body := map[string]any{
 			"lineNumber":  number(api.Sender),
 			"messageText": d.Text,
 			"mobiles":     []string{d.To},
-		})
+		}
+		if !d.At.IsZero() {
+			body["sendDateTime"] = d.At.Unix()
+		}
+
+		return smsirSend(ctx, api, "/send/bulk", body)
 	},
 	template: func(ctx context.Context, api api, d Delivery) result {
 		parameters := make([]map[string]string, len(d.Params))
@@ -31,6 +37,57 @@ var smsir = provider{
 			"templateId": number(d.Template),
 			"parameters": parameters,
 		})
+	},
+	schedules: true,
+	status: func(ctx context.Context, api api, id string) (DeliveryStatus, *result) {
+		message, _, failure := smsirAsk[struct {
+			State *int `json:"deliveryState"`
+		}](ctx, api, "/send/"+url.PathEscape(id))
+		if failure != nil {
+			return "", failure
+		}
+		if message.State == nil {
+			return DeliveryPending, nil
+		}
+		switch *message.State {
+		case 1:
+			return DeliveryDelivered, nil
+		case 2:
+			return DeliveryUndelivered, nil
+		case 3, 5:
+			return DeliverySent, nil
+		case 4, 6:
+			return DeliveryFailed, nil
+		case 7:
+			return DeliveryBlocked, nil
+		default:
+			return DeliveryUnknown, nil
+		}
+	},
+	credit: func(ctx context.Context, api api) (Balance, *result) {
+		amount, status, failure := smsirAsk[scalar](ctx, api, "/credit")
+		if failure != nil {
+			return Balance{}, failure
+		}
+
+		return balance(amount, "", status)
+	},
+	received: func(ctx context.Context, api api) ([]ReceivedMessage, *result) {
+		list, _, failure := smsirAsk[[]struct {
+			Text scalar `json:"messageText"`
+			Line scalar `json:"number"`
+			From scalar `json:"mobile"`
+			At   scalar `json:"receivedDateTime"`
+		}](ctx, api, "/receive/latest?count=100")
+		if failure != nil {
+			return nil, failure
+		}
+		messages := make([]ReceivedMessage, len(list))
+		for i, message := range list {
+			messages[i] = received("", message.From, message.Line, message.Text, message.At)
+		}
+
+		return messages, nil
 	},
 }
 
@@ -76,4 +133,22 @@ func smsirSend(ctx context.Context, api api, path string, body any) result {
 	}
 
 	return sent(string(id))
+}
+
+// smsirAsk asks a question and returns its answer's data.
+func smsirAsk[T any](ctx context.Context, api api, path string) (T, int, *result) {
+	answer, status, failure := api.header("X-API-KEY", api.Key).get[struct {
+		Status  *int   `json:"status"`
+		Message scalar `json:"message"`
+		Data    T      `json:"data"`
+	}](ctx, path)
+	switch {
+	case failure != nil:
+	case answer.Status == nil:
+		failure = unreadable(status)
+	case *answer.Status != 1:
+		failure = failed(answered(string(answer.Message), strconv.Itoa(*answer.Status)))
+	}
+
+	return answer.Data, status, failure
 }

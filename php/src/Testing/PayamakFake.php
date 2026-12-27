@@ -3,8 +3,12 @@
 namespace Negahi\Payamak\Testing;
 
 use Closure;
+use Negahi\Payamak\Balance;
 use Negahi\Payamak\Delivery;
+use Negahi\Payamak\DeliveryStatus;
+use Negahi\Payamak\Exceptions\RequestFailed;
 use Negahi\Payamak\Message;
+use Negahi\Payamak\ReceivedMessage;
 use Negahi\Payamak\Result;
 use PHPUnit\Framework\Assert;
 
@@ -21,6 +25,13 @@ final class PayamakFake
     /** @var array<string, Result> */
     private array $answers = [];
 
+    private DeliveryStatus $status = DeliveryStatus::Delivered;
+
+    private ?Balance $balance = null;
+
+    /** @var list<ReceivedMessage> */
+    private array $received = [];
+
     /** @internal */
     public function answer(string $provider, Delivery $delivery, Message $message): Result
     {
@@ -28,7 +39,7 @@ final class PayamakFake
         if ($answer !== null) {
             return $answer;
         }
-        $this->sent[] = new SentMessage($provider, $delivery->to, $message);
+        $this->sent[] = new SentMessage($provider, $delivery->to, $message, $delivery->at);
 
         return Result::sent((string) $delivery->id);
     }
@@ -57,6 +68,68 @@ final class PayamakFake
         $this->answers = [];
 
         return $this;
+    }
+
+    /** Makes Payamak::status() answer this for every message. It answers Delivered otherwise. */
+    public function reportAs(DeliveryStatus $status): self
+    {
+        $this->status = $status;
+
+        return $this;
+    }
+
+    /** Makes Payamak::credit() answer this for every provider. */
+    public function setCredit(Balance $balance): self
+    {
+        $this->balance = $balance;
+
+        return $this;
+    }
+
+    /** Makes Payamak::received() answer these messages, once. */
+    public function receive(ReceivedMessage ...$messages): self
+    {
+        array_push($this->received, ...array_values($messages));
+
+        return $this;
+    }
+
+    /** @internal */
+    public function status(string $provider): DeliveryStatus
+    {
+        $this->check($provider);
+
+        return $this->status;
+    }
+
+    /** @internal */
+    public function credit(string $provider): Balance
+    {
+        $this->check($provider);
+
+        return $this->balance ?? new Balance(0);
+    }
+
+    /**
+     * @internal
+     *
+     * @return list<ReceivedMessage>
+     */
+    public function received(string $provider): array
+    {
+        $this->check($provider);
+        $received = $this->received;
+        $this->received = [];
+
+        return $received;
+    }
+
+    private function check(string $provider): void
+    {
+        $answer = $this->answers[$provider] ?? $this->answers[self::ALL] ?? null;
+        if ($answer !== null) {
+            throw new RequestFailed($provider, $answer->reason);
+        }
     }
 
     /** @return list<SentMessage> The accepted messages, in order. */

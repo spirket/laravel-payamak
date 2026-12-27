@@ -5327,6 +5327,3881 @@
      "id": "516000000000001"
     }
    }
+  },
+  {
+   "name": "kavenegar reports a message in the queue",
+   "ask": "status",
+   "providers": [
+    "kavenegar"
+   ],
+   "id": "8792343",
+   "exchanges": [
+    {
+     "url": "https://api.kavenegar.com/v1/kavenegar-key/sms/status.json",
+     "form": {
+      "messageid": "8792343"
+     },
+     "status": 200,
+     "body": {
+      "return": {
+       "status": 200,
+       "message": "تایید شد"
+      },
+      "entries": [
+       {
+        "messageid": 8792343,
+        "status": 1,
+        "statustext": "-"
+       }
+      ]
+     }
+    }
+   ],
+   "result": {
+    "status": "pending"
+   }
+  },
+  {
+   "name": "kavenegar reports a sent message",
+   "ask": "status",
+   "providers": [
+    "kavenegar"
+   ],
+   "id": "8792343",
+   "exchanges": [
+    {
+     "url": "https://api.kavenegar.com/v1/kavenegar-key/sms/status.json",
+     "form": {
+      "messageid": "8792343"
+     },
+     "status": 200,
+     "body": {
+      "return": {
+       "status": 200,
+       "message": "تایید شد"
+      },
+      "entries": [
+       {
+        "messageid": 8792343,
+        "status": 5,
+        "statustext": "-"
+       }
+      ]
+     }
+    }
+   ],
+   "result": {
+    "status": "sent"
+   }
+  },
+  {
+   "name": "kavenegar reports a delivered message",
+   "ask": "status",
+   "providers": [
+    "kavenegar"
+   ],
+   "id": "8792343",
+   "exchanges": [
+    {
+     "url": "https://api.kavenegar.com/v1/kavenegar-key/sms/status.json",
+     "form": {
+      "messageid": "8792343"
+     },
+     "status": 200,
+     "body": {
+      "return": {
+       "status": 200,
+       "message": "تایید شد"
+      },
+      "entries": [
+       {
+        "messageid": 8792343,
+        "status": 10,
+        "statustext": "-"
+       }
+      ]
+     }
+    }
+   ],
+   "result": {
+    "status": "delivered"
+   }
+  },
+  {
+   "name": "kavenegar reports an undelivered message",
+   "ask": "status",
+   "providers": [
+    "kavenegar"
+   ],
+   "id": "8792343",
+   "exchanges": [
+    {
+     "url": "https://api.kavenegar.com/v1/kavenegar-key/sms/status.json",
+     "form": {
+      "messageid": "8792343"
+     },
+     "status": 200,
+     "body": {
+      "return": {
+       "status": 200,
+       "message": "تایید شد"
+      },
+      "entries": [
+       {
+        "messageid": 8792343,
+        "status": 11,
+        "statustext": "-"
+       }
+      ]
+     }
+    }
+   ],
+   "result": {
+    "status": "undelivered"
+   }
+  },
+  {
+   "name": "kavenegar reports a blocked message",
+   "ask": "status",
+   "providers": [
+    "kavenegar"
+   ],
+   "id": "8792343",
+   "exchanges": [
+    {
+     "url": "https://api.kavenegar.com/v1/kavenegar-key/sms/status.json",
+     "form": {
+      "messageid": "8792343"
+     },
+     "status": 200,
+     "body": {
+      "return": {
+       "status": 200,
+       "message": "تایید شد"
+      },
+      "entries": [
+       {
+        "messageid": 8792343,
+        "status": 14,
+        "statustext": "-"
+       }
+      ]
+     }
+    }
+   ],
+   "result": {
+    "status": "blocked"
+   }
+  },
+  {
+   "name": "kavenegar reports a canceled message",
+   "ask": "status",
+   "providers": [
+    "kavenegar"
+   ],
+   "id": "8792343",
+   "exchanges": [
+    {
+     "url": "https://api.kavenegar.com/v1/kavenegar-key/sms/status.json",
+     "form": {
+      "messageid": "8792343"
+     },
+     "status": 200,
+     "body": {
+      "return": {
+       "status": 200,
+       "message": "تایید شد"
+      },
+      "entries": [
+       {
+        "messageid": 8792343,
+        "status": 13,
+        "statustext": "-"
+       }
+      ]
+     }
+    }
+   ],
+   "result": {
+    "status": "failed"
+   }
+  },
+  {
+   "name": "kavenegar reports a message that it doesn't know",
+   "ask": "status",
+   "providers": [
+    "kavenegar"
+   ],
+   "id": "8792343",
+   "exchanges": [
+    {
+     "url": "https://api.kavenegar.com/v1/kavenegar-key/sms/status.json",
+     "form": {
+      "messageid": "8792343"
+     },
+     "status": 200,
+     "body": {
+      "return": {
+       "status": 200,
+       "message": "تایید شد"
+      },
+      "entries": [
+       {
+        "messageid": 8792343,
+        "status": 100,
+        "statustext": "-"
+       }
+      ]
+     }
+    }
+   ],
+   "result": {
+    "status": "unknown"
+   }
+  },
+  {
+   "name": "kavenegar answers a question about credit",
+   "ask": "credit",
+   "providers": [
+    "kavenegar"
+   ],
+   "exchanges": [
+    {
+     "url": "https://api.kavenegar.com/v1/kavenegar-key/account/info.json",
+     "status": 200,
+     "body": {
+      "return": {
+       "status": 200,
+       "message": "تایید شد"
+      },
+      "entries": {
+       "remaincredit": 1500032,
+       "expiredate": 13548889,
+       "type": "Master"
+      }
+     }
+    }
+   ],
+   "result": {
+    "balance": {
+     "amount": 1500032,
+     "unit": "rial"
+    }
+   }
+  },
+  {
+   "name": "kavenegar refuses a question",
+   "ask": "credit",
+   "providers": [
+    "kavenegar"
+   ],
+   "exchanges": [
+    {
+     "url": "https://api.kavenegar.com/v1/kavenegar-key/account/info.json",
+     "status": 403,
+     "body": {
+      "return": {
+       "status": 403,
+       "message": "کد شناسائی معتبر نمی‌باشد"
+      },
+      "entries": null
+     }
+    }
+   ],
+   "result": {
+    "error": "کد شناسائی معتبر نمی‌باشد (code 403)"
+   }
+  },
+  {
+   "name": "kavenegar doesn't answer a question",
+   "ask": "credit",
+   "providers": [
+    "kavenegar"
+   ],
+   "exchanges": [
+    {
+     "url": "https://api.kavenegar.com/v1/kavenegar-key/account/info.json",
+     "lost": true
+    }
+   ],
+   "result": {
+    "error": "the provider didn't answer in time"
+   }
+  },
+  {
+   "name": "kavenegar answers a question about received",
+   "ask": "received",
+   "providers": [
+    "kavenegar"
+   ],
+   "exchanges": [
+    {
+     "url": "https://api.kavenegar.com/v1/kavenegar-key/sms/receive.json",
+     "form": {
+      "linenumber": "2000500666",
+      "isread": "0"
+     },
+     "status": 200,
+     "body": {
+      "return": {
+       "status": 200,
+       "message": "تایید شد"
+      },
+      "entries": [
+       {
+        "messageid": 35850015,
+        "message": "لغو",
+        "sender": "09351234567",
+        "receptor": "2000500666",
+        "date": 1766790000
+       }
+      ]
+     }
+    }
+   ],
+   "result": {
+    "received": [
+     {
+      "id": "35850015",
+      "from": "09351234567",
+      "to": "2000500666",
+      "text": "لغو",
+      "at": 1766790000
+     }
+    ]
+   }
+  },
+  {
+   "name": "kavenegar has no received messages",
+   "ask": "received",
+   "providers": [
+    "kavenegar"
+   ],
+   "exchanges": [
+    {
+     "url": "https://api.kavenegar.com/v1/kavenegar-key/sms/receive.json",
+     "form": {
+      "linenumber": "2000500666",
+      "isread": "0"
+     },
+     "status": 200,
+     "body": {
+      "return": {
+       "status": 200,
+       "message": "تایید شد"
+      },
+      "entries": null
+     }
+    }
+   ],
+   "result": {
+    "received": []
+   }
+  },
+  {
+   "name": "najva reports a delivered message",
+   "ask": "status",
+   "providers": [
+    "najva"
+   ],
+   "id": "8792343",
+   "exchanges": [
+    {
+     "url": "https://sms.najva.com/v1/najva-key/sms/status.json",
+     "query": {
+      "messageid": "8792343"
+     },
+     "status": 200,
+     "body": {
+      "return": {
+       "status": 200,
+       "message": "تایید شد"
+      },
+      "entries": [
+       {
+        "messageid": 8792343,
+        "status": 10,
+        "statustext": "-"
+       }
+      ]
+     }
+    }
+   ],
+   "result": {
+    "status": "delivered"
+   }
+  },
+  {
+   "name": "najva answers a question about credit",
+   "ask": "credit",
+   "providers": [
+    "najva"
+   ],
+   "exchanges": [
+    {
+     "method": "GET",
+     "url": "https://sms.najva.com/v1/najva-key/balance.json",
+     "status": 200,
+     "body": {
+      "return": {
+       "status": 200,
+       "message": "تایید شد"
+      },
+      "entries": {
+       "balance": 250000
+      }
+     }
+    }
+   ],
+   "result": {
+    "balance": {
+     "amount": 250000,
+     "unit": ""
+    }
+   }
+  },
+  {
+   "name": "najva answers a question about received",
+   "ask": "received",
+   "providers": [
+    "najva"
+   ],
+   "exchanges": [
+    {
+     "url": "https://sms.najva.com/v1/najva-key/sms/receive.json",
+     "query": {
+      "linenumber": "30007487",
+      "isread": "0"
+     },
+     "status": 200,
+     "body": {
+      "return": {
+       "status": 200,
+       "message": "تایید شد"
+      },
+      "entries": [
+       {
+        "messageid": 7,
+        "message": "لغو",
+        "sender": "09351234567",
+        "receptor": "30007487",
+        "date": 1766790000
+       }
+      ]
+     }
+    }
+   ],
+   "result": {
+    "received": [
+     {
+      "id": "7",
+      "from": "09351234567",
+      "to": "30007487",
+      "text": "لغو",
+      "at": 1766790000
+     }
+    ]
+   }
+  },
+  {
+   "name": "smsir reports a waiting message",
+   "ask": "status",
+   "providers": [
+    "smsir"
+   ],
+   "id": "89545112",
+   "exchanges": [
+    {
+     "method": "GET",
+     "url": "https://api.sms.ir/v1/send/89545112",
+     "headers": {
+      "X-API-KEY": "smsir-key"
+     },
+     "status": 200,
+     "body": {
+      "status": 1,
+      "message": "موفق",
+      "data": {
+       "messageId": 89545112,
+       "mobile": 989121234567,
+       "deliveryState": null
+      }
+     }
+    }
+   ],
+   "result": {
+    "status": "pending"
+   }
+  },
+  {
+   "name": "smsir reports a sent message",
+   "ask": "status",
+   "providers": [
+    "smsir"
+   ],
+   "id": "89545112",
+   "exchanges": [
+    {
+     "method": "GET",
+     "url": "https://api.sms.ir/v1/send/89545112",
+     "headers": {
+      "X-API-KEY": "smsir-key"
+     },
+     "status": 200,
+     "body": {
+      "status": 1,
+      "message": "موفق",
+      "data": {
+       "messageId": 89545112,
+       "mobile": 989121234567,
+       "deliveryState": 5
+      }
+     }
+    }
+   ],
+   "result": {
+    "status": "sent"
+   }
+  },
+  {
+   "name": "smsir reports a delivered message",
+   "ask": "status",
+   "providers": [
+    "smsir"
+   ],
+   "id": "89545112",
+   "exchanges": [
+    {
+     "method": "GET",
+     "url": "https://api.sms.ir/v1/send/89545112",
+     "headers": {
+      "X-API-KEY": "smsir-key"
+     },
+     "status": 200,
+     "body": {
+      "status": 1,
+      "message": "موفق",
+      "data": {
+       "messageId": 89545112,
+       "mobile": 989121234567,
+       "deliveryState": 1
+      }
+     }
+    }
+   ],
+   "result": {
+    "status": "delivered"
+   }
+  },
+  {
+   "name": "smsir reports an undelivered message",
+   "ask": "status",
+   "providers": [
+    "smsir"
+   ],
+   "id": "89545112",
+   "exchanges": [
+    {
+     "method": "GET",
+     "url": "https://api.sms.ir/v1/send/89545112",
+     "headers": {
+      "X-API-KEY": "smsir-key"
+     },
+     "status": 200,
+     "body": {
+      "status": 1,
+      "message": "موفق",
+      "data": {
+       "messageId": 89545112,
+       "mobile": 989121234567,
+       "deliveryState": 2
+      }
+     }
+    }
+   ],
+   "result": {
+    "status": "undelivered"
+   }
+  },
+  {
+   "name": "smsir reports a blocked message",
+   "ask": "status",
+   "providers": [
+    "smsir"
+   ],
+   "id": "89545112",
+   "exchanges": [
+    {
+     "method": "GET",
+     "url": "https://api.sms.ir/v1/send/89545112",
+     "headers": {
+      "X-API-KEY": "smsir-key"
+     },
+     "status": 200,
+     "body": {
+      "status": 1,
+      "message": "موفق",
+      "data": {
+       "messageId": 89545112,
+       "mobile": 989121234567,
+       "deliveryState": 7
+      }
+     }
+    }
+   ],
+   "result": {
+    "status": "blocked"
+   }
+  },
+  {
+   "name": "smsir reports a failed message",
+   "ask": "status",
+   "providers": [
+    "smsir"
+   ],
+   "id": "89545112",
+   "exchanges": [
+    {
+     "method": "GET",
+     "url": "https://api.sms.ir/v1/send/89545112",
+     "headers": {
+      "X-API-KEY": "smsir-key"
+     },
+     "status": 200,
+     "body": {
+      "status": 1,
+      "message": "موفق",
+      "data": {
+       "messageId": 89545112,
+       "mobile": 989121234567,
+       "deliveryState": 6
+      }
+     }
+    }
+   ],
+   "result": {
+    "status": "failed"
+   }
+  },
+  {
+   "name": "smsir answers a question about credit",
+   "ask": "credit",
+   "providers": [
+    "smsir"
+   ],
+   "exchanges": [
+    {
+     "method": "GET",
+     "url": "https://api.sms.ir/v1/credit",
+     "headers": {
+      "X-API-KEY": "smsir-key"
+     },
+     "status": 200,
+     "body": {
+      "status": 1,
+      "message": "موفق",
+      "data": 165.3
+     }
+    }
+   ],
+   "result": {
+    "balance": {
+     "amount": 165.3,
+     "unit": ""
+    }
+   }
+  },
+  {
+   "name": "smsir refuses a question",
+   "ask": "credit",
+   "providers": [
+    "smsir"
+   ],
+   "exchanges": [
+    {
+     "method": "GET",
+     "url": "https://api.sms.ir/v1/credit",
+     "headers": {
+      "X-API-KEY": "smsir-key"
+     },
+     "status": 401,
+     "body": {
+      "status": 10,
+      "message": "کلید وب سرویس نامعتبر است",
+      "data": null
+     }
+    }
+   ],
+   "result": {
+    "error": "کلید وب سرویس نامعتبر است (code 10)"
+   }
+  },
+  {
+   "name": "smsir answers a question about received",
+   "ask": "received",
+   "providers": [
+    "smsir"
+   ],
+   "exchanges": [
+    {
+     "method": "GET",
+     "url": "https://api.sms.ir/v1/receive/latest",
+     "query": {
+      "count": "100"
+     },
+     "headers": {
+      "X-API-KEY": "smsir-key"
+     },
+     "status": 200,
+     "body": {
+      "status": 1,
+      "message": "موفق",
+      "data": [
+       {
+        "messageText": "لغو",
+        "number": 30007732,
+        "mobile": 989351234567,
+        "receivedDateTime": 1766790000
+       }
+      ]
+     }
+    }
+   ],
+   "result": {
+    "received": [
+     {
+      "id": "",
+      "from": "09351234567",
+      "to": "30007732",
+      "text": "لغو",
+      "at": 1766790000
+     }
+    ]
+   }
+  },
+  {
+   "name": "melipayamak reports a delivered message",
+   "ask": "status",
+   "providers": [
+    "melipayamak"
+   ],
+   "id": "3141592653",
+   "exchanges": [
+    {
+     "url": "https://rest.payamak-panel.com/api/SendSMS/GetDeliveries2",
+     "json": {
+      "username": "melipayamak-user",
+      "password": "melipayamak-key",
+      "recID": "3141592653"
+     },
+     "status": 200,
+     "body": {
+      "Value": "1",
+      "RetStatus": 1,
+      "StrRetStatus": "Ok"
+     }
+    }
+   ],
+   "result": {
+    "status": "delivered"
+   }
+  },
+  {
+   "name": "melipayamak reports a message in the list",
+   "ask": "status",
+   "providers": [
+    "melipayamak"
+   ],
+   "id": "3141592653",
+   "exchanges": [
+    {
+     "url": "https://rest.payamak-panel.com/api/SendSMS/GetDeliveries2",
+     "json": {
+      "username": "melipayamak-user",
+      "password": "melipayamak-key",
+      "recID": "3141592653"
+     },
+     "status": 200,
+     "body": {
+      "Value": "400",
+      "RetStatus": 1,
+      "StrRetStatus": "Ok"
+     }
+    }
+   ],
+   "result": {
+    "status": "pending"
+   }
+  },
+  {
+   "name": "melipayamak reports a sent message",
+   "ask": "status",
+   "providers": [
+    "melipayamak"
+   ],
+   "id": "3141592653",
+   "exchanges": [
+    {
+     "url": "https://rest.payamak-panel.com/api/SendSMS/GetDeliveries2",
+     "json": {
+      "username": "melipayamak-user",
+      "password": "melipayamak-key",
+      "recID": "3141592653"
+     },
+     "status": 200,
+     "body": {
+      "Value": "8",
+      "RetStatus": 1,
+      "StrRetStatus": "Ok"
+     }
+    }
+   ],
+   "result": {
+    "status": "sent"
+   }
+  },
+  {
+   "name": "melipayamak reports an undelivered message",
+   "ask": "status",
+   "providers": [
+    "melipayamak"
+   ],
+   "id": "3141592653",
+   "exchanges": [
+    {
+     "url": "https://rest.payamak-panel.com/api/SendSMS/GetDeliveries2",
+     "json": {
+      "username": "melipayamak-user",
+      "password": "melipayamak-key",
+      "recID": "3141592653"
+     },
+     "status": 200,
+     "body": {
+      "Value": "2",
+      "RetStatus": 1,
+      "StrRetStatus": "Ok"
+     }
+    }
+   ],
+   "result": {
+    "status": "undelivered"
+   }
+  },
+  {
+   "name": "melipayamak reports a blocked message",
+   "ask": "status",
+   "providers": [
+    "melipayamak"
+   ],
+   "id": "3141592653",
+   "exchanges": [
+    {
+     "url": "https://rest.payamak-panel.com/api/SendSMS/GetDeliveries2",
+     "json": {
+      "username": "melipayamak-user",
+      "password": "melipayamak-key",
+      "recID": "3141592653"
+     },
+     "status": 200,
+     "body": {
+      "Value": "35",
+      "RetStatus": 1,
+      "StrRetStatus": "Ok"
+     }
+    }
+   ],
+   "result": {
+    "status": "blocked"
+   }
+  },
+  {
+   "name": "melipayamak reports a filtered message",
+   "ask": "status",
+   "providers": [
+    "melipayamak"
+   ],
+   "id": "3141592653",
+   "exchanges": [
+    {
+     "url": "https://rest.payamak-panel.com/api/SendSMS/GetDeliveries2",
+     "json": {
+      "username": "melipayamak-user",
+      "password": "melipayamak-key",
+      "recID": "3141592653"
+     },
+     "status": 200,
+     "body": {
+      "Value": "300",
+      "RetStatus": 1,
+      "StrRetStatus": "Ok"
+     }
+    }
+   ],
+   "result": {
+    "status": "failed"
+   }
+  },
+  {
+   "name": "melipayamak reports a message that it doesn't know",
+   "ask": "status",
+   "providers": [
+    "melipayamak"
+   ],
+   "id": "3141592653",
+   "exchanges": [
+    {
+     "url": "https://rest.payamak-panel.com/api/SendSMS/GetDeliveries2",
+     "json": {
+      "username": "melipayamak-user",
+      "password": "melipayamak-key",
+      "recID": "3141592653"
+     },
+     "status": 200,
+     "body": {
+      "Value": "-1",
+      "RetStatus": 1,
+      "StrRetStatus": "Ok"
+     }
+    }
+   ],
+   "result": {
+    "status": "unknown"
+   }
+  },
+  {
+   "name": "melipayamak answers a question about credit",
+   "ask": "credit",
+   "providers": [
+    "melipayamak"
+   ],
+   "exchanges": [
+    {
+     "url": "https://rest.payamak-panel.com/api/SendSMS/GetCredit",
+     "json": {
+      "username": "melipayamak-user",
+      "password": "melipayamak-key"
+     },
+     "status": 200,
+     "body": {
+      "Value": "1250.75",
+      "RetStatus": 1,
+      "StrRetStatus": "Ok"
+     }
+    }
+   ],
+   "result": {
+    "balance": {
+     "amount": 1250.75,
+     "unit": "messages"
+    }
+   }
+  },
+  {
+   "name": "farapayamak reports a delivered message",
+   "ask": "status",
+   "providers": [
+    "farapayamak"
+   ],
+   "id": "3141592653",
+   "exchanges": [
+    {
+     "url": "https://rest.payamak-panel.com/api/SendSMS/GetDeliveries2",
+     "json": {
+      "username": "farapayamak-user",
+      "password": "farapayamak-key",
+      "recID": "3141592653"
+     },
+     "status": 200,
+     "body": {
+      "Value": "1",
+      "RetStatus": 1,
+      "StrRetStatus": "Ok"
+     }
+    }
+   ],
+   "result": {
+    "status": "delivered"
+   }
+  },
+  {
+   "name": "farapayamak answers a question about credit",
+   "ask": "credit",
+   "providers": [
+    "farapayamak"
+   ],
+   "exchanges": [
+    {
+     "url": "https://rest.payamak-panel.com/api/SendSMS/GetCredit",
+     "json": {
+      "username": "farapayamak-user",
+      "password": "farapayamak-key"
+     },
+     "status": 200,
+     "body": {
+      "Value": "1250.75",
+      "RetStatus": 1,
+      "StrRetStatus": "Ok"
+     }
+    }
+   ],
+   "result": {
+    "balance": {
+     "amount": 1250.75,
+     "unit": "messages"
+    }
+   }
+  },
+  {
+   "name": "melipayamak refuses a question",
+   "ask": "credit",
+   "providers": [
+    "melipayamak"
+   ],
+   "exchanges": [
+    {
+     "url": "https://rest.payamak-panel.com/api/SendSMS/GetCredit",
+     "json": {
+      "username": "melipayamak-user",
+      "password": "melipayamak-key"
+     },
+     "status": 200,
+     "body": {
+      "Value": "0",
+      "RetStatus": 0,
+      "StrRetStatus": "InvalidData"
+     }
+    }
+   ],
+   "result": {
+    "error": "the username or the API key is wrong (code 0)"
+   }
+  },
+  {
+   "name": "farazsms reports a message in the queue",
+   "ask": "status",
+   "providers": [
+    "farazsms"
+   ],
+   "id": "407328",
+   "exchanges": [
+    {
+     "method": "GET",
+     "url": "https://api.iranpayamak.com/ws/v1/send_request/407328/items",
+     "headers": {
+      "Api-Key": "farazsms-key"
+     },
+     "status": 200,
+     "body": {
+      "status": "success",
+      "message": null,
+      "data": {
+       "current_page": 1,
+       "per_page": 10,
+       "total": 1,
+       "last_page": 1,
+       "data": [
+        {
+         "id": 1,
+         "request_id": 407328,
+         "destination": "09121234567",
+         "status": "in-queue"
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "result": {
+    "status": "pending"
+   }
+  },
+  {
+   "name": "farazsms reports a sent message",
+   "ask": "status",
+   "providers": [
+    "farazsms"
+   ],
+   "id": "407328",
+   "exchanges": [
+    {
+     "method": "GET",
+     "url": "https://api.iranpayamak.com/ws/v1/send_request/407328/items",
+     "headers": {
+      "Api-Key": "farazsms-key"
+     },
+     "status": 200,
+     "body": {
+      "status": "success",
+      "message": null,
+      "data": {
+       "current_page": 1,
+       "per_page": 10,
+       "total": 1,
+       "last_page": 1,
+       "data": [
+        {
+         "id": 1,
+         "request_id": 407328,
+         "destination": "09121234567",
+         "status": "sent"
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "result": {
+    "status": "sent"
+   }
+  },
+  {
+   "name": "farazsms reports a delivered message",
+   "ask": "status",
+   "providers": [
+    "farazsms"
+   ],
+   "id": "407328",
+   "exchanges": [
+    {
+     "method": "GET",
+     "url": "https://api.iranpayamak.com/ws/v1/send_request/407328/items",
+     "headers": {
+      "Api-Key": "farazsms-key"
+     },
+     "status": 200,
+     "body": {
+      "status": "success",
+      "message": null,
+      "data": {
+       "current_page": 1,
+       "per_page": 10,
+       "total": 1,
+       "last_page": 1,
+       "data": [
+        {
+         "id": 1,
+         "request_id": 407328,
+         "destination": "09121234567",
+         "status": "delivered"
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "result": {
+    "status": "delivered"
+   }
+  },
+  {
+   "name": "farazsms reports an undelivered message",
+   "ask": "status",
+   "providers": [
+    "farazsms"
+   ],
+   "id": "407328",
+   "exchanges": [
+    {
+     "method": "GET",
+     "url": "https://api.iranpayamak.com/ws/v1/send_request/407328/items",
+     "headers": {
+      "Api-Key": "farazsms-key"
+     },
+     "status": 200,
+     "body": {
+      "status": "success",
+      "message": null,
+      "data": {
+       "current_page": 1,
+       "per_page": 10,
+       "total": 1,
+       "last_page": 1,
+       "data": [
+        {
+         "id": 1,
+         "request_id": 407328,
+         "destination": "09121234567",
+         "status": "delivery-failure"
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "result": {
+    "status": "undelivered"
+   }
+  },
+  {
+   "name": "farazsms reports a blocked message",
+   "ask": "status",
+   "providers": [
+    "farazsms"
+   ],
+   "id": "407328",
+   "exchanges": [
+    {
+     "method": "GET",
+     "url": "https://api.iranpayamak.com/ws/v1/send_request/407328/items",
+     "headers": {
+      "Api-Key": "farazsms-key"
+     },
+     "status": 200,
+     "body": {
+      "status": "success",
+      "message": null,
+      "data": {
+       "current_page": 1,
+       "per_page": 10,
+       "total": 1,
+       "last_page": 1,
+       "data": [
+        {
+         "id": 1,
+         "request_id": 407328,
+         "destination": "09121234567",
+         "status": "blacklist"
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "result": {
+    "status": "blocked"
+   }
+  },
+  {
+   "name": "farazsms reports a failed message",
+   "ask": "status",
+   "providers": [
+    "farazsms"
+   ],
+   "id": "407328",
+   "exchanges": [
+    {
+     "method": "GET",
+     "url": "https://api.iranpayamak.com/ws/v1/send_request/407328/items",
+     "headers": {
+      "Api-Key": "farazsms-key"
+     },
+     "status": 200,
+     "body": {
+      "status": "success",
+      "message": null,
+      "data": {
+       "current_page": 1,
+       "per_page": 10,
+       "total": 1,
+       "last_page": 1,
+       "data": [
+        {
+         "id": 1,
+         "request_id": 407328,
+         "destination": "09121234567",
+         "status": "send-failure"
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "result": {
+    "status": "failed"
+   }
+  },
+  {
+   "name": "farazsms reports a message with no certain report",
+   "ask": "status",
+   "providers": [
+    "farazsms"
+   ],
+   "id": "407328",
+   "exchanges": [
+    {
+     "method": "GET",
+     "url": "https://api.iranpayamak.com/ws/v1/send_request/407328/items",
+     "headers": {
+      "Api-Key": "farazsms-key"
+     },
+     "status": 200,
+     "body": {
+      "status": "success",
+      "message": null,
+      "data": {
+       "current_page": 1,
+       "per_page": 10,
+       "total": 1,
+       "last_page": 1,
+       "data": [
+        {
+         "id": 1,
+         "request_id": 407328,
+         "destination": "09121234567",
+         "status": "delivery-undetermined"
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "result": {
+    "status": "unknown"
+   }
+  },
+  {
+   "name": "farazsms answers a question about credit",
+   "ask": "credit",
+   "providers": [
+    "farazsms"
+   ],
+   "exchanges": [
+    {
+     "method": "GET",
+     "url": "https://api.iranpayamak.com/ws/v1/account/balance",
+     "headers": {
+      "Api-Key": "farazsms-key"
+     },
+     "status": 200,
+     "body": {
+      "status": "success",
+      "message": null,
+      "data": {
+       "balanceAmount": 5000,
+       "balanceCount": 25
+      }
+     }
+    }
+   ],
+   "result": {
+    "balance": {
+     "amount": 5000,
+     "unit": "toman"
+    }
+   }
+  },
+  {
+   "name": "farazsms refuses a question",
+   "ask": "credit",
+   "providers": [
+    "farazsms"
+   ],
+   "exchanges": [
+    {
+     "method": "GET",
+     "url": "https://api.iranpayamak.com/ws/v1/account/balance",
+     "headers": {
+      "Api-Key": "farazsms-key"
+     },
+     "status": 401,
+     "body": {
+      "status": "error",
+      "message": "کلید نامعتبر است",
+      "data": null
+     }
+    }
+   ],
+   "result": {
+    "error": "کلید نامعتبر است (code 401)"
+   }
+  },
+  {
+   "name": "farazsms answers a question about received",
+   "ask": "received",
+   "providers": [
+    "farazsms"
+   ],
+   "exchanges": [
+    {
+     "method": "GET",
+     "url": "https://api.iranpayamak.com/ws/v1/inbox",
+     "query": {
+      "limit": "100"
+     },
+     "headers": {
+      "Api-Key": "farazsms-key"
+     },
+     "status": 200,
+     "body": {
+      "status": "success",
+      "data": {
+       "current_page": 1,
+       "data": [
+        {
+         "from": "+989351234567",
+         "to": "90008361",
+         "text": "لغو",
+         "recievedAt": "2025-12-26T23:00:00Z"
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "result": {
+    "received": [
+     {
+      "id": "",
+      "from": "09351234567",
+      "to": "90008361",
+      "text": "لغو",
+      "at": 1766790000
+     }
+    ]
+   }
+  },
+  {
+   "name": "payamresan reports a message in the queue",
+   "ask": "status",
+   "providers": [
+    "payamresan"
+   ],
+   "id": "55",
+   "exchanges": [
+    {
+     "url": "https://www.payam-resan.com/uapi/v4/StatusById",
+     "json": {
+      "apiKey": "payamresan-key",
+      "ids": [
+       "55"
+      ]
+     },
+     "status": 200,
+     "body": {
+      "success": true,
+      "errorCode": 0,
+      "error": null,
+      "result": [
+       {
+        "id": "55",
+        "statusCode": 0,
+        "status": "-"
+       }
+      ]
+     }
+    }
+   ],
+   "result": {
+    "status": "pending"
+   }
+  },
+  {
+   "name": "payamresan reports a sent message",
+   "ask": "status",
+   "providers": [
+    "payamresan"
+   ],
+   "id": "55",
+   "exchanges": [
+    {
+     "url": "https://www.payam-resan.com/uapi/v4/StatusById",
+     "json": {
+      "apiKey": "payamresan-key",
+      "ids": [
+       "55"
+      ]
+     },
+     "status": 200,
+     "body": {
+      "success": true,
+      "errorCode": 0,
+      "error": null,
+      "result": [
+       {
+        "id": "55",
+        "statusCode": 3,
+        "status": "-"
+       }
+      ]
+     }
+    }
+   ],
+   "result": {
+    "status": "sent"
+   }
+  },
+  {
+   "name": "payamresan reports a delivered message",
+   "ask": "status",
+   "providers": [
+    "payamresan"
+   ],
+   "id": "55",
+   "exchanges": [
+    {
+     "url": "https://www.payam-resan.com/uapi/v4/StatusById",
+     "json": {
+      "apiKey": "payamresan-key",
+      "ids": [
+       "55"
+      ]
+     },
+     "status": 200,
+     "body": {
+      "success": true,
+      "errorCode": 0,
+      "error": null,
+      "result": [
+       {
+        "id": "55",
+        "statusCode": 4,
+        "status": "-"
+       }
+      ]
+     }
+    }
+   ],
+   "result": {
+    "status": "delivered"
+   }
+  },
+  {
+   "name": "payamresan reports an undelivered message",
+   "ask": "status",
+   "providers": [
+    "payamresan"
+   ],
+   "id": "55",
+   "exchanges": [
+    {
+     "url": "https://www.payam-resan.com/uapi/v4/StatusById",
+     "json": {
+      "apiKey": "payamresan-key",
+      "ids": [
+       "55"
+      ]
+     },
+     "status": 200,
+     "body": {
+      "success": true,
+      "errorCode": 0,
+      "error": null,
+      "result": [
+       {
+        "id": "55",
+        "statusCode": 5,
+        "status": "-"
+       }
+      ]
+     }
+    }
+   ],
+   "result": {
+    "status": "undelivered"
+   }
+  },
+  {
+   "name": "payamresan reports a blocked message",
+   "ask": "status",
+   "providers": [
+    "payamresan"
+   ],
+   "id": "55",
+   "exchanges": [
+    {
+     "url": "https://www.payam-resan.com/uapi/v4/StatusById",
+     "json": {
+      "apiKey": "payamresan-key",
+      "ids": [
+       "55"
+      ]
+     },
+     "status": 200,
+     "body": {
+      "success": true,
+      "errorCode": 0,
+      "error": null,
+      "result": [
+       {
+        "id": "55",
+        "statusCode": 7,
+        "status": "-"
+       }
+      ]
+     }
+    }
+   ],
+   "result": {
+    "status": "blocked"
+   }
+  },
+  {
+   "name": "payamresan reports a failed message",
+   "ask": "status",
+   "providers": [
+    "payamresan"
+   ],
+   "id": "55",
+   "exchanges": [
+    {
+     "url": "https://www.payam-resan.com/uapi/v4/StatusById",
+     "json": {
+      "apiKey": "payamresan-key",
+      "ids": [
+       "55"
+      ]
+     },
+     "status": 200,
+     "body": {
+      "success": true,
+      "errorCode": 0,
+      "error": null,
+      "result": [
+       {
+        "id": "55",
+        "statusCode": 6,
+        "status": "-"
+       }
+      ]
+     }
+    }
+   ],
+   "result": {
+    "status": "failed"
+   }
+  },
+  {
+   "name": "payamresan reports a message that it doesn't know",
+   "ask": "status",
+   "providers": [
+    "payamresan"
+   ],
+   "id": "55",
+   "exchanges": [
+    {
+     "url": "https://www.payam-resan.com/uapi/v4/StatusById",
+     "json": {
+      "apiKey": "payamresan-key",
+      "ids": [
+       "55"
+      ]
+     },
+     "status": 200,
+     "body": {
+      "success": true,
+      "errorCode": 0,
+      "error": null,
+      "result": [
+       {
+        "id": "55",
+        "statusCode": 8,
+        "status": "-"
+       }
+      ]
+     }
+    }
+   ],
+   "result": {
+    "status": "unknown"
+   }
+  },
+  {
+   "name": "payamresan answers a question about credit",
+   "ask": "credit",
+   "providers": [
+    "payamresan"
+   ],
+   "exchanges": [
+    {
+     "url": "https://www.payam-resan.com/uapi/v4/GetAccountInfo",
+     "json": {
+      "apiKey": "payamresan-key"
+     },
+     "status": 200,
+     "body": {
+      "success": true,
+      "errorCode": 0,
+      "result": {
+       "credit": 850000,
+       "availableSenders": [
+        50002220
+       ]
+      }
+     }
+    }
+   ],
+   "result": {
+    "balance": {
+     "amount": 850000,
+     "unit": "rial"
+    }
+   }
+  },
+  {
+   "name": "payamresan refuses a question",
+   "ask": "credit",
+   "providers": [
+    "payamresan"
+   ],
+   "exchanges": [
+    {
+     "url": "https://www.payam-resan.com/uapi/v4/GetAccountInfo",
+     "json": {
+      "apiKey": "payamresan-key"
+     },
+     "status": 200,
+     "body": {
+      "success": false,
+      "errorCode": 1,
+      "error": "InvalidApiKey",
+      "result": null
+     }
+    }
+   ],
+   "result": {
+    "error": "InvalidApiKey (code 1)"
+   }
+  },
+  {
+   "name": "payamresan answers a question about received",
+   "ask": "received",
+   "providers": [
+    "payamresan"
+   ],
+   "exchanges": [
+    {
+     "url": "https://www.payam-resan.com/uapi/v4/GetInbox",
+     "json": {
+      "apiKey": "payamresan-key"
+     },
+     "status": 200,
+     "body": {
+      "success": true,
+      "errorCode": 0,
+      "result": [
+       {
+        "id": 77,
+        "text": "لغو",
+        "from": 989351234567,
+        "to": 50002220,
+        "time": "2025-12-27 02:30:00"
+       }
+      ]
+     }
+    }
+   ],
+   "result": {
+    "received": [
+     {
+      "id": "77",
+      "from": "09351234567",
+      "to": "50002220",
+      "text": "لغو",
+      "at": 1766790000
+     }
+    ]
+   }
+  },
+  {
+   "name": "ghasedak reports a sent message",
+   "ask": "status",
+   "providers": [
+    "ghasedak"
+   ],
+   "id": "2387933",
+   "exchanges": [
+    {
+     "method": "GET",
+     "url": "https://gateway.ghasedak.me/rest/api/v1/WebService/CheckSmsStatus",
+     "query": {
+      "Ids": "2387933",
+      "Type": "1"
+     },
+     "headers": {
+      "ApiKey": "ghasedak-key"
+     },
+     "status": 200,
+     "body": {
+      "Data": [
+       {
+        "MessageId": "2387933",
+        "Status": 3
+       }
+      ],
+      "IsSuccess": true,
+      "StatusCode": 200,
+      "Message": "با موفقیت انجام شد"
+     }
+    }
+   ],
+   "result": {
+    "status": "sent"
+   }
+  },
+  {
+   "name": "ghasedak reports a delivered message",
+   "ask": "status",
+   "providers": [
+    "ghasedak"
+   ],
+   "id": "2387933",
+   "exchanges": [
+    {
+     "method": "GET",
+     "url": "https://gateway.ghasedak.me/rest/api/v1/WebService/CheckSmsStatus",
+     "query": {
+      "Ids": "2387933",
+      "Type": "1"
+     },
+     "headers": {
+      "ApiKey": "ghasedak-key"
+     },
+     "status": 200,
+     "body": {
+      "Data": [
+       {
+        "MessageId": "2387933",
+        "Status": 5
+       }
+      ],
+      "IsSuccess": true,
+      "StatusCode": 200,
+      "Message": "با موفقیت انجام شد"
+     }
+    }
+   ],
+   "result": {
+    "status": "delivered"
+   }
+  },
+  {
+   "name": "ghasedak reports an undelivered message",
+   "ask": "status",
+   "providers": [
+    "ghasedak"
+   ],
+   "id": "2387933",
+   "exchanges": [
+    {
+     "method": "GET",
+     "url": "https://gateway.ghasedak.me/rest/api/v1/WebService/CheckSmsStatus",
+     "query": {
+      "Ids": "2387933",
+      "Type": "1"
+     },
+     "headers": {
+      "ApiKey": "ghasedak-key"
+     },
+     "status": 200,
+     "body": {
+      "Data": [
+       {
+        "MessageId": "2387933",
+        "Status": 4
+       }
+      ],
+      "IsSuccess": true,
+      "StatusCode": 200,
+      "Message": "با موفقیت انجام شد"
+     }
+    }
+   ],
+   "result": {
+    "status": "undelivered"
+   }
+  },
+  {
+   "name": "ghasedak reports a blocked message",
+   "ask": "status",
+   "providers": [
+    "ghasedak"
+   ],
+   "id": "2387933",
+   "exchanges": [
+    {
+     "method": "GET",
+     "url": "https://gateway.ghasedak.me/rest/api/v1/WebService/CheckSmsStatus",
+     "query": {
+      "Ids": "2387933",
+      "Type": "1"
+     },
+     "headers": {
+      "ApiKey": "ghasedak-key"
+     },
+     "status": 200,
+     "body": {
+      "Data": [
+       {
+        "MessageId": "2387933",
+        "Status": 2
+       }
+      ],
+      "IsSuccess": true,
+      "StatusCode": 200,
+      "Message": "با موفقیت انجام شد"
+     }
+    }
+   ],
+   "result": {
+    "status": "blocked"
+   }
+  },
+  {
+   "name": "ghasedak reports a canceled message",
+   "ask": "status",
+   "providers": [
+    "ghasedak"
+   ],
+   "id": "2387933",
+   "exchanges": [
+    {
+     "method": "GET",
+     "url": "https://gateway.ghasedak.me/rest/api/v1/WebService/CheckSmsStatus",
+     "query": {
+      "Ids": "2387933",
+      "Type": "1"
+     },
+     "headers": {
+      "ApiKey": "ghasedak-key"
+     },
+     "status": 200,
+     "body": {
+      "Data": [
+       {
+        "MessageId": "2387933",
+        "Status": 1
+       }
+      ],
+      "IsSuccess": true,
+      "StatusCode": 200,
+      "Message": "با موفقیت انجام شد"
+     }
+    }
+   ],
+   "result": {
+    "status": "failed"
+   }
+  },
+  {
+   "name": "ghasedak reports a message that it doesn't know",
+   "ask": "status",
+   "providers": [
+    "ghasedak"
+   ],
+   "id": "2387933",
+   "exchanges": [
+    {
+     "method": "GET",
+     "url": "https://gateway.ghasedak.me/rest/api/v1/WebService/CheckSmsStatus",
+     "query": {
+      "Ids": "2387933",
+      "Type": "1"
+     },
+     "headers": {
+      "ApiKey": "ghasedak-key"
+     },
+     "status": 200,
+     "body": {
+      "Data": [
+       {
+        "MessageId": "2387933",
+        "Status": 8
+       }
+      ],
+      "IsSuccess": true,
+      "StatusCode": 200,
+      "Message": "با موفقیت انجام شد"
+     }
+    }
+   ],
+   "result": {
+    "status": "unknown"
+   }
+  },
+  {
+   "name": "ghasedak answers a question about credit",
+   "ask": "credit",
+   "providers": [
+    "ghasedak"
+   ],
+   "exchanges": [
+    {
+     "method": "GET",
+     "url": "https://gateway.ghasedak.me/rest/api/v1/WebService/GetAccountInformation",
+     "headers": {
+      "ApiKey": "ghasedak-key"
+     },
+     "status": 200,
+     "body": {
+      "Data": {
+       "Credit": 9135538,
+       "Plan": "نقره ای"
+      },
+      "IsSuccess": true,
+      "StatusCode": 200,
+      "Message": "با موفقیت انجام شد"
+     }
+    }
+   ],
+   "result": {
+    "balance": {
+     "amount": 9135538,
+     "unit": "rial"
+    }
+   }
+  },
+  {
+   "name": "ghasedak refuses a question",
+   "ask": "credit",
+   "providers": [
+    "ghasedak"
+   ],
+   "exchanges": [
+    {
+     "method": "GET",
+     "url": "https://gateway.ghasedak.me/rest/api/v1/WebService/GetAccountInformation",
+     "headers": {
+      "ApiKey": "ghasedak-key"
+     },
+     "status": 401,
+     "body": {
+      "Data": null,
+      "IsSuccess": false,
+      "StatusCode": 401,
+      "Message": "کلید معتبر نیست"
+     }
+    }
+   ],
+   "result": {
+    "error": "کلید معتبر نیست (code 401)"
+   }
+  },
+  {
+   "name": "ghasedak answers a question about received",
+   "ask": "received",
+   "providers": [
+    "ghasedak"
+   ],
+   "exchanges": [
+    {
+     "method": "GET",
+     "url": "https://gateway.ghasedak.me/rest/api/v1/WebService/GetReceivedSmses",
+     "query": {
+      "LineNumber": "30005088",
+      "IsRead": "false"
+     },
+     "headers": {
+      "ApiKey": "ghasedak-key"
+     },
+     "status": 200,
+     "body": {
+      "Data": {
+       "Items": [
+        {
+         "Id": 12,
+         "Message": "لغو",
+         "Sender": "09351234567",
+         "LineNumber": "30005088",
+         "ReceiveDate": "2025-12-27T02:30:00.4277539+03:30"
+        }
+       ]
+      },
+      "IsSuccess": true,
+      "StatusCode": 200,
+      "Message": "با موفقیت انجام شد"
+     }
+    }
+   ],
+   "result": {
+    "received": [
+     {
+      "id": "12",
+      "from": "09351234567",
+      "to": "30005088",
+      "text": "لغو",
+      "at": 1766790000
+     }
+    ]
+   }
+  },
+  {
+   "name": "magfa reports a waiting message",
+   "ask": "status",
+   "providers": [
+    "magfa"
+   ],
+   "id": "6041",
+   "exchanges": [
+    {
+     "method": "GET",
+     "url": "https://sms.magfa.com/api/http/sms/v2/statuses/6041",
+     "headers": {
+      "Authorization": "Basic bWFnZmEtdXNlci9kb21haW46bWFnZmEtcGFzc3dvcmQ="
+     },
+     "status": 200,
+     "body": {
+      "status": 0,
+      "dlrs": [
+       {
+        "mid": 6041,
+        "status": 0
+       }
+      ]
+     }
+    }
+   ],
+   "result": {
+    "status": "pending"
+   }
+  },
+  {
+   "name": "magfa reports a sent message",
+   "ask": "status",
+   "providers": [
+    "magfa"
+   ],
+   "id": "6041",
+   "exchanges": [
+    {
+     "method": "GET",
+     "url": "https://sms.magfa.com/api/http/sms/v2/statuses/6041",
+     "headers": {
+      "Authorization": "Basic bWFnZmEtdXNlci9kb21haW46bWFnZmEtcGFzc3dvcmQ="
+     },
+     "status": 200,
+     "body": {
+      "status": 0,
+      "dlrs": [
+       {
+        "mid": 6041,
+        "status": 8
+       }
+      ]
+     }
+    }
+   ],
+   "result": {
+    "status": "sent"
+   }
+  },
+  {
+   "name": "magfa reports a delivered message",
+   "ask": "status",
+   "providers": [
+    "magfa"
+   ],
+   "id": "6041",
+   "exchanges": [
+    {
+     "method": "GET",
+     "url": "https://sms.magfa.com/api/http/sms/v2/statuses/6041",
+     "headers": {
+      "Authorization": "Basic bWFnZmEtdXNlci9kb21haW46bWFnZmEtcGFzc3dvcmQ="
+     },
+     "status": 200,
+     "body": {
+      "status": 0,
+      "dlrs": [
+       {
+        "mid": 6041,
+        "status": 1
+       }
+      ]
+     }
+    }
+   ],
+   "result": {
+    "status": "delivered"
+   }
+  },
+  {
+   "name": "magfa reports an undelivered message",
+   "ask": "status",
+   "providers": [
+    "magfa"
+   ],
+   "id": "6041",
+   "exchanges": [
+    {
+     "method": "GET",
+     "url": "https://sms.magfa.com/api/http/sms/v2/statuses/6041",
+     "headers": {
+      "Authorization": "Basic bWFnZmEtdXNlci9kb21haW46bWFnZmEtcGFzc3dvcmQ="
+     },
+     "status": 200,
+     "body": {
+      "status": 0,
+      "dlrs": [
+       {
+        "mid": 6041,
+        "status": 2
+       }
+      ]
+     }
+    }
+   ],
+   "result": {
+    "status": "undelivered"
+   }
+  },
+  {
+   "name": "magfa reports a failed message",
+   "ask": "status",
+   "providers": [
+    "magfa"
+   ],
+   "id": "6041",
+   "exchanges": [
+    {
+     "method": "GET",
+     "url": "https://sms.magfa.com/api/http/sms/v2/statuses/6041",
+     "headers": {
+      "Authorization": "Basic bWFnZmEtdXNlci9kb21haW46bWFnZmEtcGFzc3dvcmQ="
+     },
+     "status": 200,
+     "body": {
+      "status": 0,
+      "dlrs": [
+       {
+        "mid": 6041,
+        "status": 16
+       }
+      ]
+     }
+    }
+   ],
+   "result": {
+    "status": "failed"
+   }
+  },
+  {
+   "name": "magfa reports a message that it doesn't know",
+   "ask": "status",
+   "providers": [
+    "magfa"
+   ],
+   "id": "6041",
+   "exchanges": [
+    {
+     "method": "GET",
+     "url": "https://sms.magfa.com/api/http/sms/v2/statuses/6041",
+     "headers": {
+      "Authorization": "Basic bWFnZmEtdXNlci9kb21haW46bWFnZmEtcGFzc3dvcmQ="
+     },
+     "status": 200,
+     "body": {
+      "status": 0,
+      "dlrs": [
+       {
+        "mid": 6041,
+        "status": -1
+       }
+      ]
+     }
+    }
+   ],
+   "result": {
+    "status": "unknown"
+   }
+  },
+  {
+   "name": "magfa answers a question about credit",
+   "ask": "credit",
+   "providers": [
+    "magfa"
+   ],
+   "exchanges": [
+    {
+     "method": "GET",
+     "url": "https://sms.magfa.com/api/http/sms/v2/balance",
+     "headers": {
+      "Authorization": "Basic bWFnZmEtdXNlci9kb21haW46bWFnZmEtcGFzc3dvcmQ="
+     },
+     "status": 200,
+     "body": {
+      "status": 0,
+      "balance": 1903245
+     }
+    }
+   ],
+   "result": {
+    "balance": {
+     "amount": 1903245,
+     "unit": ""
+    }
+   }
+  },
+  {
+   "name": "magfa refuses a question",
+   "ask": "credit",
+   "providers": [
+    "magfa"
+   ],
+   "exchanges": [
+    {
+     "method": "GET",
+     "url": "https://sms.magfa.com/api/http/sms/v2/balance",
+     "headers": {
+      "Authorization": "Basic bWFnZmEtdXNlci9kb21haW46bWFnZmEtcGFzc3dvcmQ="
+     },
+     "status": 200,
+     "body": {
+      "status": 18,
+      "balance": null
+     }
+    }
+   ],
+   "result": {
+    "error": "the username, the domain, or the password is wrong (code 18)"
+   }
+  },
+  {
+   "name": "magfa answers a question about received",
+   "ask": "received",
+   "providers": [
+    "magfa"
+   ],
+   "exchanges": [
+    {
+     "method": "GET",
+     "url": "https://sms.magfa.com/api/http/sms/v2/messages/100",
+     "headers": {
+      "Authorization": "Basic bWFnZmEtdXNlci9kb21haW46bWFnZmEtcGFzc3dvcmQ="
+     },
+     "status": 200,
+     "body": {
+      "status": 0,
+      "messages": [
+       {
+        "body": "لغو",
+        "senderNumber": "989351234567",
+        "recipientNumber": "983000",
+        "date": "2025-12-27 02:30:00"
+       }
+      ]
+     }
+    }
+   ],
+   "result": {
+    "received": [
+     {
+      "id": "",
+      "from": "09351234567",
+      "to": "983000",
+      "text": "لغو",
+      "at": 1766790000
+     }
+    ]
+   }
+  },
+  {
+   "name": "ippanel reports a waiting message",
+   "ask": "status",
+   "providers": [
+    "ippanel"
+   ],
+   "id": "1123544244",
+   "exchanges": [
+    {
+     "method": "GET",
+     "url": "https://edge.ippanel.com/v1/api/report/recipients",
+     "query": {
+      "bulk_id": "1123544244"
+     },
+     "headers": {
+      "Authorization": "ippanel-key"
+     },
+     "status": 200,
+     "body": {
+      "data": [
+       {
+        "recipient": "+989121234567",
+        "message_status": null
+       }
+      ],
+      "meta": {
+       "status": true,
+       "message": "انجام شد",
+       "message_code": "200-1"
+      }
+     }
+    }
+   ],
+   "result": {
+    "status": "pending"
+   }
+  },
+  {
+   "name": "ippanel reports a sent message",
+   "ask": "status",
+   "providers": [
+    "ippanel"
+   ],
+   "id": "1123544244",
+   "exchanges": [
+    {
+     "method": "GET",
+     "url": "https://edge.ippanel.com/v1/api/report/recipients",
+     "query": {
+      "bulk_id": "1123544244"
+     },
+     "headers": {
+      "Authorization": "ippanel-key"
+     },
+     "status": 200,
+     "body": {
+      "data": [
+       {
+        "recipient": "+989121234567",
+        "message_status": "1"
+       }
+      ],
+      "meta": {
+       "status": true,
+       "message": "انجام شد",
+       "message_code": "200-1"
+      }
+     }
+    }
+   ],
+   "result": {
+    "status": "sent"
+   }
+  },
+  {
+   "name": "ippanel reports a delivered message",
+   "ask": "status",
+   "providers": [
+    "ippanel"
+   ],
+   "id": "1123544244",
+   "exchanges": [
+    {
+     "method": "GET",
+     "url": "https://edge.ippanel.com/v1/api/report/recipients",
+     "query": {
+      "bulk_id": "1123544244"
+     },
+     "headers": {
+      "Authorization": "ippanel-key"
+     },
+     "status": 200,
+     "body": {
+      "data": [
+       {
+        "recipient": "+989121234567",
+        "message_status": "2"
+       }
+      ],
+      "meta": {
+       "status": true,
+       "message": "انجام شد",
+       "message_code": "200-1"
+      }
+     }
+    }
+   ],
+   "result": {
+    "status": "delivered"
+   }
+  },
+  {
+   "name": "ippanel reports an undelivered message",
+   "ask": "status",
+   "providers": [
+    "ippanel"
+   ],
+   "id": "1123544244",
+   "exchanges": [
+    {
+     "method": "GET",
+     "url": "https://edge.ippanel.com/v1/api/report/recipients",
+     "query": {
+      "bulk_id": "1123544244"
+     },
+     "headers": {
+      "Authorization": "ippanel-key"
+     },
+     "status": 200,
+     "body": {
+      "data": [
+       {
+        "recipient": "+989121234567",
+        "message_status": "3"
+       }
+      ],
+      "meta": {
+       "status": true,
+       "message": "انجام شد",
+       "message_code": "200-1"
+      }
+     }
+    }
+   ],
+   "result": {
+    "status": "undelivered"
+   }
+  },
+  {
+   "name": "ippanel reports a blocked message",
+   "ask": "status",
+   "providers": [
+    "ippanel"
+   ],
+   "id": "1123544244",
+   "exchanges": [
+    {
+     "method": "GET",
+     "url": "https://edge.ippanel.com/v1/api/report/recipients",
+     "query": {
+      "bulk_id": "1123544244"
+     },
+     "headers": {
+      "Authorization": "ippanel-key"
+     },
+     "status": 200,
+     "body": {
+      "data": [
+       {
+        "recipient": "+989121234567",
+        "message_status": "4"
+       }
+      ],
+      "meta": {
+       "status": true,
+       "message": "انجام شد",
+       "message_code": "200-1"
+      }
+     }
+    }
+   ],
+   "result": {
+    "status": "blocked"
+   }
+  },
+  {
+   "name": "ippanel answers a question about credit",
+   "ask": "credit",
+   "providers": [
+    "ippanel"
+   ],
+   "exchanges": [
+    {
+     "method": "GET",
+     "url": "https://edge.ippanel.com/v1/api/payment/credit/mine",
+     "headers": {
+      "Authorization": "ippanel-key"
+     },
+     "status": 200,
+     "body": {
+      "data": {
+       "credit": 608472.5,
+       "gift": 0
+      },
+      "meta": {
+       "status": true,
+       "message": "انجام شد",
+       "message_code": "200-1"
+      }
+     }
+    }
+   ],
+   "result": {
+    "balance": {
+     "amount": 608472.5,
+     "unit": ""
+    }
+   }
+  },
+  {
+   "name": "ippanel refuses a question",
+   "ask": "credit",
+   "providers": [
+    "ippanel"
+   ],
+   "exchanges": [
+    {
+     "method": "GET",
+     "url": "https://edge.ippanel.com/v1/api/payment/credit/mine",
+     "headers": {
+      "Authorization": "ippanel-key"
+     },
+     "status": 401,
+     "body": {
+      "data": null,
+      "meta": {
+       "status": false,
+       "message": "اطلاعات وارد شده صحیح نمی باشد"
+      }
+     }
+    }
+   ],
+   "result": {
+    "error": "اطلاعات وارد شده صحیح نمی باشد (code 401)"
+   }
+  },
+  {
+   "name": "ippanel answers a question about received",
+   "ask": "received",
+   "providers": [
+    "ippanel"
+   ],
+   "exchanges": [
+    {
+     "url": "https://edge.ippanel.com/v1/api/report/messages-inbox",
+     "headers": {
+      "Authorization": "ippanel-key"
+     },
+     "json": {
+      "page": 1,
+      "per_page": 100
+     },
+     "status": 200,
+     "body": {
+      "data": [
+       {
+        "messages_inbox_id": 123,
+        "from": "+989351234567",
+        "number": "+983000505",
+        "message": "لغو",
+        "type": "normal",
+        "time": 1766790000,
+        "seen": "0"
+       }
+      ],
+      "meta": {
+       "status": true,
+       "message": "انجام شد",
+       "message_code": "200-1"
+      }
+     }
+    }
+   ],
+   "result": {
+    "received": [
+     {
+      "id": "123",
+      "from": "09351234567",
+      "to": "+983000505",
+      "text": "لغو",
+      "at": 1766790000
+     }
+    ]
+   }
+  },
+  {
+   "name": "asanak answers a question about credit",
+   "ask": "credit",
+   "providers": [
+    "asanak"
+   ],
+   "exchanges": [
+    {
+     "url": "https://sms.asanak.ir/webservice/v2rest/getrialcredit",
+     "json": {
+      "username": "asanak-user",
+      "password": "asanak-password"
+     },
+     "status": 200,
+     "body": {
+      "meta": {
+       "status": 200,
+       "message": "OK"
+      },
+      "data": {
+       "credit": "421000"
+      }
+     }
+    }
+   ],
+   "result": {
+    "balance": {
+     "amount": 421000,
+     "unit": "rial"
+    }
+   }
+  },
+  {
+   "name": "asanak refuses a question",
+   "ask": "credit",
+   "providers": [
+    "asanak"
+   ],
+   "exchanges": [
+    {
+     "url": "https://sms.asanak.ir/webservice/v2rest/getrialcredit",
+     "json": {
+      "username": "asanak-user",
+      "password": "asanak-password"
+     },
+     "status": 200,
+     "body": {
+      "meta": {
+       "status": 1002,
+       "message": "Unauthorized"
+      },
+      "data": []
+     }
+    }
+   ],
+   "result": {
+    "error": "Unauthorized (code 1002)"
+   }
+  },
+  {
+   "name": "msgway reports a waiting message",
+   "ask": "status",
+   "providers": [
+    "msgway"
+   ],
+   "id": "169590",
+   "exchanges": [
+    {
+     "url": "https://api.msgway.com/status",
+     "json": {
+      "OTPReferenceID": "169590"
+     },
+     "headers": {
+      "apiKey": "msgway-key"
+     },
+     "status": 200,
+     "body": {
+      "status": "success",
+      "error": {
+       "code": "",
+       "message": ""
+      },
+      "OTPStatus": "pending",
+      "OTPVerified": false,
+      "OTPMethod": "sms"
+     }
+    }
+   ],
+   "result": {
+    "status": "pending"
+   }
+  },
+  {
+   "name": "msgway reports a sent message",
+   "ask": "status",
+   "providers": [
+    "msgway"
+   ],
+   "id": "169590",
+   "exchanges": [
+    {
+     "url": "https://api.msgway.com/status",
+     "json": {
+      "OTPReferenceID": "169590"
+     },
+     "headers": {
+      "apiKey": "msgway-key"
+     },
+     "status": 200,
+     "body": {
+      "status": "success",
+      "error": {
+       "code": "",
+       "message": ""
+      },
+      "OTPStatus": "operatorDelivered",
+      "OTPVerified": false,
+      "OTPMethod": "sms"
+     }
+    }
+   ],
+   "result": {
+    "status": "sent"
+   }
+  },
+  {
+   "name": "msgway reports a delivered message",
+   "ask": "status",
+   "providers": [
+    "msgway"
+   ],
+   "id": "169590",
+   "exchanges": [
+    {
+     "url": "https://api.msgway.com/status",
+     "json": {
+      "OTPReferenceID": "169590"
+     },
+     "headers": {
+      "apiKey": "msgway-key"
+     },
+     "status": 200,
+     "body": {
+      "status": "success",
+      "error": {
+       "code": "",
+       "message": ""
+      },
+      "OTPStatus": "delivered",
+      "OTPVerified": false,
+      "OTPMethod": "sms"
+     }
+    }
+   ],
+   "result": {
+    "status": "delivered"
+   }
+  },
+  {
+   "name": "msgway reports an undelivered message",
+   "ask": "status",
+   "providers": [
+    "msgway"
+   ],
+   "id": "169590",
+   "exchanges": [
+    {
+     "url": "https://api.msgway.com/status",
+     "json": {
+      "OTPReferenceID": "169590"
+     },
+     "headers": {
+      "apiKey": "msgway-key"
+     },
+     "status": 200,
+     "body": {
+      "status": "success",
+      "error": {
+       "code": "",
+       "message": ""
+      },
+      "OTPStatus": "notDelivered",
+      "OTPVerified": false,
+      "OTPMethod": "sms"
+     }
+    }
+   ],
+   "result": {
+    "status": "undelivered"
+   }
+  },
+  {
+   "name": "msgway reports a failed message",
+   "ask": "status",
+   "providers": [
+    "msgway"
+   ],
+   "id": "169590",
+   "exchanges": [
+    {
+     "url": "https://api.msgway.com/status",
+     "json": {
+      "OTPReferenceID": "169590"
+     },
+     "headers": {
+      "apiKey": "msgway-key"
+     },
+     "status": 200,
+     "body": {
+      "status": "success",
+      "error": {
+       "code": "",
+       "message": ""
+      },
+      "OTPStatus": "failed",
+      "OTPVerified": false,
+      "OTPMethod": "sms"
+     }
+    }
+   ],
+   "result": {
+    "status": "failed"
+   }
+  },
+  {
+   "name": "msgway answers a question about credit",
+   "ask": "credit",
+   "providers": [
+    "msgway"
+   ],
+   "exchanges": [
+    {
+     "url": "https://api.msgway.com/balance/get",
+     "headers": {
+      "apiKey": "msgway-key"
+     },
+     "status": 200,
+     "body": {
+      "status": "success",
+      "data": {
+       "balance": 1899750
+      },
+      "error": {
+       "code": 0,
+       "message": "",
+       "traceID": ""
+      }
+     }
+    }
+   ],
+   "result": {
+    "balance": {
+     "amount": 1899750,
+     "unit": ""
+    }
+   }
+  },
+  {
+   "name": "msgway refuses a question",
+   "ask": "credit",
+   "providers": [
+    "msgway"
+   ],
+   "exchanges": [
+    {
+     "url": "https://api.msgway.com/balance/get",
+     "headers": {
+      "apiKey": "msgway-key"
+     },
+     "status": 400,
+     "body": {
+      "status": "error",
+      "error": {
+       "code": "105",
+       "message": "Bad Request"
+      }
+     }
+    }
+   ],
+   "result": {
+    "error": "Bad Request (code 105)"
+   }
+  },
+  {
+   "name": "mediana reports a waiting message",
+   "ask": "status",
+   "providers": [
+    "mediana"
+   ],
+   "id": "90210",
+   "exchanges": [
+    {
+     "method": "GET",
+     "url": "https://api.mediana.ir/sms/v1/send-requests/status/90210",
+     "headers": {
+      "X-API-KEY": "mediana-key"
+     },
+     "status": 200,
+     "body": {
+      "meta": {
+       "errorMessage": ""
+      },
+      "data": {
+       "requestId": 90210,
+       "status": "SendToOperator",
+       "smsItems": [
+        {
+         "smsItemId": 1,
+         "recipient": "09121234567",
+         "status": "PendingApproval"
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "result": {
+    "status": "pending"
+   }
+  },
+  {
+   "name": "mediana reports a sent message",
+   "ask": "status",
+   "providers": [
+    "mediana"
+   ],
+   "id": "90210",
+   "exchanges": [
+    {
+     "method": "GET",
+     "url": "https://api.mediana.ir/sms/v1/send-requests/status/90210",
+     "headers": {
+      "X-API-KEY": "mediana-key"
+     },
+     "status": 200,
+     "body": {
+      "meta": {
+       "errorMessage": ""
+      },
+      "data": {
+       "requestId": 90210,
+       "status": "SendToOperator",
+       "smsItems": [
+        {
+         "smsItemId": 1,
+         "recipient": "09121234567",
+         "status": "SendToOperator"
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "result": {
+    "status": "sent"
+   }
+  },
+  {
+   "name": "mediana reports a delivered message",
+   "ask": "status",
+   "providers": [
+    "mediana"
+   ],
+   "id": "90210",
+   "exchanges": [
+    {
+     "method": "GET",
+     "url": "https://api.mediana.ir/sms/v1/send-requests/status/90210",
+     "headers": {
+      "X-API-KEY": "mediana-key"
+     },
+     "status": 200,
+     "body": {
+      "meta": {
+       "errorMessage": ""
+      },
+      "data": {
+       "requestId": 90210,
+       "status": "SendToOperator",
+       "smsItems": [
+        {
+         "smsItemId": 1,
+         "recipient": "09121234567",
+         "status": "Delivered"
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "result": {
+    "status": "delivered"
+   }
+  },
+  {
+   "name": "mediana reports an undelivered message",
+   "ask": "status",
+   "providers": [
+    "mediana"
+   ],
+   "id": "90210",
+   "exchanges": [
+    {
+     "method": "GET",
+     "url": "https://api.mediana.ir/sms/v1/send-requests/status/90210",
+     "headers": {
+      "X-API-KEY": "mediana-key"
+     },
+     "status": 200,
+     "body": {
+      "meta": {
+       "errorMessage": ""
+      },
+      "data": {
+       "requestId": 90210,
+       "status": "SendToOperator",
+       "smsItems": [
+        {
+         "smsItemId": 1,
+         "recipient": "09121234567",
+         "status": "Undelivered"
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "result": {
+    "status": "undelivered"
+   }
+  },
+  {
+   "name": "mediana reports a blocked message",
+   "ask": "status",
+   "providers": [
+    "mediana"
+   ],
+   "id": "90210",
+   "exchanges": [
+    {
+     "method": "GET",
+     "url": "https://api.mediana.ir/sms/v1/send-requests/status/90210",
+     "headers": {
+      "X-API-KEY": "mediana-key"
+     },
+     "status": 200,
+     "body": {
+      "meta": {
+       "errorMessage": ""
+      },
+      "data": {
+       "requestId": 90210,
+       "status": "SendToOperator",
+       "smsItems": [
+        {
+         "smsItemId": 1,
+         "recipient": "09121234567",
+         "status": "MessageBlackListed"
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "result": {
+    "status": "blocked"
+   }
+  },
+  {
+   "name": "mediana reports a canceled message",
+   "ask": "status",
+   "providers": [
+    "mediana"
+   ],
+   "id": "90210",
+   "exchanges": [
+    {
+     "method": "GET",
+     "url": "https://api.mediana.ir/sms/v1/send-requests/status/90210",
+     "headers": {
+      "X-API-KEY": "mediana-key"
+     },
+     "status": 200,
+     "body": {
+      "meta": {
+       "errorMessage": ""
+      },
+      "data": {
+       "requestId": 90210,
+       "status": "SendToOperator",
+       "smsItems": [
+        {
+         "smsItemId": 1,
+         "recipient": "09121234567",
+         "status": "Canceled"
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "result": {
+    "status": "failed"
+   }
+  },
+  {
+   "name": "mediana reports a message that it doesn't know",
+   "ask": "status",
+   "providers": [
+    "mediana"
+   ],
+   "id": "90210",
+   "exchanges": [
+    {
+     "method": "GET",
+     "url": "https://api.mediana.ir/sms/v1/send-requests/status/90210",
+     "headers": {
+      "X-API-KEY": "mediana-key"
+     },
+     "status": 200,
+     "body": {
+      "meta": {
+       "errorMessage": ""
+      },
+      "data": {
+       "requestId": 90210,
+       "status": "SendToOperator",
+       "smsItems": [
+        {
+         "smsItemId": 1,
+         "recipient": "09121234567",
+         "status": "Unknown"
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "result": {
+    "status": "unknown"
+   }
+  },
+  {
+   "name": "mediana answers a question about credit",
+   "ask": "credit",
+   "providers": [
+    "mediana"
+   ],
+   "exchanges": [
+    {
+     "method": "GET",
+     "url": "https://api.mediana.ir/sms/v1/account/balance",
+     "headers": {
+      "X-API-KEY": "mediana-key"
+     },
+     "status": 200,
+     "body": {
+      "meta": {
+       "errorMessage": ""
+      },
+      "data": {
+       "balance": 73000
+      }
+     }
+    }
+   ],
+   "result": {
+    "balance": {
+     "amount": 73000,
+     "unit": ""
+    }
+   }
+  },
+  {
+   "name": "mediana refuses a question",
+   "ask": "credit",
+   "providers": [
+    "mediana"
+   ],
+   "exchanges": [
+    {
+     "method": "GET",
+     "url": "https://api.mediana.ir/sms/v1/account/balance",
+     "headers": {
+      "X-API-KEY": "mediana-key"
+     },
+     "status": 401,
+     "body": {
+      "meta": {
+       "errorMessage": "Unauthorized"
+      },
+      "data": null
+     }
+    }
+   ],
+   "result": {
+    "error": "Unauthorized (code 401)"
+   }
+  },
+  {
+   "name": "mediana answers a question about received",
+   "ask": "received",
+   "providers": [
+    "mediana"
+   ],
+   "exchanges": [
+    {
+     "method": "GET",
+     "url": "https://api.mediana.ir/sms/v1/send-requests/inbox",
+     "query": {
+      "skip": "0",
+      "take": "100",
+      "sort": "ReceiveDateTime:desc"
+     },
+     "headers": {
+      "X-API-KEY": "mediana-key"
+     },
+     "status": 200,
+     "body": {
+      "meta": {},
+      "data": [
+       {
+        "receiveId": 9,
+        "sourceAddress": "989351234567",
+        "destinationAddress": "9890009999",
+        "messageText": "لغو",
+        "receiveDateTime": "2025-12-26T23:00:00Z"
+       }
+      ]
+     }
+    }
+   ],
+   "result": {
+    "received": [
+     {
+      "id": "9",
+      "from": "09351234567",
+      "to": "9890009999",
+      "text": "لغو",
+      "at": 1766790000
+     }
+    ]
+   }
+  },
+  {
+   "name": "raygansms reports a message in the queue",
+   "ask": "status",
+   "providers": [
+    "raygansms"
+   ],
+   "id": "e15428c7",
+   "exchanges": [
+    {
+     "url": "https://www.raygansms.com/api/smsAPI/GroupMessageStatus",
+     "headers": {
+      "Authorization": "Basic cmF5Z2Fuc21zLXVzZXI6cmF5Z2Fuc21zLXBhc3N3b3Jk"
+     },
+     "json": {
+      "GroupMessageId": "e15428c7"
+     },
+     "status": 200,
+     "body": {
+      "Code": 0,
+      "Message": "ok",
+      "Result": [
+       {
+        "StatusCode": 2,
+        "ReceivedMsgs": [
+         {
+          "Mobile": "09121234567",
+          "Status": "x"
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ],
+   "result": {
+    "status": "pending"
+   }
+  },
+  {
+   "name": "raygansms reports a sent message",
+   "ask": "status",
+   "providers": [
+    "raygansms"
+   ],
+   "id": "e15428c7",
+   "exchanges": [
+    {
+     "url": "https://www.raygansms.com/api/smsAPI/GroupMessageStatus",
+     "headers": {
+      "Authorization": "Basic cmF5Z2Fuc21zLXVzZXI6cmF5Z2Fuc21zLXBhc3N3b3Jk"
+     },
+     "json": {
+      "GroupMessageId": "e15428c7"
+     },
+     "status": 200,
+     "body": {
+      "Code": 0,
+      "Message": "ok",
+      "Result": [
+       {
+        "StatusCode": 1,
+        "ReceivedMsgs": [
+         {
+          "Mobile": "09121234567",
+          "Status": "8"
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ],
+   "result": {
+    "status": "sent"
+   }
+  },
+  {
+   "name": "raygansms reports a delivered message",
+   "ask": "status",
+   "providers": [
+    "raygansms"
+   ],
+   "id": "e15428c7",
+   "exchanges": [
+    {
+     "url": "https://www.raygansms.com/api/smsAPI/GroupMessageStatus",
+     "headers": {
+      "Authorization": "Basic cmF5Z2Fuc21zLXVzZXI6cmF5Z2Fuc21zLXBhc3N3b3Jk"
+     },
+     "json": {
+      "GroupMessageId": "e15428c7"
+     },
+     "status": 200,
+     "body": {
+      "Code": 0,
+      "Message": "ok",
+      "Result": [
+       {
+        "StatusCode": 1,
+        "ReceivedMsgs": [
+         {
+          "Mobile": "09121234567",
+          "Status": 1
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ],
+   "result": {
+    "status": "delivered"
+   }
+  },
+  {
+   "name": "raygansms reports an undelivered message",
+   "ask": "status",
+   "providers": [
+    "raygansms"
+   ],
+   "id": "e15428c7",
+   "exchanges": [
+    {
+     "url": "https://www.raygansms.com/api/smsAPI/GroupMessageStatus",
+     "headers": {
+      "Authorization": "Basic cmF5Z2Fuc21zLXVzZXI6cmF5Z2Fuc21zLXBhc3N3b3Jk"
+     },
+     "json": {
+      "GroupMessageId": "e15428c7"
+     },
+     "status": 200,
+     "body": {
+      "Code": 0,
+      "Message": "ok",
+      "Result": [
+       {
+        "StatusCode": 1,
+        "ReceivedMsgs": [
+         {
+          "Mobile": "09121234567",
+          "Status": "2"
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ],
+   "result": {
+    "status": "undelivered"
+   }
+  },
+  {
+   "name": "raygansms reports a filtered message",
+   "ask": "status",
+   "providers": [
+    "raygansms"
+   ],
+   "id": "e15428c7",
+   "exchanges": [
+    {
+     "url": "https://www.raygansms.com/api/smsAPI/GroupMessageStatus",
+     "headers": {
+      "Authorization": "Basic cmF5Z2Fuc21zLXVzZXI6cmF5Z2Fuc21zLXBhc3N3b3Jk"
+     },
+     "json": {
+      "GroupMessageId": "e15428c7"
+     },
+     "status": 200,
+     "body": {
+      "Code": 0,
+      "Message": "ok",
+      "Result": [
+       {
+        "StatusCode": 3,
+        "ReceivedMsgs": [
+         {
+          "Mobile": "09121234567",
+          "Status": "x"
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ],
+   "result": {
+    "status": "failed"
+   }
+  },
+  {
+   "name": "raygansms answers a question about credit",
+   "ask": "credit",
+   "providers": [
+    "raygansms"
+   ],
+   "exchanges": [
+    {
+     "url": "https://www.raygansms.com/api/smsAPI/GetCredit",
+     "headers": {
+      "Authorization": "Basic cmF5Z2Fuc21zLXVzZXI6cmF5Z2Fuc21zLXBhc3N3b3Jk"
+     },
+     "json": {},
+     "status": 200,
+     "body": {
+      "Code": 0,
+      "Message": "ok",
+      "Result": 25000
+     }
+    }
+   ],
+   "result": {
+    "balance": {
+     "amount": 25000,
+     "unit": ""
+    }
+   }
+  },
+  {
+   "name": "raygansms refuses a question",
+   "ask": "credit",
+   "providers": [
+    "raygansms"
+   ],
+   "exchanges": [
+    {
+     "url": "https://www.raygansms.com/api/smsAPI/GetCredit",
+     "headers": {
+      "Authorization": "Basic cmF5Z2Fuc21zLXVzZXI6cmF5Z2Fuc21zLXBhc3N3b3Jk"
+     },
+     "json": {},
+     "status": 200,
+     "body": {
+      "Code": 1001,
+      "Message": "نام کاربری اشتباه است",
+      "Result": null
+     }
+    }
+   ],
+   "result": {
+    "error": "نام کاربری اشتباه است (code 1001)"
+   }
+  },
+  {
+   "name": "kavenegar keeps a text until its time",
+   "providers": [
+    "kavenegar"
+   ],
+   "exchanges": [
+    {
+     "url": "https://api.kavenegar.com/v1/kavenegar-key/sms/send.json",
+     "form": {
+      "receptor": "09121234567",
+      "message": "سلام",
+      "localid": "1234567890",
+      "sender": "2000500666",
+      "date": "4102444800"
+     },
+     "status": 200,
+     "body": {
+      "return": {
+       "status": 200,
+       "message": "تایید شد"
+      },
+      "entries": [
+       {
+        "messageid": 8792343,
+        "message": "سلام",
+        "status": 1,
+        "statustext": "در صف ارسال",
+        "sender": "2000500666",
+        "receptor": "09121234567",
+        "date": 1766790000,
+        "cost": 120
+       }
+      ]
+     }
+    }
+   ],
+   "result": {
+    "sent": {
+     "provider": "kavenegar",
+     "id": "8792343"
+    }
+   },
+   "at": 4102444800
+  },
+  {
+   "name": "najva keeps a text until its time",
+   "providers": [
+    "najva"
+   ],
+   "exchanges": [
+    {
+     "url": "https://sms.najva.com/v1/najva-key/sms/send.json",
+     "query": {
+      "receptor": "09121234567",
+      "message": "سلام",
+      "sender": "30007487",
+      "date": "4102444800"
+     },
+     "form": {},
+     "status": 200,
+     "body": {
+      "return": {
+       "status": 200,
+       "message": "درخواست تایید شد."
+      },
+      "entries": [
+       {
+        "messageid": 1548112,
+        "message": "سلام",
+        "status": 1,
+        "statustext": "در صف ارسال",
+        "sender": "30007487",
+        "receptor": "09121234567"
+       }
+      ]
+     }
+    }
+   ],
+   "result": {
+    "sent": {
+     "provider": "najva",
+     "id": "1548112"
+    }
+   },
+   "at": 4102444800
+  },
+  {
+   "name": "smsir keeps a text until its time",
+   "providers": [
+    "smsir"
+   ],
+   "exchanges": [
+    {
+     "url": "https://api.sms.ir/v1/send/bulk",
+     "headers": {
+      "X-API-KEY": "smsir-key"
+     },
+     "json": {
+      "lineNumber": 30007732,
+      "messageText": "سلام",
+      "mobiles": [
+       "09121234567"
+      ],
+      "sendDateTime": 4102444800
+     },
+     "status": 200,
+     "body": {
+      "status": 1,
+      "message": "موفق",
+      "data": {
+       "packId": "2b99e63d",
+       "messageIds": [
+        89545112
+       ],
+       "cost": 1.0
+      }
+     }
+    }
+   ],
+   "result": {
+    "sent": {
+     "provider": "smsir",
+     "id": "89545112"
+    }
+   },
+   "at": 4102444800
+  },
+  {
+   "name": "ippanel keeps a text until its time",
+   "providers": [
+    "ippanel"
+   ],
+   "exchanges": [
+    {
+     "url": "https://edge.ippanel.com/v1/api/send",
+     "headers": {
+      "Authorization": "ippanel-key"
+     },
+     "json": {
+      "sending_type": "webservice",
+      "from_number": "+983000505",
+      "message": "سلام",
+      "params": {
+       "recipients": [
+        "+989121234567"
+       ]
+      },
+      "send_time": "2100-01-01 00:00:00"
+     },
+     "status": 200,
+     "body": {
+      "data": {
+       "message_outbox_ids": [
+        1123544244
+       ]
+      },
+      "meta": {
+       "status": true,
+       "message": "انجام شد",
+       "message_code": "200-1"
+      }
+     }
+    }
+   ],
+   "result": {
+    "sent": {
+     "provider": "ippanel",
+     "id": "1123544244"
+    }
+   },
+   "at": 4102444800
+  },
+  {
+   "name": "ghasedak keeps a text until its time",
+   "providers": [
+    "ghasedak"
+   ],
+   "exchanges": [
+    {
+     "url": "https://gateway.ghasedak.me/rest/api/v1/WebService/SendSingleSMS",
+     "headers": {
+      "ApiKey": "ghasedak-key"
+     },
+     "json": {
+      "message": "سلام",
+      "receptor": "09121234567",
+      "clientReferenceId": "1234567890",
+      "lineNumber": "30005088",
+      "sendDate": "2100-01-01T00:00:00Z"
+     },
+     "status": 200,
+     "body": {
+      "IsSuccess": true,
+      "StatusCode": 200,
+      "Message": "با موفقیت انجام شد",
+      "Data": {
+       "MessageId": "7541",
+       "Receptor": "09121234567",
+       "Cost": 130
+      }
+     }
+    }
+   ],
+   "result": {
+    "sent": {
+     "provider": "ghasedak",
+     "id": "7541"
+    }
+   },
+   "at": 4102444800
+  },
+  {
+   "name": "payamresan keeps a text until its time",
+   "providers": [
+    "payamresan"
+   ],
+   "exchanges": [
+    {
+     "url": "https://www.payam-resan.com/uapi/v4/Send",
+     "json": {
+      "apiKey": "payamresan-key",
+      "sender": 50002220,
+      "text": "سلام",
+      "recipients": [
+       {
+        "destination": 989121234567,
+        "userTraceId": "1234567890"
+       }
+      ],
+      "sendTime": "2100-01-01T03:30:00"
+     },
+     "status": 200,
+     "body": {
+      "success": true,
+      "errorCode": 0,
+      "error": "",
+      "result": [
+       {
+        "id": "516000000000001",
+        "userTraceId": "1234567890",
+        "parts": 1,
+        "credit": 120
+       }
+      ],
+      "moreInfo": ""
+     }
+    }
+   ],
+   "result": {
+    "sent": {
+     "provider": "payamresan",
+     "id": "516000000000001"
+    }
+   },
+   "at": 4102444800
+  },
+  {
+   "name": "raygansms keeps a text until its time",
+   "providers": [
+    "raygansms"
+   ],
+   "exchanges": [
+    {
+     "url": "https://www.raygansms.com/api/smsAPI/SendMessage",
+     "headers": {
+      "Authorization": "Basic cmF5Z2Fuc21zLXVzZXI6cmF5Z2Fuc21zLXBhc3N3b3Jk"
+     },
+     "json": {
+      "PhoneNumber": "9830008632",
+      "Message": "سلام",
+      "Mobiles": [
+       "09121234567"
+      ],
+      "UserGroupID": "1234567890",
+      "SendDateInTimeStamp": 4102444800
+     },
+     "status": 200,
+     "body": {
+      "Code": 0,
+      "Message": "Success",
+      "Result": "5f0c6bba-1d1f"
+     }
+    }
+   ],
+   "result": {
+    "sent": {
+     "provider": "raygansms",
+     "id": "5f0c6bba-1d1f"
+    }
+   },
+   "at": 4102444800
+  },
+  {
+   "name": "a provider that can't keep a text is skipped",
+   "providers": [
+    "mediana",
+    "kavenegar"
+   ],
+   "exchanges": [
+    {
+     "url": "https://api.kavenegar.com/v1/kavenegar-key/sms/send.json",
+     "form": {
+      "receptor": "09121234567",
+      "message": "سلام",
+      "localid": "1234567890",
+      "sender": "2000500666",
+      "date": "4102444800"
+     },
+     "status": 200,
+     "body": {
+      "return": {
+       "status": 200,
+       "message": "تایید شد"
+      },
+      "entries": [
+       {
+        "messageid": 8792343,
+        "message": "سلام",
+        "status": 1,
+        "statustext": "در صف ارسال",
+        "sender": "2000500666",
+        "receptor": "09121234567",
+        "date": 1766790000,
+        "cost": 120
+       }
+      ]
+     }
+    }
+   ],
+   "result": {
+    "sent": {
+     "provider": "kavenegar",
+     "id": "8792343"
+    }
+   },
+   "at": 4102444800
   }
  ]
 }

@@ -2,6 +2,8 @@
 
 namespace Negahi\Payamak;
 
+use DateTimeImmutable;
+use DateTimeInterface;
 use Negahi\Payamak\Exceptions\InvalidMessage;
 use Negahi\Payamak\Exceptions\InvalidSettings;
 use Negahi\Payamak\Exceptions\SendFailed;
@@ -16,6 +18,8 @@ final class PendingMessage
     private ?array $failover = null;
 
     private ?bool $allowDuplicates = null;
+
+    private ?DateTimeImmutable $at = null;
 
     public function __construct(private readonly PayamakManager $manager, private readonly string $number) {}
 
@@ -39,6 +43,17 @@ final class PendingMessage
     public function allowDuplicates(bool $allow = true): self
     {
         $this->allowDuplicates = $allow;
+
+        return $this;
+    }
+
+    /**
+     * Makes the provider keep the message until this time. Only text can wait, and providers that can't keep it are
+     * skipped. It is sent to the provider now, and this package can't take it back.
+     */
+    public function at(DateTimeInterface $time): self
+    {
+        $this->at = DateTimeImmutable::createFromInterface($time);
 
         return $this;
     }
@@ -108,6 +123,6 @@ final class PendingMessage
             $message = $message->via($this->provider);
         }
 
-        return $this->manager->deliver($this->number, $message, $this->failover, $this->allowDuplicates);
+        return $this->manager->deliver($this->number, $message, $this->failover, $this->allowDuplicates, at: $this->at);
     }
 }

@@ -2,6 +2,7 @@
 
 namespace Negahi\Payamak\Tests;
 
+use DateTimeImmutable;
 use GuzzleHttp\Exception\ConnectException;
 use GuzzleHttp\Exception\NetworkTimeoutException;
 use GuzzleHttp\Promise\Create;
@@ -9,11 +10,14 @@ use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use Negahi\Payamak\Attempt;
 use Negahi\Payamak\Exceptions\InvalidMessage;
+use Negahi\Payamak\Exceptions\RequestFailed;
 use Negahi\Payamak\Exceptions\SendFailed;
 use Negahi\Payamak\Exceptions\SendUnconfirmed;
 use Negahi\Payamak\Message;
 use Negahi\Payamak\Number;
 use Negahi\Payamak\PayamakManager;
+use Negahi\Payamak\Receipt;
+use Negahi\Payamak\ReceivedMessage;
 use Negahi\Payamak\Settings;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Throwable;
@@ -63,7 +67,9 @@ final class ProvidersTest extends TestCase
             foreach ($exchange['headers'] ?? [] as $name => $value) {
                 $this->assertSame([$value], $request->header($name));
             }
-            if (isset($exchange['json'])) {
+            if (($exchange['json'] ?? null) === []) {
+                $this->assertSame('{}', $request->body());
+            } elseif (isset($exchange['json'])) {
                 $this->assertSame(self::sorted($exchange['json']), self::sorted(json_decode($request->body(), true)));
             } else {
                 parse_str($request->body(), $form);
@@ -76,7 +82,15 @@ final class ProvidersTest extends TestCase
             return Http::response($exchange['body'], $exchange['status']);
         });
 
+        if (isset($case['ask'])) {
+            $this->assertSame($case['result'], $this->answer($case));
+            $this->assertSame(count($case['exchanges']), $next);
+
+            return;
+        }
+
         $voice = $case['voice'] ?? false;
+        $at = isset($case['at']) ? new DateTimeImmutable("@{$case['at']}") : null;
         $message = match (true) {
             isset($case['template']) => $voice ? Message::callTemplate($case['template'], $case['vars']) : Message::template($case['template'], $case['vars']),
             default => $voice ? Message::call($contract['text']) : Message::text($contract['text']),
@@ -84,7 +98,7 @@ final class ProvidersTest extends TestCase
         $result = $case['result'];
         $attempts = static fn (array $expected): array => array_map(static fn (array $attempt): Attempt => new Attempt(...$attempt), $expected);
         try {
-            $receipt = $this->app->make(PayamakManager::class)->deliver($contract['to'], $message, null, $case['allowDuplicates'] ?? null, $contract['id']);
+            $receipt = $this->app->make(PayamakManager::class)->deliver($contract['to'], $message, null, $case['allowDuplicates'] ?? null, $contract['id'], $at);
             $this->assertSame($result['sent'] ?? null, ['provider' => $receipt->provider, 'id' => $receipt->id]);
         } catch (SendFailed $e) {
             $this->assertEquals($attempts($result['failed'] ?? []), $e->attempts, $e->getMessage());
@@ -93,6 +107,35 @@ final class ProvidersTest extends TestCase
             $this->assertEquals($attempts($result['unconfirmed'] ?? []), $e->attempts, $e->getMessage());
         }
         $this->assertSame(count($case['exchanges']), $next);
+    }
+
+    /**
+     * @param  array<string, mixed>  $case
+     * @return array<string, mixed>
+     */
+    private function answer(array $case): array
+    {
+        $payamak = $this->app->make(PayamakManager::class);
+        $provider = $case['providers'][0];
+        try {
+            switch ($case['ask']) {
+                case 'status':
+                    return ['status' => $payamak->status(new Receipt($provider, $case['id']))->value];
+                case 'credit':
+                    $balance = $payamak->credit($provider);
+                    $whole = (int) $balance->amount;
+
+                    return ['balance' => ['amount' => $whole == $balance->amount ? $whole : $balance->amount, 'unit' => $balance->unit]];
+                default:
+                    return ['received' => array_map(static fn (ReceivedMessage $message): array => [
+                        'id' => $message->id, 'from' => $message->from, 'to' => $message->to, 'text' => $message->text, 'at' => $message->at?->getTimestamp(),
+                    ], $payamak->received($provider))];
+            }
+        } catch (RequestFailed $e) {
+            $this->assertSame($provider, $e->provider);
+
+            return ['error' => $e->reason];
+        }
     }
 
     private static function sorted(mixed $value): mixed

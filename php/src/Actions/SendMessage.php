@@ -3,6 +3,7 @@
 namespace Negahi\Payamak\Actions;
 
 use Closure;
+use DateTimeImmutable;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Http\Client\Factory;
 use Negahi\Payamak\Attempt;
@@ -43,12 +44,18 @@ final class SendMessage
     ) {}
 
     /** @param list<string> $failover */
-    public function handle(string $number, Message $message, array $failover, bool $allowDuplicates, ?int $id = null): Receipt
+    public function handle(string $number, Message $message, array $failover, bool $allowDuplicates, ?int $id = null, ?DateTimeImmutable $at = null): Receipt
     {
         $to = Number::normalize($number);
+        if ($at !== null && $message->voice) {
+            throw new InvalidMessage("A call can't wait for a time.");
+        }
+        if ($at !== null && $at->getTimestamp() <= time()) {
+            throw new InvalidMessage('The time of the message is in the past.');
+        }
         // JavaScript and every provider can hold a number of this size.
         $id ??= random_int(1, 2 ** 53 - 1);
-        $deliveries = $this->plan($to, $message, $failover, $id);
+        $deliveries = $this->plan($to, $message, $failover, $id, $at);
 
         $fake = $this->fake;
         if ($fake !== null) {
@@ -78,7 +85,7 @@ final class SendMessage
      * @param  list<string>  $failover
      * @return non-empty-array<string, Delivery>
      */
-    private function plan(string $to, Message $message, array $failover, int $id): array
+    private function plan(string $to, Message $message, array $failover, int $id, ?DateTimeImmutable $at): array
     {
         $first = $message->provider ?? $this->settings->provider;
         $names = array_values(array_unique($first === Settings::FAKE ? [$first] : [$first, ...$failover]));
@@ -93,16 +100,20 @@ final class SendMessage
             }
             $version = $versions[$name] ?? null;
             if ($message->template === '') {
-                $delivery = new Delivery($id, $to, text: $message->text, voice: $message->voice);
+                $delivery = new Delivery($id, $to, text: $message->text, voice: $message->voice, at: $at);
             } elseif ($version === null && ($versions !== null || $i > 0)) {
                 continue;
             } else {
                 $version ??= ['id' => $message->template];
                 $this->settings->checkTemplate($message->template, $name, $version);
-                $delivery = TemplateVersion::fill($version, $message->template, $name, $this->settings->isPositional($name), $message->vars, $id, $to, $message->voice);
+                $delivery = TemplateVersion::fill($version, $message->template, $name, $this->settings->isPositional($name), $message->vars, $id, $to, $message->voice, $at);
             }
 
-            $reason = $message->voice ? $this->cannotCall($name, $delivery) : null;
+            $reason = match (true) {
+                $message->voice => $this->cannotCall($name, $delivery),
+                $at !== null => $this->cannotWait($name, $delivery),
+                default => null,
+            };
             if ($reason === null) {
                 $deliveries[$name] = $delivery;
             } else {
@@ -110,7 +121,7 @@ final class SendMessage
             }
         }
         if ($deliveries === [] && $cannot !== []) {
-            throw new InvalidMessage('No provider can make this call: '.implode('; ', $cannot).'.');
+            throw new InvalidMessage('No provider can '.($message->voice ? 'make this call' : 'send this message later').': '.implode('; ', $cannot).'.');
         }
         if ($deliveries === []) {
             throw new InvalidMessage("The template \"$message->template\" has no version for ".implode(' or ', $names).'.');
@@ -129,6 +140,16 @@ final class SendMessage
         $found = $this->findTemplate === null ? null : ($this->findTemplate)($name);
 
         return $found ?: $this->settings->templates[$name] ?? null;
+    }
+
+    /** Says why the provider can't keep this message until its time. */
+    private function cannotWait(string $name, Delivery $delivery): ?string
+    {
+        return match (true) {
+            $name === Settings::FAKE => null,
+            isset($this->custom[$name]) => "$name can't send at a later time",
+            default => (Settings::PROVIDERS[$name])::cannotWait($delivery),
+        };
     }
 
     /** Says why the provider can't make this call. */

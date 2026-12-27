@@ -7,6 +7,7 @@ Text messages through Kavenegar, sms.ir, Melipayamak, Farapayamak, FarazSMS, Pay
 - **A fake provider for development**, with a page that shows the messages, so you can read a login code without a phone.
 - **Templates** with one name for every provider, from the settings or from your database.
 - **Voice calls** that read a login code, through nine of the providers.
+- **Delivery reports, credit, received messages, and sending later**, wherever the provider's documentation allows it.
 - **Notifications, queues, events, and a fake for tests**, with failures that you can turn on.
 - **Your own provider** works with all of this too.
 - **The same behavior in all three languages**, tested on the same requests and answers.
@@ -15,7 +16,7 @@ The tests run against fake servers built from each provider's documentation. No 
 
 ## Contents
 
-[Install](#install) · [Send a message](#send-a-message) · [Providers](#providers) · [What each provider can do](#what-each-provider-can-do) · [Templates](#templates-and-login-codes) · [Templates in your database](#templates-in-your-database) · [Voice calls](#voice-calls) · [Failover](#failover) · [Errors](#errors) · [Notifications and queues](#notifications-and-queues) · [The fake provider](#the-fake-provider) · [Tests](#tests) · [Your own provider](#your-own-provider) · [Events](#events) · [Stored messages](#stored-messages) · [Settings](#settings) · [Before you go live](#before-you-go-live) · [Good to know](#good-to-know)
+[Install](#install) · [Send a message](#send-a-message) · [Providers](#providers) · [What each provider can do](#what-each-provider-can-do) · [Templates](#templates-and-login-codes) · [Templates in your database](#templates-in-your-database) · [Voice calls](#voice-calls) · [Reports, credit, and sending later](#reports-credit-and-sending-later) · [Failover](#failover) · [Errors](#errors) · [Notifications and queues](#notifications-and-queues) · [The fake provider](#the-fake-provider) · [Tests](#tests) · [Your own provider](#your-own-provider) · [Events](#events) · [Stored messages](#stored-messages) · [Settings](#settings) · [Before you go live](#before-you-go-live) · [Good to know](#good-to-know)
 
 ## Install
 
@@ -191,28 +192,50 @@ This is what the package can do with each provider. A ✓ means that it works th
 - **Spaces in a template's value:** a ✓ means that we found no rule against spaces. The other limits are in [What a value can have](#what-a-value-can-have).
 - **A message after a lost answer:** when an answer never comes, the package can find out whether the message was sent. For Kavenegar this works for text, and not for templates.
 
+### Reports, credit, and more
+
+This works through the package too. How to use it is in [Reports, credit, and sending later](#reports-credit-and-sending-later).
+
+| Provider | Delivery report | Credit | Received messages | Send later |
+| --- | --- | --- | --- | --- |
+| `kavenegar` | ✓ | ✓ In rials | ✓ | ✓ |
+| `smsir` | ✓ | ✓ | ✓ | ✓ From one hour on |
+| `melipayamak` | ✓ | ✓ In messages | — | — |
+| `farapayamak` | ✓ | ✓ In messages | — | — |
+| `farazsms` | ✓ | ✓ In tomans | ✓ | — |
+| `payamresan` | ✓ | ✓ In rials | ✓ | ✓ |
+| `niksms` | — | — | — | — |
+| `ghasedak` | ✓ | ✓ In rials | ✓ | ✓ |
+| `magfa` | ✓ | ✓ | ✓ | — |
+| `ippanel` | ✓ | ✓ | ✓ | ✓ |
+| `asanak` | — | ✓ In rials | — | — |
+| `amoot` | — | — | — | — |
+| `msgway` | ✓ | ✓ | — | — |
+| `najva` | ✓ | ✓ | ✓ | ✓ |
+| `mediana` | ✓ | ✓ | ✓ | — |
+| `raygansms` | ✓ | ✓ | — | ✓ |
+
+- **NikSMS and Amoot** have all of these, but their documentation doesn't show the answers, so the package can't read them. The same is true of Asanak's delivery reports, and of received messages at Melipayamak, Farapayamak, and Raygan SMS.
+- **Sending later** needs a time that both sides read the same way. FarazSMS, Asanak, Amoot, and Mediana don't document the format or the time zone, so the package skips them.
+
 ### Only at the provider
 
-The providers have more than this. The package **doesn't** do what is in the next table, so use the provider's panel or its API for it. A — means that we didn't find it in the documentation that we read, so ask the provider before you rule it out.
+For these, use the provider's panel or its API:
 
-| Provider | Delivery report | Credit | Received messages | Send later | Many numbers at once | Also |
-| --- | --- | --- | --- | --- | --- | --- |
-| `kavenegar` | ✓ | ✓ | ✓ | ✓ | ✓ | — |
-| `smsir` | ✓ | ✓ | ✓ | ✓ | ✓ | — |
-| `melipayamak` | ✓ | ✓ | ✓ | ✓ | ✓ | Calls from an audio file |
-| `farapayamak` | ✓ | ✓ | ✓ | ✓ | ✓ | — |
-| `farazsms` | ✓ | ✓ | ✓ | ✓ | ✓ | Calls from an audio file |
-| `payamresan` | ✓ | ✓ | ✓ | ✓ | ✓ | — |
-| `niksms` | ✓ | ✓ | ✓ | ✓ | ✓ | — |
-| `ghasedak` | ✓ | ✓ | ✓ | ✓ | ✓ | — |
-| `magfa` | ✓ | ✓ | ✓ | — | ✓ | — |
-| `ippanel` | ✓ | ✓ | ✓ | ✓ | ✓ | — |
-| `asanak` | ✓ | ✓ | ✓ | ✓ | ✓ | Calls from an audio file |
-| `amoot` | ✓ | ✓ | ✓ | ✓ | ✓ | — |
-| `msgway` | ✓ | ✓ | — | — | — | Messengers |
-| `najva` | ✓ | ✓ | ✓ | ✓ | ✓ | Messengers, email, push |
-| `mediana` | ✓ | — | ✓ | ✓ | ✓ | Messengers, email |
-| `raygansms` | — | — | ✓ | ✓ | ✓ | Templates, with an access code |
+| Provider | What the package doesn't do |
+| --- | --- |
+| `melipayamak` | Received messages, sending later, calls from an audio file |
+| `farapayamak` | Received messages, sending later |
+| `farazsms` | Sending later, calls from an audio file |
+| `niksms` | Delivery reports, credit, received messages, sending later |
+| `asanak` | Delivery reports, received messages, sending later, calls from an audio file |
+| `amoot` | Delivery reports, credit, received messages, sending later |
+| `msgway` | Messengers |
+| `najva` | Messengers, email, push |
+| `mediana` | Sending later, messengers, email |
+| `raygansms` | Received messages, templates, with an access code |
+
+Every provider except MsgWay can also send one text to many numbers in one request. The package sends to one number at a time.
 
 We read the documentation in December 2026, and providers change it.
 
@@ -581,6 +604,150 @@ config.section_mut::<PayamakConfig>().templates = [(
 - **A code** should have four to eight digits and not start with 0, because FarazSMS and Payam Resan take only those lengths, and FarazSMS refuses a 0 first.
 - The receipt means that the provider accepted the call, not that someone answered it.
 - In a notification, return a call in place of a message: `payamak.Message{Text: "4821", Voice: true}` in Go, `Message::call("4821")` in Rust, or `Message::call('4821')` in PHP.
+
+## Reports, credit, and sending later
+
+The package can also ask a provider about your messages and your account, and leave a message with it until later. The [table of providers](#reports-credit-and-more) says which provider does what.
+
+### Sending later
+
+```go
+payamak.To(mobile).At(time.Now().Add(24*time.Hour)).Send(ctx, "فردا ساعت ده نوبت شماست.")
+```
+
+```rust
+use laravel::time::{Dates, ToSpan};
+
+let tomorrow = laravel::now().plus(1.day());
+laravel_payamak::to(mobile).at(tomorrow).send("فردا ساعت ده نوبت شماست.").await?;
+```
+
+```php
+Payamak::to($mobile)->at(now()->addDay())->send('فردا ساعت ده نوبت شماست.');
+```
+
+- Only text can wait. In a template, give the provider a `text`.
+- Providers that can't keep a message are skipped, so failover goes on to the next one that can. When none of them can, nothing is sent and you get an error.
+- sms.ir takes a time from one hour to 365 days from now, and Najva from one minute.
+- The package can't take a message back after the provider has it. To send a template later, or to be able to change your mind, delay a [queued notification](#notifications-and-queues) in place of this. That works with every provider.
+
+### What became of a message
+
+A receipt means that the provider accepted the message. To know whether the phone got it, ask some time later:
+
+```go
+receipt, err := payamak.To(mobile).Send(ctx, text)
+// Later, with the same receipt:
+status, err := payamak.Status(ctx, receipt)
+if status == payamak.DeliveryDelivered {
+	// The phone has it.
+}
+```
+
+```rust
+use laravel_payamak::DeliveryStatus;
+
+let receipt = laravel_payamak::to(mobile).send(text).await?;
+// Later, with the same receipt:
+if laravel_payamak::status(&receipt).await? == DeliveryStatus::Delivered {
+    // The phone has it.
+}
+```
+
+```php
+use Negahi\Payamak\DeliveryStatus;
+
+$receipt = Payamak::to($mobile)->send($text);
+// Later, with the same receipt:
+if (Payamak::status($receipt) === DeliveryStatus::Delivered) {
+    // The phone has it.
+}
+```
+
+| Status | What it means |
+| --- | --- |
+| `pending` | The provider still has the message, or it waits for its time |
+| `sent` | The operator has the message |
+| `delivered` | The phone got the message |
+| `undelivered` | The operator had the message, and the phone didn't get it |
+| `blocked` | The number's owner blocked messages like this one |
+| `failed` | The message never went out, or was canceled |
+| `unknown` | The provider doesn't know, or answered something that this package doesn't know |
+
+- To ask in another request, keep the receipt's provider and ID. The [stored messages](#stored-messages) and the [events](#events) have both.
+- Kavenegar answers for 48 hours after the message, and Magfa for 24 hours.
+- This is for text messages and templates. The documentation doesn't say whether it works for a call.
+
+### Credit
+
+```go
+balance, err := payamak.Credit(ctx, payamak.Kavenegar)
+// balance.Amount is 1500032, and balance.Unit is "rial".
+```
+
+```rust
+let balance = laravel_payamak::credit("kavenegar").await?;
+// balance.amount is 1500032.0, and balance.unit is "rial".
+```
+
+```php
+$balance = Payamak::credit('kavenegar');
+// $balance->amount is 1500032.0, and $balance->unit is "rial".
+```
+
+The unit is empty when the provider's documentation doesn't say what it is, so compare the number with the panel once. Use this in a scheduled task that warns you before the credit runs out.
+
+### Received messages
+
+```go
+messages, err := payamak.Received(ctx, payamak.Kavenegar)
+for _, message := range messages {
+	// message.From is "09121234567", and message.Text is what the person wrote.
+}
+```
+
+```rust
+for message in laravel_payamak::received("kavenegar").await? {
+    // message.from is "09121234567", and message.text is what the person wrote.
+}
+```
+
+```php
+foreach (Payamak::received('kavenegar') as $message) {
+    // $message->from is "09121234567", and $message->text is what the person wrote.
+}
+```
+
+- Each call returns up to 100 messages. Run it in a scheduled task.
+- **Store what you get.** Kavenegar, Najva, sms.ir, and Payam Resan give each message only once. FarazSMS, IPPanel, and Mediana give the newest messages again each time. For Ghasedak and Magfa the documentation isn't clear.
+- A message has an ID at every provider except sms.ir, FarazSMS, and Magfa. Use it to skip the ones that you already have.
+- Kavenegar, Ghasedak, and Najva need the line in `SENDER`.
+
+### When the provider doesn't answer
+
+You get a `*payamak.RequestError` in Go, an `Error::Request` in Rust, or a `RequestFailed` in PHP, with the provider and the reason. Nothing was sent, so it is safe to ask again. There is no failover here, because only one provider knows the answer. A question that the package can't ask a provider is an `InvalidError`, an `Error::Invalid`, or an `InvalidSettings`.
+
+### In a test
+
+The [fake for tests](#tests) answers these questions too. A message is `delivered` unless you say otherwise:
+
+```go
+sms.Report(payamak.DeliveryBlocked)                                      // the status of every message
+sms.Credit(payamak.Balance{Amount: 5000, Unit: "rial"})                  // the credit of every provider
+sms.Receive(payamak.ReceivedMessage{From: "09121234567", Text: "سلام"})  // a received message, given once
+```
+
+```rust
+sms.report(DeliveryStatus::Blocked);  // the status of every message
+sms.credit(balance);                  // the credit of every provider
+sms.receive([message]);               // a received message, given once
+```
+
+```php
+$sms->reportAs(DeliveryStatus::Blocked);  // the status of every message
+$sms->setCredit($balance);                // the credit of every provider
+$sms->receive($message);                  // a received message, given once
+```
 
 ## Failover
 
@@ -1071,7 +1238,6 @@ NikSMS and Amoot are the least certain: NikSMS doesn't document the exact shape 
 ## Good to know
 
 - One message goes to one number. For many numbers, queue a notification for each.
-- The package doesn't read your credit, delivery reports, or received messages. The [table of providers](#what-each-provider-can-do) says who has them.
 - Melipayamak, Farapayamak, NikSMS, Asanak, and Payam Resan get the key in the request's body, Kavenegar gets it in the address, and Najva gets the key and the message in the address, because their APIs work that way. The package leaves them out of its errors and logs.
 
 ## License

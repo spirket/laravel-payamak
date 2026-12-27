@@ -5,6 +5,7 @@ import (
 	"errors"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/spirket/laravel-payamak"
 	"github.com/spirket/laravel-payamak/payamaktest"
@@ -374,4 +375,82 @@ func TestTheApplicationCanFindTemplates(t *testing.T) {
 		t.Errorf("got %v", err)
 	}
 	sms.AssertSentCount(3)
+}
+
+func accounts() env {
+	return env{
+		"KAVENEGAR_API_KEY": "a", "SMSIR_API_KEY": "b", "MEDIANA_API_KEY": "c", "AMOOT_API_KEY": "d",
+		"MAGFA_USERNAME": "e", "MAGFA_PASSWORD": "f",
+	}
+}
+
+func TestATextCanWait(t *testing.T) {
+	client := boot(t, accounts(), laravel.Options{})
+	sms := payamaktest.New(t, client)
+	at := time.Now().Add(time.Hour)
+
+	if _, err := payamak.To("09121234567").Via("mediana").Failover("smsir").At(at).Send(client.Context(), "سلام"); err != nil {
+		t.Fatal(err)
+	}
+	sms.AssertSent(func(sent payamaktest.Sent) bool { return sent.Provider == "smsir" && sent.At.Equal(at) })
+
+	pending := payamak.To("09121234567").Via("magfa").Failover()
+	for name, send := range map[string]func() (payamak.Receipt, error){
+		"no provider can send this message later: magfa can't send at a later time": func() (payamak.Receipt, error) {
+			return pending.At(at).Send(client.Context(), "سلام")
+		},
+		"no provider can send this message later: smsir can't send a template at a later time, so give the template a text for it": func() (payamak.Receipt, error) {
+			return pending.Via("smsir").At(at).Template(client.Context(), "123", nil)
+		},
+		"the time of the message is in the past": func() (payamak.Receipt, error) {
+			return pending.At(time.Now().Add(-time.Minute)).Send(client.Context(), "سلام")
+		},
+		"a call can't wait for a time": func() (payamak.Receipt, error) {
+			return pending.At(at).Call(client.Context(), "1234")
+		},
+	} {
+		if _, err := send(); err == nil || err.Error() != "payamak: "+name {
+			t.Errorf("got %v, not %q", err, name)
+		}
+	}
+	sms.AssertSentCount(1)
+}
+
+func TestQuestions(t *testing.T) {
+	client := boot(t, accounts(), laravel.Options{})
+	ctx := client.Context()
+	receipt := payamak.Receipt{Provider: payamak.Kavenegar, ID: "1"}
+
+	// The fake provider answers without a test's fake.
+	if status, err := payamak.Status(ctx, payamak.Receipt{Provider: payamak.Fake, ID: "1"}); err != nil || status != payamak.DeliveryDelivered {
+		t.Errorf("got %q and %v", status, err)
+	}
+	var invalid *payamak.InvalidError
+	if _, err := payamak.Status(ctx, payamak.Receipt{Provider: payamak.Amoot, ID: "1"}); !errors.As(err, &invalid) || invalid.Reason != "this package can't ask amoot for delivery reports" {
+		t.Errorf("got %v", err)
+	}
+	if _, err := payamak.Credit(ctx, "nobody"); !errors.As(err, &invalid) {
+		t.Errorf("got %v", err)
+	}
+
+	sms := payamaktest.New(t, client).
+		Report(payamak.DeliveryBlocked).
+		Credit(payamak.Balance{Amount: 5000, Unit: "rial"}).
+		Receive(payamak.ReceivedMessage{From: "09351234567", Text: "لغو"})
+	if status, err := payamak.Status(ctx, receipt); err != nil || status != payamak.DeliveryBlocked {
+		t.Errorf("got %q and %v", status, err)
+	}
+	if balance, err := payamak.Credit(ctx, payamak.Kavenegar); err != nil || balance.Amount != 5000 {
+		t.Errorf("got %+v and %v", balance, err)
+	}
+	for _, count := range []int{1, 0} {
+		if messages, err := payamak.Received(ctx, payamak.Kavenegar); err != nil || len(messages) != count {
+			t.Errorf("got %+v and %v, not %d messages", messages, err, count)
+		}
+	}
+	sms.Fail(payamak.Kavenegar)
+	var failed *payamak.RequestError
+	if _, err := payamak.Status(ctx, receipt); !errors.As(err, &failed) || failed.Provider != payamak.Kavenegar {
+		t.Errorf("got %v", err)
+	}
 }

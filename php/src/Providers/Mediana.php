@@ -2,7 +2,10 @@
 
 namespace Negahi\Payamak\Providers;
 
+use Negahi\Payamak\Balance;
 use Negahi\Payamak\Delivery;
+use Negahi\Payamak\DeliveryStatus;
+use Negahi\Payamak\ReceivedMessage;
 use Negahi\Payamak\Result;
 
 /**
@@ -82,6 +85,60 @@ final class Mediana extends HttpProvider
             $id === '' => self::fromStatus($status),
             ($data['smsitems'][0]['isinblacklist'] ?? false) === true => Result::refused('the number is on the blacklist'),
             default => Result::sent($id),
+        };
+    }
+
+    public function status(string $id): DeliveryStatus|Result
+    {
+        $answer = $this->ask('/sms/v1/send-requests/status/'.rawurlencode($id));
+        if ($answer instanceof Result) {
+            return $answer;
+        }
+
+        return match ($answer['smsitems'][0]['status'] ?? $answer['status'] ?? null) {
+            'PendingApproval' => DeliveryStatus::Pending,
+            'SendToOperator' => DeliveryStatus::Sent,
+            'Delivered' => DeliveryStatus::Delivered,
+            'Undelivered' => DeliveryStatus::Undelivered,
+            'MessageBlackListed' => DeliveryStatus::Blocked,
+            'Failed', 'Canceled' => DeliveryStatus::Failed,
+            default => DeliveryStatus::Unknown,
+        };
+    }
+
+    public function credit(): Balance|Result
+    {
+        $answer = $this->ask('/sms/v1/account/balance');
+
+        return $answer instanceof Result ? $answer : self::balance($answer['balance'] ?? null, '');
+    }
+
+    /** @return list<ReceivedMessage>|Result */
+    public function received(): array|Result
+    {
+        $answer = $this->ask('/sms/v1/send-requests/inbox', ['skip' => '0', 'take' => '100', 'sort' => 'ReceiveDateTime:desc']);
+
+        return $answer instanceof Result ? $answer : self::messages($answer, [
+            'id' => 'receiveid', 'from' => 'sourceaddress', 'to' => 'destinationaddress', 'text' => 'messagetext', 'at' => 'receivedatetime',
+        ]);
+    }
+
+    /**
+     * @param  array<string, string>  $query
+     * @return array<mixed>|Result The answer's data.
+     */
+    private function ask(string $path, array $query = []): array|Result
+    {
+        $answer = $this->get($path, $query, ['X-API-KEY' => $this->account['key']]);
+        if ($answer instanceof Result) {
+            return $answer;
+        }
+        [$status, $body] = $answer;
+
+        return match (true) {
+            ! is_array($body['meta'] ?? null) => self::fromStatus($status),
+            $status >= 300 => Result::rejected(self::answered($body['meta']['errormessage'] ?? '', $status)),
+            default => is_array($body['data'] ?? null) ? $body['data'] : [],
         };
     }
 }

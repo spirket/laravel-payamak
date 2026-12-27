@@ -2,7 +2,11 @@
 
 namespace Negahi\Payamak\Providers;
 
+use DateTimeZone;
+use Negahi\Payamak\Balance;
 use Negahi\Payamak\Delivery;
+use Negahi\Payamak\DeliveryStatus;
+use Negahi\Payamak\ReceivedMessage;
 use Negahi\Payamak\Result;
 
 /**
@@ -20,6 +24,8 @@ final class PayamResan extends HttpProvider
 
     public const POSITIONAL = true;
 
+    public const SCHEDULES = true;
+
     public const CALLS = true;
 
     public const CALLS_READ_CODES = true;
@@ -31,7 +37,7 @@ final class PayamResan extends HttpProvider
             'sender' => (int) $this->account['sender'],
             'text' => $delivery->text,
             'recipients' => [self::recipient($delivery)],
-            'sendTime' => null,
+            'sendTime' => $delivery->at?->setTimezone(new DateTimeZone(self::TEHRAN))->format('Y-m-d\TH:i:s'),
         ]);
     }
 
@@ -101,6 +107,61 @@ final class PayamResan extends HttpProvider
             13 => Result::refused($reason),
             0, 100 => Result::unknown($reason),
             default => Result::rejected($reason),
+        };
+    }
+
+    public function status(string $id): DeliveryStatus|Result
+    {
+        $answer = $this->ask('/StatusById', ['ids' => [$id]]);
+        if ($answer instanceof Result) {
+            return $answer;
+        }
+
+        return match ($answer[0]['statuscode'] ?? null) {
+            0, 2 => DeliveryStatus::Pending,
+            1, 3 => DeliveryStatus::Sent,
+            4 => DeliveryStatus::Delivered,
+            5, 9, 11 => DeliveryStatus::Undelivered,
+            7, 12, 15, 16 => DeliveryStatus::Blocked,
+            6, 13, 14, 17 => DeliveryStatus::Failed,
+            default => DeliveryStatus::Unknown,
+        };
+    }
+
+    public function credit(): Balance|Result
+    {
+        $answer = $this->ask('/GetAccountInfo');
+
+        return $answer instanceof Result ? $answer : self::balance($answer['credit'] ?? null, 'rial');
+    }
+
+    /** @return list<ReceivedMessage>|Result */
+    public function received(): array|Result
+    {
+        $answer = $this->ask('/GetInbox');
+
+        return $answer instanceof Result ? $answer : self::messages($answer, [
+            'id' => 'id', 'from' => 'from', 'to' => 'to', 'text' => 'text', 'at' => 'time',
+        ]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $body
+     * @return array<mixed>|Result The answer's result.
+     */
+    private function ask(string $path, array $body = []): array|Result
+    {
+        $answer = $this->post($path, ['apiKey' => $this->account['key'], ...$body]);
+        if ($answer instanceof Result) {
+            return $answer;
+        }
+        [$status, $body] = $answer;
+        $code = $body['errorcode'] ?? null;
+
+        return match (true) {
+            ($body['success'] ?? null) === true => is_array($body['result'] ?? null) ? $body['result'] : [],
+            is_int($code) => Result::rejected(self::answered($body['error'] ?? '', $code)),
+            default => self::fromStatus($status),
         };
     }
 }

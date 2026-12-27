@@ -49,6 +49,12 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://spirket.github.io/laravel-payamak/calls/"/>
   </url>
   <url>
+    <loc>https://spirket.github.io/laravel-payamak/reports/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-payamak/reports/"/>
+    <xhtml:link rel="alternate" hreflang="fa" href="https://spirket.github.io/laravel-payamak/fa/reports/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spirket.github.io/laravel-payamak/reports/"/>
+  </url>
+  <url>
     <loc>https://spirket.github.io/laravel-payamak/failover/</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-payamak/failover/"/>
     <xhtml:link rel="alternate" hreflang="fa" href="https://spirket.github.io/laravel-payamak/fa/failover/"/>
@@ -161,6 +167,12 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-payamak/calls/"/>
     <xhtml:link rel="alternate" hreflang="fa" href="https://spirket.github.io/laravel-payamak/fa/calls/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://spirket.github.io/laravel-payamak/calls/"/>
+  </url>
+  <url>
+    <loc>https://spirket.github.io/laravel-payamak/fa/reports/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-payamak/reports/"/>
+    <xhtml:link rel="alternate" hreflang="fa" href="https://spirket.github.io/laravel-payamak/fa/reports/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spirket.github.io/laravel-payamak/reports/"/>
   </url>
   <url>
     <loc>https://spirket.github.io/laravel-payamak/fa/failover/</loc>

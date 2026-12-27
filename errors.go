@@ -57,6 +57,18 @@ func (e *UnconfirmedError) Error() string {
 // Permanent stops the queue from trying again.
 func (e *UnconfirmedError) Permanent() bool { return true }
 
+// RequestError reports that a provider didn't answer [Status], [Credit], or
+// [Received]. Nothing was sent, and it is safe to ask again.
+type RequestError struct {
+	// Provider is the provider's name.
+	Provider string
+	// Reason is what the provider answered, or why it couldn't be reached.
+	Reason string
+}
+
+// Error implements error.
+func (e *RequestError) Error() string { return "payamak: " + e.Provider + ": " + e.Reason }
+
 func describe(attempts []Attempt) string {
 	parts := make([]string, len(attempts))
 	for i, attempt := range attempts {

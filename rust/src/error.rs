@@ -34,12 +34,23 @@ pub enum Error {
         /// Every provider that was tried, in order.
         attempts: Vec<Attempt>,
     },
+    /// A provider didn't answer [`status`](crate::status), [`credit`](crate::credit), or [`received`](crate::received).
+    /// Nothing was sent, and it is safe to ask again.
+    Request {
+        /// The provider's name.
+        provider: String,
+        /// What the provider answered, or why it couldn't be reached.
+        reason: String,
+    },
 }
 
 impl Error {
     /// Whether the queue must not send the message again.
     pub fn is_permanent(&self) -> bool {
-        !matches!(self, Self::Failed { recipient: false, .. } | Self::Template(_))
+        !matches!(
+            self,
+            Self::Failed { recipient: false, .. } | Self::Template(_) | Self::Request { .. }
+        )
     }
 
     /// The error for a queued notification, which stops trying after a permanent one.
@@ -56,6 +67,7 @@ impl fmt::Display for Error {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         let attempts = match self {
             Self::Invalid(reason) | Self::Template(reason) => return f.write_str(reason),
+            Self::Request { provider, reason } => return write!(f, "{provider}: {reason}"),
             Self::Failed { attempts, .. } => {
                 f.write_str("the text message wasn't sent: ")?;
                 attempts

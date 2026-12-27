@@ -13,6 +13,7 @@ The packages have a light CQRS. An action changes something and has the rules, a
 | `payamak.go`, `rust/src/payamak.rs`, `php/src/{PayamakManager,PendingMessage}.php` | What an application calls |
 | `send_message.go`, `rust/src/actions/send_message.rs`, `php/src/Actions/SendMessage.php` | The action that sends: the order of the providers, templates, and failover |
 | `record_message.go`, `rust/src/actions/record_message.rs`, `php/src/Actions/RecordMessage.php` | The action that stores a message and dispatches its event |
+| `ask_provider.go`, `rust/src/ask_provider.rs`, `php/src/Queries/AskProvider.php` | The queries that ask a provider for a delivery report, the credit, and received messages |
 | `latest_messages.go`, `rust/src/queries.rs`, `php/src/Queries/LatestMessages.php` | The query for the stored messages |
 | `kavenegar.go` and the like, `rust/src/providers/`, `php/src/Providers/` | One provider's requests and answers each |
 | `provider.go`, `rust/src/{api,provider}.rs`, `php/src/Providers/HttpProvider.php` | What a missing or unreadable answer means |
@@ -32,7 +33,8 @@ The core knows no provider by name, so a new one doesn't change it:
 2. Add its line to the list in `provider.go`, `rust/src/providers.rs`, and `php/src/Settings.php`, its name to `config.go`, and its account to `php/config/payamak.php`.
 3. Add its cases to `testdata/cases.json`: text, template, each kind of refusal, and a lost answer. Add its address to `URLS` in `rust/tests/cases.rs`, and its name to `has_password` there if it has a password in place of a key.
 4. If its documentation has voice calls, add them: `call` in Go, `CALLS` and `voice()` in PHP, and `calls` in Rust, with what a call can read, and a case with `"voice": true`. Look at the provider's whole list of methods, because calls are often in another part of it.
-5. Add it to the tables in both READMEs. The table of what each provider can do says only what its documentation says.
+5. If its documentation shows the answers, add its delivery reports, credit, received messages, and sending later: `status`, `credit`, `received`, and `schedules` in Go and Rust, and the methods of the same names and `SCHEDULES` in PHP, with cases that have `"ask"` or `"at"`. Leave out what the documentation doesn't explain, such as a time without its zone.
+6. Add it to the tables in both READMEs. The table of what each provider can do says only what its documentation says.
 
 ## Checks
 

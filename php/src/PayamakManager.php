@@ -3,10 +3,13 @@
 namespace Negahi\Payamak;
 
 use Closure;
+use DateTimeImmutable;
 use Illuminate\Contracts\Foundation\Application;
 use Negahi\Payamak\Actions\SendMessage;
 use Negahi\Payamak\Contracts\Provider;
 use Negahi\Payamak\Exceptions\InvalidSettings;
+use Negahi\Payamak\Exceptions\RequestFailed;
+use Negahi\Payamak\Queries\AskProvider;
 use Negahi\Payamak\Testing\PayamakFake;
 
 /** Sends the application's messages. Use it through the Payamak facade. */
@@ -57,6 +60,42 @@ final class PayamakManager
         return $this;
     }
 
+    /**
+     * Asks a message's provider what became of it.
+     *
+     * @throws InvalidSettings When the provider has no reports.
+     * @throws RequestFailed
+     */
+    public function status(Receipt $receipt): DeliveryStatus
+    {
+        return $this->ask()->status($receipt);
+    }
+
+    /**
+     * Asks a provider what is left in your account.
+     *
+     * @throws InvalidSettings When the provider can't tell.
+     * @throws RequestFailed
+     */
+    public function credit(string $provider): Balance
+    {
+        return $this->ask()->credit($provider);
+    }
+
+    /**
+     * Asks a provider for the messages that people sent to your line. Some providers give each message only once, so
+     * store what you get. The guide says which.
+     *
+     * @return list<ReceivedMessage>
+     *
+     * @throws InvalidSettings When the provider can't tell.
+     * @throws RequestFailed
+     */
+    public function received(string $provider): array
+    {
+        return $this->ask()->received($provider);
+    }
+
     /** Records messages in a test, in place of sending them. */
     public function fake(): PayamakFake
     {
@@ -68,11 +107,21 @@ final class PayamakManager
      *
      * @param  list<string>|null  $failover
      */
-    public function deliver(string $number, Message $message, ?array $failover = null, ?bool $allowDuplicates = null, ?int $id = null): Receipt
+    public function deliver(string $number, Message $message, ?array $failover = null, ?bool $allowDuplicates = null, ?int $id = null, ?DateTimeImmutable $at = null): Receipt
     {
-        $settings = new Settings((array) $this->app->make('config')->get('payamak'), array_keys($this->custom));
+        $settings = $this->settings();
 
         return (new SendMessage($this->app, $settings, $this->custom, $this->fake, $this->findTemplate))
-            ->handle($number, $message, $failover ?? $settings->failover, $allowDuplicates ?? $settings->allowDuplicates, $id);
+            ->handle($number, $message, $failover ?? $settings->failover, $allowDuplicates ?? $settings->allowDuplicates, $id, $at);
+    }
+
+    private function ask(): AskProvider
+    {
+        return new AskProvider($this->app, $this->settings(), $this->fake);
+    }
+
+    private function settings(): Settings
+    {
+        return new Settings((array) $this->app->make('config')->get('payamak'), array_keys($this->custom));
     }
 }

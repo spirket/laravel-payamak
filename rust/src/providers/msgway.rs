@@ -1,10 +1,12 @@
 //! <https://msgway.com/doc>
 
+use laravel::http::client::PendingRequest;
 use serde_json::json;
 
 use super::Included;
-use crate::api::{Api, answered, number, read, scalar};
-use crate::{Delivery, ProviderError};
+use crate::api::{Answer, Api, answered, number, read, scalar};
+use crate::ask_provider::balance;
+use crate::{Balance, Delivery, DeliveryStatus, ProviderError};
 
 pub const PROVIDER: Included = Included {
     texts: false,
@@ -12,6 +14,8 @@ pub const PROVIDER: Included = Included {
     positional: true,
     calls: true,
     calls_with_templates: true,
+    status: Some(|api, id| Box::pin(status(api, id))),
+    credit: Some(|api, _| Box::pin(credit(api))),
     ..Included::new("msgway", "https://api.msgway.com", |api, delivery| {
         Box::pin(send(api, delivery))
     })
@@ -53,4 +57,38 @@ async fn send(api: &Api, delivery: &Delivery) -> Result<String, ProviderError> {
         }
         _ => Err(answer.unreadable()),
     }
+}
+
+async fn status(api: &Api, id: &str) -> Result<DeliveryStatus, ProviderError> {
+    let answer = ask(api, api.post("/status").json(json!({ "OTPReferenceID": id }))).await?;
+
+    Ok(match answer.body["otpstatus"].as_str() {
+        Some("pending") => DeliveryStatus::Pending,
+        Some("sent" | "operatorDelivered") => DeliveryStatus::Sent,
+        Some("delivered" | "seen") => DeliveryStatus::Delivered,
+        Some("notDelivered") => DeliveryStatus::Undelivered,
+        Some("failed") => DeliveryStatus::Failed,
+        _ => DeliveryStatus::Unknown,
+    })
+}
+
+async fn credit(api: &Api) -> Result<Balance, ProviderError> {
+    let answer = ask(api, api.post("/balance/get")).await?;
+
+    balance(&answer, &answer.body["data"]["balance"], "")
+}
+
+/// Makes a request that sends nothing.
+async fn ask(api: &Api, request: PendingRequest) -> Result<Answer, ProviderError> {
+    let answer = read(request.header("apiKey", &api.key)).await?;
+    if answer.body["status"] == "success" {
+        return Ok(answer);
+    }
+    let error = &answer.body["error"];
+    if !error.is_object() {
+        return Err(answer.unreadable());
+    }
+    let code = scalar(&error["code"]).parse().unwrap_or(answer.status.into());
+
+    Err(ProviderError::Rejected(answered(&scalar(&error["message"]), code)))
 }

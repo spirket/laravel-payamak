@@ -1,11 +1,13 @@
 //! <https://docs.farazsms.com/>
 
+use laravel::http::client::PendingRequest;
 use serde_json::json;
 
 use super::{Included, named};
-use crate::api::{Api, answered, read, scalar};
+use crate::api::{Answer, Api, answered, read, scalar};
+use crate::ask_provider::{Names, balance, messages};
 use crate::provider::from_status;
-use crate::{Delivery, ProviderError};
+use crate::{Balance, Delivery, DeliveryStatus, ProviderError, ReceivedMessage};
 
 pub const PROVIDER: Included = Included {
     templates_need_sender: true,
@@ -13,6 +15,9 @@ pub const PROVIDER: Included = Included {
     calls_read_codes: true,
     // The same Idempotency-Key gets the first answer again, not a new message.
     confirm: Some(|api, delivery| Box::pin(async move { send(api, delivery).await.map_err(ProviderError::repeated) })),
+    status: Some(|api, id| Box::pin(status(api, id))),
+    credit: Some(|api, _| Box::pin(credit(api))),
+    received: Some(|api, _| Box::pin(received(api))),
     ..Included::new("farazsms", "https://api.iranpayamak.com/ws/v1", |api, delivery| {
         Box::pin(send(api, delivery))
     })
@@ -81,4 +86,51 @@ async fn send(api: &Api, delivery: &Delivery) -> Result<String, ProviderError> {
         }
         _ => Ok(id),
     }
+}
+
+async fn status(api: &Api, id: &str) -> Result<DeliveryStatus, ProviderError> {
+    let answer = ask(api, api.get("/send_request/{id}/items").url_parameters([("id", id)])).await?;
+
+    Ok(match answer.body["data"]["data"][0]["status"].as_str() {
+        Some("not-started" | "in-queue") => DeliveryStatus::Pending,
+        Some("sent") => DeliveryStatus::Sent,
+        Some("delivered") => DeliveryStatus::Delivered,
+        Some("delivery-failure") => DeliveryStatus::Undelivered,
+        Some("blacklist") => DeliveryStatus::Blocked,
+        Some("send-failure" | "system-error") => DeliveryStatus::Failed,
+        _ => DeliveryStatus::Unknown,
+    })
+}
+
+async fn credit(api: &Api) -> Result<Balance, ProviderError> {
+    let answer = ask(api, api.get("/account/balance")).await?;
+
+    balance(&answer, &answer.body["data"]["balanceamount"], "toman")
+}
+
+async fn received(api: &Api) -> Result<Vec<ReceivedMessage>, ProviderError> {
+    let answer = ask(api, api.get("/inbox").query([("limit", "100")])).await?;
+    let names = Names {
+        id: "",
+        from: "from",
+        to: "to",
+        text: "text",
+        // The provider writes it this way.
+        at: "recievedat",
+    };
+
+    Ok(messages(&answer.body["data"]["data"], &names))
+}
+
+/// Makes a request that sends nothing.
+async fn ask(api: &Api, request: PendingRequest) -> Result<Answer, ProviderError> {
+    let answer = read(request.header("Api-Key", &api.key)).await?;
+    if answer.status < 300 && answer.body["status"] == "success" {
+        return Ok(answer);
+    }
+
+    Err(match scalar(&answer.body["message"]) {
+        message if message.is_empty() => answer.unreadable(),
+        message => ProviderError::Rejected(answered(&message, answer.status.into())),
+    })
 }

@@ -2,7 +2,10 @@
 
 namespace Negahi\Payamak\Providers;
 
+use Negahi\Payamak\Balance;
 use Negahi\Payamak\Delivery;
+use Negahi\Payamak\DeliveryStatus;
+use Negahi\Payamak\ReceivedMessage;
 use Negahi\Payamak\Result;
 
 /**
@@ -87,5 +90,56 @@ final class Magfa extends HttpProvider
         $id = self::scalar($body['mid'] ?? null);
 
         return ($body['status'] ?? null) !== 0 || $id === '' || $id === '-1' ? Result::unknown('') : Result::sent($id);
+    }
+
+    public function status(string $id): DeliveryStatus|Result
+    {
+        $answer = $this->ask('/statuses/'.rawurlencode($id));
+        if ($answer instanceof Result) {
+            return $answer;
+        }
+
+        return match ($answer['dlrs'][0]['status'] ?? null) {
+            0 => DeliveryStatus::Pending,
+            1 => DeliveryStatus::Delivered,
+            2 => DeliveryStatus::Undelivered,
+            8 => DeliveryStatus::Sent,
+            16 => DeliveryStatus::Failed,
+            default => DeliveryStatus::Unknown,
+        };
+    }
+
+    public function credit(): Balance|Result
+    {
+        $answer = $this->ask('/balance');
+
+        return $answer instanceof Result ? $answer : self::balance($answer['balance'] ?? null, '');
+    }
+
+    /** @return list<ReceivedMessage>|Result */
+    public function received(): array|Result
+    {
+        $answer = $this->ask('/messages/100');
+
+        return $answer instanceof Result ? $answer : self::messages($answer['messages'] ?? null, [
+            'from' => 'sendernumber', 'to' => 'recipientnumber', 'text' => 'body', 'at' => 'date',
+        ]);
+    }
+
+    /** @return array<mixed>|Result */
+    private function ask(string $path): array|Result
+    {
+        $answer = $this->get($path, headers: $this->basicAuth());
+        if ($answer instanceof Result) {
+            return $answer;
+        }
+        [$status, $body] = $answer;
+        $code = $body['status'] ?? null;
+
+        return match (true) {
+            ! is_int($code) => self::fromStatus($status),
+            $code !== 0 => Result::rejected(self::answered(self::CODES[$code] ?? '', $code)),
+            default => $body,
+        };
     }
 }
