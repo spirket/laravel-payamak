@@ -23,10 +23,10 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"گزارش تحویل پیامک، اعتبار و زمان‌بندی","description":"رسیدن پیام را بررسی کنید، اعتبار را زیر نظر بگیرید، پیامک‌های دریافتی را بخوانید و متن را زمان‌بندی کنید.","inLanguage":"fa","url":"https://spirket.github.io/laravel-payamak/fa/reports/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-payamak/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-payamak/fa/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-payamak","item":"https://spirket.github.io/laravel-payamak/fa/"},{"@type":"ListItem","position":2,"name":"گزارش تحویل پیامک، اعتبار و زمان‌بندی","item":"https://spirket.github.io/laravel-payamak/fa/reports/"}]}]}</script>
   <link rel="icon" href="../../images/icon.svg" type="image/svg+xml">
   <link rel="preload" href="../../fonts/vazirmatn-arabic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../../style.css?v=1511173c">
+  <link rel="stylesheet" href="../../style.css?v=6cc25263">
   <script src="https://spirket.github.io/assets/packages-menu.js" defer></script>
   <script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") ?? ""; const code = new URLSearchParams(location.search).get("code") ?? localStorage.getItem("code"); document.documentElement.dataset.code = ['rust','go','php'].includes(code) ? code : "rust"; } catch {}</script>
-  <script src="../../site.js?v=1511173c" defer></script>
+  <script src="../../site.js?v=6cc25263" defer></script>
 </head>
 <body class="docs" data-home="../">
   <a class="skip" href="#content">رفتن به محتوا</a>
@@ -142,7 +142,7 @@ status, err := payamak.Status(ctx, receipt)
 <p>برای پرسیدن وضعیت در درخواستی دیگر، نام سرویس و شناسه‌ی رسید را نگه دارید. <a href="../stored/">پیام‌های ذخیره‌شده</a> و <a href="../events/">ایونت‌ها</a> هر دو را دارند. کاوه‌نگار تا ۴۸ ساعت و مگفا تا ۲۴ ساعت بعد از ارسال پاسخ می‌دهند.</p>
 <p>گزارش تحویل برای متن و پترن کار می‌کند. سرویس‌ها مستند نکرده‌اند که برای تماس صوتی هم کار می‌کند یا نه.</p>
 <h2 id="credit"><a href="#credit">اعتبار حساب</a></h2>
-<p>برای خواندن اعتبار یک سرویس، <code dir="ltr">Credit</code> را با نام آن صدا بزنید:</p>
+<p>برای خواندن اعتبار یک سرویس، <code dir="ltr">Credit</code> را با نام آن فراخوانی کنید:</p>
 <figure class="code" dir="ltr"><div class="head" role="group" aria-label="زبان کد"><button type="button" data-code="rust">Rust</button><button type="button" data-code="go">Go</button><button type="button" data-code="php">PHP</button></div><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-keyword">let</span> <span class="hljs-variable">balance</span> = laravel_payamak::<span class="hljs-title function_ invoke__">credit</span>(<span class="hljs-string">&quot;kavenegar&quot;</span>).<span class="hljs-keyword">await</span>?;
 <span class="hljs-comment">// <bdi dir="rtl">مقدار balance.amount برابر 1500032 و balance.unit برابر &quot;rial&quot; است.</bdi></span></code></pre><pre class="go" tabindex="0"><code dir="ltr">balance, err := payamak.Credit(ctx, payamak.Kavenegar)
 <span class="hljs-comment">// <bdi dir="rtl">مقدار balance.Amount برابر 1500032 و balance.Unit برابر &quot;rial&quot; است.</bdi></span></code></pre><pre class="php" tabindex="0"><code dir="ltr"><span class="hljs-variable">$balance</span> = <span class="hljs-title class_">Payamak</span>::<span class="hljs-title function_ invoke__">credit</span>(<span class="hljs-string">&#x27;kavenegar&#x27;</span>);
@@ -210,7 +210,7 @@ smsir       120           200       Low</code></pre><button type="button" class=
     }
 }</code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
 <h2 id="received"><a href="#received">پیامک‌های دریافتی</a></h2>
-<p>برای خواندن پیام‌هایی که به خط شما ارسال شده‌اند، <code dir="ltr">Received</code> را در یک کار زمان‌بندی‌شده صدا بزنید. هر بار حداکثر ۱۰۰ پیام برمی‌گردد:</p>
+<p>برای خواندن پیام‌هایی که به خط شما ارسال شده‌اند، <code dir="ltr">Received</code> را در یک کار زمان‌بندی‌شده فراخوانی کنید. هر بار حداکثر ۱۰۰ پیام برمی‌گردد:</p>
 <figure class="code" dir="ltr"><div class="head" role="group" aria-label="زبان کد"><button type="button" data-code="rust">Rust</button><button type="button" data-code="go">Go</button><button type="button" data-code="php">PHP</button></div><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-keyword">for</span> <span class="hljs-variable">message</span> <span class="hljs-keyword">in</span> laravel_payamak::<span class="hljs-title function_ invoke__">received</span>(<span class="hljs-string">&quot;kavenegar&quot;</span>).<span class="hljs-keyword">await</span>? {
     <span class="hljs-comment">// <bdi dir="rtl">مقدار message.from برابر &quot;09121234567&quot; و message.text متن فرستنده است.</bdi></span>
 }</code></pre><pre class="go" tabindex="0"><code dir="ltr">messages, err := payamak.Received(ctx, payamak.Kavenegar)
