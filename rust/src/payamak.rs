@@ -5,11 +5,12 @@ use laravel::container::Inject;
 use laravel::event::Event;
 use laravel::time::Timestamp;
 
+use crate::accounts::AnyAccounts;
 use crate::actions::{send_each, send_message};
 use crate::fake::Recording;
 use crate::provider::AnyProvider;
 use crate::templates::AnyTemplates;
-use crate::{Error, Message};
+use crate::{Attempt, Error, Message, PayamakConfig};
 
 /// Says who sent a message.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -38,6 +39,8 @@ pub struct MessageSent {
     pub message: Message,
     /// Who sent it.
     pub receipt: Receipt,
+    /// The providers that failed before this one, in order. It is empty when the first one sent the message.
+    pub attempts: Vec<Attempt>,
 }
 
 /// The event of a message that failed, or that no provider confirmed.
@@ -55,16 +58,40 @@ pub struct MessageFailed {
 pub(crate) struct Service {
     pub custom: BTreeMap<String, Arc<dyn AnyProvider>>,
     pub templates: Option<Arc<dyn AnyTemplates>>,
+    accounts: Option<Arc<dyn AnyAccounts>>,
     fake: Mutex<Option<Arc<Recording>>>,
 }
 
 impl Service {
-    pub fn new(custom: BTreeMap<String, Arc<dyn AnyProvider>>, templates: Option<Arc<dyn AnyTemplates>>) -> Self {
+    pub fn new(
+        custom: BTreeMap<String, Arc<dyn AnyProvider>>,
+        templates: Option<Arc<dyn AnyTemplates>>,
+        accounts: Option<Arc<dyn AnyAccounts>>,
+    ) -> Self {
         Self {
             custom,
             templates,
+            accounts,
             fake: Mutex::new(None),
         }
+    }
+
+    /// The settings for one message or question, with the accounts that the application has at this moment. Nothing keeps
+    /// them after it.
+    pub async fn config(&self) -> Result<PayamakConfig, Error> {
+        let config = laravel::config().section::<PayamakConfig>().clone();
+        let Some(accounts) = &self.accounts else {
+            return Ok(config);
+        };
+        let found = accounts
+            .find_boxed()
+            .await
+            .map_err(|error| Error::Accounts(format!("the accounts couldn't be read: {error}")))?;
+        if found.is_empty() {
+            return Ok(config);
+        }
+
+        config.with_accounts(self, found)
     }
 
     pub fn set_fake(&self, recording: Option<Arc<Recording>>) {

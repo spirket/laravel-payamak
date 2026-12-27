@@ -3,14 +3,14 @@ use std::pin::Pin;
 
 use laravel::http::client::{self, reqwest};
 
-use crate::Delivery;
+use crate::{Delivery, Failure};
 
 /// Sends messages through a service that this package doesn't have. Add it with
 /// [`PayamakServiceProvider::with_provider`](crate::PayamakServiceProvider::with_provider).
 ///
 /// ```
 /// use laravel::http::client;
-/// use laravel_payamak::{Delivery, Provider, ProviderError};
+/// use laravel_payamak::{Delivery, Failure, Provider, ProviderError};
 ///
 /// struct MyPanel;
 ///
@@ -21,7 +21,7 @@ use crate::Delivery;
 ///             .send()
 ///             .await?;
 ///         if response.client_error() {
-///             return Err(ProviderError::Rejected(format!("HTTP {}", response.status())));
+///             return Err(ProviderError::Rejected(Failure::Rejected, format!("HTTP {}", response.status())));
 ///         }
 ///
 ///         Ok(response.text().into_owned())
@@ -40,8 +40,9 @@ pub trait Provider: Send + Sync + 'static {
 /// A provider's answer that isn't a success.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum ProviderError {
-    /// The provider certainly didn't send the message, so failover goes on.
-    Rejected(String),
+    /// The provider certainly didn't send the message, so failover goes on. The failure says what kind it is, such as
+    /// [`Failure::NoCredit`]. The others are [`Failure::Rejected`].
+    Rejected(Failure, String),
     /// No provider should send the message, because the number is wrong or its owner blocked messages like this one.
     Refused(String),
     /// The message may have been sent, such as when the answer never came.
@@ -52,15 +53,28 @@ impl ProviderError {
     /// The provider's answer in its own words, or why there is none.
     pub fn reason(&self) -> &str {
         match self {
-            Self::Rejected(reason) | Self::Refused(reason) | Self::Unknown(reason) => reason,
+            Self::Rejected(_, reason) | Self::Refused(reason) | Self::Unknown(reason) => reason,
         }
+    }
+
+    /// The kind of the reason.
+    pub fn failure(&self) -> Failure {
+        match self {
+            Self::Rejected(failure, _) => *failure,
+            Self::Refused(_) => Failure::Refused,
+            Self::Unknown(_) => Failure::NoAnswer,
+        }
+    }
+
+    pub(crate) fn rejected(reason: impl Into<String>) -> Self {
+        Self::Rejected(Failure::Rejected, reason.into())
     }
 
     /// What the answer to a repeated request means for the message. The provider can refuse the second request and still
     /// have sent the first.
     pub(crate) fn repeated(self) -> Self {
         match self {
-            Self::Rejected(reason) => Self::Unknown(reason),
+            Self::Rejected(_, reason) => Self::Unknown(reason),
             other => other,
         }
     }
@@ -85,7 +99,7 @@ impl From<client::Error> for ProviderError {
                 // A connection that a test's fake failed has no cause.
                 let never_connected = request.map_or(!connection.is_timeout(), |error| error.is_connect());
                 if never_connected {
-                    Self::Rejected("couldn't connect to the provider".into())
+                    Self::Rejected(Failure::Unreachable, "couldn't connect to the provider".into())
                 } else if connection.is_timeout() {
                     Self::Unknown("the provider didn't answer in time".into())
                 } else {
@@ -94,7 +108,7 @@ impl From<client::Error> for ProviderError {
             }
             client::Error::Status(response) => from_status(response.status().as_u16()),
             client::Error::Decode(error) => from_status(error.status().as_u16()),
-            client::Error::Invalid(_) => Self::Rejected("the request couldn't be made".into()),
+            client::Error::Invalid(_) => Self::rejected("the request couldn't be made"),
             _ => Self::Unknown("the request failed".into()),
         }
     }
@@ -105,9 +119,26 @@ pub(crate) fn from_status(status: u16) -> ProviderError {
     let reason = format!("the provider answered with HTTP {status}");
     match status {
         ..300 => ProviderError::Unknown(format!("{reason} and something that this package can't read")),
-        503 => ProviderError::Rejected(reason),
-        408 | 500.. => ProviderError::Unknown(reason),
-        _ => ProviderError::Rejected(reason),
+        408 | 500..=502 | 504.. => ProviderError::Unknown(reason),
+        _ => ProviderError::Rejected(http_failure(status.into()), reason),
+    }
+}
+
+/// The kind of failure that an HTTP status means, also for the providers whose codes are those.
+pub(crate) fn http_failure(status: i64) -> Failure {
+    match status {
+        401 => Failure::InvalidKey,
+        429 => Failure::RateLimited,
+        503 => Failure::Unreachable,
+        _ => Failure::Rejected,
+    }
+}
+
+/// The kind of failure that a provider's code means as an HTTP status, or else the answer's own status.
+pub(crate) fn http_failure_of(code: i64, status: u16) -> Failure {
+    match http_failure(code) {
+        Failure::Rejected => http_failure(status.into()),
+        failure => failure,
     }
 }
 

@@ -5,6 +5,7 @@ namespace Negahi\Payamak\Providers;
 use Negahi\Payamak\Balance;
 use Negahi\Payamak\Delivery;
 use Negahi\Payamak\DeliveryStatus;
+use Negahi\Payamak\Failure;
 use Negahi\Payamak\Result;
 
 /**
@@ -25,6 +26,10 @@ final class RayganSms extends HttpProvider
     public const TEMPLATES = false;
 
     public const SCHEDULES = true;
+
+    protected const FAILURES = [
+        3003 => Failure::NoCredit,
+    ];
 
     protected function text(Delivery $delivery): Result
     {
@@ -50,7 +55,7 @@ final class RayganSms extends HttpProvider
 
         return match (true) {
             $code === 0 && $id !== '' => Result::sent($id),
-            $code >= 1001 && $code <= 2009, $code === 3003, $code === 3004 => Result::rejected($reason),
+            $code >= 1001 && $code <= 2009, $code === 3003, $code === 3004 => self::reject($reason, $code),
             default => Result::unknown($reason),
         };
     }
@@ -104,7 +109,7 @@ final class RayganSms extends HttpProvider
 
         return match (true) {
             ! is_int($code) => self::fromStatus($status),
-            $code !== 0 => Result::rejected(self::answered($body['message'] ?? '', $code)),
+            $code !== 0 => self::reject(self::answered($body['message'] ?? '', $code), $code),
             default => $body,
         };
     }

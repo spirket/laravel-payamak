@@ -5,7 +5,7 @@ use serde_json::{Value, json};
 use super::Included;
 use crate::api::{Answer, Api, answered, read, scalar};
 use crate::ask_provider::balance;
-use crate::{Balance, Delivery, DeliveryStatus, ProviderError};
+use crate::{Balance, Delivery, DeliveryStatus, Failure, ProviderError};
 
 pub const PROVIDER: Included = Included {
     key: "PASSWORD",
@@ -39,7 +39,7 @@ async fn send(api: &Api, delivery: &Delivery) -> Result<String, ProviderError> {
     let reason = answered(&scalar(&answer.body["message"]), code);
     match code {
         0 if !id.is_empty() => Ok(id),
-        1001..=2009 | 3003 | 3004 => Err(ProviderError::Rejected(reason)),
+        1001..=2009 | 3003 | 3004 => Err(ProviderError::Rejected(failure(code), reason)),
         _ => Err(ProviderError::Unknown(reason)),
     }
 }
@@ -74,10 +74,18 @@ async fn ask(api: &Api, path: &str, body: Value) -> Result<Answer, ProviderError
     let answer = read(api.post(path).basic_auth(&api.username, &api.key).json(body)).await?;
     match answer.body["code"].as_i64() {
         Some(0) => Ok(answer),
-        Some(code) => Err(ProviderError::Rejected(answered(
-            &scalar(&answer.body["message"]),
-            code,
-        ))),
+        Some(code) => Err(ProviderError::Rejected(
+            failure(code),
+            answered(&scalar(&answer.body["message"]), code),
+        )),
         None => Err(answer.unreadable()),
+    }
+}
+
+/// The kind of failure that a code means.
+fn failure(code: i64) -> Failure {
+    match code {
+        3003 => Failure::NoCredit,
+        _ => Failure::Rejected,
     }
 }

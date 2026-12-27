@@ -8,6 +8,7 @@ use Negahi\Payamak\Balance;
 use Negahi\Payamak\DeliveryStatus;
 use Negahi\Payamak\Exceptions\InvalidSettings;
 use Negahi\Payamak\Exceptions\RequestFailed;
+use Negahi\Payamak\Failure;
 use Negahi\Payamak\ProviderCredit;
 use Negahi\Payamak\Providers\HttpProvider;
 use Negahi\Payamak\Receipt;
@@ -50,13 +51,14 @@ final class AskProvider
     }
 
     /** @return list<ProviderCredit> */
-    public function credits(): array
+    public function credits(bool $onlyLimited = false): array
     {
         $names = array_filter([
             $this->settings->provider,
             ...$this->settings->failover,
             ...array_filter(array_keys(Settings::PROVIDERS), fn (string $name): bool => $this->settings->account($name)['key'] !== ''),
-        ], static fn (string $name): bool => $name !== Settings::FAKE);
+        ], fn (string $name): bool => $name !== '' && $name !== Settings::FAKE && ! $this->settings->isDisabled($name)
+            && (! $onlyLimited || $this->settings->lowCredit($name) > 0));
 
         return array_map(function (string $name): ProviderCredit {
             $limit = $this->settings->lowCredit($name);
@@ -103,7 +105,7 @@ final class AskProvider
             throw new InvalidSettings("This package can't ask $name for $subject.");
         }
         if ($answer instanceof Result) {
-            throw new RequestFailed($name, $answer->reason);
+            throw new RequestFailed($name, $answer->reason, $answer->failure ?? Failure::NoAnswer);
         }
 
         return $answer;

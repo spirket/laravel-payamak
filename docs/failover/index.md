@@ -46,5 +46,5 @@ Payamak::to($mobile)->failover()->send($text);                        // no fail
 Payamak::to($mobile)->allowDuplicates()->template('login', $vars);    // go on after a lost answer too
 ```
 
-A template goes only through the providers that have a version of it, so give each failover provider one. Each provider that fails is in the log as a warning, with its reason and without the number.
+A template goes only through the providers that have a version of it, so give each failover provider one. Each provider that fails is in the log as a warning, with its reason and [its code](../errors/#codes), and without the number.
 

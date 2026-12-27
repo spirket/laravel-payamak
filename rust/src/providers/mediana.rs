@@ -6,6 +6,7 @@ use serde_json::json;
 use super::{Included, named};
 use crate::api::{Answer, Api, answered, read, scalar};
 use crate::ask_provider::{Names, balance, messages};
+use crate::provider::{http_failure, http_failure_of};
 use crate::{Balance, Delivery, DeliveryStatus, ProviderError, ReceivedMessage};
 
 pub const PROVIDER: Included = Included {
@@ -60,16 +61,16 @@ async fn send(api: &Api, delivery: &Delivery) -> Result<String, ProviderError> {
             1041 | 1047 => ProviderError::Refused(reason),
             1021 => ProviderError::Unknown(reason),
             _ if answer.status >= 500 => ProviderError::Unknown(reason),
-            _ => ProviderError::Rejected(reason),
+            _ => ProviderError::Rejected(http_failure_of(code, answer.status), reason),
         });
     }
 
     let id = scalar(&data["requestid"]);
     if data["succeed"] == false {
-        return Err(ProviderError::Rejected(answered(
-            &scalar(&data["message"]),
-            answer.status.into(),
-        )));
+        return Err(ProviderError::Rejected(
+            http_failure(answer.status.into()),
+            answered(&scalar(&data["message"]), answer.status.into()),
+        ));
     }
     if id.is_empty() {
         return Err(answer.unreadable());
@@ -128,10 +129,10 @@ async fn ask(api: &Api, request: PendingRequest) -> Result<Answer, ProviderError
         return Err(answer.unreadable());
     }
     if answer.status >= 300 {
-        return Err(ProviderError::Rejected(answered(
-            &scalar(&meta["errormessage"]),
-            answer.status.into(),
-        )));
+        return Err(ProviderError::Rejected(
+            http_failure(answer.status.into()),
+            answered(&scalar(&meta["errormessage"]), answer.status.into()),
+        ));
     }
 
     Ok(answer)

@@ -4,7 +4,7 @@ use super::record_message;
 use super::send_message::{Sender, failure, plan};
 use crate::message::normalize;
 use crate::payamak::{Options, Service};
-use crate::{Attempt, Delivery, Error, Message, PayamakConfig, ProviderError, Receipt, SendResult};
+use crate::{Attempt, Delivery, Error, Message, ProviderError, Receipt, SendResult};
 
 /// One number of a text that goes to many.
 struct Turn {
@@ -23,7 +23,7 @@ pub(crate) async fn send_each(
     message: Message,
     options: &Options,
 ) -> Result<Vec<SendResult>, Error> {
-    let config = laravel::config().section::<PayamakConfig>().clone();
+    let config = service.config().await?;
     if message.template.is_some() || message.voice {
         return Err(Error::Invalid("only a text can go to many numbers".into()));
     }
@@ -45,21 +45,25 @@ pub(crate) async fn send_each(
             break;
         };
         if let Some((next, _)) = deliveries.get(i + 1) {
-            tracing::warn!(provider = %name, reason = %last.reason, numbers = waiting.len(), %next, "A provider didn't send a text to some numbers, so the next one gets them.");
+            tracing::warn!(provider = %name, reason = %last.reason, failure = %last.failure, numbers = waiting.len(), %next, "A provider didn't send a text to some numbers, so the next one gets them.");
         }
     }
 
     let mut results = Vec::with_capacity(turns.len());
     for turn in turns {
-        let result = turn
-            .receipt
-            .ok_or_else(|| failure(turn.attempts, turn.unconfirmed, turn.recipient));
+        let (result, attempts) = match turn.receipt {
+            Some(receipt) => (Ok(receipt), turn.attempts),
+            None => (
+                Err(failure(turn.attempts, turn.unconfirmed, turn.recipient)),
+                Vec::new(),
+            ),
+        };
         if fake.is_none() {
             let message = Message {
                 id: turn.id,
                 ..message.clone()
             };
-            record_message(&config, turn.to.clone(), message, &result).await;
+            record_message(&config, turn.to.clone(), message, &result, attempts).await;
         }
         results.push(SendResult { to: turn.to, result });
     }
@@ -120,7 +124,7 @@ async fn send_all<'a>(
         };
         if results
             .iter()
-            .all(|result| matches!(result, Err(ProviderError::Rejected(_))))
+            .all(|result| matches!(result, Err(ProviderError::Rejected(..))))
         {
             rejection = results[0].clone().err();
         }
@@ -146,12 +150,9 @@ impl Turn {
             }
             Err(error) => error,
         };
-        self.attempts.push(Attempt {
-            provider: provider.into(),
-            reason: error.reason().into(),
-        });
+        self.attempts.push(Attempt::new(provider, &error));
         match error {
-            ProviderError::Rejected(_) => {}
+            ProviderError::Rejected(..) => {}
             ProviderError::Refused(_) => self.recipient = true,
             ProviderError::Unknown(_) => self.unconfirmed = true,
         }

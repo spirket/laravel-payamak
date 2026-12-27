@@ -6,6 +6,7 @@ use crate::actions::TABLE;
 /// A stored message.
 #[derive(FromRow)]
 pub(crate) struct StoredMessage {
+    pub id: i64,
     pub to: String,
     pub text: Option<String>,
     pub template: Option<String>,
@@ -13,6 +14,7 @@ pub(crate) struct StoredMessage {
     pub voice: bool,
     pub status: String,
     pub provider: Option<String>,
+    pub provider_id: Option<String>,
     pub error: Option<String>,
     pub created_at: Timestamp,
 }

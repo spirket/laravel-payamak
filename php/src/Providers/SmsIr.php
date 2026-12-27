@@ -5,6 +5,7 @@ namespace Negahi\Payamak\Providers;
 use Negahi\Payamak\Balance;
 use Negahi\Payamak\Delivery;
 use Negahi\Payamak\DeliveryStatus;
+use Negahi\Payamak\Failure;
 use Negahi\Payamak\ReceivedMessage;
 use Negahi\Payamak\Result;
 
@@ -26,6 +27,11 @@ final class SmsIr extends HttpProvider
     public const SCHEDULES = true;
 
     public const AT_ONCE = 100;
+
+    protected const FAILURES = [
+        10 => Failure::InvalidKey, 11 => Failure::InvalidKey, 20 => Failure::RateLimited, 102 => Failure::NoCredit,
+        113 => Failure::TemplateMissing,
+    ];
 
     protected function texts(array $deliveries): array
     {
@@ -72,7 +78,7 @@ final class SmsIr extends HttpProvider
             return self::forAll($deliveries, match (true) {
                 $code === 104, $code === 115 => Result::refused($reason),
                 $code === 0, $code >= 500 => Result::unknown($reason),
-                default => Result::rejected($reason),
+                default => self::reject($reason, $code),
             });
         }
 
@@ -148,7 +154,7 @@ final class SmsIr extends HttpProvider
 
         return match (true) {
             ! is_int($code) => self::fromStatus($status),
-            $code !== 1 => Result::rejected(self::answered($body['message'] ?? '', $code)),
+            $code !== 1 => self::reject(self::answered($body['message'] ?? '', $code), $code),
             default => $body,
         };
     }

@@ -6,7 +6,8 @@ use serde_json::json;
 use super::Included;
 use crate::api::{Answer, Api, answered, number, read, scalar};
 use crate::ask_provider::balance;
-use crate::{Balance, Delivery, DeliveryStatus, ProviderError};
+use crate::provider::http_failure_of;
+use crate::{Balance, Delivery, DeliveryStatus, Failure, ProviderError};
 
 pub const PROVIDER: Included = Included {
     texts: false,
@@ -50,7 +51,7 @@ async fn send(api: &Api, delivery: &Delivery) -> Result<String, ProviderError> {
             let reason = answered(&scalar(&error["message"]), code);
 
             Err(if answer.status < 500 {
-                ProviderError::Rejected(reason)
+                ProviderError::Rejected(failure(code, answer.status), reason)
             } else {
                 ProviderError::Unknown(reason)
             })
@@ -90,5 +91,16 @@ async fn ask(api: &Api, request: PendingRequest) -> Result<Answer, ProviderError
     }
     let code = scalar(&error["code"]).parse().unwrap_or(answer.status.into());
 
-    Err(ProviderError::Rejected(answered(&scalar(&error["message"]), code)))
+    Err(ProviderError::Rejected(
+        failure(code, answer.status),
+        answered(&scalar(&error["message"]), code),
+    ))
+}
+
+/// The kind of failure that a code means, or else the status.
+fn failure(code: i64, status: u16) -> Failure {
+    match code {
+        12 => Failure::TemplateMissing,
+        _ => http_failure_of(code, status),
+    }
 }

@@ -3,6 +3,7 @@
 namespace Negahi\Payamak\Actions;
 
 use Illuminate\Support\Facades\DB;
+use Negahi\Payamak\Attempt;
 use Negahi\Payamak\Events\MessageFailed;
 use Negahi\Payamak\Events\MessageSent;
 use Negahi\Payamak\Exceptions\InvalidSettings;
@@ -24,7 +25,8 @@ final class RecordMessage
 
     public function __construct(private readonly bool $store) {}
 
-    public function handle(string $to, Message $message, Receipt|SendFailed|SendUnconfirmed $result): void
+    /** @param list<Attempt> $attempts The providers that failed before the receipt's. */
+    public function handle(string $to, Message $message, Receipt|SendFailed|SendUnconfirmed $result, array $attempts = []): void
     {
         if ($this->store) {
             try {
@@ -45,12 +47,12 @@ final class RecordMessage
                     'created_at' => now('UTC')->format('Y-m-d H:i:s'),
                 ] + ($message->voice ? ['voice' => true] : [])));
             } catch (Throwable $e) {
-                report(new InvalidSettings("A text message couldn't be stored in ".self::TABLE.'. Run the migrations, or set PAYAMAK_STORE=false.', 0, $e));
+                report(new InvalidSettings("A text message couldn't be stored in ".self::TABLE.'. Publish the migrations with the tag payamak-migrations and run them, or set PAYAMAK_STORE=false.', 0, $e));
             }
         }
 
         try {
-            event($result instanceof Receipt ? new MessageSent($to, $message, $result) : new MessageFailed($to, $message, $result));
+            event($result instanceof Receipt ? new MessageSent($to, $message, $result, $attempts) : new MessageFailed($to, $message, $result));
         } catch (Throwable $e) {
             report($e);
         }

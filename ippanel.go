@@ -115,7 +115,7 @@ func ippanelRead[T any](answer ippanelAnswer[T], status int, failure *result) (T
 	case answer.Meta == nil:
 		failure = unreadable(status)
 	case !answer.Meta.Status:
-		failure = failed(answered(string(answer.Meta.Message), strconv.Itoa(status)))
+		failure = failed(answered(string(answer.Meta.Message), strconv.Itoa(status)), httpFailures[status])
 	}
 
 	return answer.Data, status, failure
@@ -133,7 +133,7 @@ func ippanelSend(ctx context.Context, api api, body any) result {
 	case answer.Meta == nil:
 		return fromStatus(status)
 	case !answer.Meta.Status && status < 500:
-		return reject(answered(string(answer.Meta.Message), strconv.Itoa(status)))
+		return reject(answered(string(answer.Meta.Message), strconv.Itoa(status)), httpFailures[status])
 	case !answer.Meta.Status:
 		return unsure(answered(string(answer.Meta.Message), strconv.Itoa(status)))
 	case len(answer.Data.IDs) == 0 || answer.Data.IDs[0] == "":

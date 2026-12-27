@@ -11,8 +11,9 @@ Every variable of the package and what it is unless you set it.
 | `PAYAMAK_FAKE_RESULT` | `sent` | What the fake provider answers: `sent`, `failed`, or `unconfirmed` |
 | `PAYAMAK_LOW_CREDIT_LOG` | `true` | Write a warning to the log when the [credit is low](../reports/#alert) |
 | `PAYAMAK_LOW_CREDIT_NUMBERS` | Empty | The numbers that get a text message about it, with commas |
-| `PAYAMAK_STORE` | On for `fake` only | Keep the messages in the database |
-| `PAYAMAK_INBOX` | On for `APP_ENV=local` only | Show the stored messages at `/payamak` |
+| `PAYAMAK_STORE` | `false` | Keep the messages in [the table that you published](../stored/index.md) |
 
 Each provider's variables are in [Providers](../providers/index.md), and each can also have `<PROVIDER>_LOW_CREDIT`, such as `KAVENEGAR_LOW_CREDIT`. In code, the settings are in `payamak.New(func(cfg *payamak.Config) { ... })` in Go, the `PayamakConfig` section in Rust, and `config/payamak.php` in PHP.
+
+The package reads the settings again for each message, and [accounts from your database](../accounts/index.md) come before the ones here.
 

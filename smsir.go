@@ -119,7 +119,7 @@ func smsirSend(ctx context.Context, api api, ds []Delivery, path string, body an
 	case code == 0, code >= 500:
 		return forAll(ds, unsure(reason))
 	case code != 1:
-		return forAll(ds, reject(reason))
+		return forAll(ds, reject(reason, smsirFailures[code]))
 	}
 
 	ids := answer.Data.MessageIDs
@@ -157,8 +157,17 @@ func smsirAsk[T any](ctx context.Context, api api, path string) (T, int, *result
 	case answer.Status == nil:
 		failure = unreadable(status)
 	case *answer.Status != 1:
-		failure = failed(answered(string(answer.Message), strconv.Itoa(*answer.Status)))
+		failure = failed(answered(string(answer.Message), strconv.Itoa(*answer.Status)), smsirFailures[*answer.Status])
 	}
 
 	return answer.Data, status, failure
+}
+
+// smsirFailures are the kinds of failure that SMS.ir's codes mean.
+var smsirFailures = map[int]Failure{
+	10:  FailureInvalidKey,
+	11:  FailureInvalidKey,
+	20:  FailureRateLimited,
+	102: FailureNoCredit,
+	113: FailureTemplateMissing,
 }

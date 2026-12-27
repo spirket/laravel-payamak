@@ -128,5 +128,5 @@ A refused value is never lost silently. The error has the reason, and with failo
 
 ## Names with spaces
 
-This is about Kavenegar and Najva. For a value with spaces, such as a name, write `%token10` in the template and `token10=name` in `params`. The template still needs `%token` somewhere, because Kavenegar requires it. When a value has more spaces than its token takes, the package puts no-break spaces (U+00A0) in their place, which look the same on a phone, and a line break becomes a space. Their documentation doesn't say that they take no-break spaces, so [try it](../live/index.md) before you depend on it. If Kavenegar refuses them, you get the error that says to use `%token10`.
+This is about Kavenegar and Najva. For a value with spaces, such as a name, write `%token10` in the template and `token10=name` in `params`. The template still needs `%token` somewhere, because Kavenegar requires it. When a value has more spaces than its token takes, the package puts no-break spaces (U+00A0) in their place, which look the same on a phone, and a line break becomes a space. If Kavenegar refuses them, you get the error that says to use `%token10`.
 

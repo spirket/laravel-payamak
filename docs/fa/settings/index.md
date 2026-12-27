@@ -11,8 +11,9 @@
 | `PAYAMAK_FAKE_RESULT` | `sent` | پاسخ سرویس fake: `sent`، `failed` یا `unconfirmed` |
 | `PAYAMAK_LOW_CREDIT_LOG` | `true` | وقتی [اعتبار کم شد](../reports/#alert) در لاگ هشدار بنویس |
 | `PAYAMAK_LOW_CREDIT_NUMBERS` | خالی | شماره‌هایی که برای آن پیامک می‌گیرند، با ویرگول انگلیسی |
-| `PAYAMAK_STORE` | روشن، فقط برای `fake` | پیام‌ها را در پایگاه داده نگه دار |
-| `PAYAMAK_INBOX` | روشن، فقط با `APP_ENV=local` | پیام‌های ذخیره‌شده را در `/payamak` نشان بده |
+| `PAYAMAK_STORE` | `false` | پیام‌ها را در [جدولی که منتشر کرده‌اید](../stored/index.md) نگه دار |
 
 متغیرهای هر سرویس در بخش [سرویس‌ها](../providers/index.md) است و هر کدام می‌تواند `<PROVIDER>_LOW_CREDIT` هم داشته باشد، مثل `KAVENEGAR_LOW_CREDIT`. در کد، تنظیمات در Go داخل `payamak.New(func(cfg *payamak.Config) { ... })`، در Rust در بخش `PayamakConfig` و در PHP در `config/payamak.php` است.
+
+پکیج تنظیمات را برای هر پیام دوباره می‌خواند، و [حساب‌های پایگاه داده‌ی شما](../accounts/index.md) بر این‌ها مقدم‌اند.
 

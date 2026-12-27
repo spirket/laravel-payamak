@@ -7,7 +7,7 @@ use serde_json::Value;
 use super::{Included, Results, entry_of, is_to, single};
 use crate::api::{Answer, Api, answered, read, scalar};
 use crate::ask_provider::{Names, balance, messages};
-use crate::{Balance, Delivery, DeliveryStatus, ProviderError, ReceivedMessage};
+use crate::{Balance, Delivery, DeliveryStatus, Failure, ProviderError, ReceivedMessage};
 
 pub const PROVIDER: Included = Included {
     numeric_templates: true,
@@ -32,8 +32,8 @@ async fn send(api: &Api, delivery: &Delivery) -> Result<String, ProviderError> {
     let values: Vec<&str> = delivery.params.iter().map(|param| param.value.as_str()).collect();
     let values = values.join(",");
     if values.matches(',').count() >= delivery.params.len().max(1) {
-        return Err(ProviderError::Rejected(
-            "a value of the template has a comma, which separates the values here".into(),
+        return Err(ProviderError::rejected(
+            "a value of the template has a comma, which separates the values here",
         ));
     }
     let mut form = vec![
@@ -94,7 +94,10 @@ fn result(answer: &Answer, message: &Value) -> Result<String, ProviderError> {
         "Success" if !id.is_empty() => Ok(id),
         "" | "Success" => Err(answer.unreadable()),
         state if answer.status >= 500 => Err(ProviderError::Unknown(answered(state, answer.status.into()))),
-        state => Err(ProviderError::Rejected(format!("the message's status is {state}"))),
+        state => Err(ProviderError::Rejected(
+            failure(state),
+            format!("the message's status is {state}"),
+        )),
     }
 }
 
@@ -138,6 +141,18 @@ async fn ask(api: &Api, path: &str, form: &[(&str, &str)]) -> Result<Answer, Pro
     match scalar(&answer.body["status"]).as_str() {
         "Success" => Ok(answer),
         "" => Err(answer.unreadable()),
-        state => Err(ProviderError::Rejected(format!("the answer's status is {state}"))),
+        state => Err(ProviderError::Rejected(
+            failure(state),
+            format!("the answer's status is {state}"),
+        )),
+    }
+}
+
+/// The kind of failure that a code means.
+fn failure(code: &str) -> Failure {
+    match code {
+        "NotEnoughCredit" => Failure::NoCredit,
+        "UserNameOrPassword_Invalid" => Failure::InvalidKey,
+        _ => Failure::Rejected,
     }
 }

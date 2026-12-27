@@ -223,7 +223,7 @@ impl Included {
     /// Finds what stops a message before the provider is asked.
     fn check(&self, api: &Api, delivery: &Delivery) -> Result<(), ProviderError> {
         if delivery.template.is_none() && !self.texts {
-            return Err(ProviderError::Rejected(format!("{} sends only templates", self.name)));
+            return Err(ProviderError::rejected(format!("{} sends only templates", self.name)));
         }
         let needs_sender = if delivery.template.is_some() {
             self.templates_need_sender
@@ -231,7 +231,7 @@ impl Included {
             self.needs_sender
         };
         if needs_sender && !delivery.voice && api.sender.is_empty() {
-            return Err(ProviderError::Rejected(format!(
+            return Err(ProviderError::rejected(format!(
                 "{}_SENDER isn't set",
                 self.name.to_uppercase()
             )));

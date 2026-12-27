@@ -9,7 +9,7 @@ use serde_json::Value;
 use super::{Included, Results, destinations, entry_of, is_to, single};
 use crate::api::{Answer, Api, answered, read, scalar};
 use crate::ask_provider::{Names, balance, messages};
-use crate::{Balance, Delivery, DeliveryStatus, ProviderError, ReceivedMessage};
+use crate::{Balance, Delivery, DeliveryStatus, Failure, ProviderError, ReceivedMessage};
 
 pub const PROVIDER: Included = Included {
     needs_sender: false,
@@ -99,8 +99,8 @@ pub(super) fn template(delivery: &Delivery, spaces: [usize; 5]) -> Result<Fields
     for (i, param) in delivery.params.iter().enumerate() {
         let own = TOKENS.iter().position(|token| *token == param.name);
         let Some(i) = own.or((i < 3).then_some(i)) else {
-            return Err(ProviderError::Rejected(
-                "the template's values after the third need the names token10 and token20".into(),
+            return Err(ProviderError::rejected(
+                "the template's values after the third need the names token10 and token20",
             ));
         };
         form.push((TOKENS[i], value(&param.value, spaces[i]).into()));
@@ -120,13 +120,13 @@ pub(super) fn results(answer: &Answer, deliveries: &[Delivery]) -> Results {
         200 => {}
         411 => return Err(ProviderError::Refused(reason)),
         431 => {
-            return Err(ProviderError::Rejected(answered(
+            return Err(ProviderError::rejected(answered(
                 "a value of the template has a space, a line break, or an underscore. A value with spaces needs %token10 or %token20 in the template",
                 code,
             )));
         }
         500.. => return Err(ProviderError::Unknown(reason)),
-        _ => return Err(ProviderError::Rejected(reason)),
+        _ => return Err(ProviderError::Rejected(failure(code), reason)),
     }
 
     let entries = &answer.body["entries"];
@@ -154,7 +154,7 @@ fn result(answer: &Answer, entry: &Value) -> Result<String, ProviderError> {
         return Err(ProviderError::Refused(reason));
     }
     match code {
-        6 | 11 | 13 | 100 => Err(ProviderError::Rejected(reason)),
+        6 | 11 | 13 | 100 => Err(ProviderError::rejected(reason)),
         14 => Err(ProviderError::Refused(reason)),
         _ => Ok(id),
     }
@@ -182,7 +182,7 @@ async fn credit(api: &Api) -> Result<Balance, ProviderError> {
 
 async fn received(api: &Api) -> Result<Vec<ReceivedMessage>, ProviderError> {
     if api.sender.is_empty() {
-        return Err(ProviderError::Rejected("KAVENEGAR_SENDER isn't set".into()));
+        return Err(ProviderError::rejected("KAVENEGAR_SENDER isn't set"));
     }
     let form = [("linenumber", api.sender.as_str()), ("isread", "0")];
     let answer = ask(request(api, "sms/receive.json").form(form)).await?;
@@ -222,7 +222,22 @@ pub(super) async fn ask(request: PendingRequest) -> Result<Answer, ProviderError
     let returned = &answer.body["return"];
     match returned["status"].as_i64() {
         Some(200) => Ok(answer),
-        Some(code) => Err(ProviderError::Rejected(answered(&scalar(&returned["message"]), code))),
+        Some(code) => Err(ProviderError::Rejected(
+            failure(code),
+            answered(&scalar(&returned["message"]), code),
+        )),
         None => Err(answer.unreadable()),
+    }
+}
+
+/// The kind of failure that a code means, for Najva too.
+fn failure(code: i64) -> Failure {
+    match code {
+        403 => Failure::InvalidKey,
+        409 => Failure::Unreachable,
+        418 => Failure::NoCredit,
+        424 => Failure::TemplateMissing,
+        429 | 451 => Failure::RateLimited,
+        _ => Failure::Rejected,
     }
 }

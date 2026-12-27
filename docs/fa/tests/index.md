@@ -61,6 +61,7 @@ public function test_an_order_sends_a_message(): void
 | Go | Rust | PHP | |
 | --- | --- | --- | --- |
 | `sms.Fail("kavenegar")` | `sms.fail_at("kavenegar")` | `$sms->fail('kavenegar')` | کاوه‌نگار پیام را رد می‌کند و نوبت سرویس بعدی می‌شود |
+| `sms.FailWith(payamak.FailureNoCredit, "kavenegar")` | `sms.fail_at_with("kavenegar", Failure::NoCredit)` | `$sms->failWith(Failure::NoCredit, 'kavenegar')` | همان، با [کد یک خطا](../errors/#codes) |
 | `sms.Refuse("kavenegar")` | `sms.refuse_at("kavenegar")` | `$sms->refuse('kavenegar')` | کاوه‌نگار می‌گوید مشکل از شماره است |
 | `sms.LoseAnswer("kavenegar")` | `sms.lose_answer_at("kavenegar")` | `$sms->loseAnswer('kavenegar')` | پاسخ کاوه‌نگار نمی‌رسد |
 | `sms.Fail()` | `sms.fail()` | `$sms->fail()` | همه‌ی سرویس‌ها خطا می‌دهند. دو مورد بالا هم همین‌طور کار می‌کنند |

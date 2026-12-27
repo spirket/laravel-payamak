@@ -5,8 +5,6 @@ import (
 	"log/slog"
 	"slices"
 	"strconv"
-
-	"go.laravel.com"
 )
 
 // turn is one number of a text that goes to many.
@@ -23,7 +21,6 @@ type turn struct {
 
 // deliverEach is the action behind [Pending.SendEach].
 func (p *Pending) deliverEach(ctx context.Context, message Message) ([]SendResult, error) {
-	service := laravel.ServicesOf[*Service](ctx)
 	if len(p.to) == 0 {
 		return nil, &InvalidError{Reason: "the text has no numbers to go to"}
 	}
@@ -43,31 +40,35 @@ func (p *Pending) deliverEach(ctx context.Context, message Message) ([]SendResul
 			turns = append(turns, &turn{id: id, to: to})
 		}
 	}
-	steps, err := service.steps(ctx, p, turns[0].to, message)
+	op, err := begin(ctx)
+	if err != nil {
+		return nil, err
+	}
+	steps, err := op.steps(ctx, p, turns[0].to, message)
 	if err != nil {
 		return nil, err
 	}
 
-	allowDuplicates := service.allowsDuplicates(p)
+	allowDuplicates := op.allowsDuplicates(p)
 	waiting := turns
 	for i, step := range steps {
-		if waiting = service.sendAll(ctx, step, waiting, allowDuplicates); len(waiting) == 0 {
+		if waiting = op.sendAll(ctx, step, waiting, allowDuplicates); len(waiting) == 0 {
 			break
 		}
 		if i < len(steps)-1 {
 			last := waiting[0].attempts[len(waiting[0].attempts)-1]
 			slog.WarnContext(ctx, "A provider didn't send a text to some numbers, so the next one gets them.",
-				"provider", step.provider.name, "reason", last.Reason, "numbers", len(waiting), "next", steps[i+1].provider.name)
+				"provider", step.provider.name, "reason", last.Reason, "failure", last.Failure, "numbers", len(waiting), "next", steps[i+1].provider.name)
 		}
 	}
 
 	results := make([]SendResult, len(turns))
 	for i, turn := range turns {
 		results[i] = turn.result()
-		if turn.canceled == nil && service.fake.Load() == nil {
+		if turn.canceled == nil && op.fake.Load() == nil {
 			own := message
 			own.ID = turn.id
-			service.record(ctx, turn.to, own, results[i].Receipt, results[i].Err)
+			op.record(ctx, turn.to, own, results[i].Receipt, turn.attempts, results[i].Err)
 		}
 	}
 
@@ -88,7 +89,7 @@ func (t *turn) result() SendResult {
 // sendAll sends the text through one provider and returns the numbers for the
 // next one. When the provider rejects a whole request, the reason isn't in a
 // number, so the rest of the numbers move on without another request.
-func (s *Service) sendAll(ctx context.Context, step step, turns []*turn, allowDuplicates bool) []*turn {
+func (s operation) sendAll(ctx context.Context, step step, turns []*turn, allowDuplicates bool) []*turn {
 	var waiting []*turn
 	var rejection *result
 	for group := range slices.Chunk(turns, max(step.provider.atOnce, 1)) {
@@ -115,7 +116,7 @@ func (s *Service) sendAll(ctx context.Context, step step, turns []*turn, allowDu
 				turn.receipt = &Receipt{Provider: step.provider.name, ID: result.id}
 				continue
 			}
-			turn.attempts = append(turn.attempts, Attempt{Provider: step.provider.name, Reason: result.reason})
+			turn.attempts = append(turn.attempts, Attempt{Provider: step.provider.name, Reason: result.reason, Failure: result.failure})
 			turn.unconfirmed = turn.unconfirmed || result.outcome == unknown
 			turn.recipient = result.outcome == refused
 			if result.outcome == rejected || result.outcome == unknown && allowDuplicates {
@@ -128,7 +129,7 @@ func (s *Service) sendAll(ctx context.Context, step step, turns []*turn, allowDu
 }
 
 // trySome sends the text to some numbers, in one request when the provider can.
-func (s *Service) trySome(ctx context.Context, step step, turns []*turn) []result {
+func (s operation) trySome(ctx context.Context, step step, turns []*turn) []result {
 	deliveries := make([]Delivery, len(turns))
 	for i, turn := range turns {
 		deliveries[i] = step.delivery

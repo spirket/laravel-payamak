@@ -20,7 +20,7 @@ const version = require("crypto")
   .slice(0, 8);
 
 // The pages, in the order of the "##" headings of both guides, without "Contents" and "License".
-const order = ["install", "send", "providers", "features", "templates", "database", "calls", "reports", "failover", "errors", "notifications", "fake", "tests", "custom", "events", "stored", "settings", "live", "notes"];
+const order = ["install", "send", "providers", "features", "templates", "database", "accounts", "calls", "reports", "failover", "errors", "notifications", "fake", "tests", "custom", "events", "stored", "settings", "live", "notes"];
 // The parts of a page that "On this page" lists, in the order of its "###" headings.
 const parts = {
   send: ["many"],
@@ -28,11 +28,14 @@ const parts = {
   features: ["package", "table", "more", "provider"],
   templates: ["name", "send", "fields", "values", "spaces"],
   database: ["table", "read", "cache", "problems"],
+  accounts: ["table", "read", "rules"],
   calls: ["call", "reads", "code", "rules"],
   reports: ["later", "status", "credit", "alert", "received", "problems", "fake"],
+  errors: ["codes"],
   notifications: ["number", "write", "send", "rules"],
   tests: ["sent", "failover", "messages"],
   custom: ["write", "use", "calls"],
+  stored: ["publish", "table", "json", "page"],
   live: ["limit"],
 };
 const guides = { en: "README.md", fa: "README.fa.md" };
@@ -55,6 +58,7 @@ const languages = {
       features: "What each Iranian SMS provider can do",
       templates: "SMS templates and login codes in Laravel",
       database: "Keep SMS templates in your database",
+      accounts: "Keep the SMS providers' accounts in your database",
       calls: "Voice calls with a login code",
       reports: "SMS delivery reports, credit, and sending later",
       failover: "SMS failover between providers",
@@ -76,23 +80,24 @@ const languages = {
       features: "Text, templates, voice calls, and more: what the package does with each of the 16 providers, and what only the provider offers.",
       templates: "One name of your own for a template at every provider, for login codes and orders.",
       database: "Read templates from a table of your own, so that an admin changes them without a new release.",
+      accounts: "Read the providers and their keys from a table of your own, so that a change works at once.",
       calls: "A call reads a text or a login code to the person, through the nine providers that have it.",
       reports: "Ask whether a message arrived, get an alert when the credit runs low, read the messages that people sent you, and send a text later.",
       failover: "When a provider refuses a message or is down, the next one sends it. A message that may have been sent already isn't sent again.",
-      errors: "The three kinds of failure, and which of them are safe to try again.",
+      errors: "The three kinds of failure, which of them are safe to try again, and the code of each.",
       notifications: "Send a text message as a notification, now or from the queue.",
-      fake: "Nothing is sent during development, and a page at /payamak shows every message.",
+      fake: "Nothing is sent during development, and every message goes to the log.",
       tests: "Assert what was sent, and turn failures on, one provider at a time.",
       custom: "A provider of your own works with failover, templates, and tests.",
       events: "Listen for each message that was sent or that failed.",
-      stored: "The table of the messages, and when a real provider's messages are kept too.",
+      stored: "Publish the table and the page of the messages, or read them in JSON.",
       settings: "Every variable of the package and what it is unless you set it.",
-      live: "The tests used no real account, so send one message through each provider first.",
+      live: "What to check with your own account, line, and templates, and a limit for login codes.",
       notes: "How each provider gets its key, and what stays out of the log.",
     },
     groups: {
       "Get started": ["install", "send", "providers", "features"],
-      Messages: ["templates", "database", "calls", "reports", "failover", "errors", "notifications"],
+      Messages: ["templates", "database", "accounts", "calls", "reports", "failover", "errors", "notifications"],
       "Develop and test": ["fake", "tests", "custom"],
       Reference: ["events", "stored", "settings", "live", "notes"],
     },
@@ -128,9 +133,9 @@ const languages = {
     second: "Send a message",
     inbox: {
       title: "Read the login code without a phone",
-      lead: "With the fake provider, every message goes to a page at /payamak in your application. It is on only in local development.",
-      more: "The fake provider",
-      caption: "A picture of the page at /payamak",
+      lead: "With the fake provider, nothing is sent. Publish the table and the page, and every message is there to read during development.",
+      more: "Publish the page",
+      caption: "A picture of the page that you can publish",
     },
     with: { title: "Works with 16 providers", lead: "Write a provider's name in .env. The code stays the same.", more: "What each provider needs", note: "The names and logos belong to their owners. The package works with their public APIs and isn't made with them." },
     does: "What it does",
@@ -141,12 +146,12 @@ const languages = {
       ["calls", "Voice calls", "A call reads a login code when a text message doesn't arrive, through nine of the providers."],
       ["reports", "Reports, credit, and sending later", "Ask whether a message arrived, and get an alert before the credit runs out."],
       ["database", "Templates from your database", "An admin changes a template without a new release."],
+      ["accounts", "Accounts from your database", "An admin changes a provider or a key, and it works at once."],
+      ["errors", "A code for every failure", "Write your own text and alerts for no credit, a wrong key, and the rest."],
       ["notifications", "Notifications and queues", "A text message is a channel of Laravel's notifications."],
       ["tests", "A fake for tests", "Assert what was sent, and turn failures on, one provider at a time."],
       ["custom", "Your own provider", "Failover, templates, and tests work with it too."],
     ],
-    honest: "The tests run against fake servers built from each provider's documentation. No real account was used, so try your provider before you go live.",
-    honestMore: "Before you go live",
     index: "The guide",
     guide: "Guide",
     source: "GitHub",
@@ -185,6 +190,7 @@ const languages = {
       features: "امکانات هر سرویس پیامک ایرانی",
       templates: "پترن پیامک و کد ورود در لاراول",
       database: "نگه داشتن پترن پیامک در پایگاه داده",
+      accounts: "نگه داشتن حساب سرویس‌های پیامک در پایگاه داده",
       calls: "تماس صوتی برای کد ورود",
       reports: "گزارش تحویل پیامک، اعتبار و ارسال زمان‌دار",
       failover: "جایگزین خودکار بین سرویس‌های پیامک",
@@ -206,23 +212,24 @@ const languages = {
       features: "متن، پترن، تماس صوتی و بیشتر: کاری که پکیج با هر کدام از ۱۶ سرویس می‌کند، و چیزهایی که فقط خود سرویس دارد.",
       templates: "یک اسم دلخواه برای پترن در همه‌ی سرویس‌ها، برای کد ورود و سفارش.",
       database: "پترن‌ها را از جدول خودتان بخوانید تا مدیر سایت بدون انتشار نسخه‌ی جدید آن‌ها را عوض کند.",
+      accounts: "سرویس‌ها و کلیدهایشان را از جدول خودتان بخوانید تا هر تغییر همان لحظه کار کند.",
       calls: "تماس صوتی یک متن یا کد ورود را برای مخاطب می‌خواند، با نُه سرویسی که آن را دارند.",
       reports: "بپرسید پیام رسیده یا نه، هشدار کم شدن اعتبار بگیرید، پیامک‌های دریافتی را بخوانید و متن را بعداً بفرستید.",
       failover: "اگر سرویسی پیام را رد کند یا قطع باشد، سرویس بعدی آن را می‌فرستد. پیامی که شاید ارسال شده باشد دوباره فرستاده نمی‌شود.",
-      errors: "سه نوع خطا، و اینکه بعد از کدام‌ها تلاش دوباره بی‌خطر است.",
+      errors: "سه نوع خطا، اینکه بعد از کدام‌ها تلاش دوباره بی‌خطر است، و کد هر خطا.",
       notifications: "پیامک را به شکل نوتیفیکیشن بفرستید، همان لحظه یا از صف.",
-      fake: "در زمان توسعه چیزی ارسال نمی‌شود و صفحه‌ی ‎/payamak‎ همه‌ی پیام‌ها را نشان می‌دهد.",
+      fake: "در زمان توسعه چیزی ارسال نمی‌شود و همه‌ی پیام‌ها در لاگ می‌آیند.",
       tests: "بررسی کنید چه پیامی فرستاده شده، و خطا را برای هر سرویس جدا روشن کنید.",
       custom: "سرویس دلخواه شما هم با جایگزین خودکار، پترن و تست کار می‌کند.",
       events: "به هر پیامی که ارسال شده یا خطا داده گوش کنید.",
-      stored: "جدول پیام‌ها، و اینکه پیام‌های سرویس واقعی چه وقت ذخیره می‌شوند.",
+      stored: "جدول و صفحه‌ی پیام‌ها را منتشر کنید، یا پیام‌ها را به شکل JSON بخوانید.",
       settings: "همه‌ی متغیرهای پکیج و مقدار پیش‌فرض هر کدام.",
-      live: "تست‌ها با حساب واقعی انجام نشده‌اند، پس اول با هر سرویس یک پیام بفرستید.",
+      live: "چه چیزهایی را با حساب، خط و پترن خودتان بررسی کنید، و محدود کردن کد ورود.",
       notes: "هر سرویس کلید را چطور می‌گیرد، و چه چیزی در لاگ نمی‌آید.",
     },
     groups: {
       شروع: ["install", "send", "providers", "features"],
-      پیام‌ها: ["templates", "database", "calls", "reports", "failover", "errors", "notifications"],
+      پیام‌ها: ["templates", "database", "accounts", "calls", "reports", "failover", "errors", "notifications"],
       "توسعه و تست": ["fake", "tests", "custom"],
       مرجع: ["events", "stored", "settings", "live", "notes"],
     },
@@ -258,9 +265,9 @@ const languages = {
     second: "ارسال پیام",
     inbox: {
       title: "کد ورود را بدون گوشی ببینید",
-      lead: "با سرویس fake، هر پیام به صفحه‌ی ‎/payamak‎ در برنامه‌ی خودتان می‌رود. این صفحه فقط در محیط local روشن است.",
-      more: "سرویس fake",
-      caption: "تصویری از صفحه‌ی ‎/payamak‎",
+      lead: "با سرویس fake چیزی ارسال نمی‌شود. جدول و صفحه را منتشر کنید تا در زمان توسعه همه‌ی پیام‌ها را همان‌جا بخوانید.",
+      more: "انتشار صفحه",
+      caption: "تصویری از صفحه‌ای که می‌توانید منتشر کنید",
     },
     with: { title: "با ۱۶ سرویس کار می‌کند", lead: "اسم سرویس را در ‎.env‎ بنویسید. کد همان می‌ماند.", more: "هر سرویس چه چیزی لازم دارد", note: "نام‌ها و نشان‌ها متعلق به صاحبانشان است. پکیج با API عمومی این سرویس‌ها کار می‌کند و با همکاری آن‌ها ساخته نشده است." },
     does: "چه کاری می‌کند",
@@ -271,12 +278,12 @@ const languages = {
       ["calls", "تماس صوتی", "وقتی پیامک نمی‌رسد، تماس کد ورود را می‌خواند. نُه سرویس آن را دارند."],
       ["reports", "گزارش، اعتبار و ارسال زمان‌دار", "بپرسید پیام رسیده یا نه، و قبل از تمام شدن اعتبار هشدار بگیرید."],
       ["database", "پترن از پایگاه داده", "مدیر سایت بدون انتشار نسخه‌ی جدید پترن را عوض می‌کند."],
+      ["accounts", "حساب‌ها از پایگاه داده", "مدیر سایت سرویس یا کلید را عوض می‌کند و همان لحظه کار می‌کند."],
+      ["errors", "یک کد برای هر خطا", "برای اعتبار ناکافی، کلید اشتباه و بقیه، متن و هشدار خودتان را بنویسید."],
       ["notifications", "نوتیفیکیشن و صف", "پیامک یکی از کانال‌های نوتیفیکیشن لاراول است."],
       ["tests", "fake برای تست", "بررسی کنید چه پیامی فرستاده شده، و خطا را برای هر سرویس جدا روشن کنید."],
       ["custom", "سرویس دلخواه خودتان", "جایگزین خودکار، پترن و تست با آن هم کار می‌کنند."],
     ],
-    honest: "تست‌ها روی سرورهای ساختگی اجرا می‌شوند که از روی مستندات هر سرویس ساخته شده‌اند. با حساب واقعی تست نشده است، پس قبل از استفاده‌ی واقعی سرویس خودتان را امتحان کنید.",
-    honestMore: "قبل از استفاده‌ی واقعی",
     index: "راهنما",
     guide: "راهنما",
     source: "گیت‌هاب",
@@ -723,16 +730,15 @@ function homePage(id, pages) {
       <ul>
         ${features}
       </ul>
-      <p class="honest">${text.honest} <a href="live/">${text.honestMore}${icons.forward}</a></p>
     </section>
     <section class="day add">
       <div>
         <h2>${inbox.title}</h2>
         <p>${inbox.lead}</p>
-        <p class="more"><a href="fake/">${inbox.more}${icons.forward}</a></p>
+        <p class="more"><a href="stored/">${inbox.more}${icons.forward}</a></p>
       </div>
       <figure class="inbox" dir="ltr" lang="en">
-        <p class="address" aria-hidden="true">localhost:8000/payamak</p>
+        <p class="address" aria-hidden="true">localhost:8000/payamak/page</p>
         <div class="paper">
           <strong>Text messages</strong>
           <ul>

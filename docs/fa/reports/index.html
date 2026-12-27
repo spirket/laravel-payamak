@@ -52,7 +52,7 @@
       <p class="ways"><a class="all" href="https://spirket.github.io/fa/packages/"><svg class="icon arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="m12 5-5 5 5 5"/></svg>همهٔ پکیج‌ها</a><a class="other" href="../../reports/" lang="en" hreflang="en"><svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><path fill="#012169" d="M0 0h24v16H0z"/><path stroke="#fff" stroke-width="3.2" d="m0 0 24 16M24 0 0 16"/><path stroke="#c8102e" stroke-width="1.3" d="m0 0 24 16M24 0 0 16"/><path stroke="#fff" stroke-width="5.4" d="M12 0v16M0 8h24"/><path stroke="#c8102e" stroke-width="3.2" d="M12 0v16M0 8h24"/></svg>English</a></p>
       <nav aria-label="راهنما">
         <strong>شروع</strong><ul><li><a href="../install/">نصب</a></li><li><a href="../send/">ارسال پیام</a></li><li><a href="../providers/">سرویس‌ها</a></li><li><a href="../features/">امکانات هر سرویس</a></li></ul>
-        <strong>پیام‌ها</strong><ul><li><a href="../templates/">پترن و کد ورود</a></li><li><a href="../database/">پترن در پایگاه داده</a></li><li><a href="../calls/">تماس صوتی</a></li><li><a href="../reports/" aria-current="page">گزارش، اعتبار و ارسال زمان‌دار</a></li><li><a href="../failover/">جایگزین خودکار</a></li><li><a href="../errors/">خطاها</a></li><li><a href="../notifications/">نوتیفیکیشن و صف</a></li></ul>
+        <strong>پیام‌ها</strong><ul><li><a href="../templates/">پترن و کد ورود</a></li><li><a href="../database/">پترن در پایگاه داده</a></li><li><a href="../accounts/">حساب‌ها در پایگاه داده</a></li><li><a href="../calls/">تماس صوتی</a></li><li><a href="../reports/" aria-current="page">گزارش، اعتبار و ارسال زمان‌دار</a></li><li><a href="../failover/">جایگزین خودکار</a></li><li><a href="../errors/">خطاها</a></li><li><a href="../notifications/">نوتیفیکیشن و صف</a></li></ul>
         <strong>توسعه و تست</strong><ul><li><a href="../fake/">سرویس fake</a></li><li><a href="../tests/">تست</a></li><li><a href="../custom/">سرویس دلخواه خودتان</a></li></ul>
         <strong>مرجع</strong><ul><li><a href="../events/">رویدادها</a></li><li><a href="../stored/">ذخیره‌ی پیام‌ها</a></li><li><a href="../settings/">تنظیمات</a></li><li><a href="../live/">قبل از استفاده‌ی واقعی</a></li><li><a href="../notes/">خوب است بدانید</a></li></ul>
       </nav>
@@ -145,12 +145,12 @@ status, err := payamak.Status(ctx, receipt)
 </ul>
 <h2 id="credit"><a href="#credit">اعتبار</a></h2>
 <figure class="code" dir="ltr"><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-keyword">let</span> <span class="hljs-variable">balance</span> = laravel_payamak::<span class="hljs-title function_ invoke__">credit</span>(<span class="hljs-string">&quot;kavenegar&quot;</span>).<span class="hljs-keyword">await</span>?;
-<span class="hljs-comment">// balance.amount is 1500032.0, and balance.unit is &quot;rial&quot;.</span></code></pre><pre class="go" tabindex="0"><code dir="ltr">balance, err := payamak.Credit(ctx, payamak.Kavenegar)
+<span class="hljs-comment">// balance.amount is 1500032, and balance.unit is &quot;rial&quot;.</span></code></pre><pre class="go" tabindex="0"><code dir="ltr">balance, err := payamak.Credit(ctx, payamak.Kavenegar)
 <span class="hljs-comment">// balance.Amount is 1500032, and balance.Unit is &quot;rial&quot;.</span></code></pre><pre class="php" tabindex="0"><code dir="ltr"><span class="hljs-variable">$balance</span> = <span class="hljs-title class_">Payamak</span>::<span class="hljs-title function_ invoke__">credit</span>(<span class="hljs-string">&#x27;kavenegar&#x27;</span>);
-<span class="hljs-comment">// $balance-&gt;amount is 1500032.0, and $balance-&gt;unit is &quot;rial&quot;.</span></code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
-<p>اگر مستندات سرویس واحد را نگفته باشد، واحد خالی است، پس یک بار عدد را با پنل مقایسه کنید.</p>
+<span class="hljs-comment">// $balance-&gt;amount is 1500032, and $balance-&gt;unit is &quot;rial&quot;.</span></code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+<p>مقدار همیشه عدد صحیح است و پول همیشه به ریال: پکیج تومانِ فراز اس‌ام‌اس را به ریال تبدیل می‌کند و کسری ریال را کنار می‌گذارد. ملی‌پیامک و فراپیامک تعداد پیام را می‌گویند، پس واحدشان <code dir="ltr">messages</code> است. اگر مستندات سرویس واحد را نگفته باشد، واحد خالی است.</p>
 <p>برای پرسیدن از همه‌ی سرویس‌هایی که در تنظیمات کلید دارند:</p>
-<figure class="code" dir="ltr"><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-keyword">for</span> <span class="hljs-variable">credit</span> <span class="hljs-keyword">in</span> laravel_payamak::<span class="hljs-title function_ invoke__">credits</span>().<span class="hljs-keyword">await</span> {
+<figure class="code" dir="ltr"><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-keyword">for</span> <span class="hljs-variable">credit</span> <span class="hljs-keyword">in</span> laravel_payamak::<span class="hljs-title function_ invoke__">credits</span>().<span class="hljs-keyword">await</span>? {
     <span class="hljs-comment">// credit.provider, credit.is_low(), and credit.result with the balance, or with the error.</span>
 }</code></pre><pre class="go" tabindex="0"><code dir="ltr">credits, err := payamak.Credits(ctx)
 <span class="hljs-keyword">for</span> _, credit := <span class="hljs-keyword">range</span> credits {
@@ -169,7 +169,7 @@ smsir       120           200       Low</code></pre><button type="button" class=
 <span class="hljs-attr">SMSIR_LOW_CREDIT</span>=<span class="hljs-number">200</span>
 <span class="hljs-attr">PAYAMAK_LOW_CREDIT_NUMBERS</span>=<span class="hljs-number">09121234567</span>,<span class="hljs-number">09351234567</span></code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
 <ul>
-<li>عدد باید صحیح و به واحد خود سرویس باشد، مثلاً برای کاوه‌نگار به ریال. واحدها در <a href="../features/">جدول امکانات</a> است.</li>
+<li>عدد باید صحیح و به همان واحد اعتبار باشد، که برای پول ریال است. واحدها در <a href="../features/">جدول امکانات</a> است.</li>
 <li>بعد از آن، پکیج خودش هر ساعت <code dir="ltr">payamak:credit --alert</code> را اجرا می‌کند. زمان‌بند (scheduler) برنامه‌ی شما باید روشن باشد، مثل هر کار زمان‌بندی‌شده‌ی دیگر.</li>
 <li>وقتی اعتبار به آن عدد برسد، یک هشدار در لاگ نوشته می‌شود. با <code dir="ltr">PAYAMAK_LOW_CREDIT_LOG=false</code> خاموش می‌شود.</li>
 <li>شماره‌های <code dir="ltr">PAYAMAK_LOW_CREDIT_NUMBERS</code> پیامک می‌گیرند. حساب خالی نمی‌تواند این پیامک را بفرستد، پس <a href="../failover/">جایگزین خودکار</a> را روشن کنید.</li>
@@ -228,7 +228,7 @@ smsir       120           200       Low</code></pre><button type="button" class=
 <li>کاوه‌نگار، قاصدک و نجوا شماره‌ی خط (<code dir="ltr">SENDER</code>) را لازم دارند.</li>
 </ul>
 <h2 id="problems"><a href="#problems">وقتی سرویس پاسخ نمی‌دهد</a></h2>
-<p>در Go خطای <code dir="ltr">*payamak.RequestError</code>، در Rust <code dir="ltr">Error::Request</code> و در PHP <code dir="ltr">RequestFailed</code> می‌گیرید که سرویس و دلیل را دارد. چیزی ارسال نشده، پس دوباره پرسیدن بی‌خطر است. اینجا جایگزین خودکار وجود ندارد، چون پاسخ را فقط همان سرویس می‌داند. اگر پکیج نتواند چیزی را از سرویسی بپرسد، خطا <code dir="ltr">InvalidError</code>، <code dir="ltr">Error::Invalid</code> یا <code dir="ltr">InvalidSettings</code> است.</p>
+<p>در Go خطای <code dir="ltr">*payamak.RequestError</code>، در Rust <code dir="ltr">Error::Request</code> و در PHP <code dir="ltr">RequestFailed</code> می‌گیرید که سرویس، دلیل و <a href="../errors/#codes">کد خطا</a> را دارد. چیزی ارسال نشده، پس دوباره پرسیدن بی‌خطر است. اینجا جایگزین خودکار وجود ندارد، چون پاسخ را فقط همان سرویس می‌داند. اگر پکیج نتواند چیزی را از سرویسی بپرسد، خطا <code dir="ltr">InvalidError</code>، <code dir="ltr">Error::Invalid</code> یا <code dir="ltr">InvalidSettings</code> است.</p>
 <h2 id="fake"><a href="#fake">در تست</a></h2>
 <p><a href="../tests/">سرویس fake تست</a> به این سؤال‌ها هم پاسخ می‌دهد. وضعیت پیام <code dir="ltr">delivered</code> است، مگر اینکه چیز دیگری بگویید:</p>
 <figure class="code" dir="ltr"><pre class="rust" tabindex="0"><code dir="ltr">sms.<span class="hljs-title function_ invoke__">report</span>(DeliveryStatus::Blocked);  <span class="hljs-comment">// the status of every message</span>

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>قبل از استفاده‌ی واقعی از یک سرویس | Laravel Payamak</title>
-  <meta name="description" content="تست‌ها با حساب واقعی انجام نشده‌اند، پس اول با هر سرویس یک پیام بفرستید.">
+  <meta name="description" content="چه چیزهایی را با حساب، خط و پترن خودتان بررسی کنید، و محدود کردن کد ورود.">
   <meta name="author" content="مرتضی نگهی">
   <link rel="canonical" href="https://spirket.github.io/laravel-payamak/fa/live/">
   <link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-payamak/live/">
@@ -16,11 +16,11 @@
   <meta property="og:locale" content="fa_IR">
   <meta property="og:locale:alternate" content="en_US">
   <meta property="og:title" content="قبل از استفاده‌ی واقعی از یک سرویس | Laravel Payamak">
-  <meta property="og:description" content="تست‌ها با حساب واقعی انجام نشده‌اند، پس اول با هر سرویس یک پیام بفرستید.">
+  <meta property="og:description" content="چه چیزهایی را با حساب، خط و پترن خودتان بررسی کنید، و محدود کردن کد ورود.">
   <meta property="og:url" content="https://spirket.github.io/laravel-payamak/fa/live/">
   <meta name="twitter:card" content="summary">
   <link rel="alternate" type="text/markdown" href="https://spirket.github.io/laravel-payamak/fa/live/index.md">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"قبل از استفاده‌ی واقعی از یک سرویس","description":"تست‌ها با حساب واقعی انجام نشده‌اند، پس اول با هر سرویس یک پیام بفرستید.","inLanguage":"fa","url":"https://spirket.github.io/laravel-payamak/fa/live/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-payamak/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-payamak/fa/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-payamak","item":"https://spirket.github.io/laravel-payamak/fa/"},{"@type":"ListItem","position":2,"name":"قبل از استفاده‌ی واقعی از یک سرویس","item":"https://spirket.github.io/laravel-payamak/fa/live/"}]}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"قبل از استفاده‌ی واقعی از یک سرویس","description":"چه چیزهایی را با حساب، خط و پترن خودتان بررسی کنید، و محدود کردن کد ورود.","inLanguage":"fa","url":"https://spirket.github.io/laravel-payamak/fa/live/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-payamak/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-payamak/fa/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-payamak","item":"https://spirket.github.io/laravel-payamak/fa/"},{"@type":"ListItem","position":2,"name":"قبل از استفاده‌ی واقعی از یک سرویس","item":"https://spirket.github.io/laravel-payamak/fa/live/"}]}]}</script>
   <link rel="icon" href="../../images/icon.svg" type="image/svg+xml">
   <link rel="preload" href="../../fonts/vazirmatn-arabic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../../style.css?v=981d147e">
@@ -52,7 +52,7 @@
       <p class="ways"><a class="all" href="https://spirket.github.io/fa/packages/"><svg class="icon arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="m12 5-5 5 5 5"/></svg>همهٔ پکیج‌ها</a><a class="other" href="../../live/" lang="en" hreflang="en"><svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><path fill="#012169" d="M0 0h24v16H0z"/><path stroke="#fff" stroke-width="3.2" d="m0 0 24 16M24 0 0 16"/><path stroke="#c8102e" stroke-width="1.3" d="m0 0 24 16M24 0 0 16"/><path stroke="#fff" stroke-width="5.4" d="M12 0v16M0 8h24"/><path stroke="#c8102e" stroke-width="3.2" d="M12 0v16M0 8h24"/></svg>English</a></p>
       <nav aria-label="راهنما">
         <strong>شروع</strong><ul><li><a href="../install/">نصب</a></li><li><a href="../send/">ارسال پیام</a></li><li><a href="../providers/">سرویس‌ها</a></li><li><a href="../features/">امکانات هر سرویس</a></li></ul>
-        <strong>پیام‌ها</strong><ul><li><a href="../templates/">پترن و کد ورود</a></li><li><a href="../database/">پترن در پایگاه داده</a></li><li><a href="../calls/">تماس صوتی</a></li><li><a href="../reports/">گزارش، اعتبار و ارسال زمان‌دار</a></li><li><a href="../failover/">جایگزین خودکار</a></li><li><a href="../errors/">خطاها</a></li><li><a href="../notifications/">نوتیفیکیشن و صف</a></li></ul>
+        <strong>پیام‌ها</strong><ul><li><a href="../templates/">پترن و کد ورود</a></li><li><a href="../database/">پترن در پایگاه داده</a></li><li><a href="../accounts/">حساب‌ها در پایگاه داده</a></li><li><a href="../calls/">تماس صوتی</a></li><li><a href="../reports/">گزارش، اعتبار و ارسال زمان‌دار</a></li><li><a href="../failover/">جایگزین خودکار</a></li><li><a href="../errors/">خطاها</a></li><li><a href="../notifications/">نوتیفیکیشن و صف</a></li></ul>
         <strong>توسعه و تست</strong><ul><li><a href="../fake/">سرویس fake</a></li><li><a href="../tests/">تست</a></li><li><a href="../custom/">سرویس دلخواه خودتان</a></li></ul>
         <strong>مرجع</strong><ul><li><a href="../events/">رویدادها</a></li><li><a href="../stored/">ذخیره‌ی پیام‌ها</a></li><li><a href="../settings/">تنظیمات</a></li><li><a href="../live/" aria-current="page">قبل از استفاده‌ی واقعی</a></li><li><a href="../notes/">خوب است بدانید</a></li></ul>
       </nav>
@@ -60,7 +60,7 @@
     <main id="content">
       <p class="crumb"><a href="../" dir="ltr">laravel-payamak</a><i aria-hidden="true">/</i><span>مرجع</span></p>
       <h1>قبل از استفاده‌ی واقعی از یک سرویس</h1>
-      <p class="lead">تست‌ها با حساب واقعی انجام نشده‌اند، پس اول با هر سرویس یک پیام بفرستید.</p>
+      <p class="lead">چه چیزهایی را با حساب، خط و پترن خودتان بررسی کنید، و محدود کردن کد ورود.</p>
       
       <div class="text">
 <ol>
@@ -68,7 +68,7 @@
 <li>همین کار را با <code dir="ltr">Via</code>، <code dir="ltr">via</code> یا <code dir="ltr">-&gt;via()</code> برای هر سرویس جایگزین هم بکنید، و اگر تماس صوتی دارید برای آن هم.</li>
 <li>اگر سرویسی پاسخی داد که پکیج نمی‌شناسد، پاسخ را بدون کلیدتان در <a href="https://github.com/spirket/laravel-payamak/issues">issueها</a> بنویسید.</li>
 </ol>
-<p>نیک اس‌ام‌اس و آموت از همه نامطمئن‌ترند. مستندات نیک اس‌ام‌اس شکل دقیق پاسخ‌ها را نشان نمی‌دهد و مستندات آموت فهرست خطاها و کدهای تحویل را ندارد. پاسخی که پکیج نتواند بخواند «معلوم نیست» حساب می‌شود، نه «ارسال شد».</p>
+<p>پاسخی که پکیج نتواند بخواند «معلوم نیست» حساب می‌شود، نه «ارسال شد».</p>
 <h2 id="limit"><a href="#limit">محدود کردن درخواست کد</a></h2>
 <p>هر کسی می‌تواند با صفحه‌ای که کد ورود می‌فرستد اعتبار شما را خالی کند، کافی است برای شماره‌های زیاد کد بخواهد. پکیج فقط شماره را می‌بیند، پس محدودیت را در برنامه‌ی خودتان بگذارید که می‌داند چه کسی درخواست داده است. لاراول ابزارش را دارد:</p>
 <figure class="code" dir="ltr"><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-comment">// In the handler that sends the code:</span>

@@ -1,8 +1,24 @@
 # Changelog
 
+## Unreleased
+
+- Accounts from your own place, such as a table that an admin can change: `Config.FindAccounts` in Go, `with_accounts` in Rust, and `Payamak::accountsUsing` in PHP. They are read for each message and never kept, so a change works without a restart, also under Octane and in queue workers.
+- A code for each failed attempt, such as `no_credit` or `invalid_key`: `Attempt.Failure` in Go, and `attempt.failure` in Rust and PHP. The log and the fake for tests have it too.
+- `MessageSent` has the attempts that failed before the message was sent.
+- The package makes no table, route, or page by itself. You publish them.
+- Credit is a whole number, and money is always in rials.
+
+To upgrade:
+
+- **If you use the table `payamak_messages`,** publish its migrations with `laravel payamak:publish migrations` in Go and Rust, or `php artisan vendor:publish --tag=payamak-migrations` in PHP. Keep the names of the files, so that a database that has run them doesn't run them again. Then set `PAYAMAK_STORE=true`, which is now off for the fake provider too.
+- **If you use the page,** publish it with `laravel payamak:publish views` or `--tag=payamak-views`, and add two routes: one for the messages in JSON, and one for the page. The guide shows both. `PAYAMAK_INBOX` is gone.
+- **FarazSMS's credit is in rials,** so make `FARAZSMS_LOW_CREDIT` ten times what it was.
+- The amount of a balance is `int64` in Go, `i64` in Rust, and `int` in PHP.
+- In Rust, `ProviderError::Rejected` has a `Failure` before its text, `credits()` returns a `Result`, `PayamakConfig::store` is a `bool`, and `Account`, `Attempt`, `Error::Request`, and `MessageSent` have new fields.
+
 ## 0.4.1
 
-- Credit and delivery reports through NikSMS and Amoot, and received messages through Amoot. Every provider now tells its credit. NikSMS and Amoot don't document all of these answers, so try them with your account first.
+- Credit and delivery reports through NikSMS and Amoot, and received messages through Amoot. Every provider now tells its credit.
 - The guide shows how to limit who can ask for a login code.
 
 NikSMS's `URL` setting is now the address without `/api/v2`. This matters only if you set your own.

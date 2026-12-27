@@ -19,6 +19,7 @@ use Negahi\Payamak\Contracts\Provider;
 use Negahi\Payamak\Delivery;
 use Negahi\Payamak\DeliveryStatus;
 use Negahi\Payamak\Exceptions\InvalidMessage;
+use Negahi\Payamak\Failure;
 use Negahi\Payamak\Number;
 use Negahi\Payamak\Outcome;
 use Negahi\Payamak\ReceivedMessage;
@@ -71,6 +72,14 @@ abstract class HttpProvider implements Provider
 
     /** Whether a call reads only a code, and no other text. */
     public const CALLS_READ_CODES = false;
+
+    /**
+     * The kinds of failure that the provider's codes mean. The other codes are Failure::Rejected. These are HTTP's, for the
+     * providers that have no codes of their own.
+     *
+     * @var array<int|string, Failure>
+     */
+    protected const FAILURES = [401 => Failure::InvalidKey, 429 => Failure::RateLimited, 503 => Failure::Unreachable];
 
     /** libcurl's codes for a name that wasn't found, a refused connection, and a failed handshake. */
     private const NEVER_CONNECTED = [5, 6, 7, 35, 60];
@@ -355,7 +364,7 @@ abstract class HttpProvider implements Provider
         $context = $cause !== null && method_exists($cause, 'getHandlerContext') ? $cause->getHandlerContext() : null;
         if ($context === null) {
             return match (true) {
-                $cause instanceof ConnectException => Result::rejected(self::NO_CONNECTION),
+                $cause instanceof ConnectException => Result::rejected(self::NO_CONNECTION, Failure::Unreachable),
                 $cause instanceof NetworkTimeoutException, $cause instanceof ResponseTimeoutException => Result::unknown(self::NO_ANSWER_IN_TIME),
                 default => Result::unknown(self::BROKEN_CONNECTION),
             };
@@ -365,7 +374,7 @@ abstract class HttpProvider implements Provider
         // Nothing was sent before this time, and it is 0 when the connection was never ready.
         $neverReady = isset($context['pretransfer_time']) && (float) $context['pretransfer_time'] === 0.0;
         if ($neverReady || in_array($code, self::NEVER_CONNECTED, true)) {
-            return Result::rejected(self::NO_CONNECTION);
+            return Result::rejected(self::NO_CONNECTION, Failure::Unreachable);
         }
 
         return Result::unknown($code === self::TIMED_OUT ? self::NO_ANSWER_IN_TIME : self::BROKEN_CONNECTION);
@@ -378,16 +387,38 @@ abstract class HttpProvider implements Provider
 
         return match (true) {
             $status < 300 => Result::unknown("$reason and something that this package can't read"),
-            $status === 503 => Result::rejected($reason),
-            $status === 408, $status >= 500 => Result::unknown($reason),
-            default => Result::rejected($reason),
+            $status === 408, $status >= 500 && $status !== 503 => Result::unknown($reason),
+            default => Result::rejected($reason, self::FAILURES[$status] ?? Failure::Rejected),
         };
     }
 
-    /** Reads an amount. Without one, the answer can't be read. */
+    /** A message that the provider certainly didn't send, with what its first known code means. */
+    protected static function reject(string $reason, int|string ...$codes): Result
+    {
+        foreach ($codes as $code) {
+            if (isset(static::FAILURES[$code])) {
+                return Result::rejected($reason, static::FAILURES[$code]);
+            }
+        }
+
+        return Result::rejected($reason);
+    }
+
+    /**
+     * Reads an amount and leaves out its fraction. Without an amount, the answer can't be read. It moves the point in the
+     * text, because a float isn't exact.
+     *
+     * @param  string  $unit  "toman" becomes rials.
+     */
     protected static function balance(mixed $amount, string $unit): Balance|Result
     {
-        return is_numeric($amount) ? new Balance((float) $amount, $unit) : self::fromStatus(200);
+        if (! preg_match('/^(-?\d{1,17})(?:\.(\d+))?$/D', trim(self::scalar($amount)), $match)) {
+            return self::fromStatus(200);
+        }
+
+        return $unit === 'toman'
+            ? new Balance((int) ($match[1].($match[2] ?? '0')[0]), 'rial')
+            : new Balance((int) $match[1], $unit);
     }
 
     /**

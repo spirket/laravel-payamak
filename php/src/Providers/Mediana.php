@@ -73,7 +73,7 @@ final class Mediana extends HttpProvider
             return match (true) {
                 $code === 1041, $code === 1047 => Result::refused($reason),
                 $code === 1021, $status >= 500 => Result::unknown($reason),
-                default => Result::rejected($reason),
+                default => self::reject($reason, $code, $status),
             };
         }
 
@@ -81,7 +81,7 @@ final class Mediana extends HttpProvider
         $id = self::scalar($data['requestid'] ?? null);
 
         return match (true) {
-            ($data['succeed'] ?? null) === false => Result::rejected(self::answered($data['message'] ?? '', $status)),
+            ($data['succeed'] ?? null) === false => self::reject(self::answered($data['message'] ?? '', $status), $status),
             $id === '' => self::fromStatus($status),
             ($data['smsitems'][0]['isinblacklist'] ?? false) === true => Result::refused('the number is on the blacklist'),
             default => Result::sent($id),
@@ -137,7 +137,7 @@ final class Mediana extends HttpProvider
 
         return match (true) {
             ! is_array($body['meta'] ?? null) => self::fromStatus($status),
-            $status >= 300 => Result::rejected(self::answered($body['meta']['errormessage'] ?? '', $status)),
+            $status >= 300 => self::reject(self::answered($body['meta']['errormessage'] ?? '', $status), $status),
             default => is_array($body['data'] ?? null) ? $body['data'] : [],
         };
     }

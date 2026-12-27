@@ -1,6 +1,7 @@
 package payamak
 
 import (
+	"cmp"
 	"context"
 	"encoding/json/v2"
 	"errors"
@@ -32,15 +33,23 @@ type result struct {
 	outcome outcome
 	id      string
 	reason  string
+	// failure is empty when the message was sent.
+	failure Failure
 }
 
 func sent(id string) result { return result{outcome: accepted, id: id} }
 
-func reject(reason string) result { return result{outcome: rejected, reason: reason} }
+// reject takes the kind of failure from a provider's codes. Without one that they
+// have, it is [FailureRejected].
+func reject(reason string, failure ...Failure) result {
+	return result{outcome: rejected, reason: reason, failure: cmp.Or(append(failure, FailureRejected)...)}
+}
 
-func refuse(reason string) result { return result{outcome: refused, reason: reason} }
+func refuse(reason string) result {
+	return result{outcome: refused, reason: reason, failure: FailureRefused}
+}
 
-func unsure(reason string) result { return result{reason: reason} }
+func unsure(reason string) result { return result{reason: reason, failure: FailureNoAnswer} }
 
 // forAll is the result of each message in a request that has one answer.
 func forAll(ds []Delivery, r result) []result { return slices.Repeat([]result{r}, len(ds)) }
@@ -80,7 +89,7 @@ func destinations(ds []Delivery) string {
 // provider can refuse the second request and still have sent the first.
 func repeated(r result) result {
 	if r.outcome == rejected {
-		r.outcome = unknown
+		return unsure(r.reason)
 	}
 
 	return r
@@ -268,7 +277,7 @@ func exchange(ctx context.Context, send func(context.Context, string) (*httpclie
 		case !isConnection:
 			failure = reject("the request couldn't be made")
 		case !connected.Load():
-			failure = reject("couldn't connect to the provider")
+			failure = reject("couldn't connect to the provider", FailureUnreachable)
 		case connection.Timeout():
 			failure = unsure("the provider didn't answer in time")
 		}
@@ -285,13 +294,19 @@ func fromStatus(status int) result {
 	switch {
 	case status < 300:
 		return unsure(reason + " and something that this package can't read")
-	case status == http.StatusServiceUnavailable:
-		return reject(reason)
-	case status == http.StatusRequestTimeout, status >= 500:
+	case status == http.StatusRequestTimeout, status >= 500 && status != http.StatusServiceUnavailable:
 		return unsure(reason)
 	default:
-		return reject(reason)
+		return reject(reason, httpFailures[status])
 	}
+}
+
+// httpFailures are the kinds of failure that HTTP's statuses mean, also for the
+// providers whose codes are those.
+var httpFailures = map[int]Failure{
+	http.StatusUnauthorized:       FailureInvalidKey,
+	http.StatusTooManyRequests:    FailureRateLimited,
+	http.StatusServiceUnavailable: FailureUnreachable,
 }
 
 // scalar reads a string or a number, because the providers mix them.

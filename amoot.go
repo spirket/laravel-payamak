@@ -109,7 +109,7 @@ func amootFailure(state scalar, status int, failure *result) *result {
 	case state == "":
 		return unreadable(status)
 	case state != "Success":
-		return failed("the answer's status is " + string(state))
+		return failed("the answer's status is "+string(state), amootFailures[string(state)])
 	}
 
 	return nil
@@ -180,9 +180,15 @@ func amootSend(ctx context.Context, api api, ds []Delivery, path string, form ur
 		case status >= http.StatusInternalServerError:
 			results[i] = unsure(answered(string(state), strconv.Itoa(status)))
 		default:
-			results[i] = reject("the message's status is " + string(state))
+			results[i] = reject("the message's status is "+string(state), amootFailures[string(state)])
 		}
 	}
 
 	return results
+}
+
+// amootFailures are the kinds of failure that Amoot's codes mean.
+var amootFailures = map[string]Failure{
+	"NotEnoughCredit":            FailureNoCredit,
+	"UserNameOrPassword_Invalid": FailureInvalidKey,
 }

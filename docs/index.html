@@ -128,20 +128,21 @@ receipt, err := payamak.To(<span class="hljs-string">&quot;09121234567&quot;</sp
         <li><a href="calls/"><strong>Voice calls</strong><span>A call reads a login code when a text message doesn't arrive, through nine of the providers.</span></a></li>
         <li><a href="reports/"><strong>Reports, credit, and sending later</strong><span>Ask whether a message arrived, and get an alert before the credit runs out.</span></a></li>
         <li><a href="database/"><strong>Templates from your database</strong><span>An admin changes a template without a new release.</span></a></li>
+        <li><a href="accounts/"><strong>Accounts from your database</strong><span>An admin changes a provider or a key, and it works at once.</span></a></li>
+        <li><a href="errors/"><strong>A code for every failure</strong><span>Write your own text and alerts for no credit, a wrong key, and the rest.</span></a></li>
         <li><a href="notifications/"><strong>Notifications and queues</strong><span>A text message is a channel of Laravel's notifications.</span></a></li>
         <li><a href="tests/"><strong>A fake for tests</strong><span>Assert what was sent, and turn failures on, one provider at a time.</span></a></li>
         <li><a href="custom/"><strong>Your own provider</strong><span>Failover, templates, and tests work with it too.</span></a></li>
       </ul>
-      <p class="honest">The tests run against fake servers built from each provider's documentation. No real account was used, so try your provider before you go live. <a href="live/">Before you go live<svg class="icon arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5"/></svg></a></p>
     </section>
     <section class="day add">
       <div>
         <h2>Read the login code without a phone</h2>
-        <p>With the fake provider, every message goes to a page at /payamak in your application. It is on only in local development.</p>
-        <p class="more"><a href="fake/">The fake provider<svg class="icon arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5"/></svg></a></p>
+        <p>With the fake provider, nothing is sent. Publish the table and the page, and every message is there to read during development.</p>
+        <p class="more"><a href="stored/">Publish the page<svg class="icon arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5"/></svg></a></p>
       </div>
       <figure class="inbox" dir="ltr" lang="en">
-        <p class="address" aria-hidden="true">localhost:8000/payamak</p>
+        <p class="address" aria-hidden="true">localhost:8000/payamak/page</p>
         <div class="paper">
           <strong>Text messages</strong>
           <ul>
@@ -149,14 +150,14 @@ receipt, err := payamak.To(<span class="hljs-string">&quot;09121234567&quot;</sp
             <li><p class="about"><strong>09121234567</strong><span class="sent">sent</span><span>fake</span><time>2026-12-26 09:38:52 UTC</time></p><p dir="auto" lang="fa">سفارش شما ارسال شد.</p></li>
           </ul>
         </div>
-        <figcaption dir="ltr" lang="en">A picture of the page at /payamak</figcaption>
+        <figcaption dir="ltr" lang="en">A picture of the page that you can publish</figcaption>
       </figure>
     </section>
     <section class="index" id="guide">
       <h2>The guide</h2>
       <div>
         <div><h3>Get started</h3><ul><li><a href="install/">Install</a></li><li><a href="send/">Send a message</a></li><li><a href="providers/">Providers</a></li><li><a href="features/">What each provider can do</a></li></ul></div>
-        <div><h3>Messages</h3><ul><li><a href="templates/">Templates and login codes</a></li><li><a href="database/">Templates in your database</a></li><li><a href="calls/">Voice calls</a></li><li><a href="reports/">Reports, credit, and sending later</a></li><li><a href="failover/">Failover</a></li><li><a href="errors/">Errors</a></li><li><a href="notifications/">Notifications and queues</a></li></ul></div>
+        <div><h3>Messages</h3><ul><li><a href="templates/">Templates and login codes</a></li><li><a href="database/">Templates in your database</a></li><li><a href="accounts/">Accounts in your database</a></li><li><a href="calls/">Voice calls</a></li><li><a href="reports/">Reports, credit, and sending later</a></li><li><a href="failover/">Failover</a></li><li><a href="errors/">Errors</a></li><li><a href="notifications/">Notifications and queues</a></li></ul></div>
         <div><h3>Develop and test</h3><ul><li><a href="fake/">The fake provider</a></li><li><a href="tests/">Tests</a></li><li><a href="custom/">Your own provider</a></li></ul></div>
         <div><h3>Reference</h3><ul><li><a href="events/">Events</a></li><li><a href="stored/">Stored messages</a></li><li><a href="settings/">Settings</a></li><li><a href="live/">Before you go live</a></li><li><a href="notes/">Good to know</a></li></ul></div>
       </div>

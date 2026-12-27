@@ -29,7 +29,7 @@ Packages: []laravel.Package{
 ```rust
 // src/my_panel.rs
 use laravel::http::client;
-use laravel_payamak::{Delivery, Provider, ProviderError};
+use laravel_payamak::{Delivery, Failure, Provider, ProviderError};
 
 pub struct MyPanel;
 
@@ -41,7 +41,8 @@ impl Provider for MyPanel {
             .send()
             .await?;
         if response.client_error() {
-            return Err(ProviderError::Rejected(response.text().into_owned())); // It wasn't sent, so failover goes on.
+            // It wasn't sent, so failover goes on.
+            return Err(ProviderError::Rejected(Failure::Rejected, response.text().into_owned()));
         }
 
         Ok(response.text().into_owned()) // The provider's number for the message.
@@ -91,7 +92,7 @@ public function boot(): void
 
 ## Using it
 
-Then `PAYAMAK_PROVIDER=mypanel`, failover, templates, and tests work with it. For a template, `text` is empty and the delivery has the template and its params. When the number is the problem, answer `payamak.Refused(...)`, `ProviderError::Refused(...)`, or `Result::refused(...)`, and failover stops.
+Then `PAYAMAK_PROVIDER=mypanel`, failover, templates, and tests work with it. For a template, `text` is empty and the delivery has the template and its params. When the number is the problem, answer `payamak.Refused(...)`, `ProviderError::Refused(...)`, or `Result::refused(...)`, and failover stops. When it isn't sent for a reason that has [a code](../errors/#codes), give the code: `payamak.Rejected(reason, payamak.FailureNoCredit)`, `ProviderError::Rejected(Failure::NoCredit, reason)`, or `Result::rejected($reason, Failure::NoCredit)`.
 
 ## Adding voice calls
 

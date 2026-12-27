@@ -171,6 +171,7 @@ fn attempts(value: &Value) -> Vec<Attempt> {
         .map(|attempt| Attempt {
             provider: text(&attempt["provider"]),
             reason: text(&attempt["reason"]),
+            failure: serde_json::from_value(attempt["failure"].clone()).unwrap(),
         })
         .collect()
 }
@@ -232,14 +233,9 @@ async fn answer(ask: &str, provider: &str, id: &str) -> Value {
         "status" => status(&receipt)
             .await
             .map(|status| json!({ "status": format!("{status:?}").to_lowercase() })),
-        "credit" => credit(provider).await.map(|balance| {
-            let mut amount = json!(balance.amount);
-            if balance.amount.fract() == 0.0 {
-                amount = json!(balance.amount as i64);
-            }
-
-            json!({ "balance": { "amount": amount, "unit": balance.unit } })
-        }),
+        "credit" => credit(provider)
+            .await
+            .map(|balance| json!({ "balance": { "amount": balance.amount, "unit": balance.unit } })),
         _ => received(provider).await.map(|messages| {
             let messages: Vec<Value> = messages
                 .iter()
@@ -259,7 +255,11 @@ async fn answer(ask: &str, provider: &str, id: &str) -> Value {
     };
 
     answer.unwrap_or_else(|error| match error {
-        Error::Request { provider: name, reason } if name == provider => json!({ "error": reason }),
+        Error::Request {
+            provider: name,
+            reason,
+            failure,
+        } if name == provider => json!({ "error": reason, "failure": failure.as_str() }),
         error => panic!("{error}"),
     })
 }

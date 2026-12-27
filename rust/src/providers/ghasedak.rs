@@ -6,7 +6,8 @@ use serde_json::{Value, json};
 use super::Included;
 use crate::api::{Answer, Api, answered, read, scalar};
 use crate::ask_provider::{Names, balance, messages};
-use crate::{Balance, Delivery, DeliveryStatus, ProviderError, ReceivedMessage};
+use crate::provider::http_failure;
+use crate::{Balance, Delivery, DeliveryStatus, Failure, ProviderError, ReceivedMessage};
 
 pub const PROVIDER: Included = Included {
     needs_sender: false,
@@ -65,7 +66,7 @@ async fn send(api: &Api, delivery: &Delivery) -> Result<String, ProviderError> {
     let reason = answered(&scalar(&answer.body["message"]), code);
     match code {
         200 if answer.body["issuccess"] == true && !id.is_empty() => Ok(id),
-        400..=450 => Err(ProviderError::Rejected(reason)),
+        400..=450 => Err(ProviderError::Rejected(failure(code), reason)),
         _ => Err(ProviderError::Unknown(reason)),
     }
 }
@@ -94,8 +95,8 @@ fn call(api: &Api, delivery: &Delivery) -> Result<(&'static str, Value), Provide
             Some(1..=10) => param.name.as_str(),
             _ if delivery.params.len() == 1 => "param1",
             _ => {
-                return Err(ProviderError::Rejected(
-                    "the values of a template in a call need the names param1 to param10".into(),
+                return Err(ProviderError::rejected(
+                    "the values of a template in a call need the names param1 to param10",
                 ));
             }
         };
@@ -113,7 +114,7 @@ async fn confirm(api: &Api, delivery: &Delivery) -> Result<String, ProviderError
     let answer = read(request).await?;
     let message = &answer.body["data"][0];
     match message["status"].as_i64() {
-        Some(1) => Err(ProviderError::Rejected("the message was canceled".into())),
+        Some(1) => Err(ProviderError::rejected("the message was canceled")),
         Some(2) => Err(ProviderError::Refused("the number is on the blacklist".into())),
         Some(3..=5) => Ok(scalar(&message["messageid"])),
         _ => Err(ProviderError::Unknown(String::new())),
@@ -141,7 +142,7 @@ async fn credit(api: &Api) -> Result<Balance, ProviderError> {
 
 async fn received(api: &Api) -> Result<Vec<ReceivedMessage>, ProviderError> {
     if api.sender.is_empty() {
-        return Err(ProviderError::Rejected("GHASEDAK_SENDER isn't set".into()));
+        return Err(ProviderError::rejected("GHASEDAK_SENDER isn't set"));
     }
     let answer = ask(
         api,
@@ -168,11 +169,19 @@ async fn ask(api: &Api, request: PendingRequest) -> Result<Answer, ProviderError
         Some(false) => {
             let code = answer.body["statuscode"].as_i64().unwrap_or(answer.status.into());
 
-            Err(ProviderError::Rejected(answered(
-                &scalar(&answer.body["message"]),
-                code,
-            )))
+            Err(ProviderError::Rejected(
+                failure(code),
+                answered(&scalar(&answer.body["message"]), code),
+            ))
         }
         None => Err(answer.unreadable()),
+    }
+}
+
+/// The kind of failure that a code means. The codes are HTTP's, and one of their own.
+fn failure(code: i64) -> Failure {
+    match code {
+        418 => Failure::NoCredit,
+        _ => http_failure(code),
     }
 }

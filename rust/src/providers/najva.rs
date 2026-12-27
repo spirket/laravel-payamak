@@ -72,7 +72,7 @@ async fn credit(api: &Api) -> Result<Balance, ProviderError> {
 
 async fn received(api: &Api) -> Result<Vec<ReceivedMessage>, ProviderError> {
     if api.sender.is_empty() {
-        return Err(ProviderError::Rejected("NAJVA_SENDER isn't set".into()));
+        return Err(ProviderError::rejected("NAJVA_SENDER isn't set"));
     }
     let query = [("linenumber", api.sender.as_str()), ("isread", "0")];
     let answer = kavenegar::ask(kavenegar::request(api, "sms/receive.json").query(query)).await?;

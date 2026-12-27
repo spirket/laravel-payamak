@@ -1,13 +1,19 @@
 package payamak_test
 
 import (
+	"bytes"
 	"context"
+	"encoding/json/v2"
 	"errors"
+	"os"
+	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 	"time"
 
 	"github.com/spirket/laravel-payamak"
+	"github.com/spirket/laravel-payamak/internal/migrations"
 	"github.com/spirket/laravel-payamak/payamaktest"
 	"go.laravel.com"
 	"go.laravel.com/config"
@@ -15,6 +21,8 @@ import (
 	"go.laravel.com/db/sqlite"
 	"go.laravel.com/laraveltest"
 	"go.laravel.com/notification"
+	"go.laravel.com/routing"
+	"go.laravel.com/schema"
 )
 
 type env = map[string]string
@@ -23,6 +31,7 @@ func boot(t *testing.T, vars env, options laravel.Options, configure ...func(cfg
 	t.Helper()
 	options.Packages = []laravel.Package{payamak.New(configure...)}
 	options.Drivers = []db.Driver{sqlite.Driver}
+	options.Migrations = migrations.All
 	for name, value := range (env{"DATABASE_URL": "sqlite://:memory:"}) {
 		if _, ok := vars[name]; !ok {
 			vars[name] = value
@@ -57,24 +66,109 @@ func rows(t *testing.T, client *laraveltest.Client) []row {
 	return rows
 }
 
-func TestTheFakeProviderFillsTheInbox(t *testing.T) {
-	client := boot(t, env{"PAYAMAK_INBOX": "true"}, laravel.Options{})
-	client.Get("/payamak").AssertOK().AssertSee("No messages yet")
+// inbox adds the route that an application adds itself.
+func inbox(route *routing.Router, _ *config.Config) { route.Get("/payamak", payamak.Inbox) }
+
+func TestTheInboxAnswersInJSON(t *testing.T) {
+	client := boot(t, env{"PAYAMAK_STORE": "true"}, laravel.Options{Routes: laravel.Routes{Web: inbox}})
+	client.Get("/payamak").AssertOK().AssertSee(`{"data":[]}`)
 
 	receipt, err := payamak.To("۰۹۱۲ ۱۲۳ ۴۵۶۷").Send(client.Context(), "سلام <b>علی</b>")
 	if err != nil || receipt.Provider != payamak.Fake || receipt.ID == "" {
 		t.Fatalf("got %+v and %v", receipt, err)
 	}
-	if _, err := payamak.To("09351234567").Template(client.Context(), "login", payamak.Vars{"code": "4821"}); err != nil {
+	if _, err := payamak.To("09351234567").CallTemplate(client.Context(), "login", payamak.Vars{"code": "4821"}); err != nil {
 		t.Fatal(err)
 	}
 
-	client.Get("/payamak").AssertOK().AssertSee("09121234567").AssertSee("سلام <b>علی</b>").
-		AssertSee("login").AssertSee("4821").AssertHeader("Cache-Control", "no-store")
+	answer := client.Get("/payamak").AssertOK().AssertHeader("Cache-Control", "no-store").AssertHeader("Content-Type", "application/json")
+	var got struct{ Data []map[string]any }
+	if err := json.Unmarshal([]byte(answer.Body), &got, json.MatchCaseInsensitiveNames(true)); err != nil || len(got.Data) != 2 {
+		t.Fatalf("got %s and %v", answer.Body, err)
+	}
+	for i, want := range []map[string]any{
+		{
+			"id": 2.0, "to": "09351234567", "text": nil, "template": "login", "vars": map[string]any{"code": "4821"},
+			"voice": true, "status": "sent", "provider": "fake", "error": nil,
+		},
+		{
+			"id": 1.0, "to": "09121234567", "text": "سلام <b>علی</b>", "template": nil, "vars": nil,
+			"voice": false, "status": "sent", "provider": "fake", "provider_id": receipt.ID, "error": nil,
+		},
+	} {
+		for name, value := range want {
+			if !reflect.DeepEqual(got.Data[i][name], value) {
+				t.Errorf("%s of message %d is %v, not %v", name, i, got.Data[i][name], value)
+			}
+		}
+		at, _ := got.Data[i]["created_at"].(string)
+		if _, err := time.Parse("2006-01-02T15:04:05Z", at); err != nil {
+			t.Errorf("created_at is %q", at)
+		}
+	}
 }
 
-func TestTheInboxIsOffOutsideTheLocalEnvironment(t *testing.T) {
-	boot(t, env{}, laravel.Options{}).Get("/payamak").AssertNotFound()
+func TestThePackageAddsNoRouteOrMigration(t *testing.T) {
+	client := boot(t, env{"APP_ENV": "local", "PAYAMAK_STORE": "true"}, laravel.Options{})
+	client.Get("/payamak").AssertNotFound()
+
+	client = laraveltest.New(t, laravel.Options{
+		Packages: []laravel.Package{payamak.New()}, Drivers: []db.Driver{sqlite.Driver},
+	}, laraveltest.Env(env{"DATABASE_URL": "sqlite://:memory:"}), laraveltest.RefreshDatabase)
+	if exists, err := schema.HasTable(client.Context(), "payamak_messages"); err != nil || exists {
+		t.Errorf("the table exists: %v, %v", exists, err)
+	}
+}
+
+func TestPublishing(t *testing.T) {
+	base := t.TempDir()
+	client := boot(t, env{"APP_BASE_PATH": base}, laravel.Options{})
+	read := func(name string) string {
+		t.Helper()
+		data, err := os.ReadFile(filepath.Join(base, filepath.FromSlash(name)))
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		return string(data)
+	}
+
+	client.Command("payamak:publish views").AssertSuccessful()
+	if page, _ := os.ReadFile("inbox.html"); read("resources/views/payamak/inbox.html") != string(page) {
+		t.Error("the page isn't a copy")
+	}
+	client.Command("payamak:publish migrations").AssertSuccessful()
+	own, _ := os.ReadFile("internal/migrations/migrations.go")
+	entries := string(own[bytes.Index(own, []byte("\t{Name:")):])
+	if list := read("database/migrations/migrations.go"); !strings.HasPrefix(list, "// Package migrations") || !strings.HasSuffix(list, entries) {
+		t.Errorf("the list is %s", list)
+	}
+
+	// The application's own list and files stay as they are.
+	const list = "package tables\n\nimport \"go.laravel.com/db\"\n\nvar All = []db.Migration{{Name: \"2026_01_01_000000_a\", Run: a}}\n"
+	dir := filepath.Join(base, "database", "migrations")
+	voice := filepath.Join(dir, migrations.All[1].Name+".go")
+	for name, text := range map[string]string{filepath.Join(dir, "migrations.go"): list, voice: "package tables\n"} {
+		if err := os.WriteFile(name, []byte(text), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := os.Remove(filepath.Join(dir, migrations.All[0].Name+".go")); err != nil {
+		t.Fatal(err)
+	}
+	for range 2 {
+		client.Command("payamak:publish migrations").AssertSuccessful().AssertErrorOutputContains("already exists")
+		if got := read("database/migrations/migrations.go"); !strings.Contains(got, `"2026_01_01_000000_a"`) || strings.Count(got, "Run: ") != 3 {
+			t.Errorf("the list is %s", got)
+		}
+	}
+	if got := read("database/migrations/" + migrations.All[0].Name + ".go"); !strings.HasPrefix(got, "package tables\n") {
+		t.Errorf("the migration is %s", got)
+	}
+	if got := read("database/migrations/" + migrations.All[1].Name + ".go"); got != "package tables\n" {
+		t.Errorf("the application's file became %s", got)
+	}
+	client.Command("payamak:publish config").AssertFailed()
 }
 
 func TestTheFakeProviderCanFail(t *testing.T) {
@@ -84,7 +178,7 @@ func TestTheFakeProviderCanFail(t *testing.T) {
 		t.Errorf("got %v", err)
 	}
 
-	client = boot(t, env{"PAYAMAK_FAKE_RESULT": "unconfirmed"}, laravel.Options{})
+	client = boot(t, env{"PAYAMAK_FAKE_RESULT": "unconfirmed", "PAYAMAK_STORE": "true"}, laravel.Options{})
 	_, err = payamak.To("09121234567").Send(client.Context(), "سلام")
 	if unconfirmed, ok := errors.AsType[*payamak.UnconfirmedError](err); !ok || !unconfirmed.Permanent() {
 		t.Errorf("got %v", err)
@@ -94,7 +188,7 @@ func TestTheFakeProviderCanFail(t *testing.T) {
 	}
 }
 
-func TestStoringIsOffForRealProvidersUntilItIsTurnedOn(t *testing.T) {
+func TestStoringIsOffUntilItIsTurnedOn(t *testing.T) {
 	custom := func(cfg *payamak.Config) {
 		cfg.Providers = map[string]payamak.Provider{
 			"mypanel": payamak.ProviderFunc(func(_ context.Context, d payamak.Delivery) (string, error) {
@@ -116,7 +210,7 @@ func TestStoringIsOffForRealProvidersUntilItIsTurnedOn(t *testing.T) {
 }
 
 func TestAMissingTableDoesNotFailAMessage(t *testing.T) {
-	for name, vars := range map[string]env{"no table": {"DATABASE_URL": "sqlite://:memory:"}, "no database": {}} {
+	for name, vars := range map[string]env{"no table": {"DATABASE_URL": "sqlite://:memory:", "PAYAMAK_STORE": "true"}, "no database": {"PAYAMAK_STORE": "true"}} {
 		client := laraveltest.New(t, laravel.Options{
 			Packages: []laravel.Package{payamak.New()},
 			Drivers:  []db.Driver{sqlite.Driver},
@@ -314,12 +408,6 @@ func (caller) Call(_ context.Context, d payamak.Delivery) (string, error) {
 }
 
 func TestCalls(t *testing.T) {
-	ctx := boot(t, env{"PAYAMAK_INBOX": "true"}, laravel.Options{})
-	if _, err := payamak.To("09121234567").Call(ctx.Context(), "کد شما ۴۸۲۱"); err != nil {
-		t.Fatal(err)
-	}
-	ctx.Get("/payamak").AssertOK().AssertSee("voice call")
-
 	client := boot(t, env{}, laravel.Options{}, withFailover, func(cfg *payamak.Config) {
 		text := payamak.ProviderFunc(func(context.Context, payamak.Delivery) (string, error) { return "text", nil })
 		cfg.Providers = map[string]payamak.Provider{"texts": text, "calls": caller{text}}
@@ -515,16 +603,16 @@ func TestLowCreditAlertsOnce(t *testing.T) {
 			return nil
 		}),
 	}})
-	sms := payamaktest.New(t, client).Credit(payamak.Balance{Amount: 501, Unit: "toman"})
+	sms := payamaktest.New(t, client).Credit(payamak.Balance{Amount: 501, Unit: "rial"})
 
 	credits, err := payamak.Credits(client.Context())
 	if err != nil || len(credits) < 3 || credits[0].Provider != "smsir" || credits[0].Limit != 500 || credits[1].Provider != "amoot" || credits[0].Low() {
 		t.Fatalf("got %+v and %v", credits, err)
 	}
 
-	check := func(credit float64, alerts int) {
+	check := func(credit int64, alerts int) {
 		t.Helper()
-		sms.Credit(payamak.Balance{Amount: credit, Unit: "toman"})
+		sms.Credit(payamak.Balance{Amount: credit, Unit: "rial"})
 		client.Command("payamak:credit --alert").AssertSuccessful()
 		if len(low) != alerts {
 			t.Errorf("at %v there were %d alerts, not %d", credit, len(low), alerts)
@@ -535,9 +623,9 @@ func TestLowCreditAlertsOnce(t *testing.T) {
 	check(500, 1)
 	check(300, 1)
 	check(900, 1)
-	check(100.5, 2)
+	check(100, 2)
 	sms.AssertSent(func(sent payamaktest.Sent) bool {
-		return sent.To == "09351234567" && sent.Message.Text == "اعتبار پنل پیامک smsir کم شده است: 100.5 تومان"
+		return sent.To == "09351234567" && sent.Message.Text == "اعتبار پنل پیامک smsir کم شده است: 100 ریال"
 	})
 	client.Command("payamak:credit").AssertSuccessful().AssertOutputContains("Low")
 	client.Command("schedule:list").AssertOutputContains("payamak:credit --alert")
@@ -546,5 +634,128 @@ func TestLowCreditAlertsOnce(t *testing.T) {
 	client.Command("payamak:credit --alert").AssertSuccessful().AssertOutputContains("smsir")
 	if len(low) != 2 {
 		t.Errorf("a provider that doesn't answer isn't low")
+	}
+}
+
+func TestFailuresHaveACode(t *testing.T) {
+	var sent []payamak.MessageSent
+	client := boot(t, env{}, laravel.Options{Listeners: []laravel.Listener{
+		laravel.Listen(func(_ context.Context, e payamak.MessageSent) error {
+			sent = append(sent, e)
+
+			return nil
+		}),
+	}}, withFailover, func(cfg *payamak.Config) {
+		text := func(id string, err error) payamak.Provider {
+			return payamak.ProviderFunc(func(context.Context, payamak.Delivery) (string, error) { return id, err })
+		}
+		cfg.Providers = map[string]payamak.Provider{
+			"empty": text("", payamak.Rejected("no money", payamak.FailureNoCredit)),
+			"other": text("", payamak.Rejected("a wrong line")),
+			"works": text("1", nil),
+		}
+	})
+	ctx := client.Context()
+	if _, err := payamak.To("09121234567").Via("empty").Failover("other", "works").Send(ctx, "سلام"); err != nil {
+		t.Fatal(err)
+	}
+	want := []payamak.Attempt{
+		{Provider: "empty", Reason: "no money", Failure: payamak.FailureNoCredit},
+		{Provider: "other", Reason: "a wrong line", Failure: payamak.FailureRejected},
+	}
+	if len(sent) != 1 || !reflect.DeepEqual(sent[0].Attempts, want) {
+		t.Errorf("sent %+v", sent)
+	}
+
+	sms := payamaktest.New(t, client).FailWith(payamak.FailureTemplateMissing, payamak.Kavenegar).Refuse(payamak.SMSIR)
+	_, err := payamak.To("09121234567").Send(ctx, "سلام")
+	var failed *payamak.FailedError
+	if !errors.As(err, &failed) || failed.Attempts[0].Failure != payamak.FailureTemplateMissing || failed.Attempts[1].Failure != payamak.FailureRefused {
+		t.Errorf("got %+v", err)
+	}
+	var asked *payamak.RequestError
+	if _, err := payamak.Credit(ctx, payamak.Kavenegar); !errors.As(err, &asked) || asked.Failure != payamak.FailureTemplateMissing {
+		t.Errorf("got %+v", err)
+	}
+	sms.AssertNothingSent()
+}
+
+func TestTheApplicationCanKeepTheAccounts(t *testing.T) {
+	var found []payamak.Account
+	var broken error
+	asked := 0
+	client := boot(t, env{"MEDIANA_API_KEY": "env", "PAYAMAK_PROVIDER": "mediana"}, laravel.Options{}, func(cfg *payamak.Config) {
+		cfg.FindAccounts = func(context.Context) ([]payamak.Account, error) {
+			asked++
+
+			return found, broken
+		}
+	})
+	ctx := client.Context()
+	sms := payamaktest.New(t, client)
+	expect := func(provider string, pending *payamak.Pending) {
+		t.Helper()
+		if receipt, err := pending.Send(ctx, "سلام"); err != nil || receipt.Provider != provider {
+			t.Errorf("got %+v and %v, not %s", receipt, err, provider)
+		}
+	}
+	fails := func(want string) {
+		t.Helper()
+		if _, err := payamak.To("09121234567").Send(ctx, "سلام"); err == nil || !strings.Contains(err.Error(), want) {
+			t.Errorf("got %v, not %q", err, want)
+		}
+	}
+	providersOf := func() string {
+		t.Helper()
+		credits, err := payamak.Credits(ctx)
+		if err != nil {
+			t.Fatal(err)
+		}
+		names := make([]string, len(credits))
+		for i, credit := range credits {
+			names[i] = credit.Provider
+		}
+
+		return strings.Join(names, " ")
+	}
+	to := payamak.To("09121234567")
+
+	// Without any, the settings are used.
+	expect("mediana", to)
+
+	// Each change works in the next operation, in the same process.
+	found = []payamak.Account{{Provider: "smsir", Key: "a"}, {Provider: "kavenegar", Key: "b", LowCredit: 500}}
+	asked = 0
+	expect("smsir", to)
+	sms.Fail("smsir")
+	expect("kavenegar", to)
+	if names := providersOf(); names != "smsir kavenegar" || asked != 3 {
+		t.Errorf("the credits are of %q, and the accounts were read %d times", names, asked)
+	}
+	sms.Work()
+
+	found[0].Disabled = true
+	expect("kavenegar", to)
+	expect("kavenegar", to.Via("smsir"))
+	if names := providersOf(); names != "kavenegar" {
+		t.Errorf("the credits are of %q", names)
+	}
+	if status, err := payamak.Status(ctx, payamak.Receipt{Provider: "smsir", ID: "1"}); err != nil || status != payamak.DeliveryDelivered {
+		t.Errorf("got %q and %v", status, err)
+	}
+	client.Command("schedule:list").AssertOutputContains("payamak:credit --alert")
+	client.Command("payamak:credit --alert").AssertSuccessful().AssertOutputContains("kavenegar")
+
+	found[1].Disabled = true
+	fails("every account that could send this message is disabled")
+	found = []payamak.Account{{Provider: "smsir"}}
+	fails("the application's account for smsir needs a key")
+	found = []payamak.Account{{Provider: "smsir", Key: "a"}, {Provider: "smsir", Key: "b"}}
+	fails("more than one account for smsir")
+	found = []payamak.Account{{Key: "a"}}
+	fails("has no provider")
+	broken = errors.New("the database is down")
+	if _, err := to.Send(ctx, "سلام"); !errors.Is(err, broken) {
+		t.Errorf("got %v", err)
 	}
 }

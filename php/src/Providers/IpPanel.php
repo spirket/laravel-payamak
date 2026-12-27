@@ -78,7 +78,7 @@ final class IpPanel extends HttpProvider
         if (($meta['status'] ?? false) !== true) {
             $reason = self::answered($meta['message'] ?? '', $status);
 
-            return $status < 500 ? Result::rejected($reason) : Result::unknown($reason);
+            return $status < 500 ? self::reject($reason, $status) : Result::unknown($reason);
         }
         $id = self::scalar($body['data']['message_outbox_ids'][0] ?? null);
 
@@ -135,7 +135,7 @@ final class IpPanel extends HttpProvider
 
         return match (true) {
             ! is_array($body['meta'] ?? null) => self::fromStatus($status),
-            ($body['meta']['status'] ?? false) !== true => Result::rejected(self::answered($body['meta']['message'] ?? '', $status)),
+            ($body['meta']['status'] ?? false) !== true => self::reject(self::answered($body['meta']['message'] ?? '', $status), $status),
             default => is_array($body['data'] ?? null) ? $body['data'] : [],
         };
     }

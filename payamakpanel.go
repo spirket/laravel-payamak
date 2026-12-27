@@ -46,7 +46,7 @@ func melipayamakWithCalls() provider {
 		case code == 18:
 			return refuse(answered(message, value))
 		default:
-			return reject(answered(message, value))
+			return reject(answered(message, value), payamakPanelFailures[code])
 		}
 	}
 
@@ -132,7 +132,7 @@ func payamakPanelAsk(ctx context.Context, api api, path string, body any) (scala
 	case answer.Value == nil || answer.Status == nil:
 		return "", status, unreadable(status)
 	case *answer.Status != 1:
-		return "", status, failed(answered(cmp.Or(payamakPanelCodes[*answer.Status], string(answer.Text)), strconv.Itoa(*answer.Status)))
+		return "", status, failed(answered(cmp.Or(payamakPanelCodes[*answer.Status], string(answer.Text)), strconv.Itoa(*answer.Status)), payamakPanelFailures[*answer.Status])
 	}
 
 	return *answer.Value, status, nil
@@ -178,7 +178,7 @@ func payamakPanelSend(ctx context.Context, api api, name, path string, body any)
 	case code == -6, code == -100, !known && *answer.Status == 1:
 		return unsure(reason)
 	default:
-		return reject(reason)
+		return reject(reason, payamakPanelFailures[code])
 	}
 }
 
@@ -215,4 +215,16 @@ var payamakPanelCodes = map[int]string{
 	17:   "the text is empty",
 	18:   "the number is wrong",
 	19:   "the limit of the web service is reached",
+}
+
+// payamakPanelFailures are the kinds of failure that the codes mean.
+var payamakPanelFailures = map[int]Failure{
+	-110: FailureInvalidKey,
+	-4:   FailureTemplateMissing,
+	0:    FailureInvalidKey,
+	2:    FailureNoCredit,
+	3:    FailureRateLimited,
+	4:    FailureRateLimited,
+	6:    FailureUnreachable,
+	19:   FailureRateLimited,
 }

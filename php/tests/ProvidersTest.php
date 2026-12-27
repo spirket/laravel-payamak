@@ -13,6 +13,7 @@ use Negahi\Payamak\Exceptions\InvalidMessage;
 use Negahi\Payamak\Exceptions\RequestFailed;
 use Negahi\Payamak\Exceptions\SendFailed;
 use Negahi\Payamak\Exceptions\SendUnconfirmed;
+use Negahi\Payamak\Failure;
 use Negahi\Payamak\Message;
 use Negahi\Payamak\Number;
 use Negahi\Payamak\PayamakManager;
@@ -116,7 +117,7 @@ final class ProvidersTest extends TestCase
     /** @param array<string, mixed> $expected */
     private function assertOutcome(array $expected, Receipt|SendFailed|SendUnconfirmed|null $outcome): void
     {
-        $attempts = static fn (array $expected): array => array_map(static fn (array $attempt): Attempt => new Attempt(...$attempt), $expected);
+        $attempts = static fn (array $expected): array => array_map(static fn (array $attempt): Attempt => new Attempt($attempt['provider'], $attempt['reason'], Failure::from($attempt['failure'])), $expected);
         if ($outcome instanceof Receipt) {
             $this->assertSame($expected['sent'] ?? null, ['provider' => $outcome->provider, 'id' => $outcome->id]);
         } elseif ($outcome instanceof SendFailed) {
@@ -141,9 +142,8 @@ final class ProvidersTest extends TestCase
                     return ['status' => $payamak->status(new Receipt($provider, $case['id']))->value];
                 case 'credit':
                     $balance = $payamak->credit($provider);
-                    $whole = (int) $balance->amount;
 
-                    return ['balance' => ['amount' => $whole == $balance->amount ? $whole : $balance->amount, 'unit' => $balance->unit]];
+                    return ['balance' => ['amount' => $balance->amount, 'unit' => $balance->unit]];
                 default:
                     return ['received' => array_map(static fn (ReceivedMessage $message): array => [
                         'id' => $message->id, 'from' => $message->from, 'to' => $message->to, 'text' => $message->text, 'at' => $message->at?->getTimestamp(),
@@ -152,7 +152,7 @@ final class ProvidersTest extends TestCase
         } catch (RequestFailed $e) {
             $this->assertSame($provider, $e->provider);
 
-            return ['error' => $e->reason];
+            return ['error' => $e->reason, 'failure' => $e->failure->value];
         }
     }
 
@@ -216,7 +216,7 @@ final class ProvidersTest extends TestCase
             $this->fail('The message was sent.');
         };
 
-        $this->assertEquals(new SendFailed([new Attempt('smsir', "couldn't connect to the provider")], false), $attempts($refused));
+        $this->assertEquals(new SendFailed([new Attempt('smsir', "couldn't connect to the provider", Failure::Unreachable)], false), $attempts($refused));
         $this->assertInstanceOf(SendFailed::class, $attempts('http://payamak.invalid'));
         $unconfirmed = $attempts($silent);
         $this->assertInstanceOf(SendUnconfirmed::class, $unconfirmed);

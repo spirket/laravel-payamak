@@ -6,6 +6,7 @@ use Illuminate\Http\Client\PendingRequest;
 use Negahi\Payamak\Balance;
 use Negahi\Payamak\Delivery;
 use Negahi\Payamak\DeliveryStatus;
+use Negahi\Payamak\Failure;
 use Negahi\Payamak\Result;
 
 /**
@@ -42,6 +43,10 @@ final class NikSms extends HttpProvider
         19 => 'the username or the password is wrong',
     ];
 
+    protected const FAILURES = [
+        3 => Failure::NoCredit, 15 => Failure::Unreachable, 19 => Failure::InvalidKey,
+    ];
+
     protected function text(Delivery $delivery): Result
     {
         $answer = $this->post('/api/v2/send/one', [
@@ -69,7 +74,7 @@ final class NikSms extends HttpProvider
             $code === 1, $code === 13 => Result::sent(self::scalar($message['nikid'] ?? $message['id'] ?? null)),
             $code === 11 => Result::refused($reason),
             $code === 2, ! isset(self::CODES[$code]) => Result::unknown($reason),
-            default => Result::rejected($reason),
+            default => self::reject($reason, $code),
         };
     }
 

@@ -69,7 +69,7 @@ var kavenegar = provider{
 			return Balance{}, failure
 		}
 		if answer.Return != nil && answer.Return.Status != http.StatusOK {
-			return Balance{}, failed(answered(string(answer.Return.Message), strconv.Itoa(answer.Return.Status)))
+			return Balance{}, failed(answered(string(answer.Return.Message), strconv.Itoa(answer.Return.Status)), kavenegarFailures[answer.Return.Status])
 		}
 
 		return balance(answer.Entries.Credit, "rial", status)
@@ -187,7 +187,7 @@ func kavenegarResults(ds []Delivery, answer kavenegarAnswer, status int, failure
 	case code >= 500:
 		return forAll(ds, unsure(reason))
 	case code != http.StatusOK:
-		return forAll(ds, reject(reason))
+		return forAll(ds, reject(reason, kavenegarFailures[code]))
 	}
 
 	results := make([]result, len(ds))
@@ -225,7 +225,7 @@ func kavenegarStatus(answer kavenegarAnswer, status int, failure *result) (Deliv
 	case answer.Return == nil:
 		return "", unreadable(status)
 	case answer.Return.Status != http.StatusOK:
-		return "", failed(answered(string(answer.Return.Message), strconv.Itoa(answer.Return.Status)))
+		return "", failed(answered(string(answer.Return.Message), strconv.Itoa(answer.Return.Status)), kavenegarFailures[answer.Return.Status])
 	case len(answer.Entries) == 0:
 		return DeliveryUnknown, nil
 	}
@@ -255,7 +255,7 @@ func kavenegarInbox(answer kavenegarReceived, status int, failure *result) ([]Re
 	case answer.Return == nil:
 		return nil, unreadable(status)
 	case answer.Return.Status != http.StatusOK:
-		return nil, failed(answered(string(answer.Return.Message), strconv.Itoa(answer.Return.Status)))
+		return nil, failed(answered(string(answer.Return.Message), strconv.Itoa(answer.Return.Status)), kavenegarFailures[answer.Return.Status])
 	}
 	messages := make([]ReceivedMessage, len(answer.Entries))
 	for i, entry := range answer.Entries {
@@ -279,4 +279,14 @@ type kavenegarReceived struct {
 		Receptor  scalar `json:"receptor"`
 		Date      scalar `json:"date"`
 	} `json:"entries"`
+}
+
+// kavenegarFailures are the kinds of failure that the codes mean, for Najva too.
+var kavenegarFailures = map[int]Failure{
+	403: FailureInvalidKey,
+	409: FailureUnreachable,
+	418: FailureNoCredit,
+	424: FailureTemplateMissing,
+	429: FailureRateLimited,
+	451: FailureRateLimited,
 }

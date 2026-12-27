@@ -6,6 +6,7 @@ use serde_json::json;
 use super::{Included, named};
 use crate::api::{Answer, Api, answered, read, scalar};
 use crate::ask_provider::{Names, balance, messages};
+use crate::provider::http_failure;
 use crate::{Balance, Delivery, DeliveryStatus, ProviderError, ReceivedMessage};
 
 pub const PROVIDER: Included = Included {
@@ -60,7 +61,7 @@ async fn send(api: &Api, delivery: &Delivery) -> Result<String, ProviderError> {
         let reason = answered(&scalar(&meta["message"]), answer.status.into());
 
         return Err(if answer.status < 500 {
-            ProviderError::Rejected(reason)
+            ProviderError::Rejected(http_failure(answer.status.into()), reason)
         } else {
             ProviderError::Unknown(reason)
         });
@@ -120,10 +121,10 @@ async fn ask(api: &Api, request: PendingRequest) -> Result<Answer, ProviderError
         return Err(answer.unreadable());
     }
     if meta["status"] != true {
-        return Err(ProviderError::Rejected(answered(
-            &scalar(&meta["message"]),
-            answer.status.into(),
-        )));
+        return Err(ProviderError::Rejected(
+            http_failure(answer.status.into()),
+            answered(&scalar(&meta["message"]), answer.status.into()),
+        ));
     }
 
     Ok(answer)

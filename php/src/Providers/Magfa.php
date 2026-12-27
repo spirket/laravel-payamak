@@ -5,6 +5,7 @@ namespace Negahi\Payamak\Providers;
 use Negahi\Payamak\Balance;
 use Negahi\Payamak\Delivery;
 use Negahi\Payamak\DeliveryStatus;
+use Negahi\Payamak\Failure;
 use Negahi\Payamak\ReceivedMessage;
 use Negahi\Payamak\Result;
 
@@ -48,6 +49,10 @@ final class Magfa extends HttpProvider
         35 => "the text has a character that isn't allowed",
     ];
 
+    protected const FAILURES = [
+        14 => Failure::NoCredit, 18 => Failure::InvalidKey, 23 => Failure::Unreachable,
+    ];
+
     protected function texts(array $deliveries): array
     {
         $answer = $this->post('/send', [
@@ -75,7 +80,7 @@ final class Magfa extends HttpProvider
                 $code === 0 && $id !== '' => Result::sent($id),
                 $code === 1, $code === 27 => Result::refused($reason),
                 $code === 15, ! isset(self::CODES[$code]) => Result::unknown($reason),
-                default => Result::rejected($reason),
+                default => self::reject($reason, $code),
             };
         }, $deliveries);
     }
@@ -140,7 +145,7 @@ final class Magfa extends HttpProvider
 
         return match (true) {
             ! is_int($code) => self::fromStatus($status),
-            $code !== 0 => Result::rejected(self::answered(self::CODES[$code] ?? '', $code)),
+            $code !== 0 => self::reject(self::answered(self::CODES[$code] ?? '', $code), $code),
             default => $body,
         };
     }

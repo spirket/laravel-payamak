@@ -4,6 +4,7 @@ namespace Negahi\Payamak;
 
 use Closure;
 use DateTimeImmutable;
+use Illuminate\Container\Container;
 use Illuminate\Contracts\Foundation\Application;
 use Negahi\Payamak\Actions\AlertLowCredit;
 use Negahi\Payamak\Actions\SendMessage;
@@ -22,9 +23,10 @@ final class PayamakManager
     /** @var (Closure(string): ?array<string, array{id?: string|int, params?: list<string>, text?: string}>)|null */
     private ?Closure $findTemplate = null;
 
-    private ?PayamakFake $fake = null;
+    /** @var (Closure(): ?iterable<array{provider: string, username?: ?string, key?: ?string, sender?: ?string, url?: ?string, low_credit?: int|string|null, disabled?: bool}>)|null */
+    private ?Closure $findAccounts = null;
 
-    public function __construct(private readonly Application $app) {}
+    private ?PayamakFake $fake = null;
 
     /**
      * Starts a message to an Iranian mobile number. It can have Persian digits, spaces, and +98. With more than one number,
@@ -46,6 +48,21 @@ final class PayamakManager
             throw new InvalidSettings("Your own provider can't have the name \"$name\".");
         }
         $this->custom[$name] = $make;
+
+        return $this;
+    }
+
+    /**
+     * Finds your accounts in the application, such as in a table that an admin can change. The first one sends the
+     * messages, and the next ones are for failover, in their order. An account with "disabled" is skipped. It is asked once
+     * in each operation, and the package never keeps the answer, so a change works at once under Octane and in a queue
+     * worker too. When it finds none, the accounts, the provider, and the failover come from config/payamak.php.
+     *
+     * @param  Closure(): ?iterable<array{provider: string, username?: ?string, key?: ?string, sender?: ?string, url?: ?string, low_credit?: int|string|null, disabled?: bool}>  $find
+     */
+    public function accountsUsing(Closure $find): self
+    {
+        $this->findAccounts = $find;
 
         return $this;
     }
@@ -97,10 +114,26 @@ final class PayamakManager
         return $this->ask()->credits();
     }
 
-    /** @internal The command payamak:credit uses it. */
-    public function alertLowCredit(ProviderCredit ...$credits): void
+    /**
+     * Asks for the credit of the accounts that have a limit, and tells about the ones that became low.
+     *
+     * @internal The command payamak:credit uses it.
+     *
+     * @return list<ProviderCredit>
+     */
+    public function alertLowCredit(): array
     {
-        (new AlertLowCredit($this->app, $this->settings(), $this))->handle(array_values($credits));
+        $settings = $this->settings();
+        $credits = (new AskProvider(self::app(), $settings, $this->fake))->credits(onlyLimited: true);
+        (new AlertLowCredit(self::app(), $settings, $this))->handle($credits);
+
+        return $credits;
+    }
+
+    /** @internal Whether the schedule should check the credit. The application's accounts are only read when it runs. */
+    public function checksCredit(): bool
+    {
+        return $this->findAccounts !== null || $this->settings()->alerts();
     }
 
     /**
@@ -151,16 +184,27 @@ final class PayamakManager
 
     private function sender(Settings $settings): SendMessage
     {
-        return new SendMessage($this->app, $settings, $this->custom, $this->fake, $this->findTemplate);
+        return new SendMessage(self::app(), $settings, $this->custom, $this->fake, $this->findTemplate);
     }
 
     private function ask(): AskProvider
     {
-        return new AskProvider($this->app, $this->settings(), $this->fake);
+        return new AskProvider(self::app(), $this->settings(), $this->fake);
     }
 
     private function settings(): Settings
     {
-        return new Settings((array) $this->app->make('config')->get('payamak'), array_keys($this->custom));
+        $accounts = $this->findAccounts === null ? null : ($this->findAccounts)();
+
+        return new Settings((array) self::app()->make('config')->get('payamak'), array_keys($this->custom), array_values([...$accounts ?? []]));
+    }
+
+    /** The current application. This object outlives a request under Octane, which has a new one for each. */
+    private static function app(): Application
+    {
+        $app = Container::getInstance();
+        assert($app instanceof Application);
+
+        return $app;
     }
 }

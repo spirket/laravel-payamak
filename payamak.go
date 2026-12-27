@@ -2,12 +2,11 @@ package payamak
 
 import (
 	"context"
+	"fmt"
 	"sync/atomic"
 	"time"
 
 	"go.laravel.com"
-	"go.laravel.com/config"
-	"go.laravel.com/routing"
 	"go.laravel.com/schedule"
 )
 
@@ -26,6 +25,9 @@ type MessageSent struct {
 	To      string
 	Message Message
 	Receipt Receipt
+	// Attempts has the providers that failed before this one, in order. It is empty
+	// when the first one sent the message.
+	Attempts []Attempt
 }
 
 // MessageFailed is the event of a message that failed, or that no provider
@@ -43,6 +45,32 @@ type Service struct {
 	cfg    Config
 	fake   atomic.Pointer[FakeFunc]
 	reader atomic.Pointer[FakeReader]
+}
+
+// operation is the service in one message or question, with the accounts of that
+// moment. Its cfg takes the place of the service's.
+type operation struct {
+	*Service
+	cfg Config
+}
+
+// begin asks the application for its accounts. Nothing keeps them after the
+// operation.
+func begin(ctx context.Context) (operation, error) {
+	op := operation{Service: laravel.ServicesOf[*Service](ctx)}
+	op.cfg = op.Service.cfg
+	if op.cfg.FindAccounts == nil {
+		return op, nil
+	}
+	accounts, err := op.cfg.FindAccounts(ctx)
+	if err != nil {
+		return op, fmt.Errorf("payamak: the accounts couldn't be read: %w", err)
+	}
+	if len(accounts) > 0 {
+		op.cfg, err = op.cfg.withAccounts(accounts)
+	}
+
+	return op, err
 }
 
 // FakeFunc answers for every provider in a test. It gets the provider's name,
@@ -80,16 +108,10 @@ func (p *Package) Register(app *laravel.Registrar) error {
 	}
 	app.Services(&Service{cfg: cfg})
 	app.NotificationChannels(Channel)
-	app.Migrations(migration, voiceMigration)
-	app.Commands(&creditCommand{})
+	app.Commands(&creditCommand{}, &publishCommand{base: app.Config().App.BasePath})
 	if cfg.alerts() {
 		app.Schedule(func(_ context.Context, s *schedule.Schedule) {
 			s.Command("payamak:credit --alert").Hourly().WithoutOverlapping()
-		})
-	}
-	if cfg.Inbox && cfg.Store {
-		app.Web(func(route *routing.Router, _ *config.Config) {
-			route.Get("/payamak", inbox)
 		})
 	}
 

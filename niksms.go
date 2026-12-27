@@ -50,7 +50,7 @@ var niksms = provider{
 		case code == 2 || !known:
 			return unsure(reason)
 		default:
-			return reject(reason)
+			return reject(reason, niksmsFailures[code])
 		}
 	},
 	status: func(ctx context.Context, api api, id string) (DeliveryStatus, *result) {
@@ -117,4 +117,11 @@ var niksmsCodes = map[int]string{
 	15: "the provider is updating its system",
 	18: "the account's time is over",
 	19: "the username or the password is wrong",
+}
+
+// niksmsFailures are the kinds of failure that NikSMS's codes mean.
+var niksmsFailures = map[int]Failure{
+	3:  FailureNoCredit,
+	15: FailureUnreachable,
+	19: FailureInvalidKey,
 }

@@ -75,6 +75,7 @@ type contractCase struct {
 		Balance  *Balance
 		Received []contractReceived
 		Error    string
+		Failure  Failure
 	}
 }
 
@@ -275,8 +276,8 @@ func checkAnswer(ctx context.Context, t *testing.T, c contractCase) {
 
 	if c.Result.Error != "" {
 		failure, ok := errors.AsType[*RequestError](err)
-		if !ok || failure.Reason != c.Result.Error || failure.Provider != c.Providers[0] {
-			t.Errorf("got the error %v, not %q", err, c.Result.Error)
+		if !ok || failure.Reason != c.Result.Error || failure.Provider != c.Providers[0] || failure.Failure != c.Result.Failure {
+			t.Errorf("got the error %v, not %q (%s)", err, c.Result.Error, c.Result.Failure)
 		}
 
 		return

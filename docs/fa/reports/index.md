@@ -87,16 +87,16 @@ balance, err := payamak.Credit(ctx, payamak.Kavenegar)
 
 ```rust
 let balance = laravel_payamak::credit("kavenegar").await?;
-// balance.amount is 1500032.0, and balance.unit is "rial".
+// balance.amount is 1500032, and balance.unit is "rial".
 ```
 
 ```php
 $balance = Payamak::credit('kavenegar');
-// $balance->amount is 1500032.0, and $balance->unit is "rial".
+// $balance->amount is 1500032, and $balance->unit is "rial".
 ```
 
 
-اگر مستندات سرویس واحد را نگفته باشد، واحد خالی است، پس یک بار عدد را با پنل مقایسه کنید.
+مقدار همیشه عدد صحیح است و پول همیشه به ریال: پکیج تومانِ فراز اس‌ام‌اس را به ریال تبدیل می‌کند و کسری ریال را کنار می‌گذارد. ملی‌پیامک و فراپیامک تعداد پیام را می‌گویند، پس واحدشان `messages` است. اگر مستندات سرویس واحد را نگفته باشد، واحد خالی است.
 
 برای پرسیدن از همه‌ی سرویس‌هایی که در تنظیمات کلید دارند:
 
@@ -109,7 +109,7 @@ for _, credit := range credits {
 ```
 
 ```rust
-for credit in laravel_payamak::credits().await {
+for credit in laravel_payamak::credits().await? {
     // credit.provider, credit.is_low(), and credit.result with the balance, or with the error.
 }
 ```
@@ -146,7 +146,7 @@ PAYAMAK_LOW_CREDIT_NUMBERS=09121234567,09351234567
 ```
 
 
-- عدد باید صحیح و به واحد خود سرویس باشد، مثلاً برای کاوه‌نگار به ریال. واحدها در [جدول امکانات](../features/index.md) است.
+- عدد باید صحیح و به همان واحد اعتبار باشد، که برای پول ریال است. واحدها در [جدول امکانات](../features/index.md) است.
 - بعد از آن، پکیج خودش هر ساعت `payamak:credit --alert` را اجرا می‌کند. زمان‌بند (scheduler) برنامه‌ی شما باید روشن باشد، مثل هر کار زمان‌بندی‌شده‌ی دیگر.
 - وقتی اعتبار به آن عدد برسد، یک هشدار در لاگ نوشته می‌شود. با `PAYAMAK_LOW_CREDIT_LOG=false` خاموش می‌شود.
 - شماره‌های `PAYAMAK_LOW_CREDIT_NUMBERS` پیامک می‌گیرند. حساب خالی نمی‌تواند این پیامک را بفرستد، پس [جایگزین خودکار](../failover/index.md) را روشن کنید.
@@ -236,7 +236,7 @@ foreach (Payamak::received('kavenegar') as $message) {
 
 ## وقتی سرویس پاسخ نمی‌دهد
 
-در Go خطای `*payamak.RequestError`، در Rust `Error::Request` و در PHP `RequestFailed` می‌گیرید که سرویس و دلیل را دارد. چیزی ارسال نشده، پس دوباره پرسیدن بی‌خطر است. اینجا جایگزین خودکار وجود ندارد، چون پاسخ را فقط همان سرویس می‌داند. اگر پکیج نتواند چیزی را از سرویسی بپرسد، خطا `InvalidError`، `Error::Invalid` یا `InvalidSettings` است.
+در Go خطای `*payamak.RequestError`، در Rust `Error::Request` و در PHP `RequestFailed` می‌گیرید که سرویس، دلیل و [کد خطا](../errors/#codes) را دارد. چیزی ارسال نشده، پس دوباره پرسیدن بی‌خطر است. اینجا جایگزین خودکار وجود ندارد، چون پاسخ را فقط همان سرویس می‌داند. اگر پکیج نتواند چیزی را از سرویسی بپرسد، خطا `InvalidError`، `Error::Invalid` یا `InvalidSettings` است.
 
 ## در تست
 

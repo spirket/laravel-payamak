@@ -5,6 +5,7 @@ namespace Negahi\Payamak\Providers;
 use Negahi\Payamak\Balance;
 use Negahi\Payamak\Delivery;
 use Negahi\Payamak\DeliveryStatus;
+use Negahi\Payamak\Failure;
 use Negahi\Payamak\Outcome;
 use Negahi\Payamak\ReceivedMessage;
 use Negahi\Payamak\Result;
@@ -25,6 +26,8 @@ final class FarazSms extends HttpProvider
     public const CALLS = true;
 
     public const CALLS_READ_CODES = true;
+
+    protected const FAILURES = parent::FAILURES + ['insufficient-balance' => Failure::NoCredit];
 
     protected function text(Delivery $delivery): Result
     {
@@ -79,7 +82,7 @@ final class FarazSms extends HttpProvider
             $message = self::scalar($body['message'] ?? null);
             $reason = $message === '' ? $result->reason : self::answered($message, $status);
 
-            return $result->outcome === Outcome::Unknown ? Result::unknown($reason) : Result::rejected($reason);
+            return $result->outcome === Outcome::Unknown ? Result::unknown($reason) : self::reject($reason, $status);
         }
 
         $data = is_array($body['data'] ?? null) ? $body['data'] : [];
@@ -90,7 +93,7 @@ final class FarazSms extends HttpProvider
         $state = self::scalar($data['status'] ?? null);
 
         return in_array($state, ['rejected', 'insufficient-balance', 'cancelled', 'canceled'], true)
-            ? Result::rejected("the message's status is $state")
+            ? self::reject("the message's status is $state", $state)
             : Result::sent($id);
     }
 
@@ -145,7 +148,7 @@ final class FarazSms extends HttpProvider
 
         return match (true) {
             $status < 300 && ($body['status'] ?? null) === 'success' => is_array($body['data'] ?? null) ? $body['data'] : [],
-            $message !== '' => Result::rejected(self::answered($message, $status)),
+            $message !== '' => self::reject(self::answered($message, $status), $status),
             default => self::fromStatus($status),
         };
     }

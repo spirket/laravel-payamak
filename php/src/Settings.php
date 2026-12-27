@@ -75,18 +75,29 @@ final class Settings
     /** @var array<string, array<string, mixed>> */
     private readonly array $accounts;
 
+    /** Whether the accounts are the application's own, and not those of config/payamak.php. */
+    private readonly bool $ownAccounts;
+
     /**
      * @param  array<string, mixed>  $config
      * @param  list<string>  $custom  The names of the application's own providers.
+     * @param  list<array<string, mixed>>  $accounts  What the application's accountsUsing() found. The config's are used when it is empty.
      */
-    public function __construct(array $config, private readonly array $custom)
+    public function __construct(array $config, private readonly array $custom, array $accounts = [])
     {
-        $this->provider = (string) ($config['provider'] ?? '') ?: self::FAKE;
+        $this->ownAccounts = $accounts !== [];
+        if ($this->ownAccounts) {
+            $config['accounts'] = self::byProvider($accounts);
+            $names = array_keys(array_filter($config['accounts'], static fn (array $account): bool => empty($account['disabled'])));
+            $config['provider'] = $names[0] ?? '';
+            $config['failover'] = array_slice($names, 1);
+        }
+        $this->provider = (string) ($config['provider'] ?? '') ?: ($this->ownAccounts ? '' : self::FAKE);
         $this->failover = self::names($config['failover'] ?? '');
         $this->allowDuplicates = (bool) ($config['allow_duplicates'] ?? false);
         $this->timeout = (float) ($config['timeout'] ?? 10);
         $this->fakeResult = (string) ($config['fake_result'] ?? 'sent');
-        $this->store = (bool) ($config['store'] ?? $this->provider === self::FAKE);
+        $this->store = (bool) ($config['store'] ?? false);
         $this->lowCreditLog = (bool) ($config['low_credit_log'] ?? true);
         $this->lowCreditNumbers = self::names($config['low_credit_numbers'] ?? '');
         $this->templates = $config['templates'] ?? [];
@@ -111,6 +122,18 @@ final class Settings
     public function lowCredit(string $name): int
     {
         return (int) ($this->accounts[$name]['low_credit'] ?? 0);
+    }
+
+    /** Whether the application turned the account off. */
+    public function isDisabled(string $name): bool
+    {
+        return ! empty($this->accounts[$name]['disabled']);
+    }
+
+    /** Whether an account has a limit for its credit. */
+    public function alerts(): bool
+    {
+        return array_filter(array_keys($this->accounts), fn (string $name): bool => $this->lowCredit($name) > 0 && ! $this->isDisabled($name)) !== [];
     }
 
     public function isCustom(string $name): bool
@@ -139,13 +162,13 @@ final class Settings
         $account = $this->account($name);
         $prefix = strtoupper($name);
         if ($account['key'] === '') {
-            throw new InvalidSettings("$name needs {$prefix}_".$class::KEY.'.');
+            throw new InvalidSettings($this->ownAccounts ? "The application's account for $name needs a key." : "$name needs {$prefix}_".$class::KEY.'.');
         }
         if ($class::USERNAME && $account['username'] === '') {
-            throw new InvalidSettings("$name needs {$prefix}_USERNAME.");
+            throw new InvalidSettings($this->ownAccounts ? "The application's account for $name needs a username." : "$name needs {$prefix}_USERNAME.");
         }
         if ($class::NUMERIC_SENDER && $account['sender'] !== '' && ! self::isNumber($account['sender'])) {
-            throw new InvalidSettings("{$prefix}_SENDER is \"{$account['sender']}\", but it can only have digits.");
+            throw new InvalidSettings(($this->ownAccounts ? "The sender of $name" : "{$prefix}_SENDER")." is \"{$account['sender']}\", but it can only have digits.");
         }
     }
 
@@ -179,7 +202,9 @@ final class Settings
         if (! in_array($this->fakeResult, ['sent', 'failed', 'unconfirmed'], true)) {
             throw new InvalidSettings("PAYAMAK_FAKE_RESULT is \"$this->fakeResult\", but it can only be sent, failed, or unconfirmed.");
         }
-        $this->checkProvider($this->provider);
+        if ($this->provider !== '') {
+            $this->checkProvider($this->provider);
+        }
         foreach ($this->failover as $name) {
             if ($name === self::FAKE) {
                 throw new InvalidSettings("Failover can't use fake, because it sends nothing.");
@@ -188,10 +213,10 @@ final class Settings
         }
         foreach (array_keys(self::PROVIDERS) as $name) {
             $limit = $this->accounts[$name]['low_credit'] ?? null;
-            if ($limit === null || $limit === '') {
+            if ($limit === null || $limit === '' || $this->isDisabled($name) || ($this->ownAccounts && (string) $limit === '0')) {
                 continue;
             }
-            $variable = strtoupper($name).'_LOW_CREDIT';
+            $variable = $this->ownAccounts ? "The low_credit of $name" : strtoupper($name).'_LOW_CREDIT';
             if (! self::isNumber((string) $limit) || (int) $limit === 0) {
                 throw new InvalidSettings("$variable must be a whole number above 0.");
             }
@@ -209,6 +234,24 @@ final class Settings
                 $this->checkTemplate((string) $name, (string) $provider, $version);
             }
         }
+    }
+
+    /**
+     * @param  list<array<string, mixed>>  $accounts
+     * @return array<string, array<string, mixed>>
+     */
+    private static function byProvider(array $accounts): array
+    {
+        $named = [];
+        foreach ($accounts as $account) {
+            $name = (string) ($account['provider'] ?? '');
+            if ($name === '' || isset($named[$name])) {
+                throw new InvalidSettings($name === '' ? "One of the application's accounts has no provider." : "The application gave more than one account for $name.");
+            }
+            $named[$name] = $account;
+        }
+
+        return $named;
     }
 
     public static function isNumber(string $text): bool

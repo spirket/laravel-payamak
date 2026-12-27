@@ -7,7 +7,7 @@ use serde_json::{Value, json};
 use super::{Included, Results, destinations, named, single};
 use crate::api::{Api, answered, number, scalar};
 use crate::ask_provider::balance;
-use crate::{Balance, Delivery, ProviderError};
+use crate::{Balance, Delivery, Failure, ProviderError};
 
 pub const PROVIDER: Included = Included {
     key: "PASSWORD",
@@ -96,7 +96,9 @@ async fn request(api: &Api, path: &str, body: Value, deliveries: &[Delivery]) ->
             Ok(results.collect())
         }
         1010 => Err(ProviderError::Refused(reason)),
-        429 | 1002 | 1005 | 1006 | 1008 | 1009 | 1013 | 1014 | 1015 => Err(ProviderError::Rejected(reason)),
+        429 | 1002 | 1005 | 1006 | 1008 | 1009 | 1013 | 1014 | 1015 => {
+            Err(ProviderError::Rejected(failure(code), reason))
+        }
         _ => Err(ProviderError::Unknown(reason)),
     }
 }
@@ -107,7 +109,20 @@ async fn credit(api: &Api) -> Result<Balance, ProviderError> {
     let meta = &answer.body["meta"];
     match meta["status"].as_i64() {
         Some(200) => balance(&answer, &answer.body["data"]["credit"], "rial"),
-        Some(code) => Err(ProviderError::Rejected(answered(&scalar(&meta["message"]), code))),
+        Some(code) => Err(ProviderError::Rejected(
+            failure(code),
+            answered(&scalar(&meta["message"]), code),
+        )),
         None => Err(answer.unreadable()),
+    }
+}
+
+/// The kind of failure that a code means.
+fn failure(code: i64) -> Failure {
+    match code {
+        429 => Failure::RateLimited,
+        1002 => Failure::InvalidKey,
+        1006 => Failure::NoCredit,
+        _ => Failure::Rejected,
     }
 }

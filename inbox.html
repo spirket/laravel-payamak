@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<meta http-equiv="refresh" content="5">
 <title>Text messages</title>
 <style>
 :root { color-scheme: light dark; --line: light-dark(#e2e2de, #34342f); --muted: light-dark(#66665f, #a3a39a); }
@@ -21,11 +20,52 @@ p { margin: 0; }
 </head>
 <body>
 <h1>Text messages</h1>
-{{if .}}<ul>
-{{range .}}<li>
-<p class="about"><strong>{{.To}}</strong><span class="{{.Status}}">{{.Status}}</span>{{with .Provider}}<span>{{.}}</span>{{end}}{{if .Voice}}<span>voice call</span>{{end}}<time>{{.CreatedAt.UTC.Format "2006-01-02 15:04:05"}} UTC</time></p>
-{{with .Text}}<p class="text" dir="auto">{{.}}</p>{{end}}{{with .Template}}<p>Template <strong>{{.}}</strong></p>{{end}}{{with .Vars}}<p class="text" dir="auto">{{.}}</p>{{end}}{{with .Error}}<p class="failed">{{.}}</p>{{end}}
-</li>
-{{end}}</ul>{{else}}<p class="empty">No messages yet. They appear here when the application sends one.</p>{{end}}
+<p class="empty" id="note">Loading…</p>
+<ul id="messages"></ul>
+<script>
+// The address of the inbox's JSON. Change it when your route has another one.
+const address = "/payamak";
+const list = document.getElementById("messages");
+const note = document.getElementById("note");
+
+function add(parent, name, text, className) {
+  const element = parent.appendChild(document.createElement(name));
+  element.textContent = text;
+  if (className) element.className = className;
+  if (className === "text") element.dir = "auto";
+
+  return element;
+}
+
+function show(message) {
+  const item = document.createElement("li");
+  const about = add(item, "p", "", "about");
+  add(about, "strong", message.to);
+  add(about, "span", message.status, message.status);
+  if (message.provider) add(about, "span", message.provider);
+  if (message.voice) add(about, "span", "voice call");
+  add(about, "time", new Date(message.created_at).toLocaleString());
+  if (message.text) add(item, "p", message.text, "text");
+  if (message.template) add(add(item, "p", "Template "), "strong", message.template);
+  if (message.vars) add(item, "p", JSON.stringify(message.vars), "text");
+  if (message.error) add(item, "p", message.error, "failed");
+
+  return item;
+}
+
+async function load() {
+  try {
+    const answer = await fetch(address, { headers: { Accept: "application/json" } });
+    if (!answer.ok) throw new Error(`HTTP ${answer.status}`);
+    const { data } = await answer.json();
+    list.replaceChildren(...data.map(show));
+    note.textContent = data.length ? "" : "No messages yet. They appear here when the application sends one.";
+  } catch (error) {
+    note.textContent = `The messages can't be read: ${error.message}.`;
+  }
+  setTimeout(load, 5000);
+}
+load();
+</script>
 </body>
 </html>

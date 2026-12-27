@@ -11,8 +11,10 @@ use Negahi\Payamak\Contracts\Caller;
 use Negahi\Payamak\Contracts\Provider;
 use Negahi\Payamak\Delivery;
 use Negahi\Payamak\Exceptions\InvalidMessage;
+use Negahi\Payamak\Exceptions\InvalidSettings;
 use Negahi\Payamak\Exceptions\SendFailed;
 use Negahi\Payamak\Exceptions\SendUnconfirmed;
+use Negahi\Payamak\Failure;
 use Negahi\Payamak\Message;
 use Negahi\Payamak\Number;
 use Negahi\Payamak\Outcome;
@@ -51,8 +53,9 @@ final class SendMessage
         $to = Number::normalize($number);
         $deliveries = $this->plan($to, $message, $failover, $id ?? self::newId(), $at);
 
+        $attempts = [];
         try {
-            $receipt = $this->run($deliveries, $allowDuplicates, function (string $name, Delivery $delivery) use ($message): Result {
+            $receipt = $this->run($deliveries, $allowDuplicates, $attempts, function (string $name, Delivery $delivery) use ($message): Result {
                 if ($this->fake !== null) {
                     return $this->fake->answer($name, $delivery, $message);
                 }
@@ -64,7 +67,7 @@ final class SendMessage
             $this->record($to, $message, $e);
             throw $e;
         }
-        $this->record($to, $message, $receipt);
+        $this->record($to, $message, $receipt, $attempts);
 
         return $receipt;
     }
@@ -110,7 +113,7 @@ final class SendMessage
 
                     continue;
                 }
-                $attempts[$to][] = new Attempt($name, $result->reason);
+                $attempts[$to][] = self::attempt($name, $result);
                 if ($result->outcome === Outcome::Unknown) {
                     $unconfirmed[$to] = true;
                 }
@@ -124,9 +127,9 @@ final class SendMessage
                 break;
             }
             if (isset($names[$i + 1])) {
-                $last = $attempts[$waiting[0]];
+                $last = $attempts[$waiting[0]][count($attempts[$waiting[0]]) - 1];
                 $this->app->make('log')->warning("A provider didn't send a text to some numbers, so the next one gets them.", [
-                    'provider' => $name, 'reason' => $last[count($last) - 1]->reason, 'numbers' => count($waiting), 'next' => $names[$i + 1],
+                    'provider' => $name, 'reason' => $last->reason, 'failure' => $last->failure->value, 'numbers' => count($waiting), 'next' => $names[$i + 1],
                 ]);
             }
         }
@@ -134,7 +137,7 @@ final class SendMessage
         $results = [];
         foreach (array_keys($ids) as $to) {
             $result = $done[$to];
-            $this->record((string) $to, $message, $result);
+            $this->record((string) $to, $message, $result, $attempts[$to]);
             $results[] = $result instanceof Receipt ? new SendResult((string) $to, $result, null) : new SendResult((string) $to, null, $result);
         }
 
@@ -182,10 +185,16 @@ final class SendMessage
         return random_int(1, 2 ** 53 - 1);
     }
 
-    private function record(string $to, Message $message, Receipt|SendFailed|SendUnconfirmed $result): void
+    private static function attempt(string $provider, Result $result): Attempt
+    {
+        return new Attempt($provider, $result->reason, $result->failure ?? Failure::NoAnswer);
+    }
+
+    /** @param list<Attempt> $attempts */
+    private function record(string $to, Message $message, Receipt|SendFailed|SendUnconfirmed $result, array $attempts = []): void
     {
         if ($this->fake === null) {
-            (new RecordMessage($this->settings->store))->handle($to, $message, $result);
+            (new RecordMessage($this->settings->store))->handle($to, $message, $result, $attempts);
         }
     }
 
@@ -205,12 +214,22 @@ final class SendMessage
             throw new InvalidMessage('The time of the message is in the past.');
         }
         $first = $message->provider ?? $this->settings->provider;
-        $names = array_values(array_unique($first === Settings::FAKE ? [$first] : [$first, ...$failover]));
+        $names = match (true) {
+            $first === Settings::FAKE => [$first],
+            // An admin can turn off an account that the code names. The first one that is on then takes its place.
+            $this->settings->isDisabled($first) => [$first, $this->settings->provider, ...$failover],
+            default => [$first, ...$failover],
+        };
+        $names = array_values(array_unique($names));
+        $on = array_filter($names, fn (string $name): bool => $name !== '' && ! $this->settings->isDisabled($name));
+        if ($on === []) {
+            throw new InvalidSettings('Every account that could send this message is disabled.');
+        }
         $versions = $message->template === '' || $first === Settings::FAKE ? null : $this->versions($message->template);
 
         $deliveries = [];
         $cannot = [];
-        foreach ($names as $i => $name) {
+        foreach ($on as $i => $name) {
             $this->settings->checkProvider($name);
             if ($i > 0 && $name === Settings::FAKE) {
                 throw new InvalidMessage("Failover can't use fake, because it sends nothing.");
@@ -286,11 +305,11 @@ final class SendMessage
      * Tries the providers in order until one accepts the message.
      *
      * @param  non-empty-array<string, Delivery>  $deliveries
+     * @param  list<Attempt>  $attempts  Gets the providers that failed.
      * @param  Closure(string, Delivery): Result  $send
      */
-    private function run(array $deliveries, bool $allowDuplicates, Closure $send): Receipt
+    private function run(array $deliveries, bool $allowDuplicates, array &$attempts, Closure $send): Receipt
     {
-        $attempts = [];
         $unconfirmed = false;
         $names = array_keys($deliveries);
         foreach ($names as $i => $name) {
@@ -303,7 +322,7 @@ final class SendMessage
                 return new Receipt($name, $result->id);
             }
 
-            $attempts[] = new Attempt($name, $result->reason);
+            $attempts[] = $attempt = self::attempt($name, $result);
             $unconfirmed = $unconfirmed || $result->outcome === Outcome::Unknown;
             $goOn = $result->outcome === Outcome::Rejected || ($result->outcome === Outcome::Unknown && $allowDuplicates);
             if (! $goOn) {
@@ -311,7 +330,7 @@ final class SendMessage
             }
             if (isset($names[$i + 1])) {
                 $this->app->make('log')->warning("A provider didn't send a text message, so the next one gets it.", [
-                    'provider' => $name, 'reason' => $result->reason, 'next' => $names[$i + 1],
+                    'provider' => $name, 'reason' => $attempt->reason, 'failure' => $attempt->failure->value, 'next' => $names[$i + 1],
                 ]);
             }
         }

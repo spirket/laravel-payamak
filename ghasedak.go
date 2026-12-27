@@ -197,10 +197,20 @@ func ghasedakSend(ctx context.Context, api api, path string, body any) result {
 	case answer.IsSuccess && code == http.StatusOK && id != "":
 		return sent(string(id))
 	case code >= 400 && code < 451:
-		return reject(reason)
+		return reject(reason, ghasedakFailure(code))
 	default:
 		return unsure(reason)
 	}
+}
+
+// ghasedakFailure is the kind of failure that a code means. The codes are HTTP's,
+// and one of their own.
+func ghasedakFailure(code int) Failure {
+	if code == 418 {
+		return FailureNoCredit
+	}
+
+	return httpFailures[code]
 }
 
 // ghasedakAsk asks a question and returns its answer's data.
@@ -216,7 +226,7 @@ func ghasedakAsk[T any](ctx context.Context, api api, path string) (T, int, *res
 	case answer.IsSuccess == nil:
 		failure = unreadable(status)
 	case !*answer.IsSuccess:
-		failure = failed(answered(string(answer.Message), strconv.Itoa(answer.StatusCode)))
+		failure = failed(answered(string(answer.Message), strconv.Itoa(answer.StatusCode)), ghasedakFailure(answer.StatusCode))
 	}
 
 	return answer.Data, status, failure

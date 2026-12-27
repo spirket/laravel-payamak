@@ -7,6 +7,7 @@ use Negahi\Payamak\Balance;
 use Negahi\Payamak\Delivery;
 use Negahi\Payamak\DeliveryStatus;
 use Negahi\Payamak\Exceptions\RequestFailed;
+use Negahi\Payamak\Failure;
 use Negahi\Payamak\Message;
 use Negahi\Payamak\ReceivedMessage;
 use Negahi\Payamak\Result;
@@ -48,6 +49,16 @@ final class PayamakFake
     public function fail(string ...$providers): self
     {
         return $this->set(Result::rejected("the test's provider failed"), $providers);
+    }
+
+    /** Makes these providers reject messages for this reason, such as Failure::NoCredit, or every provider when there are none. */
+    public function failWith(Failure $failure, string ...$providers): self
+    {
+        return $this->set(match ($failure) {
+            Failure::Refused => Result::refused("the test's provider refused the number"),
+            Failure::NoAnswer => Result::unknown("the test's provider didn't answer"),
+            default => Result::rejected("the test's provider failed", $failure),
+        }, $providers);
     }
 
     /** Makes these providers answer that the number is the problem. */
@@ -128,7 +139,7 @@ final class PayamakFake
     {
         $answer = $this->answers[$provider] ?? $this->answers[self::ALL] ?? null;
         if ($answer !== null) {
-            throw new RequestFailed($provider, $answer->reason);
+            throw new RequestFailed($provider, $answer->reason, $answer->failure ?? Failure::NoAnswer);
         }
     }
 

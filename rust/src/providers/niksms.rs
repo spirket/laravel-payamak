@@ -5,7 +5,7 @@ use serde_json::Value;
 use super::Included;
 use crate::api::{Answer, Api, answered, read, scalar};
 use crate::ask_provider::balance;
-use crate::{Balance, Delivery, DeliveryStatus, ProviderError};
+use crate::{Balance, Delivery, DeliveryStatus, Failure, ProviderError};
 
 pub const PROVIDER: Included = Included {
     key: "PASSWORD",
@@ -50,7 +50,7 @@ async fn send(api: &Api, delivery: &Delivery) -> Result<String, ProviderError> {
         11 => Err(ProviderError::Refused(reason)),
         2 => Err(ProviderError::Unknown(reason)),
         _ if known.is_none() => Err(ProviderError::Unknown(reason)),
-        _ => Err(ProviderError::Rejected(reason)),
+        _ => Err(ProviderError::Rejected(failure(code), reason)),
     }
 }
 
@@ -106,4 +106,14 @@ fn describe(code: i64) -> Option<&'static str> {
         19 => "the username or the password is wrong",
         _ => return None,
     })
+}
+
+/// The kind of failure that a code means.
+fn failure(code: i64) -> Failure {
+    match code {
+        3 => Failure::NoCredit,
+        15 => Failure::Unreachable,
+        19 => Failure::InvalidKey,
+        _ => Failure::Rejected,
+    }
 }

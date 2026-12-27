@@ -20,7 +20,9 @@ The packages have a light CQRS. An action changes something and has the rules, a
 | `kavenegar.go` and the like, `rust/src/providers/`, `php/src/Providers/` | One provider's requests and answers each |
 | `provider.go`, `rust/src/{api,provider}.rs`, `php/src/Providers/HttpProvider.php` | What a missing or unreadable answer means |
 | `message.*`, `php/src/{Number,TemplateVersion}.php` | Numbers and templates |
-| `inbox.*`, `rust/src/inbox.*`, `php/src/Http/`, `php/resources/views/` | The page at `/payamak` |
+| `inbox.*`, `rust/src/inbox.*`, `php/src/Http/`, `php/resources/views/` | The stored messages in JSON, and the page that reads them. The application adds the routes. The page is the same file in the three packages |
+| `publish.go`, `internal/migrations/`, `rust/src/publish.rs`, `rust/database/migrations/`, `PayamakServiceProvider::boot()` | What the application can publish: the migrations and the page. Never change the name of a migration, because databases have already run it |
+| `Config.FindAccounts`, `rust/src/accounts.rs`, `PayamakManager::accountsUsing()` | Accounts from the application. They are asked for in each operation and never kept |
 | `Config.FindTemplate`, `rust/src/templates.rs`, `PayamakManager::findTemplatesUsing()` | Templates from the application, such as from its database. The package has no table for them |
 | `payamaktest/`, `rust/src/fake.rs`, `php/src/Testing/` | The fake for tests |
 | `tools/docs/` | `build.js`, which makes the site from `README.md` and `README.fa.md`: each `##` heading is a page |
@@ -34,10 +36,11 @@ The core knows no provider by name, so a new one doesn't change it:
 1. Write its module. `smsir.go`, `rust/src/providers/smsir.rs`, and `php/src/Providers/SmsIr.php` are good examples. It has the address, what it needs, its requests, and what each answer means. The shared HTTP, timeouts, and mapping of missing answers stay in the files above.
 2. Add its line to the list in `provider.go`, `rust/src/providers.rs`, and `php/src/Settings.php`, its name to `config.go`, and its account to `php/config/payamak.php`.
 3. Add its cases to `testdata/cases.json`: text, template, each kind of refusal, and a lost answer. Add its address to `URLS` in `rust/tests/cases.rs`, and its name to `has_password` there if it has a password in place of a key.
-4. If its documentation has voice calls, add them: `call` in Go, `CALLS` and `voice()` in PHP, and `calls` in Rust, with what a call can read, and a case with `"voice": true`. Look at the provider's whole list of methods, because calls are often in another part of it.
-5. If its documentation shows the answers, add its delivery reports, credit, received messages, and sending later: `status`, `credit`, `received`, and `schedules` in Go and Rust, and the methods of the same names and `SCHEDULES` in PHP, with cases that have `"ask"` or `"at"`. Leave out what the documentation doesn't explain, such as a time without its zone.
-6. If one request can send a text to many numbers and gives an ID for each, add that: `many` and `atOnce` in Go, `many` and `at_once` in Rust, and `texts()` and `AT_ONCE` in PHP, with a case that has `"each"`. Match each ID by the number or by our own ID when the answer has one. By order only, a list of another length can't be read.
-7. Add it to the tables in both READMEs. The table of what each provider can do says only what its documentation says.
+4. Give each refusal in its documentation its code from `Failure`: `no_credit`, `invalid_key`, `template_missing`, and the like. One that doesn't fit is `rejected`.
+5. If its documentation has voice calls, add them: `call` in Go, `CALLS` and `voice()` in PHP, and `calls` in Rust, with what a call can read, and a case with `"voice": true`. Look at the provider's whole list of methods, because calls are often in another part of it.
+6. If its documentation shows the answers, add its delivery reports, credit, received messages, and sending later: `status`, `credit`, `received`, and `schedules` in Go and Rust, and the methods of the same names and `SCHEDULES` in PHP, with cases that have `"ask"` or `"at"`. Leave out what the documentation doesn't explain, such as a time without its zone.
+7. If one request can send a text to many numbers and gives an ID for each, add that: `many` and `atOnce` in Go, `many` and `at_once` in Rust, and `texts()` and `AT_ONCE` in PHP, with a case that has `"each"`. Match each ID by the number or by our own ID when the answer has one. By order only, a list of another length can't be read.
+8. Add it to the tables in both READMEs. The table of what each provider can do says only what its documentation says.
 
 ## Checks
 
@@ -56,6 +59,8 @@ cd tools/docs && npm install && npm run build
 - A provider's documentation decides what a code means, not another package. An unknown code is unknown.
 - Keys, passwords, and Kavenegar's address never go into an error or the log. Neither does the number, except from the fake provider.
 - Nothing that happens after a message is sent can fail it: storing and events only report their mistakes.
+- The package adds no table, route, or page to an application by itself. All of them come by publishing or from the application's own code.
+- An amount is a whole number, and money is in rials.
 - Tests never use a real account.
 - Write each change of the guide in `README.md` and `README.fa.md`, then build the site. Never edit a page in `docs/`. A new `##` heading needs its name in `order` in `build.js`, with a title and a summary in both languages.
 - `docs/` and `tools/` have a `go.mod` only to keep them out of the module that Go downloads.

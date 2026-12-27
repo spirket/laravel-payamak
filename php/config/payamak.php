@@ -2,8 +2,11 @@
 
 return [
 
+    // The settings here are used when the application has none of its own. To keep the accounts in your database, where an
+    // admin can change them, see Payamak::accountsUsing().
+
     // Who sends the messages: one of the accounts below, or a name that you gave to Payamak::extend(). "fake" sends
-    // nothing, and writes messages to the log and to the inbox at /payamak.
+    // nothing, and writes messages to the log.
     'provider' => env('PAYAMAK_PROVIDER', 'fake'),
 
     // The providers to try, in order, when the first one refuses a message or can't be reached: "smsir,melipayamak".
@@ -30,7 +33,8 @@ return [
     ],
 
     // Each account can also have a "url", which replaces the address of the provider's API, such as with its sandbox.
-    // "low_credit" is the credit that is low enough for an alert, in the provider's own unit. Alerts are off without it.
+    // "low_credit" is the credit that is low enough for an alert, in the unit of Payamak::credit(), which is rials for
+    // money. Alerts are off without it.
     'accounts' => [
         'kavenegar' => [
             'key' => env('KAVENEGAR_API_KEY'),
@@ -68,6 +72,7 @@ return [
             'username' => env('NIKSMS_USERNAME'),
             'key' => env('NIKSMS_PASSWORD'),
             'sender' => env('NIKSMS_SENDER'),
+            'low_credit' => env('NIKSMS_LOW_CREDIT'),
         ],
         'ghasedak' => [
             'key' => env('GHASEDAK_API_KEY'),
@@ -95,6 +100,7 @@ return [
         'amoot' => [
             'key' => env('AMOOT_API_KEY'),
             'sender' => env('AMOOT_SENDER'),
+            'low_credit' => env('AMOOT_LOW_CREDIT'),
         ],
         'msgway' => [
             'key' => env('MSGWAY_API_KEY'),
@@ -128,11 +134,8 @@ return [
     // What the fake provider answers: sent, failed, or unconfirmed.
     'fake_result' => env('PAYAMAK_FAKE_RESULT', 'sent'),
 
-    // Keep every message and its result in the payamak_messages table. Without a value, only the fake provider's are
-    // kept, because messages can have login codes.
-    'store' => env('PAYAMAK_STORE'),
-
-    // Show the newest stored messages at /payamak to anyone who opens it. Without a value, it is on when APP_ENV is local.
-    'inbox' => env('PAYAMAK_INBOX'),
+    // Keep every message and its result in the payamak_messages table, for a report or the inbox. First publish the migrations
+    // with the tag payamak-migrations and run them. Messages can have login codes.
+    'store' => (bool) env('PAYAMAK_STORE', false),
 
 ];

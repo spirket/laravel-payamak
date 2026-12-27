@@ -52,7 +52,7 @@
       <p class="ways"><a class="all" href="https://spirket.github.io/fa/packages/"><svg class="icon arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="m12 5-5 5 5 5"/></svg>همهٔ پکیج‌ها</a><a class="other" href="../../settings/" lang="en" hreflang="en"><svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><path fill="#012169" d="M0 0h24v16H0z"/><path stroke="#fff" stroke-width="3.2" d="m0 0 24 16M24 0 0 16"/><path stroke="#c8102e" stroke-width="1.3" d="m0 0 24 16M24 0 0 16"/><path stroke="#fff" stroke-width="5.4" d="M12 0v16M0 8h24"/><path stroke="#c8102e" stroke-width="3.2" d="M12 0v16M0 8h24"/></svg>English</a></p>
       <nav aria-label="راهنما">
         <strong>شروع</strong><ul><li><a href="../install/">نصب</a></li><li><a href="../send/">ارسال پیام</a></li><li><a href="../providers/">سرویس‌ها</a></li><li><a href="../features/">امکانات هر سرویس</a></li></ul>
-        <strong>پیام‌ها</strong><ul><li><a href="../templates/">پترن و کد ورود</a></li><li><a href="../database/">پترن در پایگاه داده</a></li><li><a href="../calls/">تماس صوتی</a></li><li><a href="../reports/">گزارش، اعتبار و ارسال زمان‌دار</a></li><li><a href="../failover/">جایگزین خودکار</a></li><li><a href="../errors/">خطاها</a></li><li><a href="../notifications/">نوتیفیکیشن و صف</a></li></ul>
+        <strong>پیام‌ها</strong><ul><li><a href="../templates/">پترن و کد ورود</a></li><li><a href="../database/">پترن در پایگاه داده</a></li><li><a href="../accounts/">حساب‌ها در پایگاه داده</a></li><li><a href="../calls/">تماس صوتی</a></li><li><a href="../reports/">گزارش، اعتبار و ارسال زمان‌دار</a></li><li><a href="../failover/">جایگزین خودکار</a></li><li><a href="../errors/">خطاها</a></li><li><a href="../notifications/">نوتیفیکیشن و صف</a></li></ul>
         <strong>توسعه و تست</strong><ul><li><a href="../fake/">سرویس fake</a></li><li><a href="../tests/">تست</a></li><li><a href="../custom/">سرویس دلخواه خودتان</a></li></ul>
         <strong>مرجع</strong><ul><li><a href="../events/">رویدادها</a></li><li><a href="../stored/">ذخیره‌ی پیام‌ها</a></li><li><a href="../settings/" aria-current="page">تنظیمات</a></li><li><a href="../live/">قبل از استفاده‌ی واقعی</a></li><li><a href="../notes/">خوب است بدانید</a></li></ul>
       </nav>
@@ -116,17 +116,12 @@
 <tr><td data-label="
 
 متغیر"><code dir="ltr">PAYAMAK_STORE</code></td>
-<td data-label="پیش‌فرض">روشن، فقط برای <code dir="ltr">fake</code></td>
-<td data-label="">پیام‌ها را در پایگاه داده نگه دار</td>
-</tr>
-<tr><td data-label="
-
-متغیر"><code dir="ltr">PAYAMAK_INBOX</code></td>
-<td data-label="پیش‌فرض">روشن، فقط با <code dir="ltr">APP_ENV=local</code></td>
-<td data-label="">پیام‌های ذخیره‌شده را در <code dir="ltr">/payamak</code> نشان بده</td>
+<td data-label="پیش‌فرض"><code dir="ltr">false</code></td>
+<td data-label="">پیام‌ها را در <a href="../stored/">جدولی که منتشر کرده‌اید</a> نگه دار</td>
 </tr>
 </tbody></table></div>
 <p>متغیرهای هر سرویس در بخش <a href="../providers/">سرویس‌ها</a> است و هر کدام می‌تواند <code dir="ltr">&lt;PROVIDER&gt;_LOW_CREDIT</code> هم داشته باشد، مثل <code dir="ltr">KAVENEGAR_LOW_CREDIT</code>. در کد، تنظیمات در Go داخل <code dir="ltr">payamak.New(func(cfg *payamak.Config) { ... })</code>، در Rust در بخش <code dir="ltr">PayamakConfig</code> و در PHP در <code dir="ltr">config/payamak.php</code> است.</p>
+<p>پکیج تنظیمات را برای هر پیام دوباره می‌خواند، و <a href="../accounts/">حساب‌های پایگاه داده‌ی شما</a> بر این‌ها مقدم‌اند.</p>
 
       </div>
       <nav class="steps" aria-label="قبلی / بعدی"><a class="previous" href="../stored/"><span>قبلی</span><strong>ذخیره‌ی پیام‌ها</strong></a><a class="next" href="../live/"><span>بعدی</span><strong>قبل از استفاده‌ی واقعی</strong></a></nav>

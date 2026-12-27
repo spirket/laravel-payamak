@@ -43,7 +43,7 @@ var asanak = provider{
 		case answer.Meta.Status == nil:
 			return Balance{}, unreadable(status)
 		case *answer.Meta.Status != http.StatusOK:
-			return Balance{}, failed(answered(string(answer.Meta.Message), strconv.Itoa(*answer.Meta.Status)))
+			return Balance{}, failed(answered(string(answer.Meta.Message), strconv.Itoa(*answer.Meta.Status)), asanakFailures[*answer.Meta.Status])
 		}
 		var data struct {
 			Credit scalar `json:"credit"`
@@ -123,8 +123,15 @@ func asanakSend(ctx context.Context, api api, ds []Delivery, path string, body a
 	case 1010:
 		return forAll(ds, refuse(reason))
 	case 429, 1002, 1005, 1006, 1008, 1009, 1013, 1014, 1015:
-		return forAll(ds, reject(reason))
+		return forAll(ds, reject(reason, asanakFailures[code]))
 	default:
 		return forAll(ds, unsure(reason))
 	}
+}
+
+// asanakFailures are the kinds of failure that Asanak's codes mean.
+var asanakFailures = map[int]Failure{
+	429:  FailureRateLimited,
+	1002: FailureInvalidKey,
+	1006: FailureNoCredit,
 }
