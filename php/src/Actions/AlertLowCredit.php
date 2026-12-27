@@ -5,6 +5,7 @@ namespace Negahi\Payamak\Actions;
 use Illuminate\Contracts\Foundation\Application;
 use Negahi\Payamak\Events\CreditLow;
 use Negahi\Payamak\Exceptions\PayamakException;
+use Negahi\Payamak\Exceptions\RequestFailed;
 use Negahi\Payamak\PayamakManager;
 use Negahi\Payamak\ProviderCredit;
 use Negahi\Payamak\Settings;
@@ -20,7 +21,7 @@ final class AlertLowCredit
     /** How long an account stays marked as low. The mark goes away earlier when the credit is above the limit again. */
     private const LASTS = 365 * 24 * 60 * 60;
 
-    private const UNITS = ['rial' => 'ریال', 'toman' => 'تومان', 'messages' => 'پیامک'];
+    private const UNITS = ['rial' => 'ریال', 'messages' => 'پیامک'];
 
     public function __construct(
         private readonly Application $app,
@@ -38,7 +39,7 @@ final class AlertLowCredit
                 continue;
             }
             if ($credit->balance === null) {
-                $log->warning("A text message provider's credit couldn't be checked.", ['provider' => $credit->provider, 'error' => $credit->error?->getMessage()]);
+                $log->warning("A text message provider's credit couldn't be checked.", ['provider' => $credit->provider, 'error' => $credit->error?->getMessage(), 'failure' => $credit->error instanceof RequestFailed ? $credit->error->failure->value : null]);
 
                 continue;
             }

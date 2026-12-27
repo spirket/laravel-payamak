@@ -52,7 +52,7 @@
       <p class="ways"><a class="all" href="https://spirket.github.io/fa/packages/"><svg class="icon arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="m12 5-5 5 5 5"/></svg>همهٔ پکیج‌ها</a><a class="other" href="../../install/" lang="en" hreflang="en"><svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><path fill="#012169" d="M0 0h24v16H0z"/><path stroke="#fff" stroke-width="3.2" d="m0 0 24 16M24 0 0 16"/><path stroke="#c8102e" stroke-width="1.3" d="m0 0 24 16M24 0 0 16"/><path stroke="#fff" stroke-width="5.4" d="M12 0v16M0 8h24"/><path stroke="#c8102e" stroke-width="3.2" d="M12 0v16M0 8h24"/></svg>English</a></p>
       <nav aria-label="راهنما">
         <strong>شروع</strong><ul><li><a href="../install/" aria-current="page">نصب</a></li><li><a href="../send/">ارسال پیام</a></li><li><a href="../providers/">سرویس‌ها</a></li><li><a href="../features/">امکانات هر سرویس</a></li></ul>
-        <strong>پیام‌ها</strong><ul><li><a href="../templates/">پترن و کد ورود</a></li><li><a href="../database/">پترن در پایگاه داده</a></li><li><a href="../calls/">تماس صوتی</a></li><li><a href="../reports/">گزارش، اعتبار و ارسال زمان‌دار</a></li><li><a href="../failover/">جایگزین خودکار</a></li><li><a href="../errors/">خطاها</a></li><li><a href="../notifications/">نوتیفیکیشن و صف</a></li></ul>
+        <strong>پیام‌ها</strong><ul><li><a href="../templates/">پترن و کد ورود</a></li><li><a href="../database/">پترن در پایگاه داده</a></li><li><a href="../accounts/">حساب‌ها در پایگاه داده</a></li><li><a href="../calls/">تماس صوتی</a></li><li><a href="../reports/">گزارش، اعتبار و ارسال زمان‌دار</a></li><li><a href="../failover/">جایگزین خودکار</a></li><li><a href="../errors/">خطاها</a></li><li><a href="../notifications/">نوتیفیکیشن و صف</a></li></ul>
         <strong>توسعه و تست</strong><ul><li><a href="../fake/">سرویس fake</a></li><li><a href="../tests/">تست</a></li><li><a href="../custom/">سرویس دلخواه خودتان</a></li></ul>
         <strong>مرجع</strong><ul><li><a href="../events/">رویدادها</a></li><li><a href="../stored/">ذخیره‌ی پیام‌ها</a></li><li><a href="../settings/">تنظیمات</a></li><li><a href="../live/">قبل از استفاده‌ی واقعی</a></li><li><a href="../notes/">خوب است بدانید</a></li></ul>
       </nav>
@@ -109,8 +109,8 @@
 		},
 	}
 }</code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
-<p>بعد یک بار migrationهای برنامه را اجرا کنید تا جدول <a href="../fake/">صفحه‌ی پیام‌ها</a> ساخته شود.</p>
-<p>بدون هیچ تنظیمی، سرویس <code dir="ltr">fake</code> است و چیزی واقعاً ارسال نمی‌شود. برای پیام واقعی، سرویس را در <code dir="ltr">.env</code> مشخص کنید:</p>
+<p>پکیج جدولی نمی‌سازد و مسیر یا صفحه‌ای هم اضافه نمی‌کند. اگر می‌خواهید پیام‌ها را در یک صفحه ببینید یا برای گزارش نگه دارید، <a href="../stored/">هر چه لازم دارید منتشر کنید</a>.</p>
+<p>بدون هیچ تنظیمی، سرویس <code dir="ltr">fake</code> است و چیزی واقعاً ارسال نمی‌شود. برای پیام واقعی، سرویس را در <code dir="ltr">.env</code> مشخص کنید، یا <a href="../accounts/">حساب‌ها را در پایگاه داده نگه دارید</a>:</p>
 <figure class="code prompt" dir="ltr"><pre tabindex="0" data-file=".env"><code dir="ltr"><span class="hljs-attr">PAYAMAK_PROVIDER</span>=kavenegar
 <span class="hljs-attr">KAVENEGAR_API_KEY</span>=your-key
 <span class="hljs-attr">KAVENEGAR_SENDER</span>=<span class="hljs-number">2000500666</span></code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>

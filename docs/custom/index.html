@@ -52,7 +52,7 @@
       <p class="ways"><a class="all" href="https://spirket.github.io/packages/"><svg class="icon arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="m12 5-5 5 5 5"/></svg>All packages</a><a class="other" href="../fa/custom/" lang="fa" hreflang="fa"><svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><path fill="#239f40" d="M0 0h24v5.4H0z"/><path fill="#fff" d="M0 5.4h24v5.2H0z"/><path fill="#da0000" d="M0 10.6h24V16H0z"/><circle cx="12" cy="8" r="1.5" fill="#da0000"/></svg>فارسی</a></p>
       <nav aria-label="Guide">
         <strong>Get started</strong><ul><li><a href="../install/">Install</a></li><li><a href="../send/">Send a message</a></li><li><a href="../providers/">Providers</a></li><li><a href="../features/">What each provider can do</a></li></ul>
-        <strong>Messages</strong><ul><li><a href="../templates/">Templates and login codes</a></li><li><a href="../database/">Templates in your database</a></li><li><a href="../calls/">Voice calls</a></li><li><a href="../reports/">Reports, credit, and sending later</a></li><li><a href="../failover/">Failover</a></li><li><a href="../errors/">Errors</a></li><li><a href="../notifications/">Notifications and queues</a></li></ul>
+        <strong>Messages</strong><ul><li><a href="../templates/">Templates and login codes</a></li><li><a href="../database/">Templates in your database</a></li><li><a href="../accounts/">Accounts in your database</a></li><li><a href="../calls/">Voice calls</a></li><li><a href="../reports/">Reports, credit, and sending later</a></li><li><a href="../failover/">Failover</a></li><li><a href="../errors/">Errors</a></li><li><a href="../notifications/">Notifications and queues</a></li></ul>
         <strong>Develop and test</strong><ul><li><a href="../fake/">The fake provider</a></li><li><a href="../tests/">Tests</a></li><li><a href="../custom/" aria-current="page">Your own provider</a></li></ul>
         <strong>Reference</strong><ul><li><a href="../events/">Events</a></li><li><a href="../stored/">Stored messages</a></li><li><a href="../settings/">Settings</a></li><li><a href="../live/">Before you go live</a></li><li><a href="../notes/">Good to know</a></li></ul>
       </nav>
@@ -65,7 +65,7 @@
       <div class="text">
 <h2 id="write"><a href="#write">Writing the provider</a></h2>
 <figure class="code" dir="ltr"><pre class="rust" tabindex="0" data-file="src/my_panel.rs"><code dir="ltr"><span class="hljs-keyword">use</span> laravel::http::client;
-<span class="hljs-keyword">use</span> laravel_payamak::{Delivery, Provider, ProviderError};
+<span class="hljs-keyword">use</span> laravel_payamak::{Delivery, Failure, Provider, ProviderError};
 
 <span class="hljs-keyword">pub</span> <span class="hljs-keyword">struct</span> <span class="hljs-title class_">MyPanel</span>;
 
@@ -77,7 +77,8 @@
             .<span class="hljs-title function_ invoke__">send</span>()
             .<span class="hljs-keyword">await</span>?;
         <span class="hljs-keyword">if</span> response.<span class="hljs-title function_ invoke__">client_error</span>() {
-            <span class="hljs-keyword">return</span> <span class="hljs-title function_ invoke__">Err</span>(ProviderError::<span class="hljs-title function_ invoke__">Rejected</span>(response.<span class="hljs-title function_ invoke__">text</span>().<span class="hljs-title function_ invoke__">into_owned</span>())); <span class="hljs-comment">// It wasn&#x27;t sent, so failover goes on.</span>
+            <span class="hljs-comment">// It wasn&#x27;t sent, so failover goes on.</span>
+            <span class="hljs-keyword">return</span> <span class="hljs-title function_ invoke__">Err</span>(ProviderError::<span class="hljs-title function_ invoke__">Rejected</span>(Failure::Rejected, response.<span class="hljs-title function_ invoke__">text</span>().<span class="hljs-title function_ invoke__">into_owned</span>()));
         }
 
         <span class="hljs-title function_ invoke__">Ok</span>(response.<span class="hljs-title function_ invoke__">text</span>().<span class="hljs-title function_ invoke__">into_owned</span>()) <span class="hljs-comment">// The provider&#x27;s number for the message.</span>
@@ -127,7 +128,7 @@ providers.<span class="hljs-title function_ invoke__">add</span>(PayamakServiceP
     <span class="hljs-title class_">Payamak</span>::<span class="hljs-title function_ invoke__">extend</span>(<span class="hljs-string">&#x27;mypanel&#x27;</span>, fn () =&gt; <span class="hljs-keyword">new</span> <span class="hljs-title class_">MyPanel</span>);
 }</code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
 <h2 id="use"><a href="#use">Using it</a></h2>
-<p>Then <code dir="ltr">PAYAMAK_PROVIDER=mypanel</code>, failover, templates, and tests work with it. For a template, <code dir="ltr">text</code> is empty and the delivery has the template and its params. When the number is the problem, answer <code dir="ltr">payamak.Refused(...)</code>, <code dir="ltr">ProviderError::Refused(...)</code>, or <code dir="ltr">Result::refused(...)</code>, and failover stops.</p>
+<p>Then <code dir="ltr">PAYAMAK_PROVIDER=mypanel</code>, failover, templates, and tests work with it. For a template, <code dir="ltr">text</code> is empty and the delivery has the template and its params. When the number is the problem, answer <code dir="ltr">payamak.Refused(...)</code>, <code dir="ltr">ProviderError::Refused(...)</code>, or <code dir="ltr">Result::refused(...)</code>, and failover stops. When it isn&#39;t sent for a reason that has <a href="../errors/#codes">a code</a>, give the code: <code dir="ltr">payamak.Rejected(reason, payamak.FailureNoCredit)</code>, <code dir="ltr">ProviderError::Rejected(Failure::NoCredit, reason)</code>, or <code dir="ltr">Result::rejected($reason, Failure::NoCredit)</code>.</p>
 <h2 id="calls"><a href="#calls">Adding voice calls</a></h2>
 <p>For <a href="../calls/">voice calls</a>, add a <code dir="ltr">Call</code> method in Go (<code dir="ltr">payamak.Caller</code>), <code dir="ltr">const CALLS: bool = true</code> in Rust and look at <code dir="ltr">delivery.voice</code> in <code dir="ltr">send</code>, or implement <code dir="ltr">Negahi\Payamak\Contracts\Caller</code> in PHP. Without it, a call skips your provider.</p>
 

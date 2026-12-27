@@ -30,7 +30,7 @@ Packages: []laravel.Package{
 ```rust
 // src/my_panel.rs
 use laravel::http::client;
-use laravel_payamak::{Delivery, Provider, ProviderError};
+use laravel_payamak::{Delivery, Failure, Provider, ProviderError};
 
 pub struct MyPanel;
 
@@ -42,7 +42,8 @@ impl Provider for MyPanel {
             .send()
             .await?;
         if response.client_error() {
-            return Err(ProviderError::Rejected(response.text().into_owned())); // It wasn't sent, so failover goes on.
+            // It wasn't sent, so failover goes on.
+            return Err(ProviderError::Rejected(Failure::Rejected, response.text().into_owned()));
         }
 
         Ok(response.text().into_owned()) // The provider's number for the message.
@@ -93,7 +94,7 @@ public function boot(): void
 
 ## استفاده از آن
 
-حالا `PAYAMAK_PROVIDER=mypanel`، جایگزین خودکار، پترن و تست با آن کار می‌کنند. برای پترن، `text` خالی است و اسم پترن و مقدارهایش در delivery هست. اگر مشکل از شماره است، `payamak.Refused(...)`، `ProviderError::Refused(...)` یا `Result::refused(...)` برگردانید تا سراغ سرویس بعدی نرود.
+حالا `PAYAMAK_PROVIDER=mypanel`، جایگزین خودکار، پترن و تست با آن کار می‌کنند. برای پترن، `text` خالی است و اسم پترن و مقدارهایش در delivery هست. اگر مشکل از شماره است، `payamak.Refused(...)`، `ProviderError::Refused(...)` یا `Result::refused(...)` برگردانید تا سراغ سرویس بعدی نرود. اگر پیام به دلیلی ارسال نشد که [کد](../errors/#codes) دارد، کد را هم بدهید: `payamak.Rejected(reason, payamak.FailureNoCredit)`، `ProviderError::Rejected(Failure::NoCredit, reason)` یا `Result::rejected($reason, Failure::NoCredit)`.
 
 ## اضافه کردن تماس صوتی
 

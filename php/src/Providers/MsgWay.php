@@ -5,6 +5,7 @@ namespace Negahi\Payamak\Providers;
 use Negahi\Payamak\Balance;
 use Negahi\Payamak\Delivery;
 use Negahi\Payamak\DeliveryStatus;
+use Negahi\Payamak\Failure;
 use Negahi\Payamak\Result;
 
 /**
@@ -27,6 +28,10 @@ final class MsgWay extends HttpProvider
     public const CALLS = true;
 
     public const CALLS_WITH_TEMPLATES = true;
+
+    protected const FAILURES = parent::FAILURES + [
+        12 => Failure::TemplateMissing,
+    ];
 
     protected function text(Delivery $delivery): Result
     {
@@ -71,7 +76,7 @@ final class MsgWay extends HttpProvider
         $code = self::scalar($error['code'] ?? null);
         $reason = self::answered($error['message'] ?? '', is_numeric($code) ? (int) $code : $status);
 
-        return $status < 500 ? Result::rejected($reason) : Result::unknown($reason);
+        return $status < 500 ? self::reject($reason, $code, $status) : Result::unknown($reason);
     }
 
     public function status(string $id): DeliveryStatus|Result
@@ -118,6 +123,6 @@ final class MsgWay extends HttpProvider
         }
         $code = self::scalar($error['code'] ?? null);
 
-        return Result::rejected(self::answered($error['message'] ?? '', is_numeric($code) ? (int) $code : $status));
+        return self::reject(self::answered($error['message'] ?? '', is_numeric($code) ? (int) $code : $status), $code, $status);
     }
 }

@@ -3,11 +3,13 @@ use laravel::console::{Console, clap};
 use laravel::event::Event;
 use laravel::time::ToSpan;
 
+use crate::ask_provider::credit_in;
+use crate::payamak::{Service, service};
 use crate::providers::FAKE;
-use crate::{Balance, Error, PayamakConfig, credit, to_many};
+use crate::{Balance, Error, PayamakConfig, to_many};
 
 /// What is left in your account at one provider.
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ProviderCredit {
     /// The provider's name.
     pub provider: String,
@@ -29,7 +31,7 @@ impl ProviderCredit {
             return None;
         };
 
-        (balance.amount <= limit as f64).then(|| CreditLow {
+        (i128::from(balance.amount) <= i128::from(limit)).then(|| CreditLow {
             provider: self.provider.clone(),
             balance: balance.clone(),
             limit,
@@ -53,18 +55,30 @@ pub struct CreditLow {
 /// have a key. A provider that can't be asked has an error, and the others still have their credit.
 ///
 /// ```no_run
-/// # async fn example() {
-/// for credit in laravel_payamak::credits().await {
+/// # async fn example() -> laravel::Result<()> {
+/// for credit in laravel_payamak::credits().await? {
 ///     println!("{}: {:?}", credit.provider, credit.result);
 /// }
+/// # Ok(())
 /// # }
 /// ```
+///
+/// # Errors
+///
+/// Returns [`Error::Accounts`] or [`Error::Invalid`] when the application's own accounts can't be read or are wrong.
 ///
 /// # Panics
 ///
 /// Panics outside an application with [`PayamakServiceProvider`](crate::PayamakServiceProvider).
-pub async fn credits() -> Vec<ProviderCredit> {
-    let config = laravel::config().section::<PayamakConfig>().clone();
+pub async fn credits() -> Result<Vec<ProviderCredit>, Error> {
+    let service = service().await;
+    let config = service.config().await?;
+
+    Ok(credits_in(&service, &config, false).await)
+}
+
+/// Asks the accounts for their credit, or only those that have a limit.
+async fn credits_in(service: &Service, config: &PayamakConfig, only_limited: bool) -> Vec<ProviderCredit> {
     let with_key = config.accounts.iter().filter(|(_, account)| !account.key.is_empty());
     let names = std::iter::once(&config.provider)
         .chain(&config.failover)
@@ -72,13 +86,17 @@ pub async fn credits() -> Vec<ProviderCredit> {
 
     let mut credits: Vec<ProviderCredit> = Vec::new();
     for name in names {
-        if name == FAKE || credits.iter().any(|credit| credit.provider == *name) {
+        let limit = config.accounts.get(name).and_then(|account| account.low_credit);
+        if name == FAKE || config.is_disabled(name) || only_limited && limit.is_none() {
+            continue;
+        }
+        if credits.iter().any(|credit| credit.provider == *name) {
             continue;
         }
         credits.push(ProviderCredit {
             provider: name.clone(),
-            result: credit(name).await,
-            limit: config.accounts.get(name).and_then(|account| account.low_credit),
+            result: credit_in(service, config, name).await,
+            limit,
         });
     }
 
@@ -86,12 +104,15 @@ pub async fn credits() -> Vec<ProviderCredit> {
 }
 
 /// Tells about the accounts that have become low since the last check.
-async fn alert(credits: &[ProviderCredit]) -> laravel::Result<()> {
-    let config = laravel::config().section::<PayamakConfig>().clone();
-    for credit in credits.iter().filter(|credit| credit.limit.is_some()) {
+async fn alert(config: &PayamakConfig, credits: &[ProviderCredit]) -> laravel::Result<()> {
+    for credit in credits {
         let provider = &credit.provider;
         if let Err(error) = &credit.result {
-            tracing::warn!(%provider, %error, "A text message provider's credit couldn't be checked.");
+            let failure = match error {
+                Error::Request { failure, .. } => Some(failure.as_str()),
+                _ => None,
+            };
+            tracing::warn!(%provider, %error, failure, "A text message provider's credit couldn't be checked.");
             continue;
         }
         let key = format!("payamak:low-credit:{provider}");
@@ -119,10 +140,9 @@ async fn alert(credits: &[ProviderCredit]) -> laravel::Result<()> {
     Ok(())
 }
 
-async fn text(numbers: &[String], provider: &str, amount: f64, unit: &str) {
+async fn text(numbers: &[String], provider: &str, amount: i64, unit: &str) {
     let unit = match unit {
         "rial" => " ریال",
-        "toman" => " تومان",
         "messages" => " پیامک",
         _ => "",
     };
@@ -140,7 +160,7 @@ async fn text(numbers: &[String], provider: &str, amount: f64, unit: &str) {
 #[derive(clap::Parser)]
 #[command(name = "payamak:credit")]
 pub(crate) struct ShowCredit {
-    /// Send the alerts for the accounts whose credit is low.
+    /// Check only the accounts with a `low_credit`, and send the alerts.
     #[arg(long)]
     alert: bool,
 }
@@ -148,9 +168,12 @@ pub(crate) struct ShowCredit {
 #[laravel::console::command]
 impl ShowCredit {
     async fn handle(self, console: &mut Console) -> laravel::Result<()> {
-        let credits = credits().await;
+        let service = service().await;
+        let config = service.config().await?;
+        let credits = credits_in(&service, &config, self.alert).await;
         if credits.is_empty() {
-            console.info("No text message provider has an account in the settings.");
+            let what = if self.alert { "a low_credit" } else { "an account" };
+            console.info(format!("No text message provider has {what} in the settings."));
             return Ok(());
         }
 
@@ -168,7 +191,7 @@ impl ShowCredit {
         });
         console.table(["Provider", "Credit", "Alert at", "Status"], rows);
         if self.alert {
-            alert(&credits).await?;
+            alert(&config, &credits).await?;
         }
 
         Ok(())

@@ -5,8 +5,6 @@ import (
 	"strconv"
 	"strings"
 	"time"
-
-	"go.laravel.com"
 )
 
 // DeliveryStatus is what became of a message after a provider accepted it.
@@ -35,9 +33,11 @@ const (
 
 // Balance is what is left in an account.
 type Balance struct {
-	Amount float64
-	// Unit is "rial", "toman", or "messages". It is empty when the provider's
-	// documentation doesn't say.
+	// Amount is a whole number, without the fraction that some providers give. Money
+	// is in rials.
+	Amount int64
+	// Unit is "rial", or "messages" for the providers that count those. It is empty
+	// when the provider's documentation doesn't say.
 	Unit string
 }
 
@@ -103,30 +103,44 @@ func ask[Q, A any](
 	ctx context.Context, name, subject string, fake func(FakeReader, Q) (A, error), about Q,
 	question func(provider) func(context.Context, api) (A, *result),
 ) (A, error) {
-	var none A
-	service := laravel.ServicesOf[*Service](ctx)
-	if err := service.cfg.checkProvider(name); err != nil {
-		return none, &InvalidError{Reason: strings.TrimPrefix(err.Error(), "payamak: ")}
+	op, err := begin(ctx)
+	if err != nil {
+		var none A
+
+		return none, err
 	}
-	if reader := service.reader.Load(); reader != nil {
+
+	return askIn(ctx, op, name, subject, fake, about, question)
+}
+
+// askIn is [ask] in an operation that has begun.
+func askIn[Q, A any](
+	ctx context.Context, op operation, name, subject string, fake func(FakeReader, Q) (A, error), about Q,
+	question func(provider) func(context.Context, api) (A, *result),
+) (A, error) {
+	var none A
+	if err := op.cfg.checkProvider(name); err != nil {
+		return none, invalid(err)
+	}
+	if reader := op.reader.Load(); reader != nil {
 		return fake(*reader, about)
 	}
 	if name == Fake {
 		return fake(devReader{}, about)
 	}
 
-	p, _ := service.cfg.provider(name)
+	p, _ := op.cfg.provider(name)
 	answer := question(p)
 	if answer == nil {
 		return none, &InvalidError{Reason: "this package can't ask " + name + " for " + subject}
 	}
-	got, failure := answer(ctx, p.api(&service.cfg, false))
+	got, failure := answer(ctx, p.api(&op.cfg, false))
 	if failure != nil {
 		if err := ctx.Err(); err != nil {
 			return none, err
 		}
 
-		return none, &RequestError{Provider: name, Reason: failure.reason}
+		return none, &RequestError{Provider: name, Reason: failure.reason, Failure: failure.failure}
 	}
 
 	return got, nil
@@ -140,8 +154,8 @@ func (devReader) Credit(string) (Balance, error)             { return Balance{},
 func (devReader) Received(string) ([]ReceivedMessage, error) { return nil, nil }
 
 // failed is a [reject] for the answer to a question.
-func failed(reason string) *result {
-	failure := reject(reason)
+func failed(reason string, code ...Failure) *result {
+	failure := reject(reason, code...)
 
 	return &failure
 }
@@ -153,9 +167,24 @@ func unreadable(status int) *result {
 	return &failure
 }
 
-// balance reads an amount. Without one, the answer can't be read.
+// balance reads an amount as a whole number, and tomans as rials. Without one,
+// the answer can't be read.
 func balance(amount scalar, unit string, status int) (Balance, *result) {
-	number, err := strconv.ParseFloat(string(amount), 64)
+	text := string(amount)
+	if strings.ContainsAny(text, "eE") {
+		if number, err := strconv.ParseFloat(text, 64); err == nil {
+			text = strconv.FormatFloat(number, 'f', -1, 64)
+		}
+	}
+	whole, fraction, _ := strings.Cut(text, ".")
+	if strings.Trim(fraction, "0123456789") != "" {
+		return Balance{}, unreadable(status)
+	}
+	if unit == "toman" && whole != "" {
+		// A toman is ten rials, so its first decimal is a rial.
+		whole, unit = whole+(fraction + "0")[:1], "rial"
+	}
+	number, err := strconv.ParseInt(whole, 10, 64)
 	if err != nil {
 		return Balance{}, unreadable(status)
 	}

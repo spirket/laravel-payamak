@@ -9,6 +9,8 @@ final class Attempt
         public readonly string $provider,
         /** What the provider answered, or why it couldn't be reached. */
         public readonly string $reason,
+        /** The kind of failure, for your own text or alert. */
+        public readonly Failure $failure,
     ) {}
 
     /** @param list<self> $attempts */

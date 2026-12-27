@@ -8,6 +8,7 @@ use Negahi\Payamak\PayamakManager;
 /**
  * @method static \Negahi\Payamak\PendingMessage to(string ...$numbers)
  * @method static \Negahi\Payamak\PayamakManager extend(string $name, \Closure $make)
+ * @method static \Negahi\Payamak\PayamakManager accountsUsing(\Closure $find)
  * @method static \Negahi\Payamak\PayamakManager findTemplatesUsing(\Closure $find)
  * @method static \Negahi\Payamak\DeliveryStatus status(\Negahi\Payamak\Receipt $receipt)
  * @method static \Negahi\Payamak\Balance credit(string $provider)

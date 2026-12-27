@@ -143,7 +143,7 @@ func magfaResult(code int) result {
 	case code == 15 || !known:
 		return unsure(reason)
 	default:
-		return reject(reason)
+		return reject(reason, magfaFailures[code])
 	}
 }
 
@@ -155,7 +155,7 @@ func magfaFailure(code *int, status int, failure *result) *result {
 	case code == nil:
 		return unreadable(status)
 	case *code != 0:
-		return failed(answered(magfaCodes[*code], strconv.Itoa(*code)))
+		return failed(answered(magfaCodes[*code], strconv.Itoa(*code)), magfaFailures[*code])
 	}
 
 	return nil
@@ -180,4 +180,11 @@ var magfaCodes = map[int]string{
 	31: "the request can't be read",
 	33: "the receiver blocked the sender line",
 	35: "the text has a character that isn't allowed",
+}
+
+// magfaFailures are the kinds of failure that Magfa's codes mean.
+var magfaFailures = map[int]Failure{
+	14: FailureNoCredit,
+	18: FailureInvalidKey,
+	23: FailureUnreachable,
 }

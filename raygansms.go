@@ -37,7 +37,9 @@ var raygansms = provider{
 		switch {
 		case code == 0 && answer.Result != "":
 			return sent(string(answer.Result))
-		case code >= 1001 && code <= 2009, code == 3003, code == 3004:
+		case code == 3003:
+			return reject(reason, FailureNoCredit)
+		case code >= 1001 && code <= 2009, code == 3004:
 			return reject(reason)
 		default:
 			return unsure(reason)
@@ -106,6 +108,9 @@ func raygansmsAsk[T any](ctx context.Context, api api, path string, body any) (T
 		failure = unreadable(status)
 	case *answer.Code != 0:
 		failure = failed(answered(string(answer.Message), strconv.Itoa(*answer.Code)))
+		if *answer.Code == 3003 {
+			failure.failure = FailureNoCredit
+		}
 	}
 
 	return answer.Result, status, failure

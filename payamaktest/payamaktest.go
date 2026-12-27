@@ -8,7 +8,7 @@
 //
 //	sms.AssertSent(func(sent payamaktest.Sent) bool { return sent.To == "09121234567" })
 //
-// [Fake.Fail], [Fake.Refuse], and [Fake.LoseAnswer] test what the application
+// [Fake.Fail], [Fake.FailWith], [Fake.Refuse], and [Fake.LoseAnswer] test what the application
 // does when a provider has a problem.
 package payamaktest
 
@@ -43,11 +43,17 @@ type Fake struct {
 	t       testing.TB
 	mu      sync.Mutex
 	sent    []Sent
-	answers map[string]error
+	answers map[string]answer
 
 	status   payamak.DeliveryStatus
 	balance  payamak.Balance
 	received []payamak.ReceivedMessage
+}
+
+// answer is what a provider does in place of accepting a message.
+type answer struct {
+	err     error
+	failure payamak.Failure
 }
 
 // all is the key for every provider.
@@ -55,7 +61,7 @@ const all = "*"
 
 // New records the messages of the application that client tests.
 func New(t testing.TB, client interface{ Context() context.Context }) *Fake {
-	fake := &Fake{t: t, answers: map[string]error{}, status: payamak.DeliveryDelivered}
+	fake := &Fake{t: t, answers: map[string]answer{}, status: payamak.DeliveryDelivered}
 	service := laravel.ServicesOf[*payamak.Service](client.Context())
 	service.Fake(fake.answer)
 	service.FakeReads(reader{fake})
@@ -67,8 +73,8 @@ func (f *Fake) answer(provider string, message payamak.Message, d payamak.Delive
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	for _, name := range []string{provider, all} {
-		if err, ok := f.answers[name]; ok {
-			return "", err
+		if answer, ok := f.answers[name]; ok {
+			return "", answer.err
 		}
 	}
 	f.sent = append(f.sent, Sent{Provider: provider, To: d.To, Message: message, At: d.At})
@@ -79,18 +85,24 @@ func (f *Fake) answer(provider string, message payamak.Message, d payamak.Delive
 // Fail makes these providers reject messages, or every provider when there are
 // none. Failover then goes on to the next one.
 func (f *Fake) Fail(providers ...string) *Fake {
-	return f.set(payamak.Rejected("the test's provider failed"), providers)
+	return f.FailWith(payamak.FailureRejected, providers...)
+}
+
+// FailWith is [Fake.Fail] with the kind of failure, such as
+// [payamak.FailureNoCredit].
+func (f *Fake) FailWith(failure payamak.Failure, providers ...string) *Fake {
+	return f.set(payamak.Rejected("the test's provider failed", failure), failure, providers)
 }
 
 // Refuse makes these providers answer that the number is the problem.
 func (f *Fake) Refuse(providers ...string) *Fake {
-	return f.set(payamak.Refused("the test's provider refused the number"), providers)
+	return f.set(payamak.Refused("the test's provider refused the number"), payamak.FailureRefused, providers)
 }
 
 // LoseAnswer makes these providers take messages without an answer, as in a
 // timeout.
 func (f *Fake) LoseAnswer(providers ...string) *Fake {
-	return f.set(errors.New("the test's provider didn't answer"), providers)
+	return f.set(errors.New("the test's provider didn't answer"), payamak.FailureNoAnswer, providers)
 }
 
 // Work makes every provider accept messages again.
@@ -102,14 +114,14 @@ func (f *Fake) Work() *Fake {
 	return f
 }
 
-func (f *Fake) set(err error, providers []string) *Fake {
+func (f *Fake) set(err error, failure payamak.Failure, providers []string) *Fake {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	if len(providers) == 0 {
 		providers = []string{all}
 	}
 	for _, name := range providers {
-		f.answers[name] = err
+		f.answers[name] = answer{err, failure}
 	}
 
 	return f
@@ -175,8 +187,8 @@ func (r reader) Received(provider string) ([]payamak.ReceivedMessage, error) {
 // problem is the error of a provider that the test made fail.
 func (f *Fake) problem(provider string) error {
 	for _, name := range []string{provider, all} {
-		if err, ok := f.answers[name]; ok {
-			return &payamak.RequestError{Provider: provider, Reason: err.Error()}
+		if answer, ok := f.answers[name]; ok {
+			return &payamak.RequestError{Provider: provider, Reason: answer.err.Error(), Failure: answer.failure}
 		}
 	}
 

@@ -8,7 +8,7 @@ use serde_json::{Value, json};
 use super::{Included, Results, single};
 use crate::api::{Answer, Api, answered, number, read, scalar};
 use crate::ask_provider::{Names, balance, messages};
-use crate::{Balance, Delivery, DeliveryStatus, ProviderError, ReceivedMessage};
+use crate::{Balance, Delivery, DeliveryStatus, Failure, ProviderError, ReceivedMessage};
 
 pub const PROVIDER: Included = Included {
     numeric_sender: true,
@@ -60,7 +60,7 @@ async fn request(api: &Api, path: &str, body: Value, deliveries: &[Delivery]) ->
         1 => {}
         104 | 115 => return Err(ProviderError::Refused(reason)),
         0 | 500.. => return Err(ProviderError::Unknown(reason)),
-        _ => return Err(ProviderError::Rejected(reason)),
+        _ => return Err(ProviderError::Rejected(failure(code), reason)),
     }
 
     let data = &answer.body["data"];
@@ -78,8 +78,8 @@ async fn request(api: &Api, path: &str, body: Value, deliveries: &[Delivery]) ->
 
     let results = ids.iter().take(deliveries.len()).map(|id| match scalar(id).as_str() {
         "0" => Err(ProviderError::Refused("the number is on the blacklist".into())),
-        "" => Err(ProviderError::Rejected(
-            "the number is wrong or the message is too long".into(),
+        "" => Err(ProviderError::rejected(
+            "the number is wrong or the message is too long",
         )),
         id => Ok(id.into()),
     });
@@ -128,10 +128,21 @@ async fn ask(api: &Api, request: PendingRequest) -> Result<Answer, ProviderError
     let answer = read(request.header("X-API-KEY", &api.key)).await?;
     match answer.body["status"].as_i64() {
         Some(1) => Ok(answer),
-        Some(code) => Err(ProviderError::Rejected(answered(
-            &scalar(&answer.body["message"]),
-            code,
-        ))),
+        Some(code) => Err(ProviderError::Rejected(
+            failure(code),
+            answered(&scalar(&answer.body["message"]), code),
+        )),
         None => Err(answer.unreadable()),
+    }
+}
+
+/// The kind of failure that a code means.
+fn failure(code: i64) -> Failure {
+    match code {
+        10 | 11 => Failure::InvalidKey,
+        20 => Failure::RateLimited,
+        102 => Failure::NoCredit,
+        113 => Failure::TemplateMissing,
+        _ => Failure::Rejected,
     }
 }

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Before you go live with a provider | Laravel Payamak</title>
-  <meta name="description" content="The tests used no real account, so send one message through each provider first.">
+  <meta name="description" content="What to check with your own account, line, and templates, and a limit for login codes.">
   <meta name="author" content="Morteza Negahi">
   <link rel="canonical" href="https://spirket.github.io/laravel-payamak/live/">
   <link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-payamak/live/">
@@ -16,11 +16,11 @@
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="fa_IR">
   <meta property="og:title" content="Before you go live with a provider | Laravel Payamak">
-  <meta property="og:description" content="The tests used no real account, so send one message through each provider first.">
+  <meta property="og:description" content="What to check with your own account, line, and templates, and a limit for login codes.">
   <meta property="og:url" content="https://spirket.github.io/laravel-payamak/live/">
   <meta name="twitter:card" content="summary">
   <link rel="alternate" type="text/markdown" href="https://spirket.github.io/laravel-payamak/live/index.md">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Before you go live with a provider","description":"The tests used no real account, so send one message through each provider first.","inLanguage":"en","url":"https://spirket.github.io/laravel-payamak/live/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-payamak/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-payamak/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-payamak","item":"https://spirket.github.io/laravel-payamak/"},{"@type":"ListItem","position":2,"name":"Before you go live with a provider","item":"https://spirket.github.io/laravel-payamak/live/"}]}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Before you go live with a provider","description":"What to check with your own account, line, and templates, and a limit for login codes.","inLanguage":"en","url":"https://spirket.github.io/laravel-payamak/live/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-payamak/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-payamak/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-payamak","item":"https://spirket.github.io/laravel-payamak/"},{"@type":"ListItem","position":2,"name":"Before you go live with a provider","item":"https://spirket.github.io/laravel-payamak/live/"}]}]}</script>
   <link rel="icon" href="../images/icon.svg" type="image/svg+xml">
   <link rel="preload" href="../fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../style.css?v=981d147e">
@@ -52,7 +52,7 @@
       <p class="ways"><a class="all" href="https://spirket.github.io/packages/"><svg class="icon arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="m12 5-5 5 5 5"/></svg>All packages</a><a class="other" href="../fa/live/" lang="fa" hreflang="fa"><svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><path fill="#239f40" d="M0 0h24v5.4H0z"/><path fill="#fff" d="M0 5.4h24v5.2H0z"/><path fill="#da0000" d="M0 10.6h24V16H0z"/><circle cx="12" cy="8" r="1.5" fill="#da0000"/></svg>فارسی</a></p>
       <nav aria-label="Guide">
         <strong>Get started</strong><ul><li><a href="../install/">Install</a></li><li><a href="../send/">Send a message</a></li><li><a href="../providers/">Providers</a></li><li><a href="../features/">What each provider can do</a></li></ul>
-        <strong>Messages</strong><ul><li><a href="../templates/">Templates and login codes</a></li><li><a href="../database/">Templates in your database</a></li><li><a href="../calls/">Voice calls</a></li><li><a href="../reports/">Reports, credit, and sending later</a></li><li><a href="../failover/">Failover</a></li><li><a href="../errors/">Errors</a></li><li><a href="../notifications/">Notifications and queues</a></li></ul>
+        <strong>Messages</strong><ul><li><a href="../templates/">Templates and login codes</a></li><li><a href="../database/">Templates in your database</a></li><li><a href="../accounts/">Accounts in your database</a></li><li><a href="../calls/">Voice calls</a></li><li><a href="../reports/">Reports, credit, and sending later</a></li><li><a href="../failover/">Failover</a></li><li><a href="../errors/">Errors</a></li><li><a href="../notifications/">Notifications and queues</a></li></ul>
         <strong>Develop and test</strong><ul><li><a href="../fake/">The fake provider</a></li><li><a href="../tests/">Tests</a></li><li><a href="../custom/">Your own provider</a></li></ul>
         <strong>Reference</strong><ul><li><a href="../events/">Events</a></li><li><a href="../stored/">Stored messages</a></li><li><a href="../settings/">Settings</a></li><li><a href="../live/" aria-current="page">Before you go live</a></li><li><a href="../notes/">Good to know</a></li></ul>
       </nav>
@@ -60,7 +60,7 @@
     <main id="content">
       <p class="crumb"><a href="../" dir="ltr">laravel-payamak</a><i aria-hidden="true">/</i><span>Reference</span></p>
       <h1>Before you go live with a provider</h1>
-      <p class="lead">The tests used no real account, so send one message through each provider first.</p>
+      <p class="lead">What to check with your own account, line, and templates, and a limit for login codes.</p>
       
       <div class="text">
 <ol>
@@ -68,7 +68,7 @@
 <li>Do the same with each failover provider, with <code dir="ltr">Via</code>, <code dir="ltr">via</code>, or <code dir="ltr">-&gt;via()</code>, and with a voice call if you use them.</li>
 <li>If a provider answers something that this package doesn&#39;t know, <a href="https://github.com/spirket/laravel-payamak/issues">open an issue</a> with the answer, without your key.</li>
 </ol>
-<p>NikSMS and Amoot are the least certain: NikSMS doesn&#39;t document the exact shape of its answers, and Amoot doesn&#39;t list its errors or its delivery codes. An answer that the package can&#39;t read counts as unconfirmed, not as sent.</p>
+<p>An answer that the package can&#39;t read counts as unconfirmed, not as sent.</p>
 <h2 id="limit"><a href="#limit">Limit who can ask for a code</a></h2>
 <p>Anyone can use a page that sends login codes to empty your account, by asking for codes for many numbers. The package sees only the number, so put the limit in your application, which also knows who is asking. Laravel has what you need:</p>
 <figure class="code" dir="ltr"><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-comment">// In the handler that sends the code:</span>

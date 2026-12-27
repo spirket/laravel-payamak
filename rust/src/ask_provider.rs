@@ -6,7 +6,7 @@ use serde_json::Value;
 use crate::api::{Answer, Api, scalar};
 use crate::fake::Recording;
 use crate::message::normalize;
-use crate::payamak::service;
+use crate::payamak::{Service, service};
 use crate::providers::{Ask, FAKE, Included, included};
 use crate::{Error, PayamakConfig, ProviderError, Receipt};
 
@@ -30,11 +30,11 @@ pub enum DeliveryStatus {
 }
 
 /// What is left in an account.
-#[derive(Clone, Debug, Default, PartialEq)]
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Balance {
-    /// The amount, in the unit.
-    pub amount: f64,
-    /// This is `rial`, `toman`, or `messages`. It is empty when the provider's documentation doesn't say.
+    /// A whole number, without the fraction that some providers give. Money is in rials.
+    pub amount: i64,
+    /// This is `rial`, or `messages` for the providers that count those. It is empty when the provider's documentation doesn't say.
     pub unit: &'static str,
 }
 
@@ -88,7 +88,15 @@ pub async fn status(receipt: &Receipt) -> Result<DeliveryStatus, Error> {
 ///
 /// Panics outside an application with [`PayamakServiceProvider`](crate::PayamakServiceProvider).
 pub async fn credit(provider: &str) -> Result<Balance, Error> {
-    match find(provider, "credit", |provider| provider.credit).await? {
+    let service = service().await;
+    let config = service.config().await?;
+
+    credit_in(&service, &config, provider).await
+}
+
+/// [`credit`] in an operation that already has its settings.
+pub(crate) async fn credit_in(service: &Service, config: &PayamakConfig, provider: &str) -> Result<Balance, Error> {
+    match find_in(service, config, provider, "credit", |provider| provider.credit)? {
         Found::Provider(api, ask) => ask(&api, "").await.map_err(|error| failed(provider, &error)),
         Found::Fake(fake) => fake.map_or(Ok(Balance::default()), |fake| fake.credit(provider)),
     }
@@ -121,8 +129,20 @@ enum Found<T> {
 /// Finds the provider and how it answers a question. `subject` names the question.
 async fn find<T>(name: &str, subject: &str, question: impl Fn(&Included) -> Option<Ask<T>>) -> Result<Found<T>, Error> {
     let service = service().await;
-    let config = laravel::config().section::<PayamakConfig>().clone();
-    config.check_provider(&service, name)?;
+    let config = service.config().await?;
+
+    find_in(&service, &config, name, subject, question)
+}
+
+/// [`find`] in an operation that already has its settings.
+fn find_in<T>(
+    service: &Service,
+    config: &PayamakConfig,
+    name: &str,
+    subject: &str,
+    question: impl Fn(&Included) -> Option<Ask<T>>,
+) -> Result<Found<T>, Error> {
+    config.check_provider(service, name)?;
     let fake = service.fake();
     if name == FAKE || fake.is_some() {
         return Ok(Found::Fake(fake));
@@ -139,15 +159,33 @@ fn failed(provider: &str, error: &ProviderError) -> Error {
     Error::Request {
         provider: provider.into(),
         reason: error.reason().into(),
+        failure: error.failure(),
     }
 }
 
-/// Reads an amount. Without one, the answer can't be read.
+/// Reads an amount as a whole number, and tomans as rials. Without one, the answer can't be read.
 pub(crate) fn balance(answer: &Answer, amount: &Value, unit: &'static str) -> Result<Balance, ProviderError> {
-    match scalar(amount).parse() {
-        Ok(amount) => Ok(Balance { amount, unit }),
-        Err(_) => Err(answer.unreadable()),
+    let mut text = scalar(amount);
+    if text.contains(['e', 'E'])
+        && let Ok(number) = text.parse::<f64>()
+    {
+        text = number.to_string();
     }
+    let (whole, fraction) = text.split_once('.').unwrap_or((&text, ""));
+    if whole.is_empty() || !fraction.bytes().all(|byte| byte.is_ascii_digit()) {
+        return Err(answer.unreadable());
+    }
+
+    let (amount, unit) = if unit == "toman" {
+        // A toman is ten rials, so its first decimal is a rial.
+        (format!("{whole}{}", fraction.get(..1).unwrap_or("0")).parse(), "rial")
+    } else {
+        (whole.parse(), unit)
+    };
+
+    amount
+        .map(|amount| Balance { amount, unit })
+        .map_err(|_| answer.unreadable())
 }
 
 /// What a provider calls the values of a received message, in lowercase.

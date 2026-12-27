@@ -52,7 +52,7 @@
       <p class="ways"><a class="all" href="https://spirket.github.io/packages/"><svg class="icon arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="m12 5-5 5 5 5"/></svg>All packages</a><a class="other" href="../fa/settings/" lang="fa" hreflang="fa"><svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><path fill="#239f40" d="M0 0h24v5.4H0z"/><path fill="#fff" d="M0 5.4h24v5.2H0z"/><path fill="#da0000" d="M0 10.6h24V16H0z"/><circle cx="12" cy="8" r="1.5" fill="#da0000"/></svg>فارسی</a></p>
       <nav aria-label="Guide">
         <strong>Get started</strong><ul><li><a href="../install/">Install</a></li><li><a href="../send/">Send a message</a></li><li><a href="../providers/">Providers</a></li><li><a href="../features/">What each provider can do</a></li></ul>
-        <strong>Messages</strong><ul><li><a href="../templates/">Templates and login codes</a></li><li><a href="../database/">Templates in your database</a></li><li><a href="../calls/">Voice calls</a></li><li><a href="../reports/">Reports, credit, and sending later</a></li><li><a href="../failover/">Failover</a></li><li><a href="../errors/">Errors</a></li><li><a href="../notifications/">Notifications and queues</a></li></ul>
+        <strong>Messages</strong><ul><li><a href="../templates/">Templates and login codes</a></li><li><a href="../database/">Templates in your database</a></li><li><a href="../accounts/">Accounts in your database</a></li><li><a href="../calls/">Voice calls</a></li><li><a href="../reports/">Reports, credit, and sending later</a></li><li><a href="../failover/">Failover</a></li><li><a href="../errors/">Errors</a></li><li><a href="../notifications/">Notifications and queues</a></li></ul>
         <strong>Develop and test</strong><ul><li><a href="../fake/">The fake provider</a></li><li><a href="../tests/">Tests</a></li><li><a href="../custom/">Your own provider</a></li></ul>
         <strong>Reference</strong><ul><li><a href="../events/">Events</a></li><li><a href="../stored/">Stored messages</a></li><li><a href="../settings/" aria-current="page">Settings</a></li><li><a href="../live/">Before you go live</a></li><li><a href="../notes/">Good to know</a></li></ul>
       </nav>
@@ -116,17 +116,12 @@ Variable"><code dir="ltr">PAYAMAK_LOW_CREDIT_NUMBERS</code></td>
 <tr><td data-label="
 
 Variable"><code dir="ltr">PAYAMAK_STORE</code></td>
-<td data-label="Unless set">On for <code dir="ltr">fake</code> only</td>
-<td data-label="">Keep the messages in the database</td>
-</tr>
-<tr><td data-label="
-
-Variable"><code dir="ltr">PAYAMAK_INBOX</code></td>
-<td data-label="Unless set">On for <code dir="ltr">APP_ENV=local</code> only</td>
-<td data-label="">Show the stored messages at <code dir="ltr">/payamak</code></td>
+<td data-label="Unless set"><code dir="ltr">false</code></td>
+<td data-label="">Keep the messages in <a href="../stored/">the table that you published</a></td>
 </tr>
 </tbody></table></div>
 <p>Each provider&#39;s variables are in <a href="../providers/">Providers</a>, and each can also have <code dir="ltr">&lt;PROVIDER&gt;_LOW_CREDIT</code>, such as <code dir="ltr">KAVENEGAR_LOW_CREDIT</code>. In code, the settings are in <code dir="ltr">payamak.New(func(cfg *payamak.Config) { ... })</code> in Go, the <code dir="ltr">PayamakConfig</code> section in Rust, and <code dir="ltr">config/payamak.php</code> in PHP.</p>
+<p>The package reads the settings again for each message, and <a href="../accounts/">accounts from your database</a> come before the ones here.</p>
 
       </div>
       <nav class="steps" aria-label="Previous / Next"><a class="previous" href="../stored/"><span>Previous</span><strong>Stored messages</strong></a><a class="next" href="../live/"><span>Next</span><strong>Before you go live</strong></a></nav>

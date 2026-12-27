@@ -8,8 +8,6 @@ import (
 	"slices"
 	"strings"
 	"time"
-
-	"go.laravel.com"
 )
 
 // step is one provider's turn, ready to send.
@@ -21,7 +19,6 @@ type step struct {
 // deliver is the action behind [Pending.Send], [Pending.Template], and the
 // notification channel.
 func (p *Pending) deliver(ctx context.Context, message Message) (Receipt, error) {
-	service := laravel.ServicesOf[*Service](ctx)
 	if message.ID == 0 {
 		message.ID = newID()
 	}
@@ -32,20 +29,24 @@ func (p *Pending) deliver(ctx context.Context, message Message) (Receipt, error)
 	if err != nil {
 		return Receipt{}, err
 	}
-	steps, err := service.steps(ctx, p, to, message)
+	op, err := begin(ctx)
+	if err != nil {
+		return Receipt{}, err
+	}
+	steps, err := op.steps(ctx, p, to, message)
 	if err != nil {
 		return Receipt{}, err
 	}
 
-	receipt, err := service.run(ctx, steps, service.allowsDuplicates(p))
-	if service.fake.Load() == nil {
-		service.record(ctx, to, message, receipt, err)
+	receipt, attempts, err := op.run(ctx, steps, op.allowsDuplicates(p))
+	if op.fake.Load() == nil {
+		op.record(ctx, to, message, receipt, attempts, err)
 	}
 
 	return receipt, err
 }
 
-func (s *Service) allowsDuplicates(pending *Pending) bool {
+func (s operation) allowsDuplicates(pending *Pending) bool {
 	if pending.allowDuplicates != nil {
 		return *pending.allowDuplicates
 	}
@@ -55,7 +56,7 @@ func (s *Service) allowsDuplicates(pending *Pending) bool {
 
 // steps checks a message and plans it. In a test, the fake answers for every
 // provider.
-func (s *Service) steps(ctx context.Context, pending *Pending, to string, message Message) ([]step, error) {
+func (s operation) steps(ctx context.Context, pending *Pending, to string, message Message) ([]step, error) {
 	if err := message.Validate(); err != nil {
 		return nil, err
 	}
@@ -87,7 +88,7 @@ func (s *Service) steps(ctx context.Context, pending *Pending, to string, messag
 // plan lists the message's providers, each with its version of the message. It
 // finds mistakes before any provider is asked, so a wrong template doesn't wait
 // for the day that failover is needed.
-func (s *Service) plan(ctx context.Context, pending *Pending, to string, message Message) ([]step, error) {
+func (s operation) plan(ctx context.Context, pending *Pending, to string, message Message) ([]step, error) {
 	first, failover := s.cfg.Provider, s.cfg.Failover
 	if message.Provider != "" {
 		first = message.Provider
@@ -98,8 +99,18 @@ func (s *Service) plan(ctx context.Context, pending *Pending, to string, message
 	if pending.setFailover {
 		failover = pending.failover
 	}
-	if first == Fake {
-		failover = nil
+	names := append([]string{first}, failover...)
+	switch {
+	case first == Fake:
+		names = names[:1]
+	case s.cfg.account(first).Disabled:
+		// An admin can turn off an account that the code names. The first one that is
+		// on then takes its place.
+		names = slices.Concat([]string{first, s.cfg.Provider}, failover)
+	}
+	isOff := func(name string) bool { return name == "" || s.cfg.account(name).Disabled }
+	if !slices.ContainsFunc(names, func(name string) bool { return !isOff(name) }) {
+		return nil, &InvalidError{Reason: "every account that could send this message is disabled"}
 	}
 
 	var versions map[string]Template
@@ -111,13 +122,13 @@ func (s *Service) plan(ctx context.Context, pending *Pending, to string, message
 	}
 	var steps []step
 	var seen, cannot []string
-	for i, name := range append([]string{first}, failover...) {
-		if slices.Contains(seen, name) {
+	for i, name := range names {
+		if slices.Contains(seen, name) || isOff(name) {
 			continue
 		}
 		seen = append(seen, name)
 		if err := s.cfg.checkProvider(name); err != nil {
-			return nil, &InvalidError{Reason: strings.TrimPrefix(err.Error(), "payamak: ")}
+			return nil, invalid(err)
 		}
 		if i > 0 && name == Fake {
 			return nil, &InvalidError{Reason: "failover can't use fake, because it sends nothing"}
@@ -139,7 +150,7 @@ func (s *Service) plan(ctx context.Context, pending *Pending, to string, message
 				version = Template{ID: message.Template}
 			}
 			if err := s.cfg.checkTemplate(message.Template, name, version); err != nil {
-				return nil, &InvalidError{Reason: strings.TrimPrefix(err.Error(), "payamak: ")}
+				return nil, invalid(err)
 			}
 			var err error
 			if d, err = version.fill(d, message.Template, p, message.Vars); err != nil {
@@ -176,7 +187,7 @@ func (s *Service) plan(ctx context.Context, pending *Pending, to string, message
 
 // versions finds a template's versions. They are nil when it isn't in the
 // settings and the application didn't find it either.
-func (s *Service) versions(ctx context.Context, name string) (map[string]Template, error) {
+func (s operation) versions(ctx context.Context, name string) (map[string]Template, error) {
 	if s.cfg.FindTemplate != nil {
 		found, err := s.cfg.FindTemplate(ctx, name)
 		if err != nil {
@@ -190,33 +201,34 @@ func (s *Service) versions(ctx context.Context, name string) (map[string]Templat
 	return s.cfg.Templates[name], nil
 }
 
-// run tries the providers in order until one accepts the message.
-func (s *Service) run(ctx context.Context, steps []step, allowDuplicates bool) (Receipt, error) {
+// run tries the providers in order until one accepts the message. It also returns
+// the ones that failed.
+func (s operation) run(ctx context.Context, steps []step, allowDuplicates bool) (Receipt, []Attempt, error) {
 	var attempts []Attempt
 	unconfirmed := false
 	for i, step := range steps {
 		if err := ctx.Err(); err != nil && !unconfirmed {
-			return Receipt{}, err
+			return Receipt{}, attempts, err
 		}
 		name := step.provider.name
 		result := s.try(ctx, step)
 		if result.outcome == accepted {
-			return Receipt{Provider: name, ID: result.id}, nil
+			return Receipt{Provider: name, ID: result.id}, attempts, nil
 		}
 
-		attempts = append(attempts, Attempt{Provider: name, Reason: result.reason})
+		attempts = append(attempts, Attempt{Provider: name, Reason: result.reason, Failure: result.failure})
 		unconfirmed = unconfirmed || result.outcome == unknown
 		goOn := result.outcome == rejected || result.outcome == unknown && allowDuplicates
 		if !goOn {
-			return Receipt{}, failure(attempts, unconfirmed, result.outcome == refused)
+			return Receipt{}, attempts, failure(attempts, unconfirmed, result.outcome == refused)
 		}
 		if i < len(steps)-1 {
 			slog.WarnContext(ctx, "A provider didn't send a text message, so the next one gets it.",
-				"provider", name, "reason", result.reason, "next", steps[i+1].provider.name)
+				"provider", name, "reason", result.reason, "failure", result.failure, "next", steps[i+1].provider.name)
 		}
 	}
 
-	return Receipt{}, failure(attempts, unconfirmed, false)
+	return Receipt{}, attempts, failure(attempts, unconfirmed, false)
 }
 
 func failure(attempts []Attempt, unconfirmed, recipient bool) error {
@@ -233,7 +245,7 @@ func missingSender(p provider) result {
 
 // try sends a message through one provider. When the answer is missing, it asks
 // the provider what became of the message, if the provider can tell.
-func (s *Service) try(ctx context.Context, step step) result {
+func (s operation) try(ctx context.Context, step step) result {
 	p, d := step.provider, step.delivery
 	if caller, ok := p.custom.(Caller); ok && d.Voice {
 		return custom(caller.Call(ctx, d))

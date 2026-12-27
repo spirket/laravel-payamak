@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\ServiceProvider;
 use Negahi\Payamak\Console\CreditCommand;
 
-/** Installs the package. Laravel finds it by itself. */
+/** Installs the package. Laravel finds it by itself. It adds no table, route, or view: those come only with vendor:publish. */
 final class PayamakServiceProvider extends ServiceProvider
 {
     public function register(): void
@@ -23,21 +23,17 @@ final class PayamakServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        $root = dirname(__DIR__);
-        $this->loadMigrationsFrom("$root/database/migrations");
-        $this->loadViewsFrom("$root/resources/views", 'payamak');
-        if ($this->app->make('config')->get('payamak.inbox') ?? $this->app->environment('local')) {
-            $this->loadRoutesFrom("$root/routes/web.php");
-        }
-
         if ($this->app->runningInConsole()) {
+            $root = dirname(__DIR__);
             $this->commands([CreditCommand::class]);
             $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
-                if (array_filter(array_column((array) $this->app->make('config')->get('payamak.accounts'), 'low_credit')) !== []) {
+                if ($this->app->make(PayamakManager::class)->checksCredit()) {
                     $schedule->command('payamak:credit --alert')->hourly()->withoutOverlapping();
                 }
             });
             $this->publishes(["$root/config/payamak.php" => $this->app->configPath('payamak.php')], 'payamak-config');
+            $this->publishes(["$root/database/migrations" => $this->app->databasePath('migrations')], 'payamak-migrations');
+            $this->publishes(["$root/resources/views" => $this->app->resourcePath('views/vendor/payamak')], 'payamak-views');
         }
     }
 }

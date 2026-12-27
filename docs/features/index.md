@@ -40,7 +40,7 @@ This works through the package too. How to use it is in [Reports, credit, and se
 | `smsir` | ✓ | ✓ | ✓ | ✓ From one hour on | ✓ Up to 100 |
 | `melipayamak` | ✓ | ✓ In messages | — | — | — |
 | `farapayamak` | ✓ | ✓ In messages | — | — | — |
-| `farazsms` | ✓ | ✓ In tomans | ✓ | — | — |
+| `farazsms` | ✓ | ✓ In rials | ✓ | — | — |
 | `payamresan` | ✓ | ✓ In rials | ✓ | ✓ | ✓ Up to 99 |
 | `niksms` | ✓ | ✓ In rials | — | — | — |
 | `ghasedak` | ✓ | ✓ In rials | ✓ | ✓ | — |
@@ -54,7 +54,7 @@ This works through the package too. How to use it is in [Reports, credit, and se
 | `raygansms` | ✓ | ✓ | — | ✓ | — |
 
 - **Not shown by the provider:** Asanak's documentation doesn't show the answer for a delivery report, and the documentation of Melipayamak, Farapayamak, NikSMS, and Raygan SMS doesn't show it for received messages, so the package can't read them.
-- **NikSMS and Amoot** don't show every answer either. We found the rest in public code that uses them, so [try them first](../live/index.md). NikSMS says that a message was sent, and never that the phone got it.
+- **NikSMS and Amoot** don't show every answer either. We found the rest in public code that uses them. NikSMS says that a message was sent, and never that the phone got it.
 - **Sending later** needs a time that both sides read the same way. FarazSMS, Asanak, Amoot, and Mediana don't document the format or the time zone, so the package skips them.
 - **Many at once:** the numbers go in one request. With a —, the package makes a request for each number, so [sending to many numbers](../send/#many) still works. Some of these providers can take many numbers too, but give one ID for all of them, and a delivery report needs one for each. MsgWay sends no text.
 

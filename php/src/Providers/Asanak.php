@@ -4,6 +4,7 @@ namespace Negahi\Payamak\Providers;
 
 use Negahi\Payamak\Balance;
 use Negahi\Payamak\Delivery;
+use Negahi\Payamak\Failure;
 use Negahi\Payamak\Result;
 
 /**
@@ -31,6 +32,10 @@ final class Asanak extends HttpProvider
     public const CALLS = true;
 
     public const CALLS_READ_CODES = true;
+
+    protected const FAILURES = [
+        429 => Failure::RateLimited, 1002 => Failure::InvalidKey, 1006 => Failure::NoCredit,
+    ];
 
     protected function texts(array $deliveries): array
     {
@@ -99,7 +104,7 @@ final class Asanak extends HttpProvider
 
         return self::forAll($deliveries, match ($code) {
             1010 => Result::refused($reason),
-            429, 1002, 1005, 1006, 1008, 1009, 1013, 1014, 1015 => Result::rejected($reason),
+            429, 1002, 1005, 1006, 1008, 1009, 1013, 1014, 1015 => self::reject($reason, $code),
             default => Result::unknown($reason),
         });
     }
@@ -115,7 +120,7 @@ final class Asanak extends HttpProvider
 
         return match (true) {
             ! is_int($code) => self::fromStatus($status),
-            $code !== 200 => Result::rejected(self::answered($body['meta']['message'] ?? '', $code)),
+            $code !== 200 => self::reject(self::answered($body['meta']['message'] ?? '', $code), $code),
             default => self::balance($body['data']['credit'] ?? null, 'rial'),
         };
     }

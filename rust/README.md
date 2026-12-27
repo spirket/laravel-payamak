@@ -21,7 +21,7 @@ SMSIR_API_KEY=your-key
 SMSIR_SENDER=30007732
 ```
 
-Without them the provider is `fake`, which sends nothing and shows the messages at `/payamak` when `APP_ENV` is `local`.
+Without them the provider is `fake`, which sends nothing and writes the messages to the log. The accounts can also come from your database, with `with_accounts`.
 
 The [guide](https://github.com/spirket/laravel-payamak#readme) has the templates, failover, notifications, tests, and settings, for Laravel Go and Laravel for PHP too.
 

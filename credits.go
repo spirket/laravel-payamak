@@ -32,7 +32,7 @@ type ProviderCredit struct {
 
 // Low reports whether the credit has reached the limit.
 func (c ProviderCredit) Low() bool {
-	return c.Err == nil && c.Limit > 0 && c.Balance.Amount <= float64(c.Limit)
+	return c.Err == nil && c.Limit > 0 && c.Balance.Amount <= int64(c.Limit)
 }
 
 // CreditLow is the event of an account whose credit reached its limit. It comes
@@ -50,24 +50,37 @@ type CreditLow struct {
 // the failover providers, and then the others that have a key. A provider that
 // can't be asked has an Err, and the others still have their credit.
 func Credits(ctx context.Context) ([]ProviderCredit, error) {
-	cfg := laravel.ServicesOf[*Service](ctx).cfg
-	names := append([]string{cfg.Provider}, cfg.Failover...)
+	op, err := begin(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	return op.credits(ctx, false)
+}
+
+// credits asks the accounts for their credit, or only those that have a limit.
+func (s operation) credits(ctx context.Context, onlyLimited bool) ([]ProviderCredit, error) {
+	names := append([]string{s.cfg.Provider}, s.cfg.Failover...)
 	for _, name := range slices.Sorted(maps.Keys(providers)) {
-		if cfg.account(name).Key != "" {
+		if s.cfg.account(name).Key != "" {
 			names = append(names, name)
 		}
 	}
 
 	var credits []ProviderCredit
 	for _, name := range names {
-		if name == Fake || slices.ContainsFunc(credits, func(c ProviderCredit) bool { return c.Provider == name }) {
+		account := s.cfg.account(name)
+		if name == Fake || name == "" || account.Disabled || onlyLimited && account.LowCredit == 0 {
 			continue
 		}
-		balance, err := Credit(ctx, name)
+		if slices.ContainsFunc(credits, func(c ProviderCredit) bool { return c.Provider == name }) {
+			continue
+		}
+		balance, err := askIn(ctx, s, name, "credit", FakeReader.Credit, name, creditOf)
 		if err := ctx.Err(); err != nil {
 			return nil, err
 		}
-		credits = append(credits, ProviderCredit{Provider: name, Balance: balance, Limit: cfg.account(name).LowCredit, Err: err})
+		credits = append(credits, ProviderCredit{Provider: name, Balance: balance, Limit: account.LowCredit, Err: err})
 	}
 
 	return credits, nil
@@ -78,13 +91,14 @@ func Credits(ctx context.Context) ([]ProviderCredit, error) {
 const alertLasts = 365 * 24 * time.Hour
 
 // alert tells about the accounts that have become low since the last check.
-func (s *Service) alert(ctx context.Context, credits []ProviderCredit) error {
+func (s operation) alert(ctx context.Context, credits []ProviderCredit) error {
 	for _, credit := range credits {
-		if credit.Limit == 0 {
-			continue
-		}
 		if credit.Err != nil {
-			slog.WarnContext(ctx, "A text message provider's credit couldn't be checked.", "provider", credit.Provider, "error", credit.Err)
+			args := []any{"provider", credit.Provider, "error", credit.Err}
+			if failed, ok := errors.AsType[*RequestError](credit.Err); ok {
+				args = append(args, "failure", failed.Failure)
+			}
+			slog.WarnContext(ctx, "A text message provider's credit couldn't be checked.", args...)
 			continue
 		}
 		key := "payamak:low-credit:" + credit.Provider
@@ -116,8 +130,8 @@ func (s *Service) alert(ctx context.Context, credits []ProviderCredit) error {
 	return nil
 }
 
-func (s *Service) textAlert(ctx context.Context, credit ProviderCredit) {
-	left := strings.TrimSpace(amount(credit.Balance.Amount) + " " + persianUnits[credit.Balance.Unit])
+func (s operation) textAlert(ctx context.Context, credit ProviderCredit) {
+	left := strings.TrimSpace(fmt.Sprint(credit.Balance.Amount, " ", persianUnits[credit.Balance.Unit]))
 	results, err := To(s.cfg.LowCreditNumbers...).SendEach(ctx, "اعتبار پنل پیامک "+credit.Provider+" کم شده است: "+left)
 	for _, result := range results {
 		err = errors.Join(err, result.Err)
@@ -127,9 +141,7 @@ func (s *Service) textAlert(ctx context.Context, credit ProviderCredit) {
 	}
 }
 
-var persianUnits = map[string]string{"rial": "ریال", "toman": "تومان", "messages": "پیامک"}
-
-func amount(n float64) string { return strconv.FormatFloat(n, 'f', -1, 64) }
+var persianUnits = map[string]string{"rial": "ریال", "messages": "پیامک"}
 
 // creditCommand is payamak:credit. The schedule runs it with --alert.
 type creditCommand struct{ alert bool }
@@ -141,23 +153,31 @@ func (*creditCommand) Description() string {
 }
 
 func (c *creditCommand) Flags(flags *flag.FlagSet) {
-	flags.BoolVar(&c.alert, "alert", false, "Send the alerts for the accounts whose credit is low")
+	flags.BoolVar(&c.alert, "alert", false, "Check only the accounts with a LowCredit, and send the alerts")
 }
 
 func (c *creditCommand) Run(ctx context.Context, console *console.Console) error {
-	credits, err := Credits(ctx)
+	op, err := begin(ctx)
+	if err != nil {
+		return err
+	}
+	credits, err := op.credits(ctx, c.alert)
 	if err != nil {
 		return err
 	}
 	if len(credits) == 0 {
-		console.Info("No text message provider has an account in the settings.")
+		what := "an account"
+		if c.alert {
+			what = "a LowCredit"
+		}
+		console.Info("No text message provider has " + what + " in the settings.")
 
 		return nil
 	}
 
 	rows := make([][]string, len(credits))
 	for i, credit := range credits {
-		row := []string{credit.Provider, strings.TrimSpace(amount(credit.Balance.Amount) + " " + credit.Balance.Unit), "", "OK"}
+		row := []string{credit.Provider, strings.TrimSpace(fmt.Sprint(credit.Balance.Amount, " ", credit.Balance.Unit)), "", "OK"}
 		if credit.Limit > 0 {
 			row[2] = strconv.Itoa(credit.Limit)
 		}
@@ -174,5 +194,5 @@ func (c *creditCommand) Run(ctx context.Context, console *console.Console) error
 		return nil
 	}
 
-	return laravel.ServicesOf[*Service](ctx).alert(ctx, credits)
+	return op.alert(ctx, credits)
 }

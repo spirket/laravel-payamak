@@ -30,8 +30,8 @@ const (
 	Najva       = "najva"
 	Mediana     = "mediana"
 	RayganSMS   = "raygansms"
-	// Fake sends nothing. It writes messages to the application's log and to the
-	// inbox at /payamak.
+	// Fake sends nothing. It writes messages to the application's log, and to the
+	// payamak_messages table when [Config.Store] is on.
 	Fake = "fake"
 )
 
@@ -73,13 +73,11 @@ type Config struct {
 	// FakeResult is what Fake answers: sent, failed, or unconfirmed. It is sent
 	// unless PAYAMAK_FAKE_RESULT is set.
 	FakeResult string
-	// Store keeps every message and its result in the payamak_messages table.
-	// It is on only for Fake unless PAYAMAK_STORE is set, because the messages
-	// can have login codes.
+	// Store keeps every message and its result in the payamak_messages table, for
+	// [Inbox]. It is off unless PAYAMAK_STORE is set. The command
+	// "payamak:publish migrations" gives your application the table's migrations.
+	// The messages can have login codes.
 	Store bool
-	// Inbox shows the newest stored messages at /payamak to anyone who opens it.
-	// It is on only when APP_ENV is local, unless PAYAMAK_INBOX is set.
-	Inbox bool
 
 	// LowCreditLog writes a warning to the log when an account's credit reaches its
 	// [Account.LowCredit]. It is on unless PAYAMAK_LOW_CREDIT_LOG is false.
@@ -92,10 +90,24 @@ type Config struct {
 	// Accounts has your account at each provider, by the provider's name. [New]
 	// reads them from variables such as KAVENEGAR_API_KEY and KAVENEGAR_SENDER.
 	Accounts map[string]*Account
+	// FindAccounts finds your accounts, such as in a table that an admin can change.
+	// The first one that is on sends the messages, and the others are its failover,
+	// in order. They take the place of Provider, Failover, and Accounts, which are
+	// used when it finds none. It is asked once for each message or question, and
+	// its answer isn't kept, so a change works at once in every process.
+	FindAccounts func(ctx context.Context) ([]Account, error)
+
+	// found says that the accounts are from FindAccounts.
+	found bool
 }
 
 // Account is an account at a provider.
 type Account struct {
+	// Provider is the provider's name. Only [Config.FindAccounts] needs it.
+	Provider string
+	// Disabled turns the account off. Messages skip it, also when the code names
+	// its provider, and [Status] still works for what it sent.
+	Disabled bool
 	// Username is for the providers that also need one, such as Melipayamak. For
 	// Magfa it is the username and the domain, such as "user/domain".
 	Username string
@@ -104,8 +116,8 @@ type Account struct {
 	// Sender is the line that messages go out from. The guide says which
 	// providers need it, and which use a line of their own without it.
 	Sender string
-	// LowCredit is the credit that is low enough for an alert, in the provider's own
-	// unit. Alerts are off when it is zero.
+	// LowCredit is the credit that is low enough for an alert, in the unit of
+	// [Balance]. Alerts are off when it is zero.
 	LowCredit int
 	// URL replaces the address of the provider's API, such as with its sandbox.
 	URL string
@@ -127,7 +139,6 @@ type Template struct {
 
 func fromEnv(env *config.Env) Config {
 	provider := env.String("PAYAMAK_PROVIDER", Fake)
-	local := env.String("APP_ENV", string(config.Production)) == string(config.Local)
 
 	accounts := map[string]*Account{}
 	for name, p := range providers {
@@ -144,8 +155,7 @@ func fromEnv(env *config.Env) Config {
 		Failover:         env.List("PAYAMAK_FAILOVER"),
 		AllowDuplicates:  env.Bool("PAYAMAK_ALLOW_DUPLICATES", false),
 		FakeResult:       env.String("PAYAMAK_FAKE_RESULT", "sent"),
-		Store:            env.Bool("PAYAMAK_STORE", provider == Fake),
-		Inbox:            env.Bool("PAYAMAK_INBOX", local),
+		Store:            env.Bool("PAYAMAK_STORE", false),
 		Timeout:          time.Duration(env.Int("PAYAMAK_TIMEOUT", 10)) * time.Second,
 		LowCreditLog:     env.Bool("PAYAMAK_LOW_CREDIT_LOG", true),
 		LowCreditNumbers: env.List("PAYAMAK_LOW_CREDIT_NUMBERS"),
@@ -162,10 +172,41 @@ func (cfg Config) account(name string) Account {
 	return Account{}
 }
 
-// alerts says whether an account has a limit for its credit.
+// withAccounts returns the settings with the application's own accounts.
+func (cfg Config) withAccounts(accounts []Account) (Config, error) {
+	cfg.Provider, cfg.Failover, cfg.Accounts, cfg.found = "", nil, make(map[string]*Account, len(accounts)), true
+	for _, account := range accounts {
+		name := account.Provider
+		switch {
+		case name == "":
+			return cfg, &InvalidError{Reason: "one of the application's accounts has no provider"}
+		case cfg.Accounts[name] != nil:
+			return cfg, &InvalidError{Reason: "the application gave more than one account for " + name}
+		}
+		cfg.Accounts[name] = &account
+		switch {
+		case account.Disabled:
+		case cfg.Provider == "":
+			cfg.Provider = name
+		default:
+			cfg.Failover = append(cfg.Failover, name)
+		}
+	}
+	if err := cfg.checkAccounts(); err != nil {
+		return cfg, invalid(err)
+	}
+
+	return cfg, nil
+}
+
+// alerts says whether the credit needs checks. The application's accounts are
+// only read when the check runs.
 func (cfg Config) alerts() bool {
+	if cfg.FindAccounts != nil {
+		return true
+	}
 	for _, account := range cfg.Accounts {
-		if account != nil && account.LowCredit > 0 {
+		if account != nil && account.LowCredit > 0 && !account.Disabled {
 			return true
 		}
 	}
@@ -186,8 +227,31 @@ func (cfg Config) check() error {
 			return fmt.Errorf("payamak: your own provider can't have the name %q", name)
 		}
 	}
-	if err := cfg.checkProvider(cfg.Provider); err != nil {
+	if err := cfg.checkAccounts(); err != nil {
 		return err
+	}
+	for _, number := range cfg.LowCreditNumbers {
+		if _, err := normalize(number); err != nil {
+			return fmt.Errorf("payamak: PAYAMAK_LOW_CREDIT_NUMBERS has something that isn't an Iranian mobile number")
+		}
+	}
+	for name, versions := range cfg.Templates {
+		for provider, template := range versions {
+			if err := cfg.checkTemplate(name, provider, template); err != nil {
+				return err
+			}
+		}
+	}
+
+	return nil
+}
+
+// checkAccounts checks the accounts that messages go through.
+func (cfg Config) checkAccounts() error {
+	if cfg.Provider != "" || !cfg.found {
+		if err := cfg.checkProvider(cfg.Provider); err != nil {
+			return err
+		}
 	}
 	for _, name := range cfg.Failover {
 		if name == Fake {
@@ -200,26 +264,15 @@ func (cfg Config) check() error {
 	for name := range providers {
 		account := cfg.account(name)
 		switch {
-		case account.LowCredit == 0:
+		case account.LowCredit == 0 || account.Disabled:
+			continue
+		case account.LowCredit < 0 && cfg.found:
+			return fmt.Errorf("payamak: the LowCredit of %s must be above 0", name)
 		case account.LowCredit < 0:
 			return fmt.Errorf("payamak: %s_LOW_CREDIT must be above 0", strings.ToUpper(name))
 		}
-		if account.LowCredit != 0 {
-			if err := cfg.checkProvider(name); err != nil {
-				return err
-			}
-		}
-	}
-	for _, number := range cfg.LowCreditNumbers {
-		if _, err := normalize(number); err != nil {
-			return fmt.Errorf("payamak: PAYAMAK_LOW_CREDIT_NUMBERS has something that isn't an Iranian mobile number")
-		}
-	}
-	for name, versions := range cfg.Templates {
-		for provider, template := range versions {
-			if err := cfg.checkTemplate(name, provider, template); err != nil {
-				return err
-			}
+		if err := cfg.checkProvider(name); err != nil {
+			return err
 		}
 	}
 
@@ -251,10 +304,16 @@ func (cfg Config) checkProvider(name string) error {
 	account := cfg.account(name)
 	prefix := strings.ToUpper(name)
 	switch {
+	case account.Key == "" && cfg.found:
+		return fmt.Errorf("payamak: the application's account for %s needs a key", name)
 	case account.Key == "":
 		return fmt.Errorf("payamak: %s needs %s_%s", name, prefix, p.key)
+	case p.username && account.Username == "" && cfg.found:
+		return fmt.Errorf("payamak: the application's account for %s needs a username", name)
 	case p.username && account.Username == "":
 		return fmt.Errorf("payamak: %s needs %s_USERNAME", name, prefix)
+	case p.numericSender && account.Sender != "" && !isNumber(account.Sender) && cfg.found:
+		return fmt.Errorf("payamak: the sender of %s is %q, but it can only have digits", name, account.Sender)
 	case p.numericSender && account.Sender != "" && !isNumber(account.Sender):
 		return fmt.Errorf("payamak: %s_SENDER is %q, but it can only have digits", prefix, account.Sender)
 	}

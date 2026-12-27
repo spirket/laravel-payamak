@@ -5,6 +5,7 @@ namespace Negahi\Payamak\Providers;
 use Negahi\Payamak\Balance;
 use Negahi\Payamak\Delivery;
 use Negahi\Payamak\DeliveryStatus;
+use Negahi\Payamak\Failure;
 use Negahi\Payamak\ReceivedMessage;
 use Negahi\Payamak\Result;
 
@@ -37,6 +38,11 @@ class Kavenegar extends HttpProvider
      * @var array<string, int>
      */
     protected const SPACES = ['token' => 0, 'token2' => 0, 'token3' => 0, 'token10' => 5, 'token20' => 8];
+
+    protected const FAILURES = [
+        403 => Failure::InvalidKey, 409 => Failure::Unreachable, 418 => Failure::NoCredit, 424 => Failure::TemplateMissing,
+        429 => Failure::RateLimited, 451 => Failure::RateLimited,
+    ];
 
     protected function texts(array $deliveries): array
     {
@@ -140,7 +146,7 @@ class Kavenegar extends HttpProvider
                 $code === 411 => Result::refused($reason),
                 $code === 431 => Result::rejected(self::answered('a value of the template has a space, a line break, or an underscore. A value with spaces needs %token10 or %token20 in the template', 431)),
                 $code >= 500 => Result::unknown($reason),
-                default => Result::rejected($reason),
+                default => self::reject($reason, $code),
             });
         }
 
@@ -230,7 +236,7 @@ class Kavenegar extends HttpProvider
 
         return match (true) {
             ! is_int($code) => self::fromStatus($status),
-            $code !== 200 => Result::rejected(self::answered($body['return']['message'] ?? '', $code)),
+            $code !== 200 => self::reject(self::answered($body['return']['message'] ?? '', $code), $code),
             default => is_array($body['entries'] ?? null) ? $body['entries'] : [],
         };
     }

@@ -7,7 +7,7 @@ use serde_json::{Value, json};
 use super::Included;
 use crate::api::{Answer, Api, answered, number, read_xml, scalar};
 use crate::ask_provider::balance;
-use crate::{Balance, Delivery, DeliveryStatus, ProviderError};
+use crate::{Balance, Delivery, DeliveryStatus, Failure, ProviderError};
 
 const URL: &str = "https://rest.payamak-panel.com/api/SendSMS";
 
@@ -45,8 +45,8 @@ async fn send(api: &Api, delivery: &Delivery, blacklist: bool) -> Result<String,
     let answer = if let Some(template) = &delivery.template {
         let text = delivery.values().join(";");
         if text.matches(';').count() >= delivery.params.len().max(1) {
-            return Err(ProviderError::Rejected(
-                "a value of the template has a semicolon, which separates the values here".into(),
+            return Err(ProviderError::rejected(
+                "a value of the template has a semicolon, which separates the values here",
             ));
         }
 
@@ -100,7 +100,7 @@ async fn send(api: &Api, delivery: &Delivery, blacklist: bool) -> Result<String,
         18 => ProviderError::Refused(reason),
         -6 | -100 => ProviderError::Unknown(reason),
         _ if known.is_none() && returned == 1 => ProviderError::Unknown(reason),
-        _ => ProviderError::Rejected(reason),
+        _ => ProviderError::Rejected(failure(code), reason),
     })
 }
 
@@ -126,7 +126,7 @@ async fn call(api: &Api, delivery: &Delivery) -> Result<String, ProviderError> {
     Err(if code == 18 {
         ProviderError::Refused(reason)
     } else {
-        ProviderError::Rejected(reason)
+        ProviderError::Rejected(failure(code), reason)
     })
 }
 
@@ -160,7 +160,10 @@ async fn ask(api: &Api, path: &str, body: Value) -> Result<Answer, ProviderError
         Some(code) if code != 1 => {
             let text = scalar(&answer.body["strretstatus"]);
 
-            Err(ProviderError::Rejected(answered(describe(code).unwrap_or(&text), code)))
+            Err(ProviderError::Rejected(
+                failure(code),
+                answered(describe(code).unwrap_or(&text), code),
+            ))
         }
         _ => Err(answer.unreadable()),
     }
@@ -202,4 +205,16 @@ fn describe(code: i64) -> Option<&'static str> {
         19 => "the limit of the web service is reached",
         _ => return None,
     })
+}
+
+/// The kind of failure that a code means.
+fn failure(code: i64) -> Failure {
+    match code {
+        -110 | 0 => Failure::InvalidKey,
+        -4 => Failure::TemplateMissing,
+        2 => Failure::NoCredit,
+        3 | 4 | 19 => Failure::RateLimited,
+        6 => Failure::Unreachable,
+        _ => Failure::Rejected,
+    }
 }

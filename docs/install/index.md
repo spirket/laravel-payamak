@@ -41,9 +41,9 @@ pub fn configure() -> ApplicationBuilder {
 }
 ```
 
-Then run the application's migrations once. They make the table of the [inbox](../fake/index.md).
+The package makes no table, and it adds no route and no page. To see the messages in a page, or to keep a report of them, [publish what you need](../stored/index.md).
 
-Without any setting, the provider is `fake` and nothing is really sent. For real messages, set a provider in `.env`:
+Without any setting, the provider is `fake` and nothing is really sent. For real messages, set a provider in `.env`, or [keep the accounts in your database](../accounts/index.md):
 
 ```ini
 # .env

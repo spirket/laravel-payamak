@@ -1,6 +1,6 @@
 # خطاهای ارسال پیامک
 
-سه نوع خطا، و اینکه بعد از کدام‌ها تلاش دوباره بی‌خطر است.
+سه نوع خطا، اینکه بعد از کدام‌ها تلاش دوباره بی‌خطر است، و کد هر خطا.
 
 سه نوع خطا داریم:
 
@@ -57,4 +57,51 @@ try {
 
 
 هر درخواست تا ۱۰ ثانیه طول می‌کشد (`PAYAMAK_TIMEOUT`) و هر سرویس جایگزین هم ۱۰ ثانیه‌ی خودش را دارد. پیامی را که صفحه نباید منتظرش بماند در صف بگذارید.
+
+## کد هر خطا
+
+متن `reason` را سرویس نوشته و برای خواندن است. برای متن یا هشدار خودتان از `failure` استفاده کنید که هر تلاش آن را دارد:
+
+| کد | چه شده |
+| --- | --- |
+| `unreachable` | سرویس در دسترس نبود یا گفت قطع یا شلوغ است |
+| `rate_limited` | درخواست یا پیام فعلاً زیاد است |
+| `no_credit` | اعتبار حساب کافی نیست |
+| `invalid_key` | کلید، نام کاربری یا رمز اشتباه است |
+| `template_missing` | سرویس این پترن را ندارد یا تأیید نکرده است |
+| `refused` | مشکل از شماره است |
+| `no_answer` | پاسخ نرسید یا خوانده نشد، پس شاید پیام ارسال شده باشد |
+| `rejected` | دلیل دیگر، مثل خط فرستنده‌ی اشتباه. `reason` می‌گوید کدام |
+
+
+```go
+for _, attempt := range failed.Attempts {
+	if attempt.Failure == payamak.FailureNoCredit {
+		slog.ErrorContext(ctx, "Charge the account.", "provider", attempt.Provider)
+	}
+}
+```
+
+```rust
+for attempt in &attempts {
+    if attempt.failure == Failure::NoCredit {
+        println!("charge the account at {}", attempt.provider);
+    }
+    // attempt.failure.as_str() is "no_credit", such as for a key in your translations.
+}
+```
+
+```php
+use Negahi\Payamak\Failure;
+
+foreach ($e->attempts as $attempt) {
+    if ($attempt->failure === Failure::NoCredit) {
+        Log::error('Charge the account.', ['provider' => $attempt->provider]);
+    }
+    // $attempt->failure->value is "no_credit", such as for a key in your translations.
+}
+```
+
+
+کدها از مستندات هر سرویس آمده‌اند. سرویسی که برای چیزی، مثلاً حساب خالی، کد جدا ندارد `rejected` می‌دهد. اگر پیام با جایگزین خودکار ارسال شود، رویداد [`MessageSent`](../events/index.md) تلاش‌های قبل از آن را هم دارد. پس حساب خالی‌ای را که پشت جایگزین خودکار پنهان مانده هم می‌بینید.
 

@@ -113,7 +113,7 @@ func farazsmsSend(ctx context.Context, api api, d Delivery) result {
 	case status >= 300 || answer.Status == "error":
 		failure := fromStatus(status)
 		if status < 300 {
-			failure.outcome = rejected
+			failure = reject(failure.reason)
 		}
 		if answer.Message != "" {
 			failure.reason = answered(string(answer.Message), strconv.Itoa(status))
@@ -124,7 +124,9 @@ func farazsmsSend(ctx context.Context, api api, d Delivery) result {
 		return fromStatus(status)
 	}
 	switch answer.Data.Status {
-	case "rejected", "insufficient-balance", "cancelled", "canceled":
+	case "insufficient-balance":
+		return reject("the message's status is "+answer.Data.Status, FailureNoCredit)
+	case "rejected", "cancelled", "canceled":
 		return reject("the message's status is " + answer.Data.Status)
 	default:
 		return sent(string(answer.Data.ID))
@@ -146,7 +148,7 @@ func farazsmsAsk[T any](ctx context.Context, api api, path string) (T, int, *res
 	case failure != nil:
 	case answer.Status == "success" && status < 300:
 	case answer.Message != "":
-		failure = failed(answered(string(answer.Message), strconv.Itoa(status)))
+		failure = failed(answered(string(answer.Message), strconv.Itoa(status)), httpFailures[status])
 	default:
 		failure = unreadable(status)
 	}

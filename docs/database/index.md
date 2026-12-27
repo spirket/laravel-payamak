@@ -142,6 +142,6 @@ The cache is there because the function runs for every message with a template. 
 
 - **A mistake in a row**, such as letters in the number of an sms.ir template, is an error when you send, not when the application starts. So let the admin send a test message after a change.
 - **When the database is down**, you get its error, and nothing is sent. The package doesn't use the settings in secret.
-- With the `fake` provider, the function isn't asked, so the inbox shows the template's name and variables without it.
+- With the `fake` provider, the function isn't asked, so the log shows the template's name and variables without it.
 - The table has only the template's number and its values. The text itself must still be made and approved in the provider's panel, except for `text`.
 

@@ -48,7 +48,7 @@ final class Melipayamak extends PayamakPanel
             $isNumber && ($code === 1 || strlen($value) >= 10) => Result::sent($value),
             ! $known => Result::unknown($reason),
             $code === 18 => Result::refused($reason),
-            default => Result::rejected($reason),
+            default => self::reject($reason, $code),
         };
     }
 }

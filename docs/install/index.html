@@ -52,7 +52,7 @@
       <p class="ways"><a class="all" href="https://spirket.github.io/packages/"><svg class="icon arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="m12 5-5 5 5 5"/></svg>All packages</a><a class="other" href="../fa/install/" lang="fa" hreflang="fa"><svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><path fill="#239f40" d="M0 0h24v5.4H0z"/><path fill="#fff" d="M0 5.4h24v5.2H0z"/><path fill="#da0000" d="M0 10.6h24V16H0z"/><circle cx="12" cy="8" r="1.5" fill="#da0000"/></svg>فارسی</a></p>
       <nav aria-label="Guide">
         <strong>Get started</strong><ul><li><a href="../install/" aria-current="page">Install</a></li><li><a href="../send/">Send a message</a></li><li><a href="../providers/">Providers</a></li><li><a href="../features/">What each provider can do</a></li></ul>
-        <strong>Messages</strong><ul><li><a href="../templates/">Templates and login codes</a></li><li><a href="../database/">Templates in your database</a></li><li><a href="../calls/">Voice calls</a></li><li><a href="../reports/">Reports, credit, and sending later</a></li><li><a href="../failover/">Failover</a></li><li><a href="../errors/">Errors</a></li><li><a href="../notifications/">Notifications and queues</a></li></ul>
+        <strong>Messages</strong><ul><li><a href="../templates/">Templates and login codes</a></li><li><a href="../database/">Templates in your database</a></li><li><a href="../accounts/">Accounts in your database</a></li><li><a href="../calls/">Voice calls</a></li><li><a href="../reports/">Reports, credit, and sending later</a></li><li><a href="../failover/">Failover</a></li><li><a href="../errors/">Errors</a></li><li><a href="../notifications/">Notifications and queues</a></li></ul>
         <strong>Develop and test</strong><ul><li><a href="../fake/">The fake provider</a></li><li><a href="../tests/">Tests</a></li><li><a href="../custom/">Your own provider</a></li></ul>
         <strong>Reference</strong><ul><li><a href="../events/">Events</a></li><li><a href="../stored/">Stored messages</a></li><li><a href="../settings/">Settings</a></li><li><a href="../live/">Before you go live</a></li><li><a href="../notes/">Good to know</a></li></ul>
       </nav>
@@ -109,8 +109,8 @@
 		},
 	}
 }</code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
-<p>Then run the application&#39;s migrations once. They make the table of the <a href="../fake/">inbox</a>.</p>
-<p>Without any setting, the provider is <code dir="ltr">fake</code> and nothing is really sent. For real messages, set a provider in <code dir="ltr">.env</code>:</p>
+<p>The package makes no table, and it adds no route and no page. To see the messages in a page, or to keep a report of them, <a href="../stored/">publish what you need</a>.</p>
+<p>Without any setting, the provider is <code dir="ltr">fake</code> and nothing is really sent. For real messages, set a provider in <code dir="ltr">.env</code>, or <a href="../accounts/">keep the accounts in your database</a>:</p>
 <figure class="code prompt" dir="ltr"><pre tabindex="0" data-file=".env"><code dir="ltr"><span class="hljs-attr">PAYAMAK_PROVIDER</span>=kavenegar
 <span class="hljs-attr">KAVENEGAR_API_KEY</span>=your-key
 <span class="hljs-attr">KAVENEGAR_SENDER</span>=<span class="hljs-number">2000500666</span></code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>

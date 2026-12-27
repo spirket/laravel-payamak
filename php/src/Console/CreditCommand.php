@@ -9,15 +9,16 @@ use Negahi\Payamak\ProviderCredit;
 /** @internal The schedule runs it with --alert. */
 final class CreditCommand extends Command
 {
-    protected $signature = 'payamak:credit {--alert : Send the alerts for the accounts whose credit is low}';
+    protected $signature = 'payamak:credit {--alert : Check only the accounts with a low_credit, and send the alerts}';
 
     protected $description = 'Show the credit of your text message providers';
 
     public function handle(PayamakManager $payamak): int
     {
-        $credits = $payamak->credits();
+        $alert = (bool) $this->option('alert');
+        $credits = $alert ? $payamak->alertLowCredit() : $payamak->credits();
         if ($credits === []) {
-            $this->info('No text message provider has an account in the settings.');
+            $this->info($alert ? 'No text message provider has a low_credit in the settings.' : 'No text message provider has an account in the settings.');
 
             return self::SUCCESS;
         }
@@ -28,9 +29,6 @@ final class CreditCommand extends Command
             $credit->limit ?: '',
             $credit->error?->getMessage() ?? ($credit->isLow() ? 'Low' : 'OK'),
         ], $credits));
-        if ($this->option('alert')) {
-            $payamak->alertLowCredit(...$credits);
-        }
 
         return self::SUCCESS;
     }

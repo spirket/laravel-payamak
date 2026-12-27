@@ -83,8 +83,11 @@ type resultError struct{ result }
 func (e *resultError) Error() string { return e.reason }
 
 // Rejected returns the error of a message that the provider didn't send, and
-// that another provider can. The reason goes to the log.
-func Rejected(reason string) error { return &resultError{reject(reason)} }
+// that another provider can. The reason goes to the log. The failure says what
+// kind it is, such as [FailureNoCredit]. Without one it is [FailureRejected].
+func Rejected(reason string, failure ...Failure) error {
+	return &resultError{reject(reason, failure...)}
+}
 
 // Refused returns the error of a message that no provider should send, because
 // the number is wrong or its owner blocked messages like this one.

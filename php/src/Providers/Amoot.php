@@ -5,6 +5,7 @@ namespace Negahi\Payamak\Providers;
 use Negahi\Payamak\Balance;
 use Negahi\Payamak\Delivery;
 use Negahi\Payamak\DeliveryStatus;
+use Negahi\Payamak\Failure;
 use Negahi\Payamak\ReceivedMessage;
 use Negahi\Payamak\Result;
 
@@ -25,6 +26,10 @@ final class Amoot extends HttpProvider
 
     /** The documentation has no limit. */
     public const AT_ONCE = 100;
+
+    protected const FAILURES = [
+        'NotEnoughCredit' => Failure::NoCredit, 'UserNameOrPassword_Invalid' => Failure::InvalidKey,
+    ];
 
     protected function texts(array $deliveries): array
     {
@@ -102,7 +107,7 @@ final class Amoot extends HttpProvider
         return match ($state) {
             'Success' => $body,
             '' => self::fromStatus($status),
-            default => Result::rejected("the answer's status is $state"),
+            default => self::reject("the answer's status is $state", $state),
         };
     }
 
@@ -133,7 +138,7 @@ final class Amoot extends HttpProvider
                 $state === 'Success' && $id !== '' => Result::sent($id),
                 $state === 'Success', $state === '' => self::fromStatus($status),
                 $status >= 500 => Result::unknown(self::answered($state, $status)),
-                default => Result::rejected("the message's status is $state"),
+                default => self::reject("the message's status is $state", $state),
             };
         }, $deliveries);
     }

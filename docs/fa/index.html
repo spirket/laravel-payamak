@@ -128,20 +128,21 @@ receipt, err := payamak.To(<span class="hljs-string">&quot;09121234567&quot;</sp
         <li><a href="calls/"><strong>تماس صوتی</strong><span>وقتی پیامک نمی‌رسد، تماس کد ورود را می‌خواند. نُه سرویس آن را دارند.</span></a></li>
         <li><a href="reports/"><strong>گزارش، اعتبار و ارسال زمان‌دار</strong><span>بپرسید پیام رسیده یا نه، و قبل از تمام شدن اعتبار هشدار بگیرید.</span></a></li>
         <li><a href="database/"><strong>پترن از پایگاه داده</strong><span>مدیر سایت بدون انتشار نسخه‌ی جدید پترن را عوض می‌کند.</span></a></li>
+        <li><a href="accounts/"><strong>حساب‌ها از پایگاه داده</strong><span>مدیر سایت سرویس یا کلید را عوض می‌کند و همان لحظه کار می‌کند.</span></a></li>
+        <li><a href="errors/"><strong>یک کد برای هر خطا</strong><span>برای اعتبار ناکافی، کلید اشتباه و بقیه، متن و هشدار خودتان را بنویسید.</span></a></li>
         <li><a href="notifications/"><strong>نوتیفیکیشن و صف</strong><span>پیامک یکی از کانال‌های نوتیفیکیشن لاراول است.</span></a></li>
         <li><a href="tests/"><strong>fake برای تست</strong><span>بررسی کنید چه پیامی فرستاده شده، و خطا را برای هر سرویس جدا روشن کنید.</span></a></li>
         <li><a href="custom/"><strong>سرویس دلخواه خودتان</strong><span>جایگزین خودکار، پترن و تست با آن هم کار می‌کنند.</span></a></li>
       </ul>
-      <p class="honest">تست‌ها روی سرورهای ساختگی اجرا می‌شوند که از روی مستندات هر سرویس ساخته شده‌اند. با حساب واقعی تست نشده است، پس قبل از استفاده‌ی واقعی سرویس خودتان را امتحان کنید. <a href="live/">قبل از استفاده‌ی واقعی<svg class="icon arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5"/></svg></a></p>
     </section>
     <section class="day add">
       <div>
         <h2>کد ورود را بدون گوشی ببینید</h2>
-        <p>با سرویس fake، هر پیام به صفحه‌ی <bdi dir="ltr">/payamak</bdi> در برنامه‌ی خودتان می‌رود. این صفحه فقط در محیط local روشن است.</p>
-        <p class="more"><a href="fake/">سرویس fake<svg class="icon arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5"/></svg></a></p>
+        <p>با سرویس fake چیزی ارسال نمی‌شود. جدول و صفحه را منتشر کنید تا در زمان توسعه همه‌ی پیام‌ها را همان‌جا بخوانید.</p>
+        <p class="more"><a href="stored/">انتشار صفحه<svg class="icon arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5"/></svg></a></p>
       </div>
       <figure class="inbox" dir="ltr" lang="en">
-        <p class="address" aria-hidden="true">localhost:8000/payamak</p>
+        <p class="address" aria-hidden="true">localhost:8000/payamak/page</p>
         <div class="paper">
           <strong>Text messages</strong>
           <ul>
@@ -149,14 +150,14 @@ receipt, err := payamak.To(<span class="hljs-string">&quot;09121234567&quot;</sp
             <li><p class="about"><strong>09121234567</strong><span class="sent">sent</span><span>fake</span><time>2026-12-26 09:38:52 UTC</time></p><p dir="auto" lang="fa">سفارش شما ارسال شد.</p></li>
           </ul>
         </div>
-        <figcaption dir="rtl" lang="fa">تصویری از صفحه‌ی <bdi dir="ltr">/payamak</bdi></figcaption>
+        <figcaption dir="rtl" lang="fa">تصویری از صفحه‌ای که می‌توانید منتشر کنید</figcaption>
       </figure>
     </section>
     <section class="index" id="guide">
       <h2>راهنما</h2>
       <div>
         <div><h3>شروع</h3><ul><li><a href="install/">نصب</a></li><li><a href="send/">ارسال پیام</a></li><li><a href="providers/">سرویس‌ها</a></li><li><a href="features/">امکانات هر سرویس</a></li></ul></div>
-        <div><h3>پیام‌ها</h3><ul><li><a href="templates/">پترن و کد ورود</a></li><li><a href="database/">پترن در پایگاه داده</a></li><li><a href="calls/">تماس صوتی</a></li><li><a href="reports/">گزارش، اعتبار و ارسال زمان‌دار</a></li><li><a href="failover/">جایگزین خودکار</a></li><li><a href="errors/">خطاها</a></li><li><a href="notifications/">نوتیفیکیشن و صف</a></li></ul></div>
+        <div><h3>پیام‌ها</h3><ul><li><a href="templates/">پترن و کد ورود</a></li><li><a href="database/">پترن در پایگاه داده</a></li><li><a href="accounts/">حساب‌ها در پایگاه داده</a></li><li><a href="calls/">تماس صوتی</a></li><li><a href="reports/">گزارش، اعتبار و ارسال زمان‌دار</a></li><li><a href="failover/">جایگزین خودکار</a></li><li><a href="errors/">خطاها</a></li><li><a href="notifications/">نوتیفیکیشن و صف</a></li></ul></div>
         <div><h3>توسعه و تست</h3><ul><li><a href="fake/">سرویس fake</a></li><li><a href="tests/">تست</a></li><li><a href="custom/">سرویس دلخواه خودتان</a></li></ul></div>
         <div><h3>مرجع</h3><ul><li><a href="events/">رویدادها</a></li><li><a href="stored/">ذخیره‌ی پیام‌ها</a></li><li><a href="settings/">تنظیمات</a></li><li><a href="live/">قبل از استفاده‌ی واقعی</a></li><li><a href="notes/">خوب است بدانید</a></li></ul></div>
       </div>

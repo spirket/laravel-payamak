@@ -15,7 +15,7 @@ pub(crate) async fn send_message(
     message: Message,
     options: &Options,
 ) -> Result<Receipt, Error> {
-    let config = laravel::config().section::<PayamakConfig>().clone();
+    let config = service.config().await?;
     let to = normalize(number)?;
     let deliveries = plan(service, &config, &to, &message, options).await?;
     let allow_duplicates = options.allow_duplicates.unwrap_or(config.allow_duplicates);
@@ -27,9 +27,12 @@ pub(crate) async fn send_message(
         message: &message,
         fake: fake.as_deref(),
     };
-    let result = sender.run(&deliveries, allow_duplicates).await;
+    let (result, attempts) = match sender.run(&deliveries, allow_duplicates).await {
+        Ok((receipt, attempts)) => (Ok(receipt), attempts),
+        Err(error) => (Err(error), Vec::new()),
+    };
     if fake.is_none() {
-        record_message(&config, to, message, &result).await;
+        record_message(&config, to, message, &result, attempts).await;
     }
 
     result
@@ -56,11 +59,21 @@ pub(super) async fn plan(
     let first = message.provider.as_ref().unwrap_or(&config.provider);
     let mut names = vec![first];
     if first != FAKE {
-        for name in options.failover.as_ref().unwrap_or(&config.failover) {
+        // An admin can turn off an account that the code names. The first one that is on then takes its place.
+        let instead = config.is_disabled(first).then_some(&config.provider);
+        for name in instead
+            .into_iter()
+            .chain(options.failover.as_ref().unwrap_or(&config.failover))
+        {
             if !names.contains(&name) {
                 names.push(name);
             }
         }
+    }
+    if names.iter().all(|name| config.is_disabled(name)) {
+        return Err(Error::Invalid(
+            "every account that could send this message is disabled".into(),
+        ));
     }
 
     let versions = match &message.template {
@@ -85,6 +98,9 @@ pub(super) async fn plan(
         }
     };
     for (i, &name) in names.iter().enumerate() {
+        if config.is_disabled(name) {
+            continue;
+        }
         config.check_provider(service, name)?;
         if i > 0 && name == FAKE {
             return Err(Error::Invalid(
@@ -197,29 +213,28 @@ pub(super) struct Sender<'a> {
 }
 
 impl Sender<'_> {
-    /// Tries the providers in order until one accepts the message.
-    async fn run(&self, deliveries: &[(String, Delivery)], allow_duplicates: bool) -> Result<Receipt, Error> {
+    /// Tries the providers in order until one accepts the message. The attempts are the ones before it.
+    async fn run(
+        &self,
+        deliveries: &[(String, Delivery)],
+        allow_duplicates: bool,
+    ) -> Result<(Receipt, Vec<Attempt>), Error> {
         let mut attempts = Vec::new();
         let mut unconfirmed = false;
         let mut recipient = false;
         for (i, (name, delivery)) in deliveries.iter().enumerate() {
             let error = match self.send(name, delivery).await {
                 Ok(id) => {
-                    return Ok(Receipt {
-                        provider: name.clone(),
-                        id,
-                    });
+                    let provider = name.clone();
+
+                    return Ok((Receipt { provider, id }, attempts));
                 }
                 Err(error) => error,
             };
 
-            let reason = error.reason().to_owned();
-            attempts.push(Attempt {
-                provider: name.clone(),
-                reason: reason.clone(),
-            });
-            let go_on = match error {
-                ProviderError::Rejected(_) => true,
+            attempts.push(Attempt::new(name, &error));
+            let go_on = match &error {
+                ProviderError::Rejected(..) => true,
                 ProviderError::Refused(_) => {
                     recipient = true;
                     false
@@ -233,7 +248,7 @@ impl Sender<'_> {
                 break;
             }
             if let Some((next, _)) = deliveries.get(i + 1) {
-                tracing::warn!(provider = %name, %reason, %next, "A provider didn't send a text message, so the next one gets it.");
+                tracing::warn!(provider = %name, reason = error.reason(), failure = %error.failure(), %next, "A provider didn't send a text message, so the next one gets it.");
             }
         }
 
@@ -297,7 +312,7 @@ impl Sender<'_> {
         }
 
         match self.config.fake_result.as_str() {
-            "failed" => Err(ProviderError::Rejected("PAYAMAK_FAKE_RESULT is failed".into())),
+            "failed" => Err(ProviderError::rejected("PAYAMAK_FAKE_RESULT is failed")),
             "unconfirmed" => Err(ProviderError::Unknown("PAYAMAK_FAKE_RESULT is unconfirmed".into())),
             _ => Ok(delivery.id.to_string()),
         }

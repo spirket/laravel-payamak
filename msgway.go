@@ -78,7 +78,9 @@ func (a msgwayAnswer) failure(status int, failure *result) *result {
 		return unreadable(status)
 	}
 
-	return failed(answered(string(a.Error.Message), cmp.Or(string(a.Error.Code), strconv.Itoa(status))))
+	code, _ := strconv.Atoi(string(a.Error.Code))
+
+	return failed(answered(string(a.Error.Message), cmp.Or(string(a.Error.Code), strconv.Itoa(status))), msgwayFailure(code, status))
 }
 
 func msgwaySend(ctx context.Context, api api, method string, d Delivery) result {
@@ -123,5 +125,14 @@ func msgwaySend(ctx context.Context, api api, method string, d Delivery) result 
 		return unsure(reason)
 	}
 
-	return reject(reason)
+	return reject(reason, msgwayFailure(code, status))
+}
+
+// msgwayFailure is the kind of failure that a code means, or else the status.
+func msgwayFailure(code, status int) Failure {
+	if code == 12 {
+		return FailureTemplateMissing
+	}
+
+	return cmp.Or(httpFailures[code], httpFailures[status])
 }

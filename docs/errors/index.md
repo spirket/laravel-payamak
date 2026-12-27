@@ -1,6 +1,6 @@
 # Errors when a text message isn't sent
 
-The three kinds of failure, and which of them are safe to try again.
+The three kinds of failure, which of them are safe to try again, and the code of each.
 
 ```go
 _, err := payamak.To(mobile).Send(ctx, text)
@@ -49,4 +49,49 @@ try {
 ```
 
 A request can take 10 seconds (`PAYAMAK_TIMEOUT`), and with failover each provider has its own 10 seconds. Queue the messages that a page doesn't have to wait for.
+
+## The code of each failure
+
+`reason` is what the provider wrote, for a person to read. For your own text or alert, use `failure`, which every attempt has:
+
+| Code | What happened |
+| --- | --- |
+| `unreachable` | The provider couldn't be reached, or it said that it is down or busy |
+| `rate_limited` | Too many requests or messages for now |
+| `no_credit` | The account doesn't have enough credit |
+| `invalid_key` | The key, the username, or the password is wrong |
+| `template_missing` | The provider doesn't have the template, or hasn't approved it |
+| `refused` | The number is the problem |
+| `no_answer` | The answer never came or can't be read, so the message may have been sent |
+| `rejected` | Another reason, such as a wrong sender line. The `reason` says which |
+
+```go
+for _, attempt := range failed.Attempts {
+	if attempt.Failure == payamak.FailureNoCredit {
+		slog.ErrorContext(ctx, "Charge the account.", "provider", attempt.Provider)
+	}
+}
+```
+
+```rust
+for attempt in &attempts {
+    if attempt.failure == Failure::NoCredit {
+        println!("charge the account at {}", attempt.provider);
+    }
+    // attempt.failure.as_str() is "no_credit", such as for a key in your translations.
+}
+```
+
+```php
+use Negahi\Payamak\Failure;
+
+foreach ($e->attempts as $attempt) {
+    if ($attempt->failure === Failure::NoCredit) {
+        Log::error('Charge the account.', ['provider' => $attempt->provider]);
+    }
+    // $attempt->failure->value is "no_credit", such as for a key in your translations.
+}
+```
+
+The codes come from each provider's documentation. A provider that has no code of its own for something, such as an empty account, gives `rejected`. When a message was sent only after failover, the event [`MessageSent`](../events/index.md) has the attempts before it, so you also hear about an empty account that failover hid.
 

@@ -138,7 +138,7 @@ func medianaSend(ctx context.Context, api api, path string, body map[string]any)
 		case code == 1021, status >= http.StatusInternalServerError:
 			return unsure(reason)
 		default:
-			return reject(reason)
+			return reject(reason, cmp.Or(httpFailures[code], httpFailures[status]))
 		}
 	}
 
@@ -169,7 +169,7 @@ func medianaAsk[T any](ctx context.Context, api api, path string) (T, int, *resu
 	case answer.Meta == nil:
 		failure = unreadable(status)
 	case status >= http.StatusMultipleChoices:
-		failure = failed(answered(string(answer.Meta.Message), strconv.Itoa(status)))
+		failure = failed(answered(string(answer.Meta.Message), strconv.Itoa(status)), httpFailures[status])
 	}
 
 	return answer.Data, status, failure

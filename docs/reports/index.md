@@ -82,15 +82,15 @@ balance, err := payamak.Credit(ctx, payamak.Kavenegar)
 
 ```rust
 let balance = laravel_payamak::credit("kavenegar").await?;
-// balance.amount is 1500032.0, and balance.unit is "rial".
+// balance.amount is 1500032, and balance.unit is "rial".
 ```
 
 ```php
 $balance = Payamak::credit('kavenegar');
-// $balance->amount is 1500032.0, and $balance->unit is "rial".
+// $balance->amount is 1500032, and $balance->unit is "rial".
 ```
 
-The unit is empty when the provider's documentation doesn't say what it is, so compare the number with the panel once.
+The amount is a whole number, and money is always in rials: the package turns FarazSMS's tomans into rials, and drops a fraction of a rial. Melipayamak and Farapayamak count messages, so their unit is `messages`. The unit is empty when the provider's documentation doesn't say what it is.
 
 To ask every provider that has a key in the settings:
 
@@ -102,7 +102,7 @@ for _, credit := range credits {
 ```
 
 ```rust
-for credit in laravel_payamak::credits().await {
+for credit in laravel_payamak::credits().await? {
     // credit.provider, credit.is_low(), and credit.result with the balance, or with the error.
 }
 ```
@@ -134,7 +134,7 @@ SMSIR_LOW_CREDIT=200
 PAYAMAK_LOW_CREDIT_NUMBERS=09121234567,09351234567
 ```
 
-- The number is whole, and in the provider's own unit, such as rials at Kavenegar. The [table of providers](../features/#more) has the units.
+- The number is whole, and in the unit of [the credit](../reports/#credit), which is rials for money. The [table of providers](../features/#more) has the units.
 - The package then runs `payamak:credit --alert` every hour by itself. Your application's scheduler must be running, as for any scheduled task.
 - When the credit reaches the number, a warning goes to the log. `PAYAMAK_LOW_CREDIT_LOG=false` turns that off.
 - The numbers in `PAYAMAK_LOW_CREDIT_NUMBERS` get a text message. An empty account can't send it, so turn on [failover](../failover/index.md) for this.
@@ -220,7 +220,7 @@ foreach (Payamak::received('kavenegar') as $message) {
 
 ## When the provider doesn't answer
 
-You get a `*payamak.RequestError` in Go, an `Error::Request` in Rust, or a `RequestFailed` in PHP, with the provider and the reason. Nothing was sent, so it is safe to ask again. There is no failover here, because only one provider knows the answer. A question that the package can't ask a provider is an `InvalidError`, an `Error::Invalid`, or an `InvalidSettings`.
+You get a `*payamak.RequestError` in Go, an `Error::Request` in Rust, or a `RequestFailed` in PHP, with the provider, the reason, and [the code of the failure](../errors/#codes). Nothing was sent, so it is safe to ask again. There is no failover here, because only one provider knows the answer. A question that the package can't ask a provider is an `InvalidError`, an `Error::Invalid`, or an `InvalidSettings`.
 
 ## In a test
 

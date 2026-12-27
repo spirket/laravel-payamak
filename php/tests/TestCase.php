@@ -16,7 +16,12 @@ abstract class TestCase extends Testbench
     {
         $app['config']->set('app.key', 'base64:'.base64_encode(str_repeat('a', 32)));
         $app['config']->set('database.default', 'testing');
-        $app['config']->set('payamak.inbox', true);
+    }
+
+    /** The package loads no migrations, so the tests run them as an application that published them. */
+    protected function defineDatabaseMigrations(): void
+    {
+        $this->loadMigrationsFrom(dirname(__DIR__).'/database/migrations');
     }
 
     /** @param array<string, mixed> $settings */

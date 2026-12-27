@@ -4,7 +4,7 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use laravel::time::Timestamp;
 
 use crate::payamak::{Service, service};
-use crate::{Balance, Delivery, DeliveryStatus, Error, Message, ProviderError, ReceivedMessage};
+use crate::{Balance, Delivery, DeliveryStatus, Error, Failure, Message, ProviderError, ReceivedMessage};
 
 /// A message that a provider of [`fake`] accepted.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -76,6 +76,7 @@ impl Recording {
             return Err(Error::Request {
                 provider: provider.into(),
                 reason: error.reason().into(),
+                failure: error.failure(),
             });
         }
 
@@ -129,7 +130,20 @@ impl PayamakFake {
 
     /// Makes one provider reject messages. Failover then goes on to the next one.
     pub fn fail_at(&self, provider: &str) -> &Self {
-        self.set(provider, ProviderError::Rejected("the test's provider failed".into()))
+        self.fail_at_with(provider, Failure::Rejected)
+    }
+
+    /// Makes every provider reject messages with this kind of failure, such as [`Failure::NoCredit`].
+    pub fn fail_with(&self, failure: Failure) -> &Self {
+        self.fail_at_with(ALL, failure)
+    }
+
+    /// Makes one provider reject messages with this kind of failure.
+    pub fn fail_at_with(&self, provider: &str, failure: Failure) -> &Self {
+        self.set(
+            provider,
+            ProviderError::Rejected(failure, "the test's provider failed".into()),
+        )
     }
 
     /// Makes every provider answer that the number is the problem.

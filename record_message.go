@@ -10,45 +10,23 @@ import (
 	"go.laravel.com"
 	"go.laravel.com/db"
 	"go.laravel.com/event"
-	"go.laravel.com/schema"
 )
 
 // table has the stored messages.
 const table = "payamak_messages"
 
-var migration = db.Migration{Name: "2026_12_26_000000_create_payamak_messages_table", Run: func(ctx context.Context) error {
-	return schema.Create(ctx, table, func(table *schema.Blueprint) {
-		table.ID()
-		table.String("to")
-		table.Text("text").Nullable()
-		table.String("template").Nullable()
-		table.Text("vars").Nullable()
-		table.String("status")
-		table.String("provider").Nullable()
-		table.String("provider_id").Nullable()
-		table.Text("error").Nullable()
-		table.Timestamp("created_at").Index()
-	})
-}}
-
-var voiceMigration = db.Migration{Name: "2026_12_27_000000_add_voice_to_payamak_messages_table", Run: func(ctx context.Context) error {
-	return schema.Alter(ctx, table, func(table *schema.Blueprint) {
-		table.Boolean("voice").Default(false)
-	})
-}}
-
 // record stores the message and dispatches its event. The message is out by
 // now, so a mistake here is only reported: an error would make the queue send
 // the message again.
-func (s *Service) record(ctx context.Context, to string, message Message, receipt Receipt, err error) {
+func (s operation) record(ctx context.Context, to string, message Message, receipt Receipt, attempts []Attempt, err error) {
 	ctx = context.WithoutCancel(ctx)
 	if s.cfg.Store {
 		if err := store(ctx, to, message, receipt, err); err != nil {
-			laravel.Report(ctx, fmt.Errorf("payamak: a message couldn't be stored in %s. Run the migrations, or set PAYAMAK_STORE=false: %w", table, err))
+			laravel.Report(ctx, fmt.Errorf("payamak: a message couldn't be stored in %s. Run payamak:publish migrations and then migrate, or set PAYAMAK_STORE=false: %w", table, err))
 		}
 	}
 
-	var happened any = MessageSent{To: to, Message: message, Receipt: receipt}
+	var happened any = MessageSent{To: to, Message: message, Receipt: receipt, Attempts: attempts}
 	if err != nil {
 		happened = MessageFailed{To: to, Message: message, Err: err}
 	}

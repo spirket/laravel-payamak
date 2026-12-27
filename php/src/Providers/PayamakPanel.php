@@ -5,6 +5,7 @@ namespace Negahi\Payamak\Providers;
 use Negahi\Payamak\Balance;
 use Negahi\Payamak\Delivery;
 use Negahi\Payamak\DeliveryStatus;
+use Negahi\Payamak\Failure;
 use Negahi\Payamak\Result;
 
 /**
@@ -59,6 +60,11 @@ abstract class PayamakPanel extends HttpProvider
 
     /** Whether the code 35 is the blacklist. Otherwise it is any wrong input. */
     protected const BLACKLIST_CODE = false;
+
+    protected const FAILURES = [
+        -110 => Failure::InvalidKey, -4 => Failure::TemplateMissing, 0 => Failure::InvalidKey, 2 => Failure::NoCredit,
+        3 => Failure::RateLimited, 4 => Failure::RateLimited, 6 => Failure::Unreachable, 19 => Failure::RateLimited,
+    ];
 
     protected function text(Delivery $delivery): Result
     {
@@ -117,7 +123,7 @@ abstract class PayamakPanel extends HttpProvider
         return match (true) {
             $code === 18 => Result::refused($reason),
             $code === -6, $code === -100, ! $known && $returned === 1 => Result::unknown($reason),
-            default => Result::rejected($reason),
+            default => self::reject($reason, $code),
         };
     }
 
@@ -158,7 +164,7 @@ abstract class PayamakPanel extends HttpProvider
 
         return match (true) {
             ! isset($body['value']) || ! is_int($returned) => self::fromStatus($status),
-            $returned !== 1 => Result::rejected(self::answered(self::CODES[$returned] ?? $body['strretstatus'] ?? '', $returned)),
+            $returned !== 1 => self::reject(self::answered(self::CODES[$returned] ?? $body['strretstatus'] ?? '', $returned), $returned),
             default => self::scalar($body['value']),
         };
     }

@@ -59,9 +59,10 @@ The fake can also have problems, one provider at a time:
 | Go | Rust | PHP | |
 | --- | --- | --- | --- |
 | `sms.Fail("kavenegar")` | `sms.fail_at("kavenegar")` | `$sms->fail('kavenegar')` | Kavenegar refuses messages, and failover goes on |
+| `sms.FailWith(payamak.FailureNoCredit, "kavenegar")` | `sms.fail_at_with("kavenegar", Failure::NoCredit)` | `$sms->failWith(Failure::NoCredit, 'kavenegar')` | The same, with [the code of a failure](../errors/#codes) |
 | `sms.Refuse("kavenegar")` | `sms.refuse_at("kavenegar")` | `$sms->refuse('kavenegar')` | Kavenegar says that the number is the problem |
 | `sms.LoseAnswer("kavenegar")` | `sms.lose_answer_at("kavenegar")` | `$sms->loseAnswer('kavenegar')` | Kavenegar's answer never comes |
-| `sms.Fail()` | `sms.fail()` | `$sms->fail()` | Every provider fails. The other two work this way too |
+| `sms.Fail()` | `sms.fail()` | `$sms->fail()` | Every provider fails. The others work this way too |
 | `sms.Work()` | `sms.work()` | `$sms->work()` | Every provider works again |
 
 ## Looking at the messages

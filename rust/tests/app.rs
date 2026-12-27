@@ -6,13 +6,14 @@ use laravel::event::Event;
 use laravel::foundation::ApplicationBuilder;
 use laravel::notification::{self, Receives};
 use laravel::testing::prelude::*;
-use laravel::time::{Dates, ToSpan};
+use laravel::time::{Dates, Timestamp, ToSpan};
 use laravel_payamak::{
-    Balance, CreditLow, Delivery, DeliveryStatus, Error, FindTemplate, Message, MessageFailed, MessageSent, Payamak,
-    PayamakConfig, PayamakServiceProvider, Provider, ProviderError, Receipt, ReceivedMessage, Template, credit,
-    credits, fake, received, status, to, to_many,
+    Account, Attempt, Balance, CreditLow, Delivery, DeliveryStatus, Error, Failure, FindAccounts, FindTemplate,
+    Message, MessageFailed, MessageSent, Payamak, PayamakConfig, PayamakServiceProvider, Provider, ProviderError,
+    Receipt, ReceivedMessage, Template, credit, credits, fake, received, status, to, to_many,
 };
 use serde::{Deserialize, Serialize};
+use serde_json::{Value, json};
 
 struct MyPanel;
 
@@ -20,6 +21,7 @@ impl Provider for MyPanel {
     async fn send(&self, delivery: &Delivery) -> Result<String, ProviderError> {
         match delivery.text.as_str() {
             "refused" => Err(ProviderError::Refused("blocked".into())),
+            "no money" => Err(ProviderError::Rejected(Failure::NoCredit, "no money".into())),
             _ => Ok(format!("g-{}", delivery.to)),
         }
     }
@@ -69,40 +71,55 @@ const FAILOVER: [(&str, &str); 4] = [
     ("SMSIR_API_KEY", "b"),
 ];
 
+laravel::db::migrations!(fn migrations = "database/migrations");
+
+/// An application with the published migrations and a route of its own for the inbox.
 fn with_inbox() -> Application {
-    configure(&[("PAYAMAK_INBOX", "true")]).refresh_database().create()
+    configure(&[("PAYAMAK_STORE", "true")])
+        .with_migrations(migrations())
+        .with_routing(|routing, _| {
+            routing.web(|route| {
+                route.get("/payamak", laravel_payamak::inbox);
+            });
+        })
+        .refresh_database()
+        .create()
 }
 
 fn without_inbox() -> Application {
-    configure(&[]).refresh_database().create()
+    configure(&[("APP_ENV", "local"), ("PAYAMAK_STORE", "true")]).create()
 }
 
 fn failing() -> Application {
-    configure(&[("PAYAMAK_FAKE_RESULT", "failed")])
+    configure(&[("PAYAMAK_FAKE_RESULT", "failed"), ("PAYAMAK_STORE", "true")])
+        .with_migrations(migrations())
         .refresh_database()
         .create()
 }
 
 fn unconfirmed() -> Application {
-    configure(&[("PAYAMAK_FAKE_RESULT", "unconfirmed")])
+    configure(&[("PAYAMAK_FAKE_RESULT", "unconfirmed"), ("PAYAMAK_STORE", "true")])
+        .with_migrations(migrations())
         .refresh_database()
         .create()
 }
 
 fn custom() -> Application {
     configure(&[("PAYAMAK_PROVIDER", "mypanel")])
+        .with_migrations(migrations())
         .refresh_database()
         .create()
 }
 
 fn custom_that_stores() -> Application {
     configure(&[("PAYAMAK_PROVIDER", "mypanel"), ("PAYAMAK_STORE", "true")])
+        .with_migrations(migrations())
         .refresh_database()
         .create()
 }
 
 fn without_a_table() -> Application {
-    configure(&[]).create()
+    configure(&[("PAYAMAK_STORE", "true")]).create()
 }
 
 fn with_failover() -> Application {
@@ -140,28 +157,97 @@ async fn statuses() -> Vec<String> {
 }
 
 #[laravel::test(app = with_inbox)]
-async fn the_fake_provider_fills_the_inbox(app: Application) -> laravel::Result<()> {
-    app.get("/payamak").await.assert_ok().assert_see("No messages yet");
+async fn the_inbox_answers_in_json(app: Application) -> laravel::Result<()> {
+    app.get("/payamak").await.assert_ok().assert_see(r#"{"data":[]}"#);
 
     let receipt = to("۰۹۱۲ ۱۲۳ ۴۵۶۷").send("سلام <b>علی</b>").await?;
     assert_eq!(receipt.provider, "fake");
     assert!(!receipt.id.is_empty());
-    to("09351234567").template("login", [("code", 4821)]).await?;
+    let called = to("09351234567").call_template("login", [("code", 4821)]).await?;
 
-    let page = app.get("/payamak").await;
-    page.assert_ok()
-        .assert_see("09121234567")
-        .assert_see("سلام &lt;b&gt;علی&lt;/b&gt;")
-        .assert_see("login")
-        .assert_see("4821")
+    let answer = app.get("/payamak").await;
+    answer
+        .assert_ok()
+        .assert_header("content-type", "application/json")
         .assert_header("cache-control", "no-store");
+    let mut messages: Value = answer.json();
+    for message in messages["data"].as_array_mut().unwrap() {
+        let at = message.as_object_mut().unwrap().remove("created_at").unwrap();
+        let at = at.as_str().unwrap();
+        assert!(
+            at.len() == 20 && at.ends_with('Z') && at.parse::<Timestamp>().is_ok(),
+            "{at}"
+        );
+    }
+    assert_eq!(
+        messages,
+        json!({ "data": [
+            {
+                "id": 2, "to": "09351234567", "text": null, "template": "login", "vars": { "code": "4821" }, "voice": true,
+                "status": "sent", "provider": "fake", "provider_id": called.id, "error": null,
+            },
+            {
+                "id": 1, "to": "09121234567", "text": "سلام <b>علی</b>", "template": null, "vars": null, "voice": false,
+                "status": "sent", "provider": "fake", "provider_id": receipt.id, "error": null,
+            },
+        ] })
+    );
 
     Ok(())
 }
 
 #[laravel::test(app = without_inbox)]
-async fn the_inbox_is_off_outside_the_local_environment(app: Application) {
+async fn the_package_adds_no_route_or_migration(app: Application) {
     app.get("/payamak").await.assert_not_found();
+    app.command("migrate --force").await;
+
+    assert!(db::table("payamak_messages").count().await.is_err());
+}
+
+#[tokio::test]
+async fn publishing() {
+    let base = std::env::temp_dir().join(format!("payamak-publish-{}", std::process::id()));
+    std::fs::create_dir_all(&base).unwrap();
+    let app = Application::configure()
+        .for_testing(&base)
+        .with_providers(|providers| {
+            providers.add(PayamakServiceProvider::new());
+        })
+        .create();
+    let own = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+
+    app.command("payamak:publish migrations").await.assert_successful();
+    app.command("payamak:publish views").await.assert_successful();
+    let page = base.join("resources/views/payamak/inbox.html");
+    assert_eq!(
+        std::fs::read_to_string(&page).unwrap(),
+        include_str!("../src/inbox.html")
+    );
+    let mut count = 0;
+    for file in std::fs::read_dir(own.join("database/migrations")).unwrap() {
+        let file = file.unwrap();
+        let copy = base.join("database/migrations").join(file.file_name());
+        assert_eq!(std::fs::read(copy).unwrap(), std::fs::read(file.path()).unwrap());
+        count += 1;
+    }
+    assert_eq!(count, 2);
+
+    // The application's own copy stays as it is.
+    std::fs::write(&page, "mine").unwrap();
+    app.command("payamak:publish views").await.assert_successful();
+    assert_eq!(std::fs::read_to_string(&page).unwrap(), "mine");
+    std::fs::remove_dir_all(&base).unwrap();
+}
+
+#[test]
+fn the_page_is_the_same_in_every_package() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
+    for path in ["inbox.html", "php/resources/views/inbox.blade.php"] {
+        assert_eq!(
+            std::fs::read_to_string(root.join(path)).unwrap(),
+            include_str!("../src/inbox.html")
+        );
+    }
 }
 
 #[laravel::test(app = failing)]
@@ -214,7 +300,6 @@ async fn events_and_a_wrong_listener() {
         let seen = Arc::new(Mutex::new(Vec::new()));
         let (sent, failed) = (Arc::clone(&seen), Arc::clone(&seen));
         let app = configure(&[("PAYAMAK_FAKE_RESULT", result)])
-            .refresh_database()
             .with_events(move |events, _| {
                 let (sent, failed) = (Arc::clone(&sent), Arc::clone(&failed));
                 events.listen(move |event: Event<MessageSent>| {
@@ -464,15 +549,6 @@ fn with_calls() -> Application {
         .create()
 }
 
-#[laravel::test(app = with_inbox)]
-async fn the_inbox_shows_calls(app: Application) -> laravel::Result<()> {
-    to("09121234567").call("کد شما ۴۸۲۱").await?;
-
-    app.get("/payamak").await.assert_ok().assert_see("voice call");
-
-    Ok(())
-}
-
 #[laravel::test(app = with_calls)]
 async fn calls(_app: Application) -> laravel::Result<()> {
     let receipt = to("09121234567").via("texts").failover(["calls"]).call("hi").await?;
@@ -596,7 +672,7 @@ async fn questions(_app: Application) -> laravel::Result<()> {
 
     let sms = fake().await;
     let balance = Balance {
-        amount: 5000.0,
+        amount: 5000,
         unit: "rial",
     };
     sms.report(DeliveryStatus::Blocked)
@@ -681,24 +757,24 @@ async fn low_credit_alerts_once() {
         });
     })
     .create();
-    let left = |amount| Balance { amount, unit: "toman" };
+    let left = |amount| Balance { amount, unit: "rial" };
     let sms = app.scope(async || fake().await).await;
 
-    sms.credit(left(501.0));
-    let credits = app.scope(async || credits().await).await;
+    sms.credit(left(501));
+    let credits = app.scope(async || credits().await.unwrap()).await;
     let names: Vec<&str> = credits.iter().map(|credit| credit.provider.as_str()).collect();
     assert_eq!(names, ["smsir", "amoot", "kavenegar"]);
     assert_eq!(credits[0].limit, Some(500));
     assert!(!credits[0].is_low());
 
-    for (amount, alerts) in [(501.0, 0), (500.0, 1), (300.0, 1), (900.0, 1), (100.5, 2)] {
+    for (amount, alerts) in [(501, 0), (500, 1), (300, 1), (900, 1), (100, 2)] {
         sms.credit(left(amount));
         app.command("payamak:credit --alert").await.assert_successful();
         assert_eq!(low.lock().unwrap().len(), alerts, "at {amount}");
         sms.assert_sent_count(alerts * 2);
     }
     sms.assert_sent(|sent| {
-        sent.to == "09351234567" && sent.message.text == "اعتبار پنل پیامک smsir کم شده است: 100.5 تومان"
+        sent.to == "09351234567" && sent.message.text == "اعتبار پنل پیامک smsir کم شده است: 100 ریال"
     });
     app.command("payamak:credit")
         .await
@@ -711,4 +787,158 @@ async fn low_credit_alerts_once() {
     sms.fail_at("smsir");
     app.command("payamak:credit --alert").await.assert_successful();
     assert_eq!(low.lock().unwrap().len(), 2);
+}
+
+#[tokio::test]
+async fn failures_have_a_code() {
+    let seen = Arc::new(Mutex::new(Vec::new()));
+    let sent = Arc::clone(&seen);
+    let app = Application::configure()
+        .for_testing(env!("CARGO_MANIFEST_DIR"))
+        .with_envs(FAILOVER)
+        .with_providers(|providers| {
+            let provider = PayamakServiceProvider::new();
+            providers.add(
+                provider
+                    .with_provider("mypanel", MyPanel)
+                    .with_provider("calls", MyCalls),
+            );
+        })
+        .with_events(move |events, _| {
+            let sent = Arc::clone(&sent);
+            events.listen(move |event: Event<MessageSent>| {
+                sent.lock().unwrap().extend(event.attempts.clone());
+                async {}
+            });
+        })
+        .create();
+
+    app.scope(async || {
+        let pending = to("09121234567").via("mypanel").failover(["calls"]);
+        assert_eq!(pending.send("no money").await.unwrap().provider, "calls");
+        let attempt = Attempt {
+            provider: "mypanel".into(),
+            reason: "no money".into(),
+            failure: Failure::NoCredit,
+        };
+        assert_eq!(*seen.lock().unwrap(), [attempt]);
+
+        let sms = fake().await;
+        sms.fail_at_with("kavenegar", Failure::TemplateMissing)
+            .refuse_at("smsir");
+        let Err(Error::Failed { attempts, .. }) = to("09121234567").send("سلام").await else {
+            panic!("both providers should fail");
+        };
+        let failures: Vec<&str> = attempts.iter().map(|attempt| attempt.failure.as_str()).collect();
+        assert_eq!(failures, ["template_missing", "refused"]);
+        assert!(matches!(
+            credit("kavenegar").await,
+            Err(Error::Request {
+                failure: Failure::TemplateMissing,
+                ..
+            })
+        ));
+        sms.assert_nothing_sent();
+    })
+    .await;
+}
+
+#[derive(Clone, Default)]
+struct MyAccounts(Arc<Mutex<Vec<Account>>>);
+
+impl FindAccounts for MyAccounts {
+    async fn find(&self) -> laravel::Result<Vec<Account>> {
+        let accounts = self.0.lock().unwrap().clone();
+        if accounts.iter().any(|account| account.provider == "broken") {
+            return Err(laravel::Error::msg("the database is down"));
+        }
+
+        Ok(accounts)
+    }
+}
+
+#[tokio::test]
+async fn the_application_can_keep_the_accounts() {
+    let accounts = MyAccounts::default();
+    let found = accounts.clone();
+    let app = Application::configure()
+        .for_testing(env!("CARGO_MANIFEST_DIR"))
+        .with_envs([("PAYAMAK_PROVIDER", "mediana"), ("MEDIANA_API_KEY", "env")])
+        .with_providers(move |providers| {
+            providers.add(PayamakServiceProvider::new().with_accounts(accounts.clone()));
+        })
+        .create();
+    let account = |provider: &str, key: &str| Account {
+        provider: provider.into(),
+        key: key.into(),
+        ..Account::default()
+    };
+    let set = |accounts: &[Account]| *found.0.lock().unwrap() = accounts.to_vec();
+    let sms = app.scope(async || fake().await).await;
+    let send = async || app.scope(async || to("09121234567").send("سلام").await).await;
+    let provider = async || send().await.unwrap().provider;
+    let names = async || {
+        let credits = app.scope(async || credits().await.unwrap()).await;
+
+        credits.into_iter().map(|credit| credit.provider).collect::<Vec<_>>()
+    };
+
+    // Without any, the settings are used.
+    assert_eq!(provider().await, "mediana");
+
+    // Each change works in the next operation, in the same process.
+    let mut rows = [account("smsir", "a"), account("kavenegar", "b")];
+    rows[0].low_credit = Some(0);
+    rows[1].low_credit = Some(500);
+    set(&rows);
+    assert_eq!(provider().await, "smsir");
+    sms.fail_at("smsir");
+    assert_eq!(provider().await, "kavenegar");
+    assert_eq!(names().await, ["smsir", "kavenegar"]);
+    sms.work();
+
+    rows[0].disabled = true;
+    set(&rows);
+    assert_eq!(provider().await, "kavenegar");
+    let via = app
+        .scope(async || to("09121234567").via("smsir").send("سلام").await)
+        .await;
+    assert_eq!(via.unwrap().provider, "kavenegar");
+    assert_eq!(names().await, ["kavenegar"]);
+    let receipt = Receipt {
+        provider: "smsir".into(),
+        id: "1".into(),
+    };
+    let asked = app.scope(async || status(&receipt).await).await;
+    assert_eq!(asked, Ok(DeliveryStatus::Delivered));
+    app.command("schedule:list")
+        .await
+        .assert_output_contains("payamak:credit --alert");
+    app.command("payamak:credit --alert")
+        .await
+        .assert_successful()
+        .assert_output_contains("kavenegar");
+
+    rows[1].disabled = true;
+    for (accounts, reason) in [
+        (&rows[..], "every account that could send this message is disabled"),
+        (
+            &[account("smsir", "")],
+            "the application's account for smsir needs a key",
+        ),
+        (
+            &[account("smsir", "a"), account("smsir", "b")],
+            "the application gave more than one account for smsir",
+        ),
+        (&[account("", "a")], "one of the application's accounts has no provider"),
+    ] {
+        set(accounts);
+        assert_eq!(send().await, Err(Error::Invalid(reason.into())));
+    }
+    set(&[account("broken", "a")]);
+    let error = send().await.unwrap_err();
+    assert!(
+        matches!(&error, Error::Accounts(reason) if reason.contains("the database is down")) && !error.is_permanent(),
+        "{error}"
+    );
 }

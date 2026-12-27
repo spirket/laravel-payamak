@@ -7,7 +7,7 @@ use serde_json::{Value, json};
 use super::{Included, Results, entry_of, single};
 use crate::api::{Answer, Api, answered, number, scalar};
 use crate::ask_provider::{Names, balance, messages, tehran};
-use crate::{Balance, Delivery, DeliveryStatus, ProviderError, ReceivedMessage};
+use crate::{Balance, Delivery, DeliveryStatus, Failure, ProviderError, ReceivedMessage};
 
 pub const PROVIDER: Included = Included {
     numeric_sender: true,
@@ -107,7 +107,7 @@ fn results(answer: &Answer, deliveries: &[Delivery]) -> Results {
     Err(match code {
         13 => ProviderError::Refused(reason),
         0 | 100 => ProviderError::Unknown(reason),
-        _ => ProviderError::Rejected(reason),
+        _ => ProviderError::Rejected(failure(code), reason),
     })
 }
 
@@ -125,7 +125,7 @@ async fn find(api: &Api, delivery: &Delivery) -> Result<String, ProviderError> {
     let id = scalar(&message["id"]);
 
     match code {
-        Some(8) => Err(ProviderError::Rejected("the provider didn't get the message".into())),
+        Some(8) => Err(ProviderError::rejected("the provider didn't get the message")),
         Some(code @ (7 | 12)) => Err(ProviderError::Refused(answered(&scalar(&message["status"]), code))),
         None | Some(10) => Err(answer.unreadable().repeated()),
         Some(_) if id.is_empty() => Err(answer.unreadable().repeated()),
@@ -174,7 +174,17 @@ async fn ask(api: &Api, path: &str, body: Value) -> Result<Answer, ProviderError
     }
 
     Err(match answer.body["errorcode"].as_i64() {
-        Some(code) => ProviderError::Rejected(answered(&scalar(&answer.body["error"]), code)),
+        Some(code) => ProviderError::Rejected(failure(code), answered(&scalar(&answer.body["error"]), code)),
         None => answer.unreadable(),
     })
+}
+
+/// The kind of failure that a code means.
+fn failure(code: i64) -> Failure {
+    match code {
+        1 | 11 => Failure::InvalidKey,
+        15..=18 | 20..=22 | 24 => Failure::RateLimited,
+        19 => Failure::NoCredit,
+        _ => Failure::Rejected,
+    }
 }

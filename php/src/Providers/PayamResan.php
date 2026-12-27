@@ -6,6 +6,7 @@ use DateTimeZone;
 use Negahi\Payamak\Balance;
 use Negahi\Payamak\Delivery;
 use Negahi\Payamak\DeliveryStatus;
+use Negahi\Payamak\Failure;
 use Negahi\Payamak\ReceivedMessage;
 use Negahi\Payamak\Result;
 
@@ -32,6 +33,12 @@ final class PayamResan extends HttpProvider
     public const CALLS = true;
 
     public const CALLS_READ_CODES = true;
+
+    protected const FAILURES = [
+        1 => Failure::InvalidKey, 11 => Failure::InvalidKey, 15 => Failure::RateLimited, 16 => Failure::RateLimited,
+        17 => Failure::RateLimited, 18 => Failure::RateLimited, 19 => Failure::NoCredit, 20 => Failure::RateLimited,
+        21 => Failure::RateLimited, 22 => Failure::RateLimited, 24 => Failure::RateLimited,
+    ];
 
     protected function texts(array $deliveries): array
     {
@@ -115,7 +122,7 @@ final class PayamResan extends HttpProvider
         return self::forAll($deliveries, match ($code) {
             13 => Result::refused($reason),
             0, 100 => Result::unknown($reason),
-            default => Result::rejected($reason),
+            default => self::reject($reason, $code),
         });
     }
 
@@ -169,7 +176,7 @@ final class PayamResan extends HttpProvider
 
         return match (true) {
             ($body['success'] ?? null) === true => is_array($body['result'] ?? null) ? $body['result'] : [],
-            is_int($code) => Result::rejected(self::answered($body['error'] ?? '', $code)),
+            is_int($code) => self::reject(self::answered($body['error'] ?? '', $code), $code),
             default => self::fromStatus($status),
         };
     }

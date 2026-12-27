@@ -6,7 +6,10 @@
 
 - **یک روش ارسال برای ۱۶ سرویس:** سرویس را در `.env` عوض می‌کنید، نه در کد.
 - **جایگزین خودکار (failover) که خودتان روشن می‌کنید:** اگر سرویسی پیام را رد کند یا قطع باشد، سرویس بعدی آن را می‌فرستد. پیامی که شاید ارسال شده باشد دوباره فرستاده نمی‌شود.
-- **سرویس fake برای زمان توسعه:** صفحه‌ای دارد که پیام‌ها را نشان می‌دهد، پس کد ورود را بدون گوشی می‌بینید.
+- **سرویس fake برای زمان توسعه**، و صفحه‌ای که منتشرش می‌کنید تا کد ورود را بدون گوشی ببینید.
+- **هیچ چیز خودکار نیست:** پکیج در برنامه‌ی شما جدول، مسیر یا صفحه‌ای نمی‌سازد. هر چه بخواهید خودتان منتشر می‌کنید.
+- **حساب‌ها از پایگاه داده‌ی خودتان**، پس مدیر سرویس یا کلید را عوض می‌کند و همان لحظه کار می‌کند.
+- **یک کد برای هر خطا**، مثل `no_credit`، برای متن و هشدار خودتان.
 - **پترن** با یک اسم برای همه‌ی سرویس‌ها، از تنظیمات یا از پایگاه داده‌ی خودتان.
 - **تماس صوتی** که کد ورود را می‌خواند، با نُه سرویس.
 - **گزارش تحویل، اعتبار، پیامک دریافتی و ارسال زمان‌دار**، هر جا که مستندات سرویس اجازه بدهد.
@@ -16,11 +19,9 @@
 - **سرویس دلخواه خودتان** هم با همه‌ی این‌ها کار می‌کند.
 - **رفتار یکسان در هر سه زبان:** هر سه با درخواست‌ها و پاسخ‌های یکسان تست می‌شوند.
 
-تست‌ها روی سرورهای ساختگی اجرا می‌شوند که از روی مستندات هر سرویس ساخته شده‌اند. با حساب واقعی تست نشده است، پس قبل از استفاده‌ی واقعی [سرویس خودتان را امتحان کنید](#before-live).
-
 ## فهرست
 
-[نصب](#install-fa) · [ارسال پیام](#send-fa) · [سرویس‌ها](#providers-fa) · [امکانات هر سرویس](#features-fa) · [پترن و کد ورود](#templates-fa) · [پترن در پایگاه داده](#database-fa) · [تماس صوتی](#calls-fa) · [گزارش، اعتبار و ارسال زمان‌دار](#reports-fa) · [جایگزین خودکار](#failover-fa) · [خطاها](#errors-fa) · [نوتیفیکیشن و صف](#notifications-fa) · [سرویس fake](#fake-fa) · [تست](#tests-fa) · [سرویس دلخواه](#own-fa) · [رویدادها](#events-fa) · [ذخیره‌ی پیام‌ها](#stored-fa) · [تنظیمات](#settings-fa) · [قبل از استفاده‌ی واقعی](#before-live) · [خوب است بدانید](#notes-fa)
+[نصب](#install-fa) · [ارسال پیام](#send-fa) · [سرویس‌ها](#providers-fa) · [امکانات هر سرویس](#features-fa) · [پترن و کد ورود](#templates-fa) · [پترن در پایگاه داده](#database-fa) · [حساب‌ها در پایگاه داده](#accounts-fa) · [تماس صوتی](#calls-fa) · [گزارش، اعتبار و ارسال زمان‌دار](#reports-fa) · [جایگزین خودکار](#failover-fa) · [خطاها](#errors-fa) · [نوتیفیکیشن و صف](#notifications-fa) · [سرویس fake](#fake-fa) · [تست](#tests-fa) · [سرویس دلخواه](#own-fa) · [رویدادها](#events-fa) · [ذخیره‌ی پیام‌ها](#stored-fa) · [تنظیمات](#settings-fa) · [قبل از استفاده‌ی واقعی](#before-live) · [خوب است بدانید](#notes-fa)
 
 <a name="install-fa"></a>
 
@@ -73,9 +74,9 @@ pub fn configure() -> ApplicationBuilder {
 
 <div dir="rtl">
 
-بعد یک بار migrationهای برنامه را اجرا کنید تا جدول [صفحه‌ی پیام‌ها](#fake-fa) ساخته شود.
+پکیج جدولی نمی‌سازد و مسیر یا صفحه‌ای هم اضافه نمی‌کند. اگر می‌خواهید پیام‌ها را در یک صفحه ببینید یا برای گزارش نگه دارید، [هر چه لازم دارید منتشر کنید](#stored-fa).
 
-بدون هیچ تنظیمی، سرویس `fake` است و چیزی واقعاً ارسال نمی‌شود. برای پیام واقعی، سرویس را در `.env` مشخص کنید:
+بدون هیچ تنظیمی، سرویس `fake` است و چیزی واقعاً ارسال نمی‌شود. برای پیام واقعی، سرویس را در `.env` مشخص کنید، یا [حساب‌ها را در پایگاه داده نگه دارید](#accounts-fa):
 
 </div>
 
@@ -200,6 +201,8 @@ foreach ($results as $sent) {
 
 فرستنده (`SENDER`) شماره‌ی خط شماست. برنامه‌ای که فقط پترن می‌فرستد به آن نیاز ندارد، به‌جز در فراز اس‌ام‌اس، آی‌پی‌پنل و نجوا. در نجوا باید IP سرورتان را هم در پنل ثبت کنید. اگر سرویسِ انتخاب‌شده کلید نداشته باشد، برنامه در Go و Rust بالا نمی‌آید و در PHP هنگام ارسال خطا می‌دهد.
 
+<a name="sandbox-fa"></a>
+
 ### محیط آزمایشی
 
 محیط آزمایشی (sandbox) یک سرویس آدرس دیگری دارد:
@@ -284,7 +287,7 @@ Application::configure()
 | `smsir` | ✓ | ✓ | ✓ | ✓ از یک ساعت بعد | ✓ تا ۱۰۰ |
 | `melipayamak` | ✓ | ✓ به تعداد پیام | — | — | — |
 | `farapayamak` | ✓ | ✓ به تعداد پیام | — | — | — |
-| `farazsms` | ✓ | ✓ به تومان | ✓ | — | — |
+| `farazsms` | ✓ | ✓ به ریال | ✓ | — | — |
 | `payamresan` | ✓ | ✓ به ریال | ✓ | ✓ | ✓ تا ۹۹ |
 | `niksms` | ✓ | ✓ به ریال | — | — | — |
 | `ghasedak` | ✓ | ✓ به ریال | ✓ | ✓ | — |
@@ -298,7 +301,7 @@ Application::configure()
 | `raygansms` | ✓ | ✓ | — | ✓ | — |
 
 - **چیزی که خود سرویس نشان نداده:** مستندات آسانک شکل پاسخ گزارش تحویل را نشان نمی‌دهد و مستندات ملی‌پیامک، فراپیامک، نیک اس‌ام‌اس و رایگان اس‌ام‌اس شکل پاسخ پیامک دریافتی را. پس پکیج نمی‌تواند آن‌ها را بخواند.
-- **نیک اس‌ام‌اس و آموت** هم همه‌ی پاسخ‌ها را نشان نداده‌اند. بقیه را در کدهای عمومی‌ای پیدا کردیم که از این دو استفاده می‌کنند، پس [اول امتحانشان کنید](#before-live). نیک اس‌ام‌اس می‌گوید پیام ارسال شده، ولی هیچ‌وقت نمی‌گوید به گوشی رسیده است.
+- **نیک اس‌ام‌اس و آموت** هم همه‌ی پاسخ‌ها را نشان نداده‌اند. بقیه را در کدهای عمومی‌ای پیدا کردیم که از این دو استفاده می‌کنند. نیک اس‌ام‌اس می‌گوید پیام ارسال شده، ولی هیچ‌وقت نمی‌گوید به گوشی رسیده است.
 - **ارسال زمان‌دار** زمانی می‌خواهد که هر دو طرف یک جور بخوانند. فراز اس‌ام‌اس، آسانک، آموت و مدیانا شکل زمان یا منطقه‌ی زمانی را ننوشته‌اند، پس پکیج از آن‌ها رد می‌شود.
 - **چند شماره یکجا:** یعنی همه در یک درخواست می‌روند. جایی که — آمده، پکیج برای هر شماره یک درخواست می‌فرستد، پس [ارسال به چند شماره](#many-fa) باز هم کار می‌کند. بعضی از این سرویس‌ها هم چند شماره را یکجا قبول می‌کنند، ولی برای همه یک شناسه می‌دهند و گزارش تحویل برای هر شماره شناسه‌ی جدا می‌خواهد. راه پیام متن نمی‌فرستد.
 
@@ -459,7 +462,7 @@ Payamak::to($mobile)->template('order', ['name' => 'علی', 'number' => '1405']
 
 ### اسم‌هایی که فاصله دارند
 
-این بخش برای کاوه‌نگار و نجواست. برای مقداری که فاصله دارد، مثل اسم آدم‌ها، در متن پترن `%token10` و در `params` عبارت `token10=name` را بنویسید. خود `%token` هم باید جایی در پترن باشد، چون کاوه‌نگار آن را اجباری کرده است. اگر مقداری بیشتر از حد مجاز فاصله داشته باشد، پکیج به‌جای فاصله‌ها فاصله‌ی نشکن (U+00A0) می‌گذارد که روی گوشی همان شکل را دارد. خط جدید هم به فاصله تبدیل می‌شود. مستنداتشان نمی‌گوید که فاصله‌ی نشکن را قبول می‌کنند، پس قبل از اینکه رویش حساب کنید [امتحانش کنید](#before-live). اگر کاوه‌نگار قبول نکند، خطایی می‌گیرید که می‌گوید از `%token10` استفاده کنید.
+این بخش برای کاوه‌نگار و نجواست. برای مقداری که فاصله دارد، مثل اسم آدم‌ها، در متن پترن `%token10` و در `params` عبارت `token10=name` را بنویسید. خود `%token` هم باید جایی در پترن باشد، چون کاوه‌نگار آن را اجباری کرده است. اگر مقداری بیشتر از حد مجاز فاصله داشته باشد، پکیج به‌جای فاصله‌ها فاصله‌ی نشکن (U+00A0) می‌گذارد که روی گوشی همان شکل را دارد. خط جدید هم به فاصله تبدیل می‌شود. اگر کاوه‌نگار قبول نکند، خطایی می‌گیرید که می‌گوید از `%token10` استفاده کنید.
 
 <a name="database-fa"></a>
 
@@ -609,8 +612,150 @@ public function boot(): void
 
 - **اشتباه در یک ردیف**، مثلاً حروف به‌جای شماره‌ی پترن sms.ir، هنگام ارسال خطا می‌دهد، نه هنگام بالا آمدن برنامه. پس بگذارید مدیر بعد از هر تغییر یک پیام آزمایشی بفرستد.
 - **اگر پایگاه داده قطع باشد** همان خطا را می‌گیرید و چیزی ارسال نمی‌شود. پکیج بی‌خبر سراغ تنظیمات نمی‌رود.
-- با سرویس `fake` این تابع صدا زده نمی‌شود و صفحه‌ی پیام‌ها اسم پترن و متغیرهایش را نشان می‌دهد.
+- با سرویس `fake` این تابع صدا زده نمی‌شود و لاگ اسم پترن و متغیرهایش را نشان می‌دهد.
 - در جدول فقط شماره‌ی پترن و مقدارهایش هست. خود متن را باز هم باید در پنل سرویس بسازید و تأیید بگیرید، به‌جز `text`.
+
+<a name="accounts-fa"></a>
+
+## حساب‌ها در پایگاه داده
+
+اگر حساب‌ها در یک جدول باشند، مدیر سایت سرویس، کلید یا ترتیب جایگزین‌ها را در پنل عوض می‌کند و نسخه‌ی جدید لازم نیست. تابعی به پکیج بدهید که آن‌ها را بخواند. پکیج برای هر پیام و هر سؤال یک بار تابع شما را صدا می‌زند و پاسخ را هیچ‌وقت نگه نمی‌دارد. پس تغییر از همان پیام بعدی کار می‌کند، حتی با Octane و در پردازش صفی که از قبل روشن است. اگر تابع چیزی پیدا نکند، تنظیمات به کار می‌رود.
+
+### ساختن جدول
+
+پکیج این جدول را نمی‌سازد و شما تصمیم می‌گیرید حساب‌ها کجا بمانند. برای نمونه، یک migration برای جدولی به اسم `sms_accounts` بسازید:
+
+| ستون | نوع | نمونه |
+| --- | --- | --- |
+| `position` | عدد صحیح | `1`. اولین حسابی که روشن است پیام را می‌فرستد و بعدی‌ها به ترتیب جایگزین آن هستند |
+| `provider` | رشته، یکتا | `kavenegar`، یکی از اسم‌های [سرویس‌ها](#providers-fa) یا [سرویس خودتان](#own-fa) |
+| `username` | رشته، پیش‌فرض خالی | برای سرویس‌هایی که لازم دارند |
+| `key` | متن | کلید API یا رمز، رمزنگاری‌شده |
+| `sender` | رشته، پیش‌فرض خالی | `2000500666` |
+| `low_credit` | عدد صحیح، پیش‌فرض ۰ | `500000` برای [هشدار](#low-credit-fa). صفر یعنی بدون هشدار |
+| `disabled` | بولی، پیش‌فرض false | حساب را خاموش می‌کند |
+
+کلیدها را مثل نمونه‌ی زیر رمزنگاری‌شده نگه دارید تا کسی با یک نسخه از پایگاه داده نتواند از حساب شما پیام بفرستد.
+
+### خواندن حساب‌ها
+
+</div>
+
+```go
+// models/sms_account.go
+type SMSAccount struct {
+	Provider  string
+	Username  string
+	Key       crypt.Encrypted[string]
+	Sender    string
+	LowCredit int
+	Disabled  bool
+}
+
+func FindSMSAccounts(ctx context.Context) ([]payamak.Account, error) {
+	rows, err := db.Table("sms_accounts").OrderBy("position").Get[SMSAccount](ctx)
+	accounts := make([]payamak.Account, len(rows))
+	for i, row := range rows {
+		accounts[i] = payamak.Account{
+			Provider:  row.Provider,
+			Username:  row.Username,
+			Key:       row.Key.Value,
+			Sender:    row.Sender,
+			LowCredit: row.LowCredit,
+			Disabled:  row.Disabled,
+		}
+	}
+
+	return accounts, err
+}
+```
+
+```go
+// bootstrap/app.go
+// In Options:
+Packages: []laravel.Package{
+	payamak.New(func(cfg *payamak.Config) {
+		cfg.FindAccounts = models.FindSMSAccounts
+	}),
+},
+```
+
+```rust
+// src/models/sms_account.rs
+use laravel::crypt::Encrypted;
+use laravel::db;
+use laravel_payamak::{Account, FindAccounts};
+
+#[derive(db::FromRow)]
+struct SmsAccount {
+    provider: String,
+    username: String,
+    key: Encrypted<String>,
+    sender: String,
+    low_credit: i64,
+    disabled: bool,
+}
+
+pub struct SmsAccounts;
+
+impl FindAccounts for SmsAccounts {
+    async fn find(&self) -> laravel::Result<Vec<Account>> {
+        let rows: Vec<SmsAccount> = db::table("sms_accounts").order_by("position").get().await?;
+
+        Ok(rows
+            .into_iter()
+            .map(|row| Account {
+                provider: row.provider,
+                username: row.username,
+                key: row.key.into_inner(),
+                sender: row.sender,
+                low_credit: row.low_credit.try_into().ok(),
+                disabled: row.disabled,
+                ..Account::default()
+            })
+            .collect())
+    }
+}
+```
+
+```rust
+// src/app.rs
+// In with_providers:
+providers.add(PayamakServiceProvider::new().with_accounts(SmsAccounts));
+```
+
+```php
+// app/Models/SmsAccount.php
+class SmsAccount extends Model
+{
+    protected $casts = ['key' => 'encrypted', 'disabled' => 'boolean'];
+}
+```
+
+```php
+// app/Providers/AppServiceProvider.php
+use App\Models\SmsAccount;
+use Negahi\Payamak\Facades\Payamak;
+
+public function boot(): void
+{
+    Payamak::accountsUsing(fn () => SmsAccount::orderBy('position')->get()->map->only([
+        'provider', 'username', 'key', 'sender', 'low_credit', 'disabled',
+    ]));
+}
+```
+
+<div dir="rtl">
+
+### این حساب‌ها چه چیزی را عوض می‌کنند
+
+- جای `PAYAMAK_PROVIDER`، `PAYAMAK_FAILOVER` و متغیرهای هر سرویس را می‌گیرند. بقیه‌ی تنظیمات، مثل زمان انتظار، سر جایشان می‌مانند.
+- **از حساب خاموش** رد می‌شویم، حتی اگر کد شما با `via` اسمش را آورده باشد. اولین حساب روشن جایش را می‌گیرد. باز هم می‌توانید وضعیت پیام‌هایی را که با آن فرستاده‌اید بپرسید.
+- **اشتباه**، مثلاً حسابی که کلید ندارد، هنگام ارسال خطا می‌دهد، نه هنگام بالا آمدن برنامه. پس بگذارید مدیر بعد از هر تغییر یک پیام آزمایشی بفرستد.
+- **اگر پایگاه داده قطع باشد** همان خطا را می‌گیرید و چیزی ارسال نمی‌شود. پکیج بی‌خبر سراغ تنظیمات نمی‌رود.
+- تابع برای هر پیام اجرا می‌شود. اگر پاسخش را در کش می‌گذارید، وقتی مدیر حسابی را ذخیره می‌کند کلیدش را پاک کنید و کشی داشته باشید که بین همه‌ی پردازش‌ها مشترک باشد.
+- بررسی ساعتی اعتبار همیشه در زمان‌بند هست و فقط از حساب‌هایی می‌پرسد که `low_credit` دارند.
+- `url` هم هست، برای [محیط آزمایشی](#sandbox-fa).
 
 <a name="calls-fa"></a>
 
@@ -807,17 +952,17 @@ balance, err := payamak.Credit(ctx, payamak.Kavenegar)
 
 ```rust
 let balance = laravel_payamak::credit("kavenegar").await?;
-// balance.amount is 1500032.0, and balance.unit is "rial".
+// balance.amount is 1500032, and balance.unit is "rial".
 ```
 
 ```php
 $balance = Payamak::credit('kavenegar');
-// $balance->amount is 1500032.0, and $balance->unit is "rial".
+// $balance->amount is 1500032, and $balance->unit is "rial".
 ```
 
 <div dir="rtl">
 
-اگر مستندات سرویس واحد را نگفته باشد، واحد خالی است، پس یک بار عدد را با پنل مقایسه کنید.
+مقدار همیشه عدد صحیح است و پول همیشه به ریال: پکیج تومانِ فراز اس‌ام‌اس را به ریال تبدیل می‌کند و کسری ریال را کنار می‌گذارد. ملی‌پیامک و فراپیامک تعداد پیام را می‌گویند، پس واحدشان `messages` است. اگر مستندات سرویس واحد را نگفته باشد، واحد خالی است.
 
 برای پرسیدن از همه‌ی سرویس‌هایی که در تنظیمات کلید دارند:
 
@@ -831,7 +976,7 @@ for _, credit := range credits {
 ```
 
 ```rust
-for credit in laravel_payamak::credits().await {
+for credit in laravel_payamak::credits().await? {
     // credit.provider, credit.is_low(), and credit.result with the balance, or with the error.
 }
 ```
@@ -875,7 +1020,7 @@ PAYAMAK_LOW_CREDIT_NUMBERS=09121234567,09351234567
 
 <div dir="rtl">
 
-- عدد باید صحیح و به واحد خود سرویس باشد، مثلاً برای کاوه‌نگار به ریال. واحدها در [جدول امکانات](#features-fa) است.
+- عدد باید صحیح و به همان واحد اعتبار باشد، که برای پول ریال است. واحدها در [جدول امکانات](#features-fa) است.
 - بعد از آن، پکیج خودش هر ساعت `payamak:credit --alert` را اجرا می‌کند. زمان‌بند (scheduler) برنامه‌ی شما باید روشن باشد، مثل هر کار زمان‌بندی‌شده‌ی دیگر.
 - وقتی اعتبار به آن عدد برسد، یک هشدار در لاگ نوشته می‌شود. با `PAYAMAK_LOW_CREDIT_LOG=false` خاموش می‌شود.
 - شماره‌های `PAYAMAK_LOW_CREDIT_NUMBERS` پیامک می‌گیرند. حساب خالی نمی‌تواند این پیامک را بفرستد، پس [جایگزین خودکار](#failover-fa) را روشن کنید.
@@ -969,7 +1114,7 @@ foreach (Payamak::received('kavenegar') as $message) {
 
 ### وقتی سرویس پاسخ نمی‌دهد
 
-در Go خطای `*payamak.RequestError`، در Rust `Error::Request` و در PHP `RequestFailed` می‌گیرید که سرویس و دلیل را دارد. چیزی ارسال نشده، پس دوباره پرسیدن بی‌خطر است. اینجا جایگزین خودکار وجود ندارد، چون پاسخ را فقط همان سرویس می‌داند. اگر پکیج نتواند چیزی را از سرویسی بپرسد، خطا `InvalidError`، `Error::Invalid` یا `InvalidSettings` است.
+در Go خطای `*payamak.RequestError`، در Rust `Error::Request` و در PHP `RequestFailed` می‌گیرید که سرویس، دلیل و [کد خطا](#codes-fa) را دارد. چیزی ارسال نشده، پس دوباره پرسیدن بی‌خطر است. اینجا جایگزین خودکار وجود ندارد، چون پاسخ را فقط همان سرویس می‌داند. اگر پکیج نتواند چیزی را از سرویسی بپرسد، خطا `InvalidError`، `Error::Invalid` یا `InvalidSettings` است.
 
 ### در تست
 
@@ -1055,7 +1200,7 @@ Payamak::to($mobile)->allowDuplicates()->template('login', $vars);    // go on a
 
 این خط‌ها به ترتیب: اول با sms.ir بفرست، بعد از سرویس اصلی سراغ این دو برو، جایگزین خودکار را خاموش کن، و بعد از پاسخِ نرسیده هم ادامه بده.
 
-پترن فقط از سرویس‌هایی می‌رود که نسخه‌ای از آن دارند، پس برای هر سرویس جایگزین هم یک نسخه بگذارید. هر سرویسی که خطا بدهد با دلیلش و بدون شماره‌ی گیرنده در لاگ می‌آید.
+پترن فقط از سرویس‌هایی می‌رود که نسخه‌ای از آن دارند، پس برای هر سرویس جایگزین هم یک نسخه بگذارید. هر سرویسی که خطا بدهد با دلیل و [کدش](#codes-fa) و بدون شماره‌ی گیرنده در لاگ می‌آید.
 
 <a name="errors-fa"></a>
 
@@ -1118,6 +1263,57 @@ try {
 <div dir="rtl">
 
 هر درخواست تا ۱۰ ثانیه طول می‌کشد (`PAYAMAK_TIMEOUT`) و هر سرویس جایگزین هم ۱۰ ثانیه‌ی خودش را دارد. پیامی را که صفحه نباید منتظرش بماند در صف بگذارید.
+
+<a name="codes-fa"></a>
+
+### کد هر خطا
+
+متن `reason` را سرویس نوشته و برای خواندن است. برای متن یا هشدار خودتان از `failure` استفاده کنید که هر تلاش آن را دارد:
+
+| کد | چه شده |
+| --- | --- |
+| `unreachable` | سرویس در دسترس نبود یا گفت قطع یا شلوغ است |
+| `rate_limited` | درخواست یا پیام فعلاً زیاد است |
+| `no_credit` | اعتبار حساب کافی نیست |
+| `invalid_key` | کلید، نام کاربری یا رمز اشتباه است |
+| `template_missing` | سرویس این پترن را ندارد یا تأیید نکرده است |
+| `refused` | مشکل از شماره است |
+| `no_answer` | پاسخ نرسید یا خوانده نشد، پس شاید پیام ارسال شده باشد |
+| `rejected` | دلیل دیگر، مثل خط فرستنده‌ی اشتباه. `reason` می‌گوید کدام |
+
+</div>
+
+```go
+for _, attempt := range failed.Attempts {
+	if attempt.Failure == payamak.FailureNoCredit {
+		slog.ErrorContext(ctx, "Charge the account.", "provider", attempt.Provider)
+	}
+}
+```
+
+```rust
+for attempt in &attempts {
+    if attempt.failure == Failure::NoCredit {
+        println!("charge the account at {}", attempt.provider);
+    }
+    // attempt.failure.as_str() is "no_credit", such as for a key in your translations.
+}
+```
+
+```php
+use Negahi\Payamak\Failure;
+
+foreach ($e->attempts as $attempt) {
+    if ($attempt->failure === Failure::NoCredit) {
+        Log::error('Charge the account.', ['provider' => $attempt->provider]);
+    }
+    // $attempt->failure->value is "no_credit", such as for a key in your translations.
+}
+```
+
+<div dir="rtl">
+
+کدها از مستندات هر سرویس آمده‌اند. سرویسی که برای چیزی، مثلاً حساب خالی، کد جدا ندارد `rejected` می‌دهد. اگر پیام با جایگزین خودکار ارسال شود، رویداد [`MessageSent`](#events-fa) تلاش‌های قبل از آن را هم دارد. پس حساب خالی‌ای را که پشت جایگزین خودکار پنهان مانده هم می‌بینید.
 
 <a name="notifications-fa"></a>
 
@@ -1261,9 +1457,9 @@ $user->notify(new OrderSent('1405'));
 
 ## سرویس fake
 
-`PAYAMAK_PROVIDER=fake` حالت پیش‌فرض است. چیزی ارسال نمی‌کند و هزینه‌ای ندارد. هر پیام در لاگ و در صفحه‌ی **`/payamak`** می‌آید که خودش به‌روز می‌شود. در برنامه‌تان کد ورود بخواهید و آن را همان‌جا بخوانید.
+`PAYAMAK_PROVIDER=fake` حالت پیش‌فرض است. چیزی ارسال نمی‌کند و هزینه‌ای ندارد. هر پیام در لاگ می‌آید. در برنامه‌تان کد ورود بخواهید و آن را همان‌جا بخوانید.
 
-این صفحه فقط با `APP_ENV=local` روشن است. ورود با رمز ندارد، پس هر کسی که برنامه را باز کند کدها را می‌بیند. اگر جای دیگری لازمش دارید، مثلاً روی سرور آزمایشی که فقط تیم خودتان به آن دسترسی دارد، `PAYAMAK_INBOX=true` بگذارید.
+اگر می‌خواهید پیام‌ها را به‌جای لاگ در یک صفحه ببینید، [جدول](#stored-fa) را منتشر کنید، و صفحه‌ی آماده‌ی پکیج را هم اگر خواستید.
 
 ببینید برنامه‌تان با خطا چه می‌کند:
 
@@ -1342,6 +1538,7 @@ public function test_an_order_sends_a_message(): void
 | Go | Rust | PHP | |
 | --- | --- | --- | --- |
 | `sms.Fail("kavenegar")` | `sms.fail_at("kavenegar")` | `$sms->fail('kavenegar')` | کاوه‌نگار پیام را رد می‌کند و نوبت سرویس بعدی می‌شود |
+| `sms.FailWith(payamak.FailureNoCredit, "kavenegar")` | `sms.fail_at_with("kavenegar", Failure::NoCredit)` | `$sms->failWith(Failure::NoCredit, 'kavenegar')` | همان، با [کد یک خطا](#codes-fa) |
 | `sms.Refuse("kavenegar")` | `sms.refuse_at("kavenegar")` | `$sms->refuse('kavenegar')` | کاوه‌نگار می‌گوید مشکل از شماره است |
 | `sms.LoseAnswer("kavenegar")` | `sms.lose_answer_at("kavenegar")` | `$sms->loseAnswer('kavenegar')` | پاسخ کاوه‌نگار نمی‌رسد |
 | `sms.Fail()` | `sms.fail()` | `$sms->fail()` | همه‌ی سرویس‌ها خطا می‌دهند. دو مورد بالا هم همین‌طور کار می‌کنند |
@@ -1387,7 +1584,7 @@ Packages: []laravel.Package{
 ```rust
 // src/my_panel.rs
 use laravel::http::client;
-use laravel_payamak::{Delivery, Provider, ProviderError};
+use laravel_payamak::{Delivery, Failure, Provider, ProviderError};
 
 pub struct MyPanel;
 
@@ -1399,7 +1596,8 @@ impl Provider for MyPanel {
             .send()
             .await?;
         if response.client_error() {
-            return Err(ProviderError::Rejected(response.text().into_owned())); // It wasn't sent, so failover goes on.
+            // It wasn't sent, so failover goes on.
+            return Err(ProviderError::Rejected(Failure::Rejected, response.text().into_owned()));
         }
 
         Ok(response.text().into_owned()) // The provider's number for the message.
@@ -1451,7 +1649,7 @@ public function boot(): void
 
 ### استفاده از آن
 
-حالا `PAYAMAK_PROVIDER=mypanel`، جایگزین خودکار، پترن و تست با آن کار می‌کنند. برای پترن، `text` خالی است و اسم پترن و مقدارهایش در delivery هست. اگر مشکل از شماره است، `payamak.Refused(...)`، `ProviderError::Refused(...)` یا `Result::refused(...)` برگردانید تا سراغ سرویس بعدی نرود.
+حالا `PAYAMAK_PROVIDER=mypanel`، جایگزین خودکار، پترن و تست با آن کار می‌کنند. برای پترن، `text` خالی است و اسم پترن و مقدارهایش در delivery هست. اگر مشکل از شماره است، `payamak.Refused(...)`، `ProviderError::Refused(...)` یا `Result::refused(...)` برگردانید تا سراغ سرویس بعدی نرود. اگر پیام به دلیلی ارسال نشد که [کد](#codes-fa) دارد، کد را هم بدهید: `payamak.Rejected(reason, payamak.FailureNoCredit)`، `ProviderError::Rejected(Failure::NoCredit, reason)` یا `Result::rejected($reason, Failure::NoCredit)`.
 
 ### اضافه کردن تماس صوتی
 
@@ -1461,7 +1659,7 @@ public function boot(): void
 
 ## رویدادها
 
-`MessageSent` شماره، پیام و رسید را دارد و `MessageFailed` شماره، پیام و خطا را. `CreditLow` برای [کم شدن اعتبار](#low-credit-fa) است. خطای listener گزارش می‌شود، ولی ارسال پیام را خراب نمی‌کند.
+`MessageSent` شماره، پیام، رسید و تلاش‌های ناموفق قبل از آن را دارد و `MessageFailed` شماره، پیام و خطا را. `CreditLow` برای [کم شدن اعتبار](#low-credit-fa) است. خطای listener گزارش می‌شود، ولی ارسال پیام را خراب نمی‌کند.
 
 </div>
 
@@ -1511,7 +1709,22 @@ class LogFailedMessage
 
 ## ذخیره‌ی پیام‌ها
 
-پیام‌های سرویس fake در جدول `payamak_messages` می‌مانند. اگر می‌خواهید پیام‌های سرویس واقعی هم برای گزارش ذخیره شوند، `PAYAMAK_STORE=true` بگذارید.
+پکیج می‌تواند همه‌ی پیام‌ها را در یک جدول نگه دارد، برای گزارش یا برای صفحه‌ای که در زمان توسعه پیام‌ها را نشان می‌دهد. همه‌ی این‌ها خاموش است و هیچ‌کدام خودبه‌خود نمی‌آید: پایگاه داده‌ی برنامه‌ی شما فقط با migrationهای خود برنامه ساخته می‌شود.
+
+### چه چیزی را می‌توانید منتشر کنید
+
+| | PHP | Go و Rust |
+| --- | --- | --- |
+| **migrationها** | `php artisan vendor:publish --tag=payamak-migrations` | `laravel payamak:publish migrations` |
+| **صفحه** | `php artisan vendor:publish --tag=payamak-views` | `laravel payamak:publish views` |
+| **تنظیمات** | `php artisan vendor:publish --tag=payamak-config` | در کد |
+
+با انتشار، فایل‌ها در برنامه‌ی شما کپی می‌شوند و از آن به بعد مال شما هستند. فایلی که از قبل هست دست نمی‌خورد.
+
+### نگه داشتن پیام‌ها
+
+1. migrationها را منتشر کنید و `migrate` را اجرا کنید.
+2. در `.env` بنویسید `PAYAMAK_STORE=true`.
 
 | ستون | |
 | --- | --- |
@@ -1524,6 +1737,91 @@ class LogFailedMessage
 | `created_at` | زمان، به وقت UTC |
 
 در این حالت شماره‌ی کاربران و کدهای ورود در جدول می‌ماند، پس ردیف‌های قدیمی را مرتب پاک کنید. `sent` یعنی سرویس پیام را قبول کرده، نه اینکه پیام به گوشی رسیده است.
+
+### پیام‌ها به شکل JSON
+
+پکیج یک handler دارد که ۵۰ پیام آخرِ ذخیره‌شده را برمی‌گرداند. مسیری برایش اضافه نمی‌کند، پس آدرس را خودتان انتخاب کنید:
+
+</div>
+
+```go
+// routes/web.go
+if cfg.App.Env == config.Local {
+	route.Get("/payamak", payamak.Inbox)
+}
+```
+
+```rust
+// src/app.rs
+// In with_routing(|routing, config| ...):
+if config.app.env.is_local() {
+    routing.web(|route| {
+        route.get("/payamak", laravel_payamak::inbox);
+    });
+}
+```
+
+```php
+// routes/web.php
+use Negahi\Payamak\Http\Inbox;
+
+if (app()->isLocal()) {
+    Route::get('/payamak', Inbox::class);
+}
+```
+
+<div dir="rtl">
+
+پاسخش این شکلی است:
+
+</div>
+
+```json
+{
+  "data": [
+    {
+      "id": 2,
+      "to": "09121234567",
+      "text": null,
+      "template": "login",
+      "vars": { "code": "4821" },
+      "voice": false,
+      "status": "sent",
+      "provider": "fake",
+      "provider_id": "7624965352755521",
+      "error": null,
+      "created_at": "2026-12-26T09:41:07Z"
+    }
+  ]
+}
+```
+
+<div dir="rtl">
+
+**پیام‌ها می‌توانند کد ورود داشته باشند**، پس این مسیر را مثل بالا فقط در محیط local اضافه کنید، یا پشت ورودی بگذارید که فقط تیم خودتان دارد.
+
+### صفحه
+
+اگر نمی‌خواهید صفحه‌ی خودتان را بسازید، صفحه‌ی پکیج را منتشر کنید و همان‌جا به آن هم آدرس بدهید. پیام‌ها را از `/payamak` می‌خواند، که در خود فایل ثابتی است که می‌توانید عوضش کنید، و خودش به‌روز می‌شود:
+
+</div>
+
+```go
+// routes/web.go
+route.View("/payamak/page", "payamak.inbox", nil)
+```
+
+```rust
+// src/app.rs
+route.view("/payamak/page", "payamak.inbox");
+```
+
+```php
+// routes/web.php
+Route::view('/payamak/page', 'vendor.payamak.inbox');
+```
+
+<div dir="rtl">
 
 <a name="settings-fa"></a>
 
@@ -1538,10 +1836,11 @@ class LogFailedMessage
 | `PAYAMAK_FAKE_RESULT` | `sent` | پاسخ سرویس fake: `sent`، `failed` یا `unconfirmed` |
 | `PAYAMAK_LOW_CREDIT_LOG` | `true` | وقتی [اعتبار کم شد](#low-credit-fa) در لاگ هشدار بنویس |
 | `PAYAMAK_LOW_CREDIT_NUMBERS` | خالی | شماره‌هایی که برای آن پیامک می‌گیرند، با ویرگول انگلیسی |
-| `PAYAMAK_STORE` | روشن، فقط برای `fake` | پیام‌ها را در پایگاه داده نگه دار |
-| `PAYAMAK_INBOX` | روشن، فقط با `APP_ENV=local` | پیام‌های ذخیره‌شده را در `/payamak` نشان بده |
+| `PAYAMAK_STORE` | `false` | پیام‌ها را در [جدولی که منتشر کرده‌اید](#stored-fa) نگه دار |
 
 متغیرهای هر سرویس در بخش [سرویس‌ها](#providers-fa) است و هر کدام می‌تواند `<PROVIDER>_LOW_CREDIT` هم داشته باشد، مثل `KAVENEGAR_LOW_CREDIT`. در کد، تنظیمات در Go داخل `payamak.New(func(cfg *payamak.Config) { ... })`، در Rust در بخش `PayamakConfig` و در PHP در `config/payamak.php` است.
+
+پکیج تنظیمات را برای هر پیام دوباره می‌خواند، و [حساب‌های پایگاه داده‌ی شما](#accounts-fa) بر این‌ها مقدم‌اند.
 
 <a name="before-live"></a>
 
@@ -1551,7 +1850,7 @@ class LogFailedMessage
 2. همین کار را با `Via`، `via` یا `->via()` برای هر سرویس جایگزین هم بکنید، و اگر تماس صوتی دارید برای آن هم.
 3. اگر سرویسی پاسخی داد که پکیج نمی‌شناسد، پاسخ را بدون کلیدتان در [issueها](https://github.com/spirket/laravel-payamak/issues) بنویسید.
 
-نیک اس‌ام‌اس و آموت از همه نامطمئن‌ترند. مستندات نیک اس‌ام‌اس شکل دقیق پاسخ‌ها را نشان نمی‌دهد و مستندات آموت فهرست خطاها و کدهای تحویل را ندارد. پاسخی که پکیج نتواند بخواند «معلوم نیست» حساب می‌شود، نه «ارسال شد».
+پاسخی که پکیج نتواند بخواند «معلوم نیست» حساب می‌شود، نه «ارسال شد».
 
 <a name="limit-fa"></a>
 

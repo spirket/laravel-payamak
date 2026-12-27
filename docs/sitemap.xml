@@ -43,6 +43,12 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://spirket.github.io/laravel-payamak/database/"/>
   </url>
   <url>
+    <loc>https://spirket.github.io/laravel-payamak/accounts/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-payamak/accounts/"/>
+    <xhtml:link rel="alternate" hreflang="fa" href="https://spirket.github.io/laravel-payamak/fa/accounts/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spirket.github.io/laravel-payamak/accounts/"/>
+  </url>
+  <url>
     <loc>https://spirket.github.io/laravel-payamak/calls/</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-payamak/calls/"/>
     <xhtml:link rel="alternate" hreflang="fa" href="https://spirket.github.io/laravel-payamak/fa/calls/"/>
@@ -161,6 +167,12 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-payamak/database/"/>
     <xhtml:link rel="alternate" hreflang="fa" href="https://spirket.github.io/laravel-payamak/fa/database/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://spirket.github.io/laravel-payamak/database/"/>
+  </url>
+  <url>
+    <loc>https://spirket.github.io/laravel-payamak/fa/accounts/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-payamak/accounts/"/>
+    <xhtml:link rel="alternate" hreflang="fa" href="https://spirket.github.io/laravel-payamak/fa/accounts/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spirket.github.io/laravel-payamak/accounts/"/>
   </url>
   <url>
     <loc>https://spirket.github.io/laravel-payamak/fa/calls/</loc>

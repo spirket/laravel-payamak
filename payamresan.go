@@ -138,7 +138,7 @@ func payamresanAsk[T any](ctx context.Context, api api, path string, body any) (
 	switch {
 	case failure != nil:
 	case !answer.Success && answer.ErrorCode != nil:
-		failure = failed(answered(string(answer.Error), strconv.Itoa(*answer.ErrorCode)))
+		failure = failed(answered(string(answer.Error), strconv.Itoa(*answer.ErrorCode)), payamresanFailures[*answer.ErrorCode])
 	case !answer.Success:
 		failure = unreadable(status)
 	}
@@ -203,6 +203,21 @@ func payamresanSend(ctx context.Context, api api, ds []Delivery, path string, bo
 	case 0, 100:
 		return forAll(ds, unsure(reason))
 	default:
-		return forAll(ds, reject(reason))
+		return forAll(ds, reject(reason, payamresanFailures[code]))
 	}
+}
+
+// payamresanFailures are the kinds of failure that Payam Resan's codes mean.
+var payamresanFailures = map[int]Failure{
+	1:  FailureInvalidKey,
+	11: FailureInvalidKey,
+	19: FailureNoCredit,
+	15: FailureRateLimited,
+	16: FailureRateLimited,
+	17: FailureRateLimited,
+	18: FailureRateLimited,
+	20: FailureRateLimited,
+	21: FailureRateLimited,
+	22: FailureRateLimited,
+	24: FailureRateLimited,
 }

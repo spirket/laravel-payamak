@@ -6,6 +6,7 @@ use DateTimeZone;
 use Negahi\Payamak\Balance;
 use Negahi\Payamak\Delivery;
 use Negahi\Payamak\DeliveryStatus;
+use Negahi\Payamak\Failure;
 use Negahi\Payamak\ReceivedMessage;
 use Negahi\Payamak\Result;
 
@@ -27,6 +28,10 @@ final class Ghasedak extends HttpProvider
     public const CALLS = true;
 
     public const CALLS_WITH_TEMPLATES = true;
+
+    protected const FAILURES = parent::FAILURES + [
+        418 => Failure::NoCredit,
+    ];
 
     protected function text(Delivery $delivery): Result
     {
@@ -112,7 +117,7 @@ final class Ghasedak extends HttpProvider
 
         return match (true) {
             $code === 200 && ($body['issuccess'] ?? false) === true && $id !== '' => Result::sent($id),
-            $code >= 400 && $code <= 450 => Result::rejected($reason),
+            $code >= 400 && $code <= 450 => self::reject($reason, $code),
             default => Result::unknown($reason),
         };
     }
@@ -165,10 +170,11 @@ final class Ghasedak extends HttpProvider
             return $answer;
         }
         [$status, $body] = $answer;
+        $code = (int) ($body['statuscode'] ?? $status);
 
         return match ($body['issuccess'] ?? null) {
             true => is_array($body['data'] ?? null) ? $body['data'] : [],
-            false => Result::rejected(self::answered($body['message'] ?? '', (int) ($body['statuscode'] ?? $status))),
+            false => self::reject(self::answered($body['message'] ?? '', $code), $code),
             default => self::fromStatus($status),
         };
     }

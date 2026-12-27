@@ -3,15 +3,22 @@
 namespace Negahi\Payamak\Tests;
 
 use Illuminate\Bus\Queueable;
+use Illuminate\Config\Repository;
+use Illuminate\Container\Container;
+use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Notifications\Notification;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Notification as Notifications;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\ServiceProvider;
+use Negahi\Payamak\Attempt;
 use Negahi\Payamak\Balance;
 use Negahi\Payamak\Contracts\Caller;
 use Negahi\Payamak\Contracts\Provider;
@@ -27,12 +34,18 @@ use Negahi\Payamak\Exceptions\RequestFailed;
 use Negahi\Payamak\Exceptions\SendFailed;
 use Negahi\Payamak\Exceptions\SendUnconfirmed;
 use Negahi\Payamak\Facades\Payamak;
+use Negahi\Payamak\Failure;
+use Negahi\Payamak\Http\Inbox;
 use Negahi\Payamak\Message;
+use Negahi\Payamak\PayamakManager;
+use Negahi\Payamak\PayamakServiceProvider;
 use Negahi\Payamak\Receipt;
 use Negahi\Payamak\ReceivedMessage;
 use Negahi\Payamak\Result;
 use Negahi\Payamak\Testing\SentMessage;
 use RuntimeException;
+
+use function Orchestra\Testbench\default_skeleton_path;
 
 final class PayamakTest extends TestCase
 {
@@ -57,22 +70,58 @@ final class PayamakTest extends TestCase
         $this->fail("$class wasn't thrown.");
     }
 
-    public function test_the_fake_provider_fills_the_inbox(): void
+    public function test_the_inbox_is_json(): void
     {
-        $this->get('/payamak')->assertOk()->assertSee('No messages yet');
+        $this->settings(['store' => true]);
+        $this->get('/payamak')->assertNotFound();
+        Route::get('/payamak', Inbox::class);
+        $this->get('/payamak')->assertOk()->assertExactJson(['data' => []]);
 
         $receipt = Payamak::to('۰۹۱۲ ۱۲۳ ۴۵۶۷')->send('سلام <b>علی</b>');
         $this->assertSame('fake', $receipt->provider);
         $this->assertNotSame('', $receipt->id);
-        Payamak::to('09351234567')->template('login', ['code' => 4821]);
+        Payamak::to('09351234567')->callTemplate('login', ['code' => 4821]);
 
-        $response = $this->get('/payamak')->assertOk()->assertSee('09121234567')->assertSee('سلام <b>علی</b>')->assertSee('login')->assertSee('4821');
+        $response = $this->get('/payamak')->assertOk()
+            ->assertJsonPath('data.0.to', '09351234567')->assertJsonPath('data.0.vars', ['code' => '4821'])->assertJsonPath('data.0.voice', true)
+            ->assertJsonPath('data.1.text', 'سلام <b>علی</b>')->assertJsonPath('data.1.provider_id', $receipt->id)->assertJsonPath('data.1.status', 'sent');
+        $this->assertMatchesRegularExpression('/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/', $response->json('data.0.created_at'));
         $this->assertStringContainsString('no-store', (string) $response->headers->get('Cache-Control'));
+    }
+
+    public function test_the_package_only_publishes_its_files(): void
+    {
+        $root = dirname(__DIR__);
+        $this->assertNotContains("$root/database/migrations", $this->withoutTestMigrations());
+        $this->assertArrayNotHasKey('payamak', app('view')->getFinder()->getHints());
+        $this->assertSame([], array_filter(array_map(static fn ($route): string => $route->uri(), Route::getRoutes()->getRoutes()), static fn (string $uri): bool => str_contains($uri, 'payamak')));
+
+        foreach (['config' => 1, 'migrations' => 1, 'views' => 1] as $tag => $count) {
+            $paths = ServiceProvider::pathsToPublish(PayamakServiceProvider::class, "payamak-$tag");
+            $this->assertCount($count, $paths);
+            $this->assertFileExists((string) array_key_first($paths));
+        }
+        $this->assertFileEquals(dirname($root).'/inbox.html', "$root/resources/views/inbox.blade.php");
+    }
+
+    /** @return list<string> The migration folders in an application of its own, without the tests'. */
+    private function withoutTestMigrations(): array
+    {
+        $app = require default_skeleton_path('bootstrap/app.php');
+        $previous = Container::getInstance();
+        try {
+            $app->make(Kernel::class)->bootstrap();
+            $app->register(PayamakServiceProvider::class);
+
+            return $app->make('migrator')->paths();
+        } finally {
+            Container::setInstance($previous);
+        }
     }
 
     public function test_the_fake_provider_can_fail(): void
     {
-        $this->settings(['fake_result' => 'failed']);
+        $this->settings(['store' => true, 'fake_result' => 'failed']);
         $this->assertFails(SendFailed::class, fn () => Payamak::to('09121234567')->send('سلام'));
         $this->settings(['fake_result' => 'unconfirmed']);
         $this->assertFails(SendUnconfirmed::class, fn () => Payamak::to('09121234567')->send('سلام'));
@@ -80,8 +129,10 @@ final class PayamakTest extends TestCase
         $this->assertSame(['failed', 'unconfirmed'], DB::table('payamak_messages')->orderBy('id')->pluck('status')->all());
     }
 
-    public function test_storing_is_off_for_other_providers_until_it_is_turned_on(): void
+    public function test_storing_is_off_until_it_is_turned_on(): void
     {
+        Payamak::to('09121234567')->send('hi');
+        $this->assertSame(0, DB::table('payamak_messages')->count());
         Payamak::extend('mypanel', fn () => new class implements Provider
         {
             public function send(Delivery $delivery): Result
@@ -103,6 +154,7 @@ final class PayamakTest extends TestCase
 
     public function test_a_missing_table_or_a_wrong_listener_does_not_fail_a_message(): void
     {
+        $this->settings(['store' => true]);
         Schema::drop('payamak_messages');
         Event::listen(MessageSent::class, fn () => throw new RuntimeException('a mistake'));
 
@@ -143,6 +195,117 @@ final class PayamakTest extends TestCase
         $this->assertTrue($failed instanceof SendFailed && ! $failed->recipient && count($failed->attempts) === 2);
 
         $sms->assertSentCount(3)->assertSent(fn (SentMessage $sent) => $sent->to === '09121234567' && $sent->provider === 'smsir');
+    }
+
+    public function test_an_attempt_has_a_machine_code(): void
+    {
+        $this->withFailover();
+        Payamak::fake()->failWith(Failure::NoCredit, 'kavenegar')->failWith(Failure::TemplateMissing, 'smsir');
+        $failed = $this->assertFails(SendFailed::class, fn () => Payamak::to('09121234567')->send('سلام'));
+        $this->assertTrue($failed instanceof SendFailed);
+        $this->assertSame(['no_credit', 'template_missing'], array_map(fn (Attempt $attempt) => $attempt->failure->value, $failed->attempts));
+    }
+
+    public function test_the_sent_event_has_the_providers_that_failed_before(): void
+    {
+        Payamak::extend('first', fn () => $this->provider(Result::rejected('empty', Failure::NoCredit)))
+            ->extend('second', fn () => $this->provider(Result::sent('7')));
+        $this->settings(['provider' => 'first', 'failover' => 'second']);
+        $attempts = [];
+        Event::listen(function (MessageSent $event) use (&$attempts): void {
+            array_push($attempts, ...$event->attempts);
+        });
+
+        Payamak::to('09121234567')->send('سلام');
+        Payamak::to('09121234567')->sendEach('سلام');
+        $this->assertEquals([new Attempt('first', 'empty', Failure::NoCredit), new Attempt('first', 'empty', Failure::NoCredit)], $attempts);
+    }
+
+    private function provider(Result $result): Provider
+    {
+        return new class($result) implements Provider
+        {
+            public function __construct(private readonly Result $result) {}
+
+            public function send(Delivery $delivery): Result
+            {
+                return $this->result;
+            }
+        };
+    }
+
+    public function test_the_application_can_keep_the_accounts(): void
+    {
+        $this->settings(['provider' => 'mediana', 'accounts.mediana.key' => 'env']);
+        $rows = [];
+        $asked = 0;
+        Payamak::accountsUsing(function () use (&$rows, &$asked): Collection {
+            $asked++;
+
+            return collect($rows);
+        });
+        $sms = Payamak::fake();
+        $send = static fn (): string => Payamak::to('09121234567')->send('سلام')->provider;
+
+        // Without any, the settings are used.
+        $this->assertSame('mediana', $send());
+
+        // Each change works in the next operation, in the same process.
+        $rows = [['provider' => 'smsir', 'key' => 'a', 'low_credit' => 0], ['provider' => 'kavenegar', 'key' => 'b', 'sender' => null, 'low_credit' => 500]];
+        $asked = 0;
+        $this->assertSame('smsir', $send());
+        $this->assertSame(1, $asked);
+        $sms->fail('smsir');
+        $this->assertSame('kavenegar', $send());
+        $this->assertSame(['smsir', 'kavenegar'], array_column(Payamak::credits(), 'provider'));
+        $this->assertSame(3, $asked);
+        $sms->work();
+
+        $rows[0]['disabled'] = true;
+        $this->assertSame('kavenegar', $send());
+        $this->assertSame('kavenegar', Payamak::to('09121234567')->via('smsir')->send('سلام')->provider);
+        $this->assertSame(['kavenegar'], array_column(Payamak::credits(), 'provider'));
+        $this->assertSame(DeliveryStatus::Delivered, Payamak::status(new Receipt('smsir', '1')));
+
+        $rows[1]['disabled'] = true;
+        $this->assertFails(InvalidSettings::class, $send, 'is disabled');
+        $rows = [['provider' => 'smsir']];
+        $this->assertFails(InvalidSettings::class, $send, "The application's account for smsir needs a key");
+        $rows = [['provider' => 'smsir', 'key' => 'a'], ['provider' => 'smsir', 'key' => 'b']];
+        $this->assertFails(InvalidSettings::class, $send, 'more than one account for smsir');
+        $rows = [['key' => 'a']];
+        $this->assertFails(InvalidSettings::class, $send, 'has no provider');
+    }
+
+    public function test_the_schedule_checks_the_applications_accounts(): void
+    {
+        $rows = [['provider' => 'smsir', 'key' => 'a']];
+        Payamak::accountsUsing(function () use (&$rows): array {
+            return $rows;
+        });
+        Payamak::fake()->setCredit(new Balance(10));
+        $this->artisan('schedule:list')->expectsOutputToContain('payamak:credit --alert')->run();
+        $this->artisan('payamak:credit', ['--alert' => true])->expectsOutputToContain('No text message provider has a low_credit')->run();
+
+        Event::fake([CreditLow::class]);
+        $rows[0]['low_credit'] = 20;
+        $this->artisan('payamak:credit', ['--alert' => true])->assertSuccessful()->run();
+        Event::assertDispatched(CreditLow::class);
+    }
+
+    public function test_the_current_application_has_the_settings(): void
+    {
+        // Under Octane, each request has a copy of the application, and the manager is older than it.
+        $manager = app(PayamakManager::class);
+        $previous = app();
+        $sandbox = clone $previous;
+        $sandbox->instance('config', new Repository(['payamak' => ['fake_result' => 'failed'] + config('payamak')]));
+        Container::setInstance($sandbox);
+        try {
+            $this->assertFails(SendFailed::class, fn () => $manager->to('09121234567')->send('سلام'));
+        } finally {
+            Container::setInstance($previous);
+        }
     }
 
     public function test_a_message_can_choose_its_providers(): void
@@ -251,7 +414,6 @@ final class PayamakTest extends TestCase
     public function test_calls(): void
     {
         Payamak::to('09121234567')->call('کد شما ۴۸۲۱');
-        $this->get('/payamak')->assertOk()->assertSee('voice call');
 
         $this->withFailover();
         $this->settings(['accounts.farazsms.key' => 'c']);
@@ -346,11 +508,12 @@ final class PayamakTest extends TestCase
             ->setCredit(new Balance(5000, 'rial'))
             ->receive(new ReceivedMessage('09351234567', 'لغو'));
         $this->assertSame(DeliveryStatus::Blocked, Payamak::status($receipt));
-        $this->assertSame(5000.0, Payamak::credit('kavenegar')->amount);
+        $this->assertSame(5000, Payamak::credit('kavenegar')->amount);
         $this->assertCount(1, Payamak::received('kavenegar'));
         $this->assertCount(0, Payamak::received('kavenegar'));
         $sms->fail('kavenegar');
-        $this->assertFails(RequestFailed::class, static fn () => Payamak::status($receipt), 'kavenegar: ');
+        $failed = $this->assertFails(RequestFailed::class, static fn () => Payamak::status($receipt), 'kavenegar: ');
+        $this->assertTrue($failed instanceof RequestFailed && $failed->failure === Failure::Rejected);
     }
 
     public function test_a_text_goes_to_many_numbers(): void
@@ -386,21 +549,21 @@ final class PayamakTest extends TestCase
         Event::listen(function (CreditLow $event) use (&$low): void {
             $low[] = $event;
         });
-        $sms = Payamak::fake()->setCredit(new Balance(501, 'toman'));
+        $sms = Payamak::fake()->setCredit(new Balance(501, 'rial'));
 
         $credits = Payamak::credits();
         $this->assertSame(['smsir', 'amoot', 'kavenegar'], array_column($credits, 'provider'));
         $this->assertSame(500, $credits[0]->limit);
         $this->assertFalse($credits[0]->isLow());
 
-        foreach ([[501, 0], [500, 1], [300, 1], [900, 1], [100.5, 2]] as [$credit, $alerts]) {
-            $sms->setCredit(new Balance($credit, 'toman'));
+        foreach ([[501, 0], [500, 1], [300, 1], [900, 1], [100, 2]] as [$credit, $alerts]) {
+            $sms->setCredit(new Balance($credit, 'rial'));
             $this->artisan('payamak:credit', ['--alert' => true])->assertSuccessful()->run();
             $this->assertCount($alerts, $low, "at $credit");
             $sms->assertSentCount($alerts * 2);
         }
         $sms->assertSent(static fn (SentMessage $sent): bool => $sent->to === '09351234567'
-            && $sent->message->text === 'اعتبار پنل پیامک smsir کم شده است: 100.5 تومان');
+            && $sent->message->text === 'اعتبار پنل پیامک smsir کم شده است: 100 ریال');
         $this->artisan('payamak:credit')->expectsOutputToContain('Low')->assertSuccessful()->run();
         $this->artisan('schedule:list')->expectsOutputToContain('payamak:credit --alert')->run();
 

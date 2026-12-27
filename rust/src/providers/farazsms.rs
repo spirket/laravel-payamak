@@ -6,8 +6,8 @@ use serde_json::json;
 use super::{Included, named};
 use crate::api::{Answer, Api, answered, read, scalar};
 use crate::ask_provider::{Names, balance, messages};
-use crate::provider::from_status;
-use crate::{Balance, Delivery, DeliveryStatus, ProviderError, ReceivedMessage};
+use crate::provider::{from_status, http_failure};
+use crate::{Balance, Delivery, DeliveryStatus, Failure, ProviderError, ReceivedMessage};
 
 pub const PROVIDER: Included = Included {
     templates_need_sender: true,
@@ -63,9 +63,9 @@ async fn send(api: &Api, delivery: &Delivery) -> Result<String, ProviderError> {
         let message = scalar(&answer.body["message"]);
         let mut error = from_status(answer.status);
         if answer.status < 300 {
-            error = ProviderError::Rejected("the provider refused the message".into());
+            error = ProviderError::rejected("the provider refused the message");
         }
-        if let (ProviderError::Rejected(reason) | ProviderError::Unknown(reason), false) =
+        if let (ProviderError::Rejected(_, reason) | ProviderError::Unknown(reason), false) =
             (&mut error, message.is_empty())
         {
             *reason = answered(&message, answer.status.into());
@@ -81,8 +81,12 @@ async fn send(api: &Api, delivery: &Delivery) -> Result<String, ProviderError> {
     }
 
     match data["status"].as_str() {
-        Some(state @ ("rejected" | "insufficient-balance" | "cancelled" | "canceled")) => {
-            Err(ProviderError::Rejected(format!("the message's status is {state}")))
+        Some(state @ "insufficient-balance") => Err(ProviderError::Rejected(
+            Failure::NoCredit,
+            format!("the message's status is {state}"),
+        )),
+        Some(state @ ("rejected" | "cancelled" | "canceled")) => {
+            Err(ProviderError::rejected(format!("the message's status is {state}")))
         }
         _ => Ok(id),
     }
@@ -131,6 +135,9 @@ async fn ask(api: &Api, request: PendingRequest) -> Result<Answer, ProviderError
 
     Err(match scalar(&answer.body["message"]) {
         message if message.is_empty() => answer.unreadable(),
-        message => ProviderError::Rejected(answered(&message, answer.status.into())),
+        message => ProviderError::Rejected(
+            http_failure(answer.status.into()),
+            answered(&message, answer.status.into()),
+        ),
     })
 }

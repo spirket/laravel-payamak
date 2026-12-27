@@ -8,7 +8,7 @@ use serde_json::json;
 use super::{Included, Results, entry_of, is_to, single};
 use crate::api::{Answer, Api, answered, read, scalar};
 use crate::ask_provider::{Names, balance, messages};
-use crate::{Balance, Delivery, DeliveryStatus, ProviderError, ReceivedMessage};
+use crate::{Balance, Delivery, DeliveryStatus, Failure, ProviderError, ReceivedMessage};
 
 pub const PROVIDER: Included = Included {
     key: "PASSWORD",
@@ -64,7 +64,7 @@ fn mistake(code: i64) -> ProviderError {
         1 | 27 => ProviderError::Refused(reason),
         15 => ProviderError::Unknown(reason),
         _ if known.is_none() => ProviderError::Unknown(reason),
-        _ => ProviderError::Rejected(reason),
+        _ => ProviderError::Rejected(failure(code), reason),
     }
 }
 
@@ -142,10 +142,20 @@ async fn ask(api: &Api, request: PendingRequest) -> Result<Answer, ProviderError
     let answer = read(request.basic_auth(&api.username, &api.key)).await?;
     match answer.body["status"].as_i64() {
         Some(0) => Ok(answer),
-        Some(code) => Err(ProviderError::Rejected(answered(
-            describe(code).unwrap_or_default(),
-            code,
-        ))),
+        Some(code) => Err(ProviderError::Rejected(
+            failure(code),
+            answered(describe(code).unwrap_or_default(), code),
+        )),
         None => Err(answer.unreadable()),
+    }
+}
+
+/// The kind of failure that a code means.
+fn failure(code: i64) -> Failure {
+    match code {
+        14 => Failure::NoCredit,
+        18 => Failure::InvalidKey,
+        23 => Failure::Unreachable,
+        _ => Failure::Rejected,
     }
 }

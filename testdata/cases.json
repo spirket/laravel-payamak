@@ -294,7 +294,110 @@
     "failed": [
      {
       "provider": "kavenegar",
-      "reason": "اعتبار حساب شما کافی نیست (code 418)"
+      "reason": "اعتبار حساب شما کافی نیست (code 418)",
+      "failure": "no_credit"
+     }
+    ]
+   }
+  },
+  {
+   "name": "kavenegar doesn't have the template",
+   "providers": [
+    "kavenegar"
+   ],
+   "exchanges": [
+    {
+     "url": "https://api.kavenegar.com/v1/kavenegar-key/sms/send.json",
+     "form": {
+      "receptor": "09121234567",
+      "message": "سلام",
+      "localid": "1234567890",
+      "sender": "2000500666"
+     },
+     "status": 424,
+     "body": {
+      "return": {
+       "status": 424,
+       "message": "الگو پیدا نشد"
+      },
+      "entries": null
+     }
+    }
+   ],
+   "result": {
+    "failed": [
+     {
+      "provider": "kavenegar",
+      "reason": "الگو پیدا نشد (code 424)",
+      "failure": "template_missing"
+     }
+    ]
+   }
+  },
+  {
+   "name": "kavenegar is busy",
+   "providers": [
+    "kavenegar"
+   ],
+   "exchanges": [
+    {
+     "url": "https://api.kavenegar.com/v1/kavenegar-key/sms/send.json",
+     "form": {
+      "receptor": "09121234567",
+      "message": "سلام",
+      "localid": "1234567890",
+      "sender": "2000500666"
+     },
+     "status": 409,
+     "body": {
+      "return": {
+       "status": 409,
+       "message": "سرور قادر به پاسخگوئی نیست"
+      },
+      "entries": null
+     }
+    }
+   ],
+   "result": {
+    "failed": [
+     {
+      "provider": "kavenegar",
+      "reason": "سرور قادر به پاسخگوئی نیست (code 409)",
+      "failure": "unreachable"
+     }
+    ]
+   }
+  },
+  {
+   "name": "kavenegar gets too many requests",
+   "providers": [
+    "kavenegar"
+   ],
+   "exchanges": [
+    {
+     "url": "https://api.kavenegar.com/v1/kavenegar-key/sms/send.json",
+     "form": {
+      "receptor": "09121234567",
+      "message": "سلام",
+      "localid": "1234567890",
+      "sender": "2000500666"
+     },
+     "status": 451,
+     "body": {
+      "return": {
+       "status": 451,
+       "message": "فراخوانی بیش از حد"
+      },
+      "entries": null
+     }
+    }
+   ],
+   "result": {
+    "failed": [
+     {
+      "provider": "kavenegar",
+      "reason": "فراخوانی بیش از حد (code 451)",
+      "failure": "rate_limited"
      }
     ]
    }
@@ -327,7 +430,8 @@
     "failed": [
      {
       "provider": "kavenegar",
-      "reason": "دریافت کننده نامعتبر است (code 411)"
+      "reason": "دریافت کننده نامعتبر است (code 411)",
+      "failure": "refused"
      }
     ],
     "recipient": true
@@ -367,7 +471,8 @@
     "failed": [
      {
       "provider": "kavenegar",
-      "reason": "بلاک شده است (code 14)"
+      "reason": "بلاک شده است (code 14)",
+      "failure": "refused"
      }
     ],
     "recipient": true
@@ -588,7 +693,8 @@
     "failed": [
      {
       "provider": "kavenegar",
-      "reason": "a value of the template has a space, a line break, or an underscore. A value with spaces needs %token10 or %token20 in the template (code 431)"
+      "reason": "a value of the template has a space, a line break, or an underscore. A value with spaces needs %token10 or %token20 in the template (code 431)",
+      "failure": "rejected"
      }
     ]
    }
@@ -630,7 +736,8 @@
     "failed": [
      {
       "provider": "smsir",
-      "reason": "طول رشته مقدار پارامتر، بیش از حد مجاز (25 کاراکتر) می‌باشد (code 114)"
+      "reason": "طول رشته مقدار پارامتر، بیش از حد مجاز (25 کاراکتر) می‌باشد (code 114)",
+      "failure": "rejected"
      }
     ]
    }
@@ -725,7 +832,8 @@
     "unconfirmed": [
      {
       "provider": "kavenegar",
-      "reason": "the provider didn't answer in time"
+      "reason": "the provider didn't answer in time",
+      "failure": "no_answer"
      }
     ]
    }
@@ -754,7 +862,8 @@
     "unconfirmed": [
      {
       "provider": "kavenegar",
-      "reason": "the provider didn't answer in time"
+      "reason": "the provider didn't answer in time",
+      "failure": "no_answer"
      }
     ]
    }
@@ -834,7 +943,8 @@
     "failed": [
      {
       "provider": "smsir",
-      "reason": "the number is on the blacklist"
+      "reason": "the number is on the blacklist",
+      "failure": "refused"
      }
     ],
     "recipient": true
@@ -876,7 +986,8 @@
     "failed": [
      {
       "provider": "smsir",
-      "reason": "the number is wrong or the message is too long"
+      "reason": "the number is wrong or the message is too long",
+      "failure": "rejected"
      }
     ]
    }
@@ -911,7 +1022,80 @@
     "failed": [
      {
       "provider": "smsir",
-      "reason": "اعتبار کافی نمی باشد (code 102)"
+      "reason": "اعتبار کافی نمی باشد (code 102)",
+      "failure": "no_credit"
+     }
+    ]
+   }
+  },
+  {
+   "name": "smsir doesn't have the template",
+   "providers": [
+    "smsir"
+   ],
+   "exchanges": [
+    {
+     "url": "https://api.sms.ir/v1/send/bulk",
+     "headers": {
+      "X-API-KEY": "smsir-key"
+     },
+     "json": {
+      "lineNumber": 30007732,
+      "messageText": "سلام",
+      "mobiles": [
+       "09121234567"
+      ]
+     },
+     "status": 400,
+     "body": {
+      "status": 113,
+      "message": "قالب یافت نشد",
+      "data": null
+     }
+    }
+   ],
+   "result": {
+    "failed": [
+     {
+      "provider": "smsir",
+      "reason": "قالب یافت نشد (code 113)",
+      "failure": "template_missing"
+     }
+    ]
+   }
+  },
+  {
+   "name": "smsir gets too many requests",
+   "providers": [
+    "smsir"
+   ],
+   "exchanges": [
+    {
+     "url": "https://api.sms.ir/v1/send/bulk",
+     "headers": {
+      "X-API-KEY": "smsir-key"
+     },
+     "json": {
+      "lineNumber": 30007732,
+      "messageText": "سلام",
+      "mobiles": [
+       "09121234567"
+      ]
+     },
+     "status": 429,
+     "body": {
+      "status": 20,
+      "message": "تعداد درخواست بیشتر از حد مجاز است",
+      "data": null
+     }
+    }
+   ],
+   "result": {
+    "failed": [
+     {
+      "provider": "smsir",
+      "reason": "تعداد درخواست بیشتر از حد مجاز است (code 20)",
+      "failure": "rate_limited"
      }
     ]
    }
@@ -946,7 +1130,8 @@
     "failed": [
      {
       "provider": "smsir",
-      "reason": "کلید وب سرویس نامعتبر است (code 10)"
+      "reason": "کلید وب سرویس نامعتبر است (code 10)",
+      "failure": "invalid_key"
      }
     ]
    }
@@ -981,7 +1166,8 @@
     "unconfirmed": [
      {
       "provider": "smsir",
-      "reason": "مشکلی در سامانه رخ داده است (code 0)"
+      "reason": "مشکلی در سامانه رخ داده است (code 0)",
+      "failure": "no_answer"
      }
     ]
    }
@@ -1088,7 +1274,8 @@
     "failed": [
      {
       "provider": "melipayamak",
-      "reason": "the username or the API key is wrong (code 0)"
+      "reason": "the username or the API key is wrong (code 0)",
+      "failure": "invalid_key"
      }
     ]
    }
@@ -1121,7 +1308,8 @@
     "failed": [
      {
       "provider": "melipayamak",
-      "reason": "the number is on the blacklist (code 35)"
+      "reason": "the number is on the blacklist (code 35)",
+      "failure": "refused"
      }
     ],
     "recipient": true
@@ -1158,7 +1346,8 @@
     "unconfirmed": [
      {
       "provider": "melipayamak",
-      "reason": "the provider had an internal error (code -6)"
+      "reason": "the provider had an internal error (code -6)",
+      "failure": "no_answer"
      }
     ]
    }
@@ -1213,7 +1402,8 @@
     "failed": [
      {
       "provider": "melipayamak",
-      "reason": "a value of the template has a semicolon, which separates the values here"
+      "reason": "a value of the template has a semicolon, which separates the values here",
+      "failure": "rejected"
      }
     ]
    }
@@ -1277,7 +1467,8 @@
     "failed": [
      {
       "provider": "farapayamak",
-      "reason": "the sender line is wrong (code 5)"
+      "reason": "the sender line is wrong (code 5)",
+      "failure": "rejected"
      }
     ]
    }
@@ -1310,7 +1501,8 @@
     "failed": [
      {
       "provider": "farapayamak",
-      "reason": "the number is wrong (code 18)"
+      "reason": "the number is wrong (code 18)",
+      "failure": "refused"
      }
     ],
     "recipient": true
@@ -1395,7 +1587,8 @@
     "failed": [
      {
       "provider": "farazsms",
-      "reason": "the message's status is insufficient-balance"
+      "reason": "the message's status is insufficient-balance",
+      "failure": "no_credit"
      }
     ]
    }
@@ -1432,7 +1625,8 @@
     "failed": [
      {
       "provider": "farazsms",
-      "reason": "کلید API نامعتبر است (code 401)"
+      "reason": "کلید API نامعتبر است (code 401)",
+      "failure": "invalid_key"
      }
     ]
    }
@@ -1583,7 +1777,8 @@
     "unconfirmed": [
      {
       "provider": "farazsms",
-      "reason": "the provider answered with HTTP 502"
+      "reason": "the provider answered with HTTP 502",
+      "failure": "no_answer"
      }
     ]
    }
@@ -1666,7 +1861,8 @@
     "failed": [
      {
       "provider": "payamresan",
-      "reason": "اعتبار کافی نیست (code 19)"
+      "reason": "اعتبار کافی نیست (code 19)",
+      "failure": "no_credit"
      }
     ]
    }
@@ -1705,7 +1901,8 @@
     "failed": [
      {
       "provider": "payamresan",
-      "reason": "شماره گیرنده نامعتبر است (code 13)"
+      "reason": "شماره گیرنده نامعتبر است (code 13)",
+      "failure": "refused"
      }
     ],
     "recipient": true
@@ -1867,7 +2064,8 @@
     "unconfirmed": [
      {
       "provider": "payamresan",
-      "reason": "خطای داخلی (code 100)"
+      "reason": "خطای داخلی (code 100)",
+      "failure": "no_answer"
      }
     ]
    }
@@ -1962,7 +2160,8 @@
     "failed": [
      {
       "provider": "niksms",
-      "reason": "the username or the password is wrong (code 19)"
+      "reason": "the username or the password is wrong (code 19)",
+      "failure": "invalid_key"
      }
     ]
    }
@@ -1993,7 +2192,8 @@
     "failed": [
      {
       "provider": "niksms",
-      "reason": "the number is wrong (code 11)"
+      "reason": "the number is wrong (code 11)",
+      "failure": "refused"
      }
     ],
     "recipient": true
@@ -2025,7 +2225,8 @@
     "unconfirmed": [
      {
       "provider": "niksms",
-      "reason": "the provider answered with HTTP 200 and something that this package can't read"
+      "reason": "the provider answered with HTTP 200 and something that this package can't read",
+      "failure": "no_answer"
      }
     ]
    }
@@ -2345,7 +2546,8 @@
     "unconfirmed": [
      {
       "provider": "smsir",
-      "reason": "the provider didn't answer in time"
+      "reason": "the provider didn't answer in time",
+      "failure": "no_answer"
      }
     ]
    }
@@ -2377,7 +2579,8 @@
     "unconfirmed": [
      {
       "provider": "smsir",
-      "reason": "the provider answered with HTTP 500"
+      "reason": "the provider answered with HTTP 500",
+      "failure": "no_answer"
      }
     ]
    }
@@ -2419,7 +2622,8 @@
     "failed": [
      {
       "provider": "smsir",
-      "reason": "the number is on the blacklist"
+      "reason": "the number is on the blacklist",
+      "failure": "refused"
      }
     ],
     "recipient": true
@@ -2527,11 +2731,13 @@
     "unconfirmed": [
      {
       "provider": "smsir",
-      "reason": "the provider didn't answer in time"
+      "reason": "the provider didn't answer in time",
+      "failure": "no_answer"
      },
      {
       "provider": "kavenegar",
-      "reason": "اعتبار حساب شما کافی نیست (code 418)"
+      "reason": "اعتبار حساب شما کافی نیست (code 418)",
+      "failure": "no_credit"
      }
     ]
    }
@@ -2580,11 +2786,13 @@
     "failed": [
      {
       "provider": "melipayamak",
-      "reason": "the account doesn't have enough credit (code 2)"
+      "reason": "the account doesn't have enough credit (code 2)",
+      "failure": "no_credit"
      },
      {
       "provider": "niksms",
-      "reason": "the account doesn't have enough credit (code 3)"
+      "reason": "the account doesn't have enough credit (code 3)",
+      "failure": "no_credit"
      }
     ]
    }
@@ -2759,7 +2967,8 @@
     "failed": [
      {
       "provider": "ghasedak",
-      "reason": "اعتبار کافی نیست (code 418)"
+      "reason": "اعتبار کافی نیست (code 418)",
+      "failure": "no_credit"
      }
     ]
    }
@@ -2861,7 +3070,8 @@
     "failed": [
      {
       "provider": "ghasedak",
-      "reason": "the number is on the blacklist"
+      "reason": "the number is on the blacklist",
+      "failure": "refused"
      }
     ],
     "recipient": true
@@ -2909,7 +3119,8 @@
     "unconfirmed": [
      {
       "provider": "ghasedak",
-      "reason": "the provider didn't answer in time"
+      "reason": "the provider didn't answer in time",
+      "failure": "no_answer"
      }
     ]
    }
@@ -2996,7 +3207,8 @@
     "failed": [
      {
       "provider": "magfa",
-      "reason": "the username, the domain, or the password is wrong (code 18)"
+      "reason": "the username, the domain, or the password is wrong (code 18)",
+      "failure": "invalid_key"
      }
     ]
    }
@@ -3044,7 +3256,8 @@
     "failed": [
      {
       "provider": "magfa",
-      "reason": "the account doesn't have enough credit (code 14)"
+      "reason": "the account doesn't have enough credit (code 14)",
+      "failure": "no_credit"
      }
     ]
    }
@@ -3092,7 +3305,8 @@
     "failed": [
      {
       "provider": "magfa",
-      "reason": "the number is wrong (code 1)"
+      "reason": "the number is wrong (code 1)",
+      "failure": "refused"
      }
     ],
     "recipient": true
@@ -3189,7 +3403,8 @@
     "unconfirmed": [
      {
       "provider": "magfa",
-      "reason": "the provider didn't answer in time"
+      "reason": "the provider didn't answer in time",
+      "failure": "no_answer"
      }
     ]
    }
@@ -3321,7 +3536,8 @@
     "failed": [
      {
       "provider": "ippanel",
-      "reason": "شماره ارسال کننده معتبر نیست (code 422)"
+      "reason": "شماره ارسال کننده معتبر نیست (code 422)",
+      "failure": "rejected"
      }
     ]
    }
@@ -3354,7 +3570,8 @@
     "unconfirmed": [
      {
       "provider": "ippanel",
-      "reason": "the provider didn't answer in time"
+      "reason": "the provider didn't answer in time",
+      "failure": "no_answer"
      }
     ]
    }
@@ -3462,7 +3679,8 @@
     "failed": [
      {
       "provider": "asanak",
-      "reason": "Not enough credit (code 1006)"
+      "reason": "Not enough credit (code 1006)",
+      "failure": "no_credit"
      }
     ]
    }
@@ -3496,7 +3714,8 @@
     "failed": [
      {
       "provider": "asanak",
-      "reason": "Invalid destination (code 1010)"
+      "reason": "Invalid destination (code 1010)",
+      "failure": "refused"
      }
     ],
     "recipient": true
@@ -3531,7 +3750,8 @@
     "unconfirmed": [
      {
       "provider": "asanak",
-      "reason": "Internal error (code 1004)"
+      "reason": "Internal error (code 1004)",
+      "failure": "no_answer"
      }
     ]
    }
@@ -3629,7 +3849,8 @@
     "failed": [
      {
       "provider": "amoot",
-      "reason": "a value of the template has a comma, which separates the values here"
+      "reason": "a value of the template has a comma, which separates the values here",
+      "failure": "rejected"
      }
     ]
    }
@@ -3662,7 +3883,8 @@
     "failed": [
      {
       "provider": "amoot",
-      "reason": "the message's status is NotEnoughCredit"
+      "reason": "the message's status is NotEnoughCredit",
+      "failure": "no_credit"
      }
     ]
    }
@@ -3776,7 +3998,8 @@
     "failed": [
      {
       "provider": "msgway",
-      "reason": "template not found (code 12)"
+      "reason": "template not found (code 12)",
+      "failure": "template_missing"
      }
     ]
    }
@@ -3939,7 +4162,8 @@
     "failed": [
      {
       "provider": "najva",
-      "reason": "IP سرویس مبدا با تنظیمات مطابقت ندارد (code 416)"
+      "reason": "IP سرویس مبدا با تنظیمات مطابقت ندارد (code 416)",
+      "failure": "rejected"
      }
     ]
    }
@@ -3978,7 +4202,8 @@
     "failed": [
      {
       "provider": "najva",
-      "reason": "دریافت کننده نامعتبر (code 0)"
+      "reason": "دریافت کننده نامعتبر (code 0)",
+      "failure": "refused"
      }
     ],
     "recipient": true
@@ -4008,7 +4233,8 @@
     "unconfirmed": [
      {
       "provider": "najva",
-      "reason": "the provider answered with HTTP 500"
+      "reason": "the provider answered with HTTP 500",
+      "failure": "no_answer"
      }
     ]
    }
@@ -4167,7 +4393,8 @@
     "failed": [
      {
       "provider": "mediana",
-      "reason": "پترن مورد نظر یافت نشد (code 400)"
+      "reason": "پترن مورد نظر یافت نشد (code 400)",
+      "failure": "rejected"
      }
     ]
    }
@@ -4218,7 +4445,8 @@
     "failed": [
      {
       "provider": "mediana",
-      "reason": "the number is on the blacklist"
+      "reason": "the number is on the blacklist",
+      "failure": "refused"
      }
     ],
     "recipient": true
@@ -4266,7 +4494,8 @@
     "failed": [
      {
       "provider": "mediana",
-      "reason": "گیرنده معتبر نیست (code 1041)"
+      "reason": "گیرنده معتبر نیست (code 1041)",
+      "failure": "refused"
      }
     ],
     "recipient": true
@@ -4298,7 +4527,72 @@
     "failed": [
      {
       "provider": "mediana",
-      "reason": "the provider answered with HTTP 401"
+      "reason": "the provider answered with HTTP 401",
+      "failure": "invalid_key"
+     }
+    ]
+   }
+  },
+  {
+   "name": "mediana gets too many requests",
+   "providers": [
+    "mediana"
+   ],
+   "exchanges": [
+    {
+     "url": "https://api.mediana.ir/sms/v1/send/sms",
+     "headers": {
+      "X-API-KEY": "mediana-key"
+     },
+     "json": {
+      "recipients": [
+       "09121234567"
+      ],
+      "messageText": "سلام",
+      "sendingNumber": "9890009999"
+     },
+     "status": 429,
+     "body": ""
+    }
+   ],
+   "result": {
+    "failed": [
+     {
+      "provider": "mediana",
+      "reason": "the provider answered with HTTP 429",
+      "failure": "rate_limited"
+     }
+    ]
+   }
+  },
+  {
+   "name": "mediana is down",
+   "providers": [
+    "mediana"
+   ],
+   "exchanges": [
+    {
+     "url": "https://api.mediana.ir/sms/v1/send/sms",
+     "headers": {
+      "X-API-KEY": "mediana-key"
+     },
+     "json": {
+      "recipients": [
+       "09121234567"
+      ],
+      "messageText": "سلام",
+      "sendingNumber": "9890009999"
+     },
+     "status": 503,
+     "body": ""
+    }
+   ],
+   "result": {
+    "failed": [
+     {
+      "provider": "mediana",
+      "reason": "the provider answered with HTTP 503",
+      "failure": "unreachable"
      }
     ]
    }
@@ -4370,7 +4664,8 @@
     "failed": [
      {
       "provider": "raygansms",
-      "reason": "اعتبار کافی نیست (code 3003)"
+      "reason": "اعتبار کافی نیست (code 3003)",
+      "failure": "no_credit"
      }
     ]
    }
@@ -4407,7 +4702,8 @@
     "unconfirmed": [
      {
       "provider": "raygansms",
-      "reason": "خطا در ارسال (code 5002)"
+      "reason": "خطا در ارسال (code 5002)",
+      "failure": "no_answer"
      }
     ]
    }
@@ -4853,7 +5149,8 @@
     "unconfirmed": [
      {
       "provider": "melipayamak",
-      "reason": "code 77"
+      "reason": "code 77",
+      "failure": "no_answer"
      }
     ]
    }
@@ -4881,7 +5178,8 @@
     "unconfirmed": [
      {
       "provider": "melipayamak",
-      "reason": "the provider answered with HTTP 500"
+      "reason": "the provider answered with HTTP 500",
+      "failure": "no_answer"
      }
     ]
    }
@@ -5035,7 +5333,8 @@
     "failed": [
      {
       "provider": "ippanel",
-      "reason": "تکمیل گزینه پیام الزامی است (code 422)"
+      "reason": "تکمیل گزینه پیام الزامی است (code 422)",
+      "failure": "rejected"
      }
     ]
    }
@@ -5183,7 +5482,8 @@
     "failed": [
      {
       "provider": "asanak",
-      "reason": "the provider answered with HTTP 401"
+      "reason": "the provider answered with HTTP 401",
+      "failure": "invalid_key"
      }
     ]
    }
@@ -5218,7 +5518,8 @@
     "unconfirmed": [
      {
       "provider": "asanak",
-      "reason": "the provider answered with HTTP 500"
+      "reason": "the provider answered with HTTP 500",
+      "failure": "no_answer"
      }
     ]
    }
@@ -5609,7 +5910,8 @@
     }
    ],
    "result": {
-    "error": "کد شناسائی معتبر نمی‌باشد (code 403)"
+    "error": "کد شناسائی معتبر نمی‌باشد (code 403)",
+    "failure": "invalid_key"
    }
   },
   {
@@ -5625,7 +5927,8 @@
     }
    ],
    "result": {
-    "error": "the provider didn't answer in time"
+    "error": "the provider didn't answer in time",
+    "failure": "no_answer"
    }
   },
   {
@@ -6006,7 +6309,7 @@
    ],
    "result": {
     "balance": {
-     "amount": 165.3,
+     "amount": 165,
      "unit": ""
     }
    }
@@ -6033,7 +6336,8 @@
     }
    ],
    "result": {
-    "error": "کلید وب سرویس نامعتبر است (code 10)"
+    "error": "کلید وب سرویس نامعتبر است (code 10)",
+    "failure": "invalid_key"
    }
   },
   {
@@ -6291,7 +6595,7 @@
    ],
    "result": {
     "balance": {
-     "amount": 1250.75,
+     "amount": 1250,
      "unit": "messages"
     }
    }
@@ -6346,7 +6650,7 @@
    ],
    "result": {
     "balance": {
-     "amount": 1250.75,
+     "amount": 1250,
      "unit": "messages"
     }
    }
@@ -6373,7 +6677,8 @@
     }
    ],
    "result": {
-    "error": "the username or the API key is wrong (code 0)"
+    "error": "the username or the API key is wrong (code 0)",
+    "failure": "invalid_key"
    }
   },
   {
@@ -6675,8 +6980,39 @@
    ],
    "result": {
     "balance": {
-     "amount": 5000,
-     "unit": "toman"
+     "amount": 50000,
+     "unit": "rial"
+    }
+   }
+  },
+  {
+   "name": "farazsms tells the credit with a fraction of a toman",
+   "ask": "credit",
+   "providers": [
+    "farazsms"
+   ],
+   "exchanges": [
+    {
+     "method": "GET",
+     "url": "https://api.iranpayamak.com/ws/v1/account/balance",
+     "headers": {
+      "Api-Key": "farazsms-key"
+     },
+     "status": 200,
+     "body": {
+      "status": "success",
+      "message": null,
+      "data": {
+       "balanceAmount": 5000.79,
+       "balanceCount": 25
+      }
+     }
+    }
+   ],
+   "result": {
+    "balance": {
+     "amount": 50007,
+     "unit": "rial"
     }
    }
   },
@@ -6702,7 +7038,8 @@
     }
    ],
    "result": {
-    "error": "کلید نامعتبر است (code 401)"
+    "error": "کلید نامعتبر است (code 401)",
+    "failure": "invalid_key"
    }
   },
   {
@@ -7049,7 +7386,8 @@
     }
    ],
    "result": {
-    "error": "InvalidApiKey (code 1)"
+    "error": "InvalidApiKey (code 1)",
+    "failure": "invalid_key"
    }
   },
   {
@@ -7363,7 +7701,8 @@
     }
    ],
    "result": {
-    "error": "کلید معتبر نیست (code 401)"
+    "error": "کلید معتبر نیست (code 401)",
+    "failure": "invalid_key"
    }
   },
   {
@@ -7642,7 +7981,8 @@
     }
    ],
    "result": {
-    "error": "the username, the domain, or the password is wrong (code 18)"
+    "error": "the username, the domain, or the password is wrong (code 18)",
+    "failure": "invalid_key"
    }
   },
   {
@@ -7898,7 +8238,7 @@
    ],
    "result": {
     "balance": {
-     "amount": 608472.5,
+     "amount": 608472,
      "unit": ""
     }
    }
@@ -7927,7 +8267,8 @@
     }
    ],
    "result": {
-    "error": "اطلاعات وارد شده صحیح نمی باشد (code 401)"
+    "error": "اطلاعات وارد شده صحیح نمی باشد (code 401)",
+    "failure": "invalid_key"
    }
   },
   {
@@ -8035,7 +8376,8 @@
     }
    ],
    "result": {
-    "error": "Unauthorized (code 1002)"
+    "error": "Unauthorized (code 1002)",
+    "failure": "invalid_key"
    }
   },
   {
@@ -8259,7 +8601,8 @@
     }
    ],
    "result": {
-    "error": "Bad Request (code 105)"
+    "error": "Bad Request (code 105)",
+    "failure": "rejected"
    }
   },
   {
@@ -8575,7 +8918,8 @@
     }
    ],
    "result": {
-    "error": "Unauthorized (code 401)"
+    "error": "Unauthorized (code 401)",
+    "failure": "invalid_key"
    }
   },
   {
@@ -8863,7 +9207,8 @@
     }
    ],
    "result": {
-    "error": "نام کاربری اشتباه است (code 1001)"
+    "error": "نام کاربری اشتباه است (code 1001)",
+    "failure": "rejected"
    }
   },
   {
@@ -9038,7 +9383,8 @@
     }
    ],
    "result": {
-    "error": "the provider answered with HTTP 200 and something that this package can't read"
+    "error": "the provider answered with HTTP 200 and something that this package can't read",
+    "failure": "no_answer"
    }
   },
   {
@@ -9085,7 +9431,8 @@
     }
    ],
    "result": {
-    "error": "the provider answered with HTTP 200 and something that this package can't read"
+    "error": "the provider answered with HTTP 200 and something that this package can't read",
+    "failure": "no_answer"
    }
   },
   {
@@ -9365,7 +9712,8 @@
     }
    ],
    "result": {
-    "error": "the answer's status is UserNameOrPassword_Invalid"
+    "error": "the answer's status is UserNameOrPassword_Invalid",
+    "failure": "invalid_key"
    }
   },
   {
@@ -9967,7 +10315,8 @@
       "failed": [
        {
         "provider": "kavenegar",
-        "reason": "بلاک شده (code 14)"
+        "reason": "بلاک شده (code 14)",
+        "failure": "refused"
        }
       ],
       "recipient": true
@@ -10057,7 +10406,8 @@
       "failed": [
        {
         "provider": "kavenegar",
-        "reason": "گیرنده نامعتبر است (code 411)"
+        "reason": "گیرنده نامعتبر است (code 411)",
+        "failure": "refused"
        }
       ],
       "recipient": true
@@ -10319,7 +10669,8 @@
       "failed": [
        {
         "provider": "smsir",
-        "reason": "the number is on the blacklist"
+        "reason": "the number is on the blacklist",
+        "failure": "refused"
        }
       ],
       "recipient": true
@@ -10371,7 +10722,8 @@
       "unconfirmed": [
        {
         "provider": "smsir",
-        "reason": "the provider answered with HTTP 200 and something that this package can't read"
+        "reason": "the provider answered with HTTP 200 and something that this package can't read",
+        "failure": "no_answer"
        }
       ]
      },
@@ -10379,7 +10731,8 @@
       "unconfirmed": [
        {
         "provider": "smsir",
-        "reason": "the provider answered with HTTP 200 and something that this package can't read"
+        "reason": "the provider answered with HTTP 200 and something that this package can't read",
+        "failure": "no_answer"
        }
       ]
      }
@@ -10493,7 +10846,8 @@
       "failed": [
        {
         "provider": "kavenegar",
-        "reason": "اعتبار حساب شما کافی نیست (code 418)"
+        "reason": "اعتبار حساب شما کافی نیست (code 418)",
+        "failure": "no_credit"
        }
       ]
      },
@@ -10501,7 +10855,8 @@
       "failed": [
        {
         "provider": "kavenegar",
-        "reason": "اعتبار حساب شما کافی نیست (code 418)"
+        "reason": "اعتبار حساب شما کافی نیست (code 418)",
+        "failure": "no_credit"
        }
       ]
      }
@@ -10875,7 +11230,8 @@
       "failed": [
        {
         "provider": "mediana",
-        "reason": "the provider answered with HTTP 401"
+        "reason": "the provider answered with HTTP 401",
+        "failure": "invalid_key"
        }
       ]
      },
@@ -10883,7 +11239,8 @@
       "failed": [
        {
         "provider": "mediana",
-        "reason": "the provider answered with HTTP 401"
+        "reason": "the provider answered with HTTP 401",
+        "failure": "invalid_key"
        }
       ]
      }

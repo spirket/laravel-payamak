@@ -7,21 +7,23 @@ use laravel::container::{Container, Registrar};
 use laravel::foundation::ServiceProvider;
 use laravel::time::ExactDuration;
 
+use crate::Error;
+use crate::accounts::{AnyAccounts, FindAccounts};
 use crate::api::Api;
 use crate::credits::ShowCredit;
 use crate::message::normalize;
 use crate::payamak::Service;
 use crate::provider::{AnyProvider, Provider};
 use crate::providers::{FAKE, Included, PROVIDERS, included};
+use crate::publish::Publish;
 use crate::templates::{AnyTemplates, FindTemplate};
-use crate::{Error, inbox};
 
 /// The package's settings, which [`PayamakServiceProvider`] reads from the environment. To set them in code, change the
 /// section in the application's `with_config`.
 #[derive(Clone, PartialEq, Section)]
 pub struct PayamakConfig {
     /// Who sends the messages: a provider from the guide, such as `kavenegar`, or one of your own. `fake` sends nothing,
-    /// and writes messages to the log and to the inbox at `/payamak`.
+    /// and writes messages to the log, and to the `payamak_messages` table when `store` is on.
     #[env("PAYAMAK_PROVIDER", default = "fake")]
     pub provider: String,
     /// The providers to try, in order, when the first one refuses a message or can't be reached. Failover is off when
@@ -38,14 +40,10 @@ pub struct PayamakConfig {
     /// What the fake provider answers: `sent`, `failed`, or `unconfirmed`.
     #[env("PAYAMAK_FAKE_RESULT", default = "sent")]
     pub fake_result: String,
-    /// Keeps every message and its result in the `payamak_messages` table. Without a value, only the fake provider's are
-    /// kept, because messages can have login codes.
-    #[env("PAYAMAK_STORE")]
-    pub store: Option<bool>,
-    /// Shows the newest stored messages at `/payamak` to anyone who opens it. Without a value, it is on when `APP_ENV` is
-    /// `local`.
-    #[env("PAYAMAK_INBOX")]
-    pub inbox: Option<bool>,
+    /// Keeps every message and its result in the `payamak_messages` table, for [`inbox`](crate::inbox). The command
+    /// `payamak:publish migrations` gives your application the table's migrations. The messages can have login codes.
+    #[env("PAYAMAK_STORE", default = false)]
+    pub store: bool,
     /// Writes a warning to the log when an account's credit reaches its [`Account::low_credit`].
     #[env("PAYAMAK_LOW_CREDIT_LOG", default = true)]
     pub low_credit_log: bool,
@@ -60,6 +58,9 @@ pub struct PayamakConfig {
     /// `KAVENEGAR_SENDER`.
     #[section(default = BTreeMap::new())]
     pub accounts: BTreeMap<String, Account>,
+    /// Whether the accounts are from [`FindAccounts`].
+    #[section(default = false)]
+    pub(crate) found: bool,
 }
 
 /// Leaves out the accounts, so a log never has a key.
@@ -77,6 +78,11 @@ impl fmt::Debug for PayamakConfig {
 /// An account at a provider.
 #[derive(Clone, Default, PartialEq, Eq)]
 pub struct Account {
+    /// The provider's name. Only [`FindAccounts`] needs it.
+    pub provider: String,
+    /// Turns the account off. Messages skip it, also when the code names its provider, and [`status`](crate::status()) still
+    /// works for what it sent.
+    pub disabled: bool,
     /// The username, for the providers that also need one, such as Melipayamak. For Magfa it is the username and the domain,
     /// such as `user/domain`.
     pub username: String,
@@ -85,7 +91,7 @@ pub struct Account {
     /// The line that messages go out from. The guide says which providers need it, and which use a line of their own
     /// without it.
     pub sender: String,
-    /// The credit that is low enough for an alert, in the provider's own unit. It comes from variables such as
+    /// The credit that is low enough for an alert, in the unit of [`Balance`](crate::Balance). It comes from variables such as
     /// `KAVENEGAR_LOW_CREDIT`. With one, the schedule checks the credit every hour.
     pub low_credit: Option<u64>,
     /// Replaces the address of the provider's API, such as with its sandbox.
@@ -137,8 +143,40 @@ impl Template {
 }
 
 impl PayamakConfig {
-    pub(crate) fn stores(&self) -> bool {
-        self.store.unwrap_or(self.provider == FAKE)
+    /// The settings with the application's own accounts.
+    pub(crate) fn with_accounts(mut self, service: &Service, accounts: Vec<Account>) -> Result<Self, Error> {
+        self.found = true;
+        self.provider = String::new();
+        self.failover = Vec::new();
+        self.accounts = BTreeMap::new();
+        for mut account in accounts {
+            let name = account.provider.clone();
+            if name.is_empty() {
+                return Err(Error::Invalid(
+                    "one of the application's accounts has no provider".into(),
+                ));
+            }
+            if !account.disabled && self.provider.is_empty() {
+                self.provider.clone_from(&name);
+            } else if !account.disabled {
+                self.failover.push(name.clone());
+            }
+            // A table without a limit can have a zero.
+            account.low_credit = account.low_credit.filter(|limit| *limit > 0);
+            if self.accounts.insert(name.clone(), account).is_some() {
+                return Err(Error::Invalid(format!(
+                    "the application gave more than one account for {name}"
+                )));
+            }
+        }
+        self.check_accounts(service)?;
+
+        Ok(self)
+    }
+
+    /// Whether the account is off. There is no provider when all of them are.
+    pub(crate) fn is_disabled(&self, name: &str) -> bool {
+        name.is_empty() || self.accounts.get(name).is_some_and(|account| account.disabled)
     }
 
     pub(crate) fn api(&self, provider: &Included, voice: bool) -> Api {
@@ -175,23 +213,7 @@ impl PayamakConfig {
                 return invalid(format!("your own provider can't have the name `{name}`"));
             }
         }
-        self.check_provider(service, &self.provider)?;
-        for name in &self.failover {
-            if name == FAKE {
-                return invalid("failover can't use fake, because it sends nothing".into());
-            }
-            self.check_provider(service, name)?;
-        }
-        for provider in &PROVIDERS {
-            let Some(limit) = self.accounts.get(provider.name).and_then(|account| account.low_credit) else {
-                continue;
-            };
-            let variable = format!("{}_LOW_CREDIT", provider.name.to_uppercase());
-            if limit == 0 {
-                return invalid(format!("{variable} must be above 0"));
-            }
-            self.check_provider(service, provider.name)?;
-        }
+        self.check_accounts(service)?;
         if self.low_credit_numbers.iter().any(|number| normalize(number).is_err()) {
             return invalid("PAYAMAK_LOW_CREDIT_NUMBERS has something that isn't an Iranian mobile number".into());
         }
@@ -199,6 +221,35 @@ impl PayamakConfig {
             for (provider, version) in versions {
                 check_template(service, name, provider, version)?;
             }
+        }
+
+        Ok(())
+    }
+
+    /// Checks the accounts that messages go through.
+    fn check_accounts(&self, service: &Service) -> Result<(), Error> {
+        if !self.provider.is_empty() || !self.found {
+            self.check_provider(service, &self.provider)?;
+        }
+        for name in &self.failover {
+            if name == FAKE {
+                return Err(Error::Invalid(
+                    "failover can't use fake, because it sends nothing".into(),
+                ));
+            }
+            self.check_provider(service, name)?;
+        }
+        for provider in &PROVIDERS {
+            let account = self.accounts.get(provider.name).filter(|account| !account.disabled);
+            let Some(limit) = account.and_then(|account| account.low_credit) else {
+                continue;
+            };
+            if limit == 0 {
+                let prefix = provider.name.to_uppercase();
+
+                return Err(Error::Invalid(format!("{prefix}_LOW_CREDIT must be above 0")));
+            }
+            self.check_provider(service, provider.name)?;
         }
 
         Ok(())
@@ -222,14 +273,28 @@ impl PayamakConfig {
         let api = self.api(provider, false);
         let prefix = name.to_uppercase();
         if api.key.is_empty() {
-            return Err(Error::Invalid(format!("{name} needs {prefix}_{}", provider.key)));
+            return Err(Error::Invalid(if self.found {
+                format!("the application's account for {name} needs a key")
+            } else {
+                format!("{name} needs {prefix}_{}", provider.key)
+            }));
         }
         if provider.username && api.username.is_empty() {
-            return Err(Error::Invalid(format!("{name} needs {prefix}_USERNAME")));
+            return Err(Error::Invalid(if self.found {
+                format!("the application's account for {name} needs a username")
+            } else {
+                format!("{name} needs {prefix}_USERNAME")
+            }));
         }
         if provider.numeric_sender && !api.sender.is_empty() && !is_number(&api.sender) {
+            let what = if self.found {
+                format!("the sender of {name}")
+            } else {
+                format!("{prefix}_SENDER")
+            };
+
             return Err(Error::Invalid(format!(
-                "{prefix}_SENDER is `{}`, but it can only have digits",
+                "{what} is `{}`, but it can only have digits",
                 api.sender
             )));
         }
@@ -267,8 +332,6 @@ pub(crate) fn is_number(text: &str) -> bool {
     (1..=18).contains(&text.len()) && text.bytes().all(|byte| byte.is_ascii_digit())
 }
 
-laravel::db::migrations!(fn migrations = "database/migrations");
-
 /// Installs the package in a Laravel application:
 ///
 /// ```
@@ -285,6 +348,7 @@ laravel::db::migrations!(fn migrations = "database/migrations");
 pub struct PayamakServiceProvider {
     custom: BTreeMap<String, Arc<dyn AnyProvider>>,
     templates: Option<Arc<dyn AnyTemplates>>,
+    accounts: Option<Arc<dyn AnyAccounts>>,
 }
 
 impl PayamakServiceProvider {
@@ -307,6 +371,14 @@ impl PayamakServiceProvider {
         self.templates = Some(Arc::new(templates));
         self
     }
+
+    /// Finds the accounts outside the settings, such as in a table that an admin can change. It is asked before
+    /// [`PayamakConfig::accounts`].
+    #[must_use]
+    pub fn with_accounts(mut self, accounts: impl FindAccounts) -> Self {
+        self.accounts = Some(Arc::new(accounts));
+        self
+    }
 }
 
 impl ServiceProvider for PayamakServiceProvider {
@@ -318,6 +390,8 @@ impl ServiceProvider for PayamakServiceProvider {
                 let prefix = provider.name.to_uppercase();
                 let read = |name: &str| env.get::<String>(&format!("{prefix}_{name}")).unwrap_or_default();
                 let account = Account {
+                    provider: provider.name.to_owned(),
+                    disabled: false,
                     username: if provider.username {
                         read("USERNAME")
                     } else {
@@ -335,19 +409,18 @@ impl ServiceProvider for PayamakServiceProvider {
     }
 
     fn register(&self, app: &mut Registrar) {
-        app.instance(Service::new(self.custom.clone(), self.templates.clone()));
-        app.migrations().add(migrations());
+        app.instance(Service::new(
+            self.custom.clone(),
+            self.templates.clone(),
+            self.accounts.clone(),
+        ));
         app.commands().add::<ShowCredit>();
+        app.commands().add::<Publish>();
 
-        let is_local = app.config().app.env.is_local();
+        // The application's accounts are only read when the check runs.
         let config = app.config().section::<PayamakConfig>();
-        let has_inbox = config.stores() && config.inbox.unwrap_or(is_local);
-        let checks_credit = config.accounts.values().any(|account| account.low_credit.is_some());
-        if has_inbox {
-            app.routing().web(|route| {
-                route.get("/payamak", inbox);
-            });
-        }
+        let limits = config.accounts.values().any(|account| account.low_credit.is_some());
+        let checks_credit = self.accounts.is_some() || limits;
         if checks_credit {
             app.schedule()
                 .command("payamak:credit --alert")

@@ -45,7 +45,7 @@ var najva = provider{
 			return Balance{}, failure
 		}
 		if answer.Return != nil && answer.Return.Status != http.StatusOK {
-			return Balance{}, failed(answered(string(answer.Return.Message), strconv.Itoa(answer.Return.Status)))
+			return Balance{}, failed(answered(string(answer.Return.Message), strconv.Itoa(answer.Return.Status)), kavenegarFailures[answer.Return.Status])
 		}
 
 		return balance(answer.Entries.Balance, "", status)

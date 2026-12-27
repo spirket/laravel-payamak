@@ -52,7 +52,7 @@
       <p class="ways"><a class="all" href="https://spirket.github.io/packages/"><svg class="icon arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="m12 5-5 5 5 5"/></svg>All packages</a><a class="other" href="../fa/database/" lang="fa" hreflang="fa"><svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><path fill="#239f40" d="M0 0h24v5.4H0z"/><path fill="#fff" d="M0 5.4h24v5.2H0z"/><path fill="#da0000" d="M0 10.6h24V16H0z"/><circle cx="12" cy="8" r="1.5" fill="#da0000"/></svg>فارسی</a></p>
       <nav aria-label="Guide">
         <strong>Get started</strong><ul><li><a href="../install/">Install</a></li><li><a href="../send/">Send a message</a></li><li><a href="../providers/">Providers</a></li><li><a href="../features/">What each provider can do</a></li></ul>
-        <strong>Messages</strong><ul><li><a href="../templates/">Templates and login codes</a></li><li><a href="../database/" aria-current="page">Templates in your database</a></li><li><a href="../calls/">Voice calls</a></li><li><a href="../reports/">Reports, credit, and sending later</a></li><li><a href="../failover/">Failover</a></li><li><a href="../errors/">Errors</a></li><li><a href="../notifications/">Notifications and queues</a></li></ul>
+        <strong>Messages</strong><ul><li><a href="../templates/">Templates and login codes</a></li><li><a href="../database/" aria-current="page">Templates in your database</a></li><li><a href="../accounts/">Accounts in your database</a></li><li><a href="../calls/">Voice calls</a></li><li><a href="../reports/">Reports, credit, and sending later</a></li><li><a href="../failover/">Failover</a></li><li><a href="../errors/">Errors</a></li><li><a href="../notifications/">Notifications and queues</a></li></ul>
         <strong>Develop and test</strong><ul><li><a href="../fake/">The fake provider</a></li><li><a href="../tests/">Tests</a></li><li><a href="../custom/">Your own provider</a></li></ul>
         <strong>Reference</strong><ul><li><a href="../events/">Events</a></li><li><a href="../stored/">Stored messages</a></li><li><a href="../settings/">Settings</a></li><li><a href="../live/">Before you go live</a></li><li><a href="../notes/">Good to know</a></li></ul>
       </nav>
@@ -203,12 +203,12 @@ Packages: []laravel.Package{
 <ul>
 <li><strong>A mistake in a row</strong>, such as letters in the number of an sms.ir template, is an error when you send, not when the application starts. So let the admin send a test message after a change.</li>
 <li><strong>When the database is down</strong>, you get its error, and nothing is sent. The package doesn&#39;t use the settings in secret.</li>
-<li>With the <code dir="ltr">fake</code> provider, the function isn&#39;t asked, so the inbox shows the template&#39;s name and variables without it.</li>
+<li>With the <code dir="ltr">fake</code> provider, the function isn&#39;t asked, so the log shows the template&#39;s name and variables without it.</li>
 <li>The table has only the template&#39;s number and its values. The text itself must still be made and approved in the provider&#39;s panel, except for <code dir="ltr">text</code>.</li>
 </ul>
 
       </div>
-      <nav class="steps" aria-label="Previous / Next"><a class="previous" href="../templates/"><span>Previous</span><strong>Templates and login codes</strong></a><a class="next" href="../calls/"><span>Next</span><strong>Voice calls</strong></a></nav>
+      <nav class="steps" aria-label="Previous / Next"><a class="previous" href="../templates/"><span>Previous</span><strong>Templates and login codes</strong></a><a class="next" href="../accounts/"><span>Next</span><strong>Accounts in your database</strong></a></nav>
       <footer><a class="family" href="https://spirket.github.io/">A Spirket package</a><span>Made by <a href="https://github.com/m-negahi" rel="author">Morteza Negahi</a></span><a href="https://spirket.github.io/packages/">All packages</a><a href="https://github.com/spirket/laravel-payamak">GitHub</a><a href="https://github.com/spirket/laravel-payamak/blob/main/LICENSE">MIT</a></footer>
     </main>
     <div class="side">

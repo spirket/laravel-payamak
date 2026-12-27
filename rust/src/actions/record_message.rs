@@ -1,22 +1,23 @@
 use laravel::db::{self, values};
 
-use crate::{Error, Message, MessageFailed, MessageSent, PayamakConfig, Receipt};
+use crate::{Attempt, Error, Message, MessageFailed, MessageSent, PayamakConfig, Receipt};
 
 pub(crate) const TABLE: &str = "payamak_messages";
 
 /// Stores the message and dispatches its event. The message is out by now, so a mistake here is only reported: an error
-/// would make the queue send the message again.
+/// would make the queue send the message again. The attempts are the ones before the provider that sent it.
 pub(crate) async fn record_message(
     config: &PayamakConfig,
     to: String,
     message: Message,
     result: &Result<Receipt, Error>,
+    attempts: Vec<Attempt>,
 ) {
-    if config.stores()
+    if config.store
         && let Err(error) = store(&to, &message, result).await
     {
         laravel::report(error.context(
-            "a text message couldn't be stored in payamak_messages. Run the migrations, or set PAYAMAK_STORE=false",
+            "a text message couldn't be stored in payamak_messages. Run payamak:publish migrations and then migrate, or set PAYAMAK_STORE=false",
         ));
     }
 
@@ -26,6 +27,7 @@ pub(crate) async fn record_message(
                 to,
                 message,
                 receipt: receipt.clone(),
+                attempts,
             }
             .dispatch()
             .await
