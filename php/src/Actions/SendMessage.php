@@ -135,10 +135,14 @@ final class SendMessage
         }
 
         $results = [];
+        $records = [];
         foreach (array_keys($ids) as $to) {
             $result = $done[$to];
-            $this->record((string) $to, $message, $result, $attempts[$to]);
+            $records[] = [(string) $to, $result, $attempts[$to]];
             $results[] = $result instanceof Receipt ? new SendResult((string) $to, $result, null) : new SendResult((string) $to, null, $result);
+        }
+        if ($this->fake === null) {
+            (new RecordMessage($this->settings->store))->handleEach($message, $records);
         }
 
         return $results;

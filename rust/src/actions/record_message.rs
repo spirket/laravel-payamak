@@ -1,55 +1,85 @@
-use laravel::db::{self, values};
+use laravel::db::{self, Values, values};
 
 use crate::{Attempt, Error, Message, MessageFailed, MessageSent, PayamakConfig, Receipt};
 
 pub(crate) const TABLE: &str = "payamak_messages";
 
-/// Stores the message and dispatches its event. The message is out by now, so a mistake here is only reported: an error
-/// would make the queue send the message again. The attempts are the ones before the provider that sent it.
-pub(crate) async fn record_message(
-    config: &PayamakConfig,
-    to: String,
-    message: Message,
-    result: &Result<Receipt, Error>,
-    attempts: Vec<Attempt>,
-) {
-    if config.store
-        && let Err(error) = store(&to, &message, result).await
-    {
-        laravel::report(error.context(
-            "a text message couldn't be stored in payamak_messages. Run payamak:publish migrations and then migrate, or set PAYAMAK_STORE=false",
-        ));
+/// A message that was tried, with what became of it. The attempts are the ones before the provider that sent it.
+pub(crate) struct Record {
+    pub to: String,
+    pub message: Message,
+    pub result: Result<Receipt, Error>,
+    pub attempts: Vec<Attempt>,
+}
+
+/// Stores the messages and dispatches the event of each. They are out by now, so a mistake here is only reported: an
+/// error would make the queue send them again.
+pub(crate) async fn record_messages(config: &PayamakConfig, records: Vec<Record>) {
+    if config.store {
+        for some in records.chunks(100) {
+            let Err(error) = store(some).await else { continue };
+            if some.len() == 1 {
+                report(error);
+                continue;
+            }
+            // One row that the database refuses must not lose the others.
+            for one in some.chunks(1) {
+                if let Err(error) = store(one).await {
+                    report(error);
+                }
+            }
+        }
     }
 
-    let dispatched = match result {
-        Ok(receipt) => {
-            MessageSent {
-                to,
-                message,
-                receipt: receipt.clone(),
-                attempts,
+    for record in records {
+        let Record {
+            to,
+            message,
+            result,
+            attempts,
+        } = record;
+        let dispatched = match result {
+            Ok(receipt) => {
+                MessageSent {
+                    to,
+                    message,
+                    receipt,
+                    attempts,
+                }
+                .dispatch()
+                .await
             }
-            .dispatch()
-            .await
+            Err(error) => MessageFailed { to, message, error }.dispatch().await,
+        };
+        if let Err(error) = dispatched {
+            laravel::report(error);
         }
-        Err(error) => {
-            MessageFailed {
-                to,
-                message,
-                error: error.clone(),
-            }
-            .dispatch()
-            .await
-        }
-    };
-    if let Err(error) = dispatched {
-        laravel::report(error);
     }
 }
 
-/// Adds a row for the message. It has its own savepoint, so a mistake here doesn't break a transaction that the message
-/// is sent in.
-async fn store(to: &str, message: &Message, result: &Result<Receipt, Error>) -> laravel::Result<()> {
+fn report(error: laravel::Error) {
+    laravel::report(error.context(
+        "a text message couldn't be stored in payamak_messages. Run payamak:publish migrations and then migrate, or set PAYAMAK_STORE=false",
+    ));
+}
+
+/// Adds a row for each message, in one query. It has its own savepoint, so a mistake here doesn't break a transaction
+/// that the messages are sent in.
+async fn store(records: &[Record]) -> laravel::Result<()> {
+    let rows = records.iter().map(row).collect::<laravel::Result<Vec<Values>>>()?;
+
+    db::transaction(async |_| {
+        db::table(TABLE).insert(rows).await?;
+
+        Ok(())
+    })
+    .await
+}
+
+fn row(record: &Record) -> laravel::Result<Values> {
+    let Record {
+        to, message, result, ..
+    } = record;
     let status = match result {
         Ok(_) => "sent",
         Err(Error::Unconfirmed { .. }) => "unconfirmed",
@@ -62,7 +92,7 @@ async fn store(to: &str, message: &Message, result: &Result<Receipt, Error>) -> 
         Some(serde_json::to_string(&message.vars)?)
     };
     let mut row = values! {
-        to: to.to_owned(),
+        to: to.clone(),
         text: is_text.then(|| message.text.clone()),
         template: message.template.clone(),
         vars: vars,
@@ -77,10 +107,5 @@ async fn store(to: &str, message: &Message, result: &Result<Receipt, Error>) -> 
         row = row.set("voice", true);
     }
 
-    db::transaction(async |_| {
-        db::table(TABLE).insert(row).await?;
-
-        Ok(())
-    })
-    .await
+    Ok(row)
 }

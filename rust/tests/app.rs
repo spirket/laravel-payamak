@@ -695,6 +695,26 @@ async fn questions(_app: Application) -> laravel::Result<()> {
     Ok(())
 }
 
+#[laravel::test(app = with_inbox)]
+async fn many_numbers_are_stored(_app: Application) -> laravel::Result<()> {
+    let mut numbers: Vec<String> = (0..250).map(|i| format!("0912{i:07}")).collect();
+    // A row that the database refuses doesn't lose the others.
+    db::default_connection()?
+        .query(
+        r#"create trigger refuse before insert on payamak_messages when new."to" = '09120000120' begin select raise(abort, 'no'); end"#,
+    )
+    .unprepared()
+    .await?;
+    let results = to_many(numbers.clone()).send_each("سلام").await?;
+    assert!(results.len() == 250 && results.iter().all(|sent| sent.result.is_ok()));
+
+    numbers.remove(120);
+    let stored: Vec<String> = db::table("payamak_messages").order_by("id").pluck("to").await?;
+    assert_eq!(stored, numbers);
+
+    Ok(())
+}
+
 #[laravel::test(app = with_accounts)]
 async fn a_text_goes_to_many_numbers(_app: Application) -> laravel::Result<()> {
     let sms = fake().await;

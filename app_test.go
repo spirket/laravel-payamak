@@ -5,9 +5,11 @@ import (
 	"context"
 	"encoding/json/v2"
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -587,6 +589,39 @@ func TestATextGoesToManyNumbers(t *testing.T) {
 	results, err = payamak.To("09121234567").Via("smsir").SendEach(canceled, "سلام")
 	if err != nil || !errors.Is(results[0].Err, context.Canceled) {
 		t.Errorf("got %+v and %v", results, err)
+	}
+}
+
+func TestManyNumbersAreStored(t *testing.T) {
+	var sent []string
+	client := boot(t, env{"PAYAMAK_STORE": "true"}, laravel.Options{Listeners: []laravel.Listener{
+		laravel.Listen(func(_ context.Context, e payamak.MessageSent) error {
+			sent = append(sent, e.To)
+			return nil
+		}),
+	}})
+	numbers := make([]string, 250)
+	for i := range numbers {
+		numbers[i] = fmt.Sprintf("0912%07d", i)
+	}
+	// A row that the database refuses doesn't lose the others, or the event.
+	refused := numbers[120]
+	if _, err := db.Unprepared(client.Context(), `create trigger refuse before insert on payamak_messages when new."to" = '`+refused+`' begin select raise(abort, 'no'); end`); err != nil {
+		t.Fatal(err)
+	}
+	results, err := payamak.To(numbers...).SendEach(client.Context(), "سلام")
+	if err != nil || len(results) != 250 || results[120].Err != nil {
+		t.Fatalf("got %d results and %v", len(results), err)
+	}
+	if !slices.Equal(sent, numbers) {
+		t.Errorf("%d events", len(sent))
+	}
+	var stored []string
+	for _, row := range rows(t, client) {
+		stored = append(stored, row.To)
+	}
+	if !slices.Equal(stored, slices.Delete(slices.Clone(numbers), 120, 121)) {
+		t.Errorf("stored %d messages", len(stored))
 	}
 }
 
