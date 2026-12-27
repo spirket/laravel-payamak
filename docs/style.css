@@ -445,9 +445,12 @@ code[dir="rtl"], pre bdi { font-family: Vazirmatn, system-ui, sans-serif; font-v
 .works .lead { max-inline-size: 40rem; margin-block-start: .75rem; color: var(--quiet); }
 .works .lead a { display: inline-flex; align-items: center; gap: .35rem; color: var(--ink); font-weight: 650; }
 .does.works ul { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .75rem; }
-.works li { display: grid; gap: .1rem; align-content: center; min-block-size: 4.5rem; padding: .75rem 1rem; border: 1px solid var(--edge); border-radius: 8px; background: var(--panel); }
+.works li { display: flex; gap: .75rem; align-items: center; min-block-size: 4.5rem; padding: .75rem 1rem; border: 1px solid var(--edge); border-radius: 8px; background: var(--panel); }
 .works li strong { font-size: 1.0625rem; }
 .works li code { color: var(--quiet); font: 500 .8125rem/1.6 var(--code); }
 @media (max-width: 60rem) { .does.works ul { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 40rem) { .does.works ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; } }
 [dir="rtl"] .works li code { text-align: right; }
+.works li img { flex: none; inline-size: 2.75rem; block-size: 2.75rem; padding: .35rem; border-radius: 8px; background: #fff; object-fit: contain; }
+.works li span { display: grid; gap: .1rem; min-inline-size: 0; }
+@media (max-width: 40rem) { .works li { padding: .6rem .7rem; gap: .6rem; } .works li img { inline-size: 2.25rem; block-size: 2.25rem; padding: .25rem; } .works li strong { font-size: .9375rem; } }

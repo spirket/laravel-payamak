@@ -108,7 +108,7 @@ const languages = {
       more: "The fake provider",
       caption: "A picture of the page at /payamak",
     },
-    with: { title: "Works with 16 providers", lead: "Write a provider's name in .env. The code stays the same.", more: "What each provider needs", note: "The names belong to their owners. The package works with their public APIs and isn't made with them." },
+    with: { title: "Works with 16 providers", lead: "Write a provider's name in .env. The code stays the same.", more: "What each provider needs", note: "The names and logos belong to their owners. The package works with their public APIs and isn't made with them." },
     does: "What it does",
     features: [
       ["providers", "16 providers, one way to send", "Change the provider in .env, not in the code."],
@@ -223,7 +223,7 @@ const languages = {
       more: "سرویس fake",
       caption: "تصویری از صفحه‌ی ‎/payamak‎",
     },
-    with: { title: "با ۱۶ سرویس کار می‌کند", lead: "اسم سرویس را در ‎.env‎ بنویسید. کد همان می‌ماند.", more: "هر سرویس چه چیزی لازم دارد", note: "نام‌ها متعلق به صاحبانشان است. پکیج با API عمومی این سرویس‌ها کار می‌کند و با همکاری آن‌ها ساخته نشده است." },
+    with: { title: "با ۱۶ سرویس کار می‌کند", lead: "اسم سرویس را در ‎.env‎ بنویسید. کد همان می‌ماند.", more: "هر سرویس چه چیزی لازم دارد", note: "نام‌ها و نشان‌ها متعلق به صاحبانشان است. پکیج با API عمومی این سرویس‌ها کار می‌کند و با همکاری آن‌ها ساخته نشده است." },
     does: "چه کاری می‌کند",
     features: [
       ["providers", "یک روش ارسال برای ۱۶ سرویس", "سرویس را در ‎.env‎ عوض می‌کنید، نه در کد."],
@@ -602,7 +602,7 @@ function homePage(id, pages) {
       <h2>${text.with.title}</h2>
       <p class="lead">${text.with.lead} <a href="providers/">${text.with.more}${icons.forward}</a></p>
       <ul>
-        ${providers.map(([name, en, fa]) => `<li><strong>${id === "fa" ? fa : en}</strong><code dir="ltr">${name}</code></li>`).join("\n        ")}
+        ${providers.map(([name, en, fa]) => `<li><img src="images/providers/${name}.webp" width="44" height="44" alt="" loading="lazy"><span><strong>${id === "fa" ? fa : en}</strong><code dir="ltr">${name}</code></span></li>`).join("\n        ")}
       </ul>
       <p class="honest">${text.with.note}</p>
     </section>
