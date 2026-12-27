@@ -8,6 +8,8 @@ use crate::{Delivery, ProviderError};
 
 pub const PROVIDER: Included = Included {
     needs_sender: false,
+    calls: true,
+    calls_with_templates: true,
     confirm: Some(|api, delivery| Box::pin(confirm(api, delivery))),
     ..Included::new(
         "ghasedak",
@@ -18,7 +20,9 @@ pub const PROVIDER: Included = Included {
 
 async fn send(api: &Api, delivery: &Delivery) -> Result<String, ProviderError> {
     let id = delivery.id.to_string();
-    let (path, body) = if let Some(template) = &delivery.template {
+    let (path, body) = if delivery.voice {
+        call(api, delivery)?
+    } else if let Some(template) = &delivery.template {
         let inputs: Vec<Value> = delivery
             .params
             .iter()
@@ -47,13 +51,49 @@ async fn send(api: &Api, delivery: &Delivery) -> Result<String, ProviderError> {
         return Err(answer.unreadable());
     };
     let data = &answer.body["data"];
-    let id = scalar(&data["items"].get(0).unwrap_or(data)["messageid"]);
+    let first = data["items"].get(0).or_else(|| data["receptors"].get(0));
+    let id = scalar(&first.unwrap_or(data)["messageid"]);
     let reason = answered(&scalar(&answer.body["message"]), code);
     match code {
         200 if answer.body["issuccess"] == true && !id.is_empty() => Ok(id),
         400..=450 => Err(ProviderError::Rejected(reason)),
         _ => Err(ProviderError::Unknown(reason)),
     }
+}
+
+/// The request of a voice call.
+fn call(api: &Api, delivery: &Delivery) -> Result<(&'static str, Value), ProviderError> {
+    let id = delivery.id.to_string();
+    let Some(template) = &delivery.template else {
+        let mut body =
+            json!({ "message": delivery.text, "receptors": [delivery.to], "clientReferenceId": id, "isVoice": true });
+        if !api.sender.is_empty() {
+            body["lineNumber"] = json!(api.sender);
+        }
+
+        return Ok(("/SendBulkSMS", body));
+    };
+
+    let mut body = json!({
+        "receptors": [{ "mobile": delivery.to, "clientReferenceId": id }],
+        "templateName": template,
+        "isVoice": true,
+    });
+    for param in &delivery.params {
+        let number = param.name.strip_prefix("param").and_then(|number| number.parse().ok());
+        let name = match number {
+            Some(1..=10) => param.name.as_str(),
+            _ if delivery.params.len() == 1 => "param1",
+            _ => {
+                return Err(ProviderError::Rejected(
+                    "the values of a template in a call need the names param1 to param10".into(),
+                ));
+            }
+        };
+        body[name] = json!(param.value);
+    }
+
+    Ok(("/SendOtpWithParams", body))
 }
 
 async fn confirm(api: &Api, delivery: &Delivery) -> Result<String, ProviderError> {

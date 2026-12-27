@@ -158,6 +158,47 @@
      "token10=name"
     ]
    }
+  },
+  "login-call": {
+   "kavenegar": {
+    "id": "login-call"
+   },
+   "melipayamak": {
+    "text": "کد ورود: {code}"
+   },
+   "farazsms": {
+    "text": "{code}"
+   },
+   "ghasedak": {
+    "id": "login-call",
+    "params": [
+     "param1=code"
+    ]
+   },
+   "ippanel": {
+    "text": "{code}"
+   },
+   "msgway": {
+    "id": "5"
+   },
+   "asanak": {
+    "text": "{code}"
+   },
+   "mediana": {
+    "text": "{code}"
+   },
+   "payamresan": {
+    "text": "{code}"
+   }
+  },
+  "order-call": {
+   "ghasedak": {
+    "id": "order-call",
+    "params": [
+     "param1=number",
+     "param2=day"
+    ]
+   }
   }
  },
  "numbers": {
@@ -4369,6 +4410,922 @@
       "reason": "خطا در ارسال (code 5002)"
      }
     ]
+   }
+  },
+  {
+   "name": "kavenegar reads a text in a call",
+   "providers": [
+    "kavenegar"
+   ],
+   "voice": true,
+   "exchanges": [
+    {
+     "url": "https://api.kavenegar.com/v1/kavenegar-key/call/maketts.json",
+     "form": {
+      "receptor": "09121234567",
+      "message": "سلام",
+      "localid": "1234567890"
+     },
+     "status": 200,
+     "body": {
+      "return": {
+       "status": 200,
+       "message": "تایید شد"
+      },
+      "entries": {
+       "messageid": 8792343,
+       "message": "سلام",
+       "status": 5,
+       "statustext": "ارسال به مخابرات",
+       "sender": "10004346",
+       "receptor": "09121234567",
+       "date": 1356619709,
+       "cost": 120
+      }
+     }
+    }
+   ],
+   "result": {
+    "sent": {
+     "provider": "kavenegar",
+     "id": "8792343"
+    }
+   }
+  },
+  {
+   "name": "kavenegar's lost call is found by its localid",
+   "providers": [
+    "kavenegar"
+   ],
+   "voice": true,
+   "exchanges": [
+    {
+     "url": "https://api.kavenegar.com/v1/kavenegar-key/call/maketts.json",
+     "form": {
+      "receptor": "09121234567",
+      "message": "سلام",
+      "localid": "1234567890"
+     },
+     "lost": true
+    },
+    {
+     "url": "https://api.kavenegar.com/v1/kavenegar-key/call/maketts.json",
+     "form": {
+      "receptor": "09121234567",
+      "message": "سلام",
+      "localid": "1234567890"
+     },
+     "status": 200,
+     "body": {
+      "return": {
+       "status": 200,
+       "message": "تایید شد"
+      },
+      "entries": [
+       {
+        "messageid": 8792343,
+        "message": "سلام",
+        "status": 5,
+        "statustext": "ارسال به مخابرات",
+        "sender": "10004346",
+        "receptor": "09121234567",
+        "date": 1356619709,
+        "cost": 120
+       }
+      ]
+     }
+    }
+   ],
+   "result": {
+    "sent": {
+     "provider": "kavenegar",
+     "id": "8792343"
+    }
+   }
+  },
+  {
+   "name": "kavenegar reads a login code in a call",
+   "providers": [
+    "kavenegar"
+   ],
+   "voice": true,
+   "template": "login-call",
+   "vars": {
+    "code": "4821"
+   },
+   "exchanges": [
+    {
+     "url": "https://api.kavenegar.com/v1/kavenegar-key/verify/lookup.json",
+     "form": {
+      "receptor": "09121234567",
+      "template": "login-call",
+      "token": "4821",
+      "type": "call"
+     },
+     "status": 200,
+     "body": {
+      "return": {
+       "status": 200,
+       "message": "تایید شد"
+      },
+      "entries": [
+       {
+        "messageid": 8792343,
+        "message": "سلام",
+        "status": 5,
+        "statustext": "ارسال به مخابرات",
+        "sender": "10004346",
+        "receptor": "09121234567",
+        "date": 1356619709,
+        "cost": 120
+       }
+      ]
+     }
+    }
+   ],
+   "result": {
+    "sent": {
+     "provider": "kavenegar",
+     "id": "8792343"
+    }
+   }
+  },
+  {
+   "name": "kavenegar can't read letters in a call, and ghasedak gets it",
+   "providers": [
+    "kavenegar",
+    "ghasedak"
+   ],
+   "voice": true,
+   "template": "login-call",
+   "vars": {
+    "code": "A821"
+   },
+   "exchanges": [
+    {
+     "url": "https://api.kavenegar.com/v1/kavenegar-key/verify/lookup.json",
+     "form": {
+      "receptor": "09121234567",
+      "template": "login-call",
+      "token": "A821",
+      "type": "call"
+     },
+     "status": 428,
+     "body": {
+      "return": {
+       "status": 428,
+       "message": "ارسال کد از طریق تماس تلفنی امکان پذیر نیست"
+      },
+      "entries": null
+     }
+    },
+    {
+     "url": "https://gateway.ghasedak.me/rest/api/v1/WebService/SendOtpWithParams",
+     "headers": {
+      "ApiKey": "ghasedak-key"
+     },
+     "json": {
+      "receptors": [
+       {
+        "mobile": "09121234567",
+        "clientReferenceId": "1234567890"
+       }
+      ],
+      "templateName": "login-call",
+      "param1": "A821",
+      "isVoice": true
+     },
+     "status": 200,
+     "body": {
+      "Data": {
+       "LineNumber": "1000",
+       "MessageBody": "کد",
+       "Items": [
+        {
+         "Receptor": "09121234567",
+         "Cost": 940,
+         "MessageId": "2387931"
+        }
+       ],
+       "Cost": 940
+      },
+      "IsSuccess": true,
+      "StatusCode": 200,
+      "Message": "با موفقیت انجام شد"
+     }
+    }
+   ],
+   "result": {
+    "sent": {
+     "provider": "ghasedak",
+     "id": "2387931"
+    }
+   }
+  },
+  {
+   "name": "ghasedak reads a text in a call",
+   "providers": [
+    "ghasedak"
+   ],
+   "voice": true,
+   "exchanges": [
+    {
+     "url": "https://gateway.ghasedak.me/rest/api/v1/WebService/SendBulkSMS",
+     "headers": {
+      "ApiKey": "ghasedak-key"
+     },
+     "json": {
+      "message": "سلام",
+      "receptors": [
+       "09121234567"
+      ],
+      "clientReferenceId": "1234567890",
+      "isVoice": true,
+      "lineNumber": "30005088"
+     },
+     "status": 200,
+     "body": {
+      "Data": {
+       "Cost": 3537,
+       "LineNumber": "30005088",
+       "Receptors": [
+        {
+         "Receptor": "09121234567",
+         "MessageId": "4248"
+        }
+       ],
+       "Message": "سلام"
+      },
+      "IsSuccess": true,
+      "StatusCode": 200,
+      "Message": "با موفقیت انجام شد"
+     }
+    }
+   ],
+   "result": {
+    "sent": {
+     "provider": "ghasedak",
+     "id": "4248"
+    }
+   }
+  },
+  {
+   "name": "ghasedak reads a template with two values in a call",
+   "providers": [
+    "ghasedak"
+   ],
+   "voice": true,
+   "template": "order-call",
+   "vars": {
+    "number": "12",
+    "day": "شنبه"
+   },
+   "exchanges": [
+    {
+     "url": "https://gateway.ghasedak.me/rest/api/v1/WebService/SendOtpWithParams",
+     "headers": {
+      "ApiKey": "ghasedak-key"
+     },
+     "json": {
+      "receptors": [
+       {
+        "mobile": "09121234567",
+        "clientReferenceId": "1234567890"
+       }
+      ],
+      "templateName": "order-call",
+      "param1": "12",
+      "param2": "شنبه",
+      "isVoice": true
+     },
+     "status": 200,
+     "body": {
+      "Data": {
+       "Items": [
+        {
+         "Receptor": "09121234567",
+         "MessageId": "2387932"
+        }
+       ]
+      },
+      "IsSuccess": true,
+      "StatusCode": 200,
+      "Message": "با موفقیت انجام شد"
+     }
+    }
+   ],
+   "result": {
+    "sent": {
+     "provider": "ghasedak",
+     "id": "2387932"
+    }
+   }
+  },
+  {
+   "name": "melipayamak reads a text in a call",
+   "providers": [
+    "melipayamak"
+   ],
+   "voice": true,
+   "exchanges": [
+    {
+     "url": "https://api.payamak-panel.com/post/Voice.asmx/SendSpeechText",
+     "form": {
+      "username": "melipayamak-user",
+      "password": "melipayamak-key",
+      "text": "سلام",
+      "to": "09121234567"
+     },
+     "status": 200,
+     "body": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n<string xmlns=\"http://tempuri.org/\">4738291045617</string>"
+    }
+   ],
+   "result": {
+    "sent": {
+     "provider": "melipayamak",
+     "id": "4738291045617"
+    }
+   }
+  },
+  {
+   "name": "melipayamak reads the text of a template in a call",
+   "providers": [
+    "melipayamak"
+   ],
+   "voice": true,
+   "template": "login-call",
+   "vars": {
+    "code": "4821"
+   },
+   "exchanges": [
+    {
+     "url": "https://api.payamak-panel.com/post/Voice.asmx/SendSpeechText",
+     "form": {
+      "username": "melipayamak-user",
+      "password": "melipayamak-key",
+      "text": "کد ورود: 4821",
+      "to": "09121234567"
+     },
+     "status": 200,
+     "body": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n<string xmlns=\"http://tempuri.org/\">1</string>"
+    }
+   ],
+   "result": {
+    "sent": {
+     "provider": "melipayamak",
+     "id": "1"
+    }
+   }
+  },
+  {
+   "name": "melipayamak has no credit for a call",
+   "providers": [
+    "melipayamak",
+    "kavenegar"
+   ],
+   "voice": true,
+   "exchanges": [
+    {
+     "url": "https://api.payamak-panel.com/post/Voice.asmx/SendSpeechText",
+     "form": {
+      "username": "melipayamak-user",
+      "password": "melipayamak-key",
+      "text": "سلام",
+      "to": "09121234567"
+     },
+     "status": 200,
+     "body": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n<string xmlns=\"http://tempuri.org/\">2</string>"
+    },
+    {
+     "url": "https://api.kavenegar.com/v1/kavenegar-key/call/maketts.json",
+     "form": {
+      "receptor": "09121234567",
+      "message": "سلام",
+      "localid": "1234567890"
+     },
+     "status": 200,
+     "body": {
+      "return": {
+       "status": 200,
+       "message": "تایید شد"
+      },
+      "entries": {
+       "messageid": 8792343,
+       "message": "سلام",
+       "status": 5,
+       "statustext": "ارسال به مخابرات",
+       "sender": "10004346",
+       "receptor": "09121234567",
+       "date": 1356619709,
+       "cost": 120
+      }
+     }
+    }
+   ],
+   "result": {
+    "sent": {
+     "provider": "kavenegar",
+     "id": "8792343"
+    }
+   }
+  },
+  {
+   "name": "melipayamak answers a call with an unknown code",
+   "providers": [
+    "melipayamak",
+    "kavenegar"
+   ],
+   "voice": true,
+   "exchanges": [
+    {
+     "url": "https://api.payamak-panel.com/post/Voice.asmx/SendSpeechText",
+     "form": {
+      "username": "melipayamak-user",
+      "password": "melipayamak-key",
+      "text": "سلام",
+      "to": "09121234567"
+     },
+     "status": 200,
+     "body": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n<string xmlns=\"http://tempuri.org/\">77</string>"
+    }
+   ],
+   "result": {
+    "unconfirmed": [
+     {
+      "provider": "melipayamak",
+      "reason": "code 77"
+     }
+    ]
+   }
+  },
+  {
+   "name": "melipayamak answers a call with an error page",
+   "providers": [
+    "melipayamak"
+   ],
+   "voice": true,
+   "exchanges": [
+    {
+     "url": "https://api.payamak-panel.com/post/Voice.asmx/SendSpeechText",
+     "form": {
+      "username": "melipayamak-user",
+      "password": "melipayamak-key",
+      "text": "سلام",
+      "to": "09121234567"
+     },
+     "status": 500,
+     "body": "<html>Server Error</html>"
+    }
+   ],
+   "result": {
+    "unconfirmed": [
+     {
+      "provider": "melipayamak",
+      "reason": "the provider answered with HTTP 500"
+     }
+    ]
+   }
+  },
+  {
+   "name": "farazsms reads a login code in a call",
+   "providers": [
+    "farazsms"
+   ],
+   "voice": true,
+   "template": "login-call",
+   "vars": {
+    "code": "4821"
+   },
+   "exchanges": [
+    {
+     "url": "https://api.iranpayamak.com/ws/v1/voice-otp/send",
+     "headers": {
+      "Api-Key": "farazsms-key",
+      "Idempotency-Key": "payamak-1234567890"
+     },
+     "json": {
+      "recipient": "09121234567",
+      "code": "4821"
+     },
+     "status": 200,
+     "body": {
+      "status": "success",
+      "message": "درخواست تماس ثبت شد",
+      "data": {
+       "id": 123456,
+       "status": "pending",
+       "recipient": "09121234567",
+       "code_length": 4,
+       "price_toman": 300
+      }
+     }
+    }
+   ],
+   "result": {
+    "sent": {
+     "provider": "farazsms",
+     "id": "123456"
+    }
+   }
+  },
+  {
+   "name": "farazsms has no credit for a call, and ippanel makes it",
+   "providers": [
+    "farazsms",
+    "ippanel"
+   ],
+   "voice": true,
+   "template": "login-call",
+   "vars": {
+    "code": "4821"
+   },
+   "exchanges": [
+    {
+     "url": "https://api.iranpayamak.com/ws/v1/voice-otp/send",
+     "headers": {
+      "Api-Key": "farazsms-key",
+      "Idempotency-Key": "payamak-1234567890"
+     },
+     "json": {
+      "recipient": "09121234567",
+      "code": "4821"
+     },
+     "status": 400,
+     "body": {
+      "status": "error",
+      "message": "اعتبار کافی نیست",
+      "data": {
+       "reason": "insufficient_balance"
+      }
+     }
+    },
+    {
+     "url": "https://edge.ippanel.com/v1/api/send",
+     "headers": {
+      "Authorization": "ippanel-key"
+     },
+     "json": {
+      "sending_type": "votp",
+      "message": "4821",
+      "params": {
+       "recipients": [
+        "+989121234567"
+       ]
+      }
+     },
+     "status": 200,
+     "body": {
+      "data": {
+       "message_outbox_ids": [
+        1123594208
+       ]
+      },
+      "meta": {
+       "status": true,
+       "message": "انجام شد",
+       "message_code": "200-1"
+      }
+     }
+    }
+   ],
+   "result": {
+    "sent": {
+     "provider": "ippanel",
+     "id": "1123594208"
+    }
+   }
+  },
+  {
+   "name": "ippanel refuses a call",
+   "providers": [
+    "ippanel"
+   ],
+   "voice": true,
+   "template": "login-call",
+   "vars": {
+    "code": "4821"
+   },
+   "exchanges": [
+    {
+     "url": "https://edge.ippanel.com/v1/api/send",
+     "headers": {
+      "Authorization": "ippanel-key"
+     },
+     "json": {
+      "sending_type": "votp",
+      "message": "4821",
+      "params": {
+       "recipients": [
+        "+989121234567"
+       ]
+      }
+     },
+     "status": 422,
+     "body": {
+      "data": null,
+      "meta": {
+       "status": false,
+       "message": "تکمیل گزینه پیام الزامی است",
+       "message_code": "400-2"
+      }
+     }
+    }
+   ],
+   "result": {
+    "failed": [
+     {
+      "provider": "ippanel",
+      "reason": "تکمیل گزینه پیام الزامی است (code 422)"
+     }
+    ]
+   }
+  },
+  {
+   "name": "msgway reads a login code in a call",
+   "providers": [
+    "msgway"
+   ],
+   "voice": true,
+   "template": "login-call",
+   "vars": {
+    "code": "4821"
+   },
+   "exchanges": [
+    {
+     "url": "https://api.msgway.com/send",
+     "headers": {
+      "apiKey": "msgway-key"
+     },
+     "json": {
+      "mobile": "+989121234567",
+      "method": "ivr",
+      "templateID": 5,
+      "code": "4821"
+     },
+     "status": 200,
+     "body": {
+      "status": "success",
+      "referenceID": "1690000000000000009",
+      "sender": "IVR"
+     }
+    }
+   ],
+   "result": {
+    "sent": {
+     "provider": "msgway",
+     "id": "1690000000000000009"
+    }
+   }
+  },
+  {
+   "name": "a call skips the providers that can't make it",
+   "providers": [
+    "smsir",
+    "farazsms",
+    "msgway",
+    "kavenegar"
+   ],
+   "voice": true,
+   "exchanges": [
+    {
+     "url": "https://api.kavenegar.com/v1/kavenegar-key/call/maketts.json",
+     "form": {
+      "receptor": "09121234567",
+      "message": "سلام",
+      "localid": "1234567890"
+     },
+     "status": 200,
+     "body": {
+      "return": {
+       "status": 200,
+       "message": "تایید شد"
+      },
+      "entries": {
+       "messageid": 8792343,
+       "message": "سلام",
+       "status": 5,
+       "statustext": "ارسال به مخابرات",
+       "sender": "10004346",
+       "receptor": "09121234567",
+       "date": 1356619709,
+       "cost": 120
+      }
+     }
+    }
+   ],
+   "result": {
+    "sent": {
+     "provider": "kavenegar",
+     "id": "8792343"
+    }
+   }
+  },
+  {
+   "name": "asanak calls with a login code",
+   "providers": [
+    "asanak"
+   ],
+   "voice": true,
+   "template": "login-call",
+   "vars": {
+    "code": "4821"
+   },
+   "exchanges": [
+    {
+     "url": "https://callapi.asanak.com/v1/call/otp",
+     "json": {
+      "username": "asanak-user",
+      "password": "asanak-password",
+      "code": "4821",
+      "destination": "09121234567"
+     },
+     "status": 200,
+     "body": {
+      "success": true,
+      "call_id": "20250526a0603d28"
+     }
+    }
+   ],
+   "result": {
+    "sent": {
+     "provider": "asanak",
+     "id": "20250526a0603d28"
+    }
+   }
+  },
+  {
+   "name": "asanak has a wrong password for a call",
+   "providers": [
+    "asanak"
+   ],
+   "voice": true,
+   "template": "login-call",
+   "vars": {
+    "code": "4821"
+   },
+   "exchanges": [
+    {
+     "url": "https://callapi.asanak.com/v1/call/otp",
+     "json": {
+      "username": "asanak-user",
+      "password": "asanak-password",
+      "code": "4821",
+      "destination": "09121234567"
+     },
+     "status": 401,
+     "body": {
+      "success": false,
+      "message": "Authentication Failed"
+     }
+    }
+   ],
+   "result": {
+    "failed": [
+     {
+      "provider": "asanak",
+      "reason": "the provider answered with HTTP 401"
+     }
+    ]
+   }
+  },
+  {
+   "name": "asanak has an internal problem in a call",
+   "providers": [
+    "asanak"
+   ],
+   "voice": true,
+   "template": "login-call",
+   "vars": {
+    "code": "4821"
+   },
+   "exchanges": [
+    {
+     "url": "https://callapi.asanak.com/v1/call/otp",
+     "json": {
+      "username": "asanak-user",
+      "password": "asanak-password",
+      "code": "4821",
+      "destination": "09121234567"
+     },
+     "status": 500,
+     "body": {
+      "success": false,
+      "message": "Internal Server Error"
+     }
+    }
+   ],
+   "result": {
+    "unconfirmed": [
+     {
+      "provider": "asanak",
+      "reason": "the provider answered with HTTP 500"
+     }
+    ]
+   }
+  },
+  {
+   "name": "mediana calls with a login code",
+   "providers": [
+    "mediana"
+   ],
+   "voice": true,
+   "template": "login-call",
+   "vars": {
+    "code": "4821"
+   },
+   "exchanges": [
+    {
+     "url": "https://api.mediana.ir/Voip/v1/send/otp",
+     "headers": {
+      "X-API-KEY": "mediana-key"
+     },
+     "json": {
+      "recipient": "09121234567",
+      "otp": "4821"
+     },
+     "status": 200,
+     "body": {
+      "meta": {
+       "requestId": "929de9cf",
+       "code": "OK",
+       "errorMessage": null,
+       "errors": null
+      },
+      "data": {
+       "succeed": true,
+       "requestId": 187484315,
+       "message": "در حال ساخت",
+       "status": "PendingApproval",
+       "smsItems": [
+        {
+         "smsItemId": "989121234567_187484315",
+         "recipient": "989121234567",
+         "isInBlackList": false
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "result": {
+    "sent": {
+     "provider": "mediana",
+     "id": "187484315"
+    }
+   }
+  },
+  {
+   "name": "payamresan's lost answer for a call is found",
+   "providers": [
+    "payamresan"
+   ],
+   "voice": true,
+   "template": "login-call",
+   "vars": {
+    "code": "4821"
+   },
+   "exchanges": [
+    {
+     "url": "https://www.payam-resan.com/uapi/v4/SendVoiceOtp",
+     "json": {
+      "apiKey": "payamresan-key",
+      "destination": 989121234567,
+      "userTraceId": "1234567890",
+      "code": "4821",
+      "repeat": false
+     },
+     "lost": true
+    },
+    {
+     "url": "https://www.payam-resan.com/uapi/v4/StatusByUserTraceId",
+     "json": {
+      "apiKey": "payamresan-key",
+      "userTraceIds": [
+       "1234567890"
+      ]
+     },
+     "status": 200,
+     "body": {
+      "success": true,
+      "errorCode": 0,
+      "error": "",
+      "result": [
+       {
+        "id": "516000000000001",
+        "userTraceId": "1234567890",
+        "statusCode": 1,
+        "status": "در صف ارسال",
+        "rejectionReason": null
+       }
+      ]
+     }
+    }
+   ],
+   "result": {
+    "sent": {
+     "provider": "payamresan",
+     "id": "516000000000001"
+    }
    }
   }
  ]

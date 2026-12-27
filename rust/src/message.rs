@@ -17,6 +17,10 @@ pub struct Message {
     pub provider: Option<String>,
     /// Lets a provider recognize a message that it already got. A queued message keeps it.
     pub id: u64,
+    /// Makes a voice call that reads the text or the template, in place of a text message. Providers without voice calls are
+    /// skipped.
+    #[serde(default)]
+    pub voice: bool,
 }
 
 impl Message {
@@ -28,6 +32,7 @@ impl Message {
             vars: BTreeMap::new(),
             provider: None,
             id: new_id(),
+            voice: false,
         }
     }
 
@@ -45,6 +50,26 @@ impl Message {
                 .collect(),
             provider: None,
             id: new_id(),
+            voice: false,
+        }
+    }
+
+    /// A voice call that reads this text. Providers that can't make the call are skipped.
+    pub fn call(text: impl Into<String>) -> Self {
+        Self {
+            voice: true,
+            ..Self::text(text)
+        }
+    }
+
+    /// A voice call that reads a template.
+    pub fn call_template<K: Into<String>, V: ToString>(
+        name: impl Into<String>,
+        vars: impl IntoIterator<Item = (K, V)>,
+    ) -> Self {
+        Self {
+            voice: true,
+            ..Self::template(name, vars)
         }
     }
 
@@ -84,6 +109,8 @@ pub struct Delivery {
     pub template: Option<String>,
     /// The template's values, in order.
     pub params: Vec<Param>,
+    /// Whether this is a voice call.
+    pub voice: bool,
 }
 
 /// One value of a template.
@@ -103,6 +130,7 @@ impl Delivery {
             text,
             template: None,
             params: Vec::new(),
+            voice: false,
         }
     }
 
@@ -161,6 +189,7 @@ pub(crate) fn fill(
         text: String::new(),
         template: Some(version.id.clone()),
         params,
+        voice: false,
     })
 }
 

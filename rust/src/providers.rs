@@ -17,6 +17,7 @@ mod smsir;
 use std::collections::BTreeMap;
 
 use crate::api::Api;
+use crate::config::is_number;
 use crate::provider::Sending;
 use crate::{Delivery, ProviderError};
 
@@ -62,6 +63,14 @@ pub(crate) struct Included {
     pub templates_need_sender: bool,
     /// Whether the provider gets a template's values by their order, without names.
     pub positional: bool,
+    /// Whether the provider makes voice calls. `send` gets them too.
+    pub calls: bool,
+    /// The address for calls, when it isn't `url`.
+    pub call_url: Option<&'static str>,
+    /// Whether a call can read a template.
+    pub calls_with_templates: bool,
+    /// Whether a call reads only a code, and no other text.
+    pub calls_read_codes: bool,
     pub send: Call,
     /// Asks what became of a message whose answer is missing, if the provider can tell.
     pub confirm: Option<Call>,
@@ -81,9 +90,31 @@ impl Included {
             numeric_templates: false,
             templates_need_sender: false,
             positional: false,
+            calls: false,
+            call_url: None,
+            calls_with_templates: false,
+            calls_read_codes: false,
             send,
             confirm: None,
         }
+    }
+
+    /// Says why the provider can't make this call.
+    pub(crate) fn cannot_call(&self, delivery: &Delivery) -> Option<String> {
+        let is_template = delivery.template.is_some();
+        let reason = if !self.calls {
+            "has no voice calls"
+        } else if !is_template && !self.texts {
+            "sends only templates"
+        } else if is_template && !self.calls_with_templates {
+            "can't read a template in a call, so give the template a text for it"
+        } else if !is_template && self.calls_read_codes && !is_number(&delivery.text) {
+            "reads only a code in a call, so the text must have only digits"
+        } else {
+            return None;
+        };
+
+        Some(format!("{} {reason}", self.name))
     }
 
     /// Sends a message. When the answer is missing, it asks the provider what became of the message.
@@ -96,7 +127,7 @@ impl Included {
         } else {
             self.needs_sender
         };
-        if needs_sender && api.sender.is_empty() {
+        if needs_sender && !delivery.voice && api.sender.is_empty() {
             return Err(ProviderError::Rejected(format!(
                 "{}_SENDER isn't set",
                 self.name.to_uppercase()

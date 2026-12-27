@@ -34,6 +34,27 @@ var asanak = provider{
 			"parameters":  named(d),
 		})
 	},
+	callURL:        "https://callapi.asanak.com/v1",
+	callsReadCodes: true,
+	call: func(ctx context.Context, api api, d Delivery) result {
+		answer, status, failure := api.json[struct {
+			Success bool   `json:"success"`
+			CallID  scalar `json:"call_id"`
+		}](ctx, "/call/otp", map[string]any{
+			"username":    api.Username,
+			"password":    api.Key,
+			"code":        d.Text,
+			"destination": d.To,
+		})
+		if failure != nil {
+			return *failure
+		}
+		if !answer.Success || answer.CallID == "" {
+			return fromStatus(status)
+		}
+
+		return sent(string(answer.CallID))
+	},
 }
 
 func asanakSend(ctx context.Context, api api, path string, body any) result {

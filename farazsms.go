@@ -14,6 +14,8 @@ var farazsms = provider{
 	templatesNeedSender: true,
 	text:                farazsmsSend,
 	template:            farazsmsSend,
+	callsReadCodes:      true,
+	call:                farazsmsSend,
 	// The same Idempotency-Key gets the first answer again, not a new message.
 	confirm: func(ctx context.Context, api api, d Delivery) result { return repeated(farazsmsSend(ctx, api, d)) },
 }
@@ -25,7 +27,10 @@ func farazsmsSend(ctx context.Context, api api, d Delivery) result {
 		"line_number":   api.Sender,
 		"number_format": "english",
 	}
-	if d.Template != "" {
+	switch {
+	case d.Voice:
+		path, body = "/voice-otp/send", map[string]any{"recipient": d.To, "code": d.Text}
+	case d.Template != "":
 		path, body = "/sms/pattern", map[string]any{
 			"code":          d.Template,
 			"attributes":    named(d),

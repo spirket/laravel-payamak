@@ -1,6 +1,6 @@
 # laravel-payamak
 
-Text messages through Iranian providers for Laravel in Go, Rust, and PHP. One repository has three packages with the same features: a Go module at the root, a Rust crate in `rust/`, and a Composer package in `php/`.
+Text messages and voice calls through Iranian providers for Laravel in Go, Rust, and PHP. One repository has three packages with the same features: a Go module at the root, a Rust crate in `rust/`, and a Composer package in `php/`.
 
 To use the package in an application, read `resources/boost/skills/laravel-payamak/SKILL.md` instead. This file is for changing the package.
 
@@ -18,6 +18,7 @@ The packages have a light CQRS. An action changes something and has the rules, a
 | `provider.go`, `rust/src/{api,provider}.rs`, `php/src/Providers/HttpProvider.php` | What a missing or unreadable answer means |
 | `message.*`, `php/src/{Number,TemplateVersion}.php` | Numbers and templates |
 | `inbox.*`, `rust/src/inbox.*`, `php/src/Http/`, `php/resources/views/` | The page at `/payamak` |
+| `Config.FindTemplate`, `rust/src/templates.rs`, `PayamakManager::findTemplatesUsing()` | Templates from the application, such as from its database. The package has no table for them |
 | `payamaktest/`, `rust/src/fake.rs`, `php/src/Testing/` | The fake for tests |
 | `tools/docs/` | `build.js`, which makes the site from `README.md` and `README.fa.md`: each `##` heading is a page |
 | `docs/` | The site on GitHub Pages. Only `style.css`, `site.js`, `fonts/`, and `images/` are written by hand |
@@ -30,7 +31,8 @@ The core knows no provider by name, so a new one doesn't change it:
 1. Write its module. `smsir.go`, `rust/src/providers/smsir.rs`, and `php/src/Providers/SmsIr.php` are good examples. It has the address, what it needs, its requests, and what each answer means. The shared HTTP, timeouts, and mapping of missing answers stay in the files above.
 2. Add its line to the list in `provider.go`, `rust/src/providers.rs`, and `php/src/Settings.php`, its name to `config.go`, and its account to `php/config/payamak.php`.
 3. Add its cases to `testdata/cases.json`: text, template, each kind of refusal, and a lost answer. Add its address to `URLS` in `rust/tests/cases.rs`, and its name to `has_password` there if it has a password in place of a key.
-4. Add it to the tables in both READMEs.
+4. If its documentation has voice calls, add them: `call` in Go, `CALLS` and `voice()` in PHP, and `calls` in Rust, with what a call can read, and a case with `"voice": true`. Look at the provider's whole list of methods, because calls are often in another part of it.
+5. Add it to the tables in both READMEs. The table of what each provider can do says only what its documentation says.
 
 ## Checks
 

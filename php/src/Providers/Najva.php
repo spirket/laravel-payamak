@@ -20,6 +20,8 @@ final class Najva extends Kavenegar
 
     public const TEMPLATES_NEED_SENDER = true;
 
+    public const CALLS = false;
+
     protected const SPACES = ['token' => 0, 'token2' => 0, 'token3' => 0, 'token10' => 4, 'token20' => 8];
 
     /** A repeated request would send the message again. */

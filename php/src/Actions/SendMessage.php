@@ -6,6 +6,7 @@ use Closure;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Http\Client\Factory;
 use Negahi\Payamak\Attempt;
+use Negahi\Payamak\Contracts\Caller;
 use Negahi\Payamak\Contracts\Provider;
 use Negahi\Payamak\Delivery;
 use Negahi\Payamak\Exceptions\InvalidMessage;
@@ -29,12 +30,16 @@ use Throwable;
  */
 final class SendMessage
 {
-    /** @param array<string, Closure(Application): Provider> $custom The application's own providers. */
+    /**
+     * @param  array<string, Closure(Application): Provider>  $custom  The application's own providers.
+     * @param  (Closure(string): ?array<string, array{id?: string|int, params?: list<string>, text?: string}>)|null  $findTemplate
+     */
     public function __construct(
         private readonly Application $app,
         private readonly Settings $settings,
         private readonly array $custom,
         private readonly ?PayamakFake $fake,
+        private readonly ?Closure $findTemplate = null,
     ) {}
 
     /** @param list<string> $failover */
@@ -52,7 +57,11 @@ final class SendMessage
 
         $record = new RecordMessage($this->settings->store);
         try {
-            $receipt = $this->run($deliveries, $allowDuplicates, fn (string $name, Delivery $delivery): Result => $this->provider($name)->send($delivery));
+            $receipt = $this->run($deliveries, $allowDuplicates, function (string $name, Delivery $delivery): Result {
+                $provider = $this->provider($name);
+
+                return $delivery->voice && $provider instanceof Caller ? $provider->call($delivery) : $provider->send($delivery);
+            });
         } catch (SendFailed|SendUnconfirmed $e) {
             $record->handle($to, $message, $e);
             throw $e;
@@ -73,36 +82,66 @@ final class SendMessage
     {
         $first = $message->provider ?? $this->settings->provider;
         $names = array_values(array_unique($first === Settings::FAKE ? [$first] : [$first, ...$failover]));
-        $versions = $this->settings->templates[$message->template] ?? null;
+        $versions = $message->template === '' || $first === Settings::FAKE ? null : $this->versions($message->template);
 
         $deliveries = [];
+        $cannot = [];
         foreach ($names as $i => $name) {
             $this->settings->checkProvider($name);
             if ($i > 0 && $name === Settings::FAKE) {
                 throw new InvalidMessage("Failover can't use fake, because it sends nothing.");
             }
+            $version = $versions[$name] ?? null;
             if ($message->template === '') {
-                $deliveries[$name] = new Delivery($id, $to, text: $message->text);
-
+                $delivery = new Delivery($id, $to, text: $message->text, voice: $message->voice);
+            } elseif ($version === null && ($versions !== null || $i > 0)) {
                 continue;
-            }
-            if ($name === Settings::FAKE) {
-                $version = ['id' => $message->template];
-            } elseif (isset($versions[$name])) {
-                $version = $versions[$name];
-            } elseif ($versions === null && $i === 0) {
-                $version = ['id' => $message->template];
-                $this->settings->checkTemplate($message->template, $name, $version);
             } else {
-                continue;
+                $version ??= ['id' => $message->template];
+                $this->settings->checkTemplate($message->template, $name, $version);
+                $delivery = TemplateVersion::fill($version, $message->template, $name, $this->settings->isPositional($name), $message->vars, $id, $to, $message->voice);
             }
-            $deliveries[$name] = TemplateVersion::fill($version, $message->template, $name, $this->settings->isPositional($name), $message->vars, $id, $to);
+
+            $reason = $message->voice ? $this->cannotCall($name, $delivery) : null;
+            if ($reason === null) {
+                $deliveries[$name] = $delivery;
+            } else {
+                $cannot[] = $reason;
+            }
+        }
+        if ($deliveries === [] && $cannot !== []) {
+            throw new InvalidMessage('No provider can make this call: '.implode('; ', $cannot).'.');
         }
         if ($deliveries === []) {
             throw new InvalidMessage("The template \"$message->template\" has no version for ".implode(' or ', $names).'.');
         }
 
         return $deliveries;
+    }
+
+    /**
+     * Finds a template's versions. They are null when it isn't in the settings and the application didn't find it either.
+     *
+     * @return array<string, array{id?: string|int, params?: list<string>, text?: string}>|null
+     */
+    private function versions(string $name): ?array
+    {
+        $found = $this->findTemplate === null ? null : ($this->findTemplate)($name);
+
+        return $found ?: $this->settings->templates[$name] ?? null;
+    }
+
+    /** Says why the provider can't make this call. */
+    private function cannotCall(string $name, Delivery $delivery): ?string
+    {
+        if ($name === Settings::FAKE) {
+            return null;
+        }
+        if (isset($this->custom[$name])) {
+            return $this->provider($name) instanceof Caller ? null : "$name has no voice calls";
+        }
+
+        return (Settings::PROVIDERS[$name])::cannotCall($delivery);
     }
 
     /**

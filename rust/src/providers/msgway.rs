@@ -10,6 +10,8 @@ pub const PROVIDER: Included = Included {
     texts: false,
     numeric_templates: true,
     positional: true,
+    calls: true,
+    calls_with_templates: true,
     ..Included::new("msgway", "https://api.msgway.com", |api, delivery| {
         Box::pin(send(api, delivery))
     })
@@ -18,7 +20,7 @@ pub const PROVIDER: Included = Included {
 async fn send(api: &Api, delivery: &Delivery) -> Result<String, ProviderError> {
     let mut body = json!({
         "mobile": format!("+98{}", &delivery.to[1..]),
-        "method": "sms",
+        "method": if delivery.voice { "ivr" } else { "sms" },
         "templateID": number(delivery.template.as_deref().unwrap_or_default()),
     });
     // A login code has its own field. The other values go by their order.

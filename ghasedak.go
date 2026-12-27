@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 	"net/url"
+	"regexp"
 	"strconv"
 )
 
@@ -36,6 +37,38 @@ var ghasedak = provider{
 			"inputs":       inputs,
 		})
 	},
+	callsWithTemplates: true,
+	call: func(ctx context.Context, api api, d Delivery) result {
+		id := strconv.FormatInt(d.ID, 10)
+		if d.Template == "" {
+			body := map[string]any{
+				"message": d.Text, "receptors": []string{d.To}, "clientReferenceId": id, "isVoice": true,
+			}
+			if api.Sender != "" {
+				body["lineNumber"] = api.Sender
+			}
+
+			return ghasedakSend(ctx, api, "/SendBulkSMS", body)
+		}
+
+		body := map[string]any{
+			"receptors":    []map[string]string{{"mobile": d.To, "clientReferenceId": id}},
+			"templateName": d.Template,
+			"isVoice":      true,
+		}
+		for _, param := range d.Params {
+			name := param.Name
+			if !ghasedakParam.MatchString(name) {
+				if len(d.Params) > 1 {
+					return reject("the values of a template in a call need the names param1 to param10")
+				}
+				name = "param1"
+			}
+			body[name] = param.Value
+		}
+
+		return ghasedakSend(ctx, api, "/SendOtpWithParams", body)
+	},
 	confirm: func(ctx context.Context, api api, d Delivery) result {
 		query := url.Values{"Ids": {strconv.FormatInt(d.ID, 10)}, "Type": {"2"}}
 		answer, _, failure := api.header("ApiKey", api.Key).get[struct {
@@ -63,6 +96,9 @@ var ghasedak = provider{
 	},
 }
 
+// ghasedakParam matches the names of a template's values in a call.
+var ghasedakParam = regexp.MustCompile(`^param([1-9]|10)$`)
+
 func ghasedakSend(ctx context.Context, api api, path string, body any) result {
 	answer, status, failure := api.header("ApiKey", api.Key).json[struct {
 		IsSuccess  bool   `json:"IsSuccess"`
@@ -73,6 +109,9 @@ func ghasedakSend(ctx context.Context, api api, path string, body any) result {
 			Items     []struct {
 				MessageID scalar `json:"MessageId"`
 			} `json:"Items"`
+			Receptors []struct {
+				MessageID scalar `json:"MessageId"`
+			} `json:"Receptors"`
 		} `json:"Data"`
 	}](ctx, path, body)
 	if failure != nil {
@@ -85,6 +124,9 @@ func ghasedakSend(ctx context.Context, api api, path string, body any) result {
 	id := answer.Data.MessageID
 	if len(answer.Data.Items) > 0 {
 		id = answer.Data.Items[0].MessageID
+	}
+	if len(answer.Data.Receptors) > 0 {
+		id = answer.Data.Receptors[0].MessageID
 	}
 	code := *answer.StatusCode
 	reason := answered(string(answer.Message), strconv.Itoa(code))

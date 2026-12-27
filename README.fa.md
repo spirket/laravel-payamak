@@ -7,7 +7,8 @@
 - **یک روش ارسال برای ۱۶ سرویس:** سرویس را در `.env` عوض می‌کنید، نه در کد.
 - **جایگزین خودکار (failover) که خودتان روشن می‌کنید:** اگر سرویسی پیام را رد کند یا قطع باشد، سرویس بعدی آن را می‌فرستد. پیامی که شاید ارسال شده باشد دوباره فرستاده نمی‌شود.
 - **سرویس fake برای زمان توسعه:** صفحه‌ای دارد که پیام‌ها را نشان می‌دهد، پس کد ورود را بدون گوشی می‌بینید.
-- **پترن** با یک اسم برای همه‌ی سرویس‌ها، برای کد ورود و سفارش.
+- **پترن** با یک اسم برای همه‌ی سرویس‌ها، از تنظیمات یا از پایگاه داده‌ی خودتان.
+- **تماس صوتی** که کد ورود را می‌خواند، با نُه سرویس.
 - **نوتیفیکیشن، صف، رویداد و fake برای تست**، که می‌توانید خطاها را هم در آن روشن کنید.
 - **سرویس دلخواه خودتان** هم با همه‌ی این‌ها کار می‌کند.
 - **رفتار یکسان در هر سه زبان:** هر سه با درخواست‌ها و پاسخ‌های یکسان تست می‌شوند.
@@ -16,7 +17,7 @@
 
 ## فهرست
 
-[نصب](#install-fa) · [ارسال پیام](#send-fa) · [سرویس‌ها](#providers-fa) · [پترن و کد ورود](#templates-fa) · [جایگزین خودکار](#failover-fa) · [خطاها](#errors-fa) · [نوتیفیکیشن و صف](#notifications-fa) · [سرویس fake](#fake-fa) · [تست](#tests-fa) · [سرویس دلخواه](#own-fa) · [رویدادها](#events-fa) · [ذخیره‌ی پیام‌ها](#stored-fa) · [تنظیمات](#settings-fa) · [قبل از استفاده‌ی واقعی](#before-live) · [خوب است بدانید](#notes-fa)
+[نصب](#install-fa) · [ارسال پیام](#send-fa) · [سرویس‌ها](#providers-fa) · [امکانات هر سرویس](#features-fa) · [پترن و کد ورود](#templates-fa) · [پترن در پایگاه داده](#database-fa) · [تماس صوتی](#calls-fa) · [جایگزین خودکار](#failover-fa) · [خطاها](#errors-fa) · [نوتیفیکیشن و صف](#notifications-fa) · [سرویس fake](#fake-fa) · [تست](#tests-fa) · [سرویس دلخواه](#own-fa) · [رویدادها](#events-fa) · [ذخیره‌ی پیام‌ها](#stored-fa) · [تنظیمات](#settings-fa) · [قبل از استفاده‌ی واقعی](#before-live) · [خوب است بدانید](#notes-fa)
 
 <a name="install-fa"></a>
 
@@ -32,25 +33,39 @@
 
 <div dir="rtl">
 
-لاراول PHP خودش پکیج را پیدا می‌کند. در Go و Rust آن را به برنامه اضافه کنید:
+لاراول PHP خودش پکیج را پیدا می‌کند و کار دیگری لازم نیست. در Go و Rust آن را به برنامه اضافه کنید:
 
 </div>
 
 ```go
-import payamak "github.com/spirket/laravel-payamak"
+// bootstrap/app.go
+import (
+	"github.com/spirket/laravel-payamak"
+	"go.laravel.com"
+)
 
-laravel.Options{
-	Packages: []laravel.Package{payamak.New()},
+func Options() laravel.Options {
+	return laravel.Options{
+		// Keep what is here already, and add the package:
+		Packages: []laravel.Package{
+			payamak.New(),
+		},
+	}
 }
 ```
 
 ```rust
+// src/app.rs
 use laravel::Application;
+use laravel::foundation::ApplicationBuilder;
 use laravel_payamak::PayamakServiceProvider;
 
-Application::configure().with_providers(|providers| {
-    providers.add(PayamakServiceProvider::new());
-})
+pub fn configure() -> ApplicationBuilder {
+    // Keep what is here already, and add the package:
+    Application::configure().with_providers(|providers| {
+        providers.add(PayamakServiceProvider::new());
+    })
+}
 ```
 
 <div dir="rtl">
@@ -62,6 +77,7 @@ Application::configure().with_providers(|providers| {
 </div>
 
 ```ini
+# .env
 PAYAMAK_PROVIDER=kavenegar
 KAVENEGAR_API_KEY=your-key
 KAVENEGAR_SENDER=2000500666
@@ -132,22 +148,91 @@ $receipt = Payamak::to('09121234567')->send('سفارش شما ارسال شد.'
 </div>
 
 ```go
-payamak.New(func(cfg *payamak.Config) {
-	cfg.Accounts[payamak.PayamResan].URL = "https://www.payam-resan.com/uapi/v4/sandbox"
-})
+// bootstrap/app.go
+// In Options:
+Packages: []laravel.Package{
+	payamak.New(func(cfg *payamak.Config) {
+		cfg.Accounts[payamak.PayamResan].URL = "https://www.payam-resan.com/uapi/v4/sandbox"
+	}),
+},
 ```
 
 ```rust
-let accounts = &mut config.section_mut::<PayamakConfig>().accounts;
-accounts.entry("payamresan".to_owned()).or_default().url = "https://www.payam-resan.com/uapi/v4/sandbox".to_owned();
+// src/app.rs
+use laravel_payamak::{PayamakConfig, PayamakServiceProvider};
+
+Application::configure()
+    .with_providers(|providers| {
+        providers.add(PayamakServiceProvider::new());
+    })
+    .with_config(|config, _env| {
+        let accounts = &mut config.section_mut::<PayamakConfig>().accounts;
+        accounts.entry("payamresan".to_owned()).or_default().url = "https://www.payam-resan.com/uapi/v4/sandbox".to_owned();
+    })
 ```
 
 ```php
-// config/payamak.php, in accounts.payamresan
-'url' => 'https://www.payam-resan.com/uapi/v4/sandbox',
+// config/payamak.php
+'accounts' => [
+    'payamresan' => [
+        // Keep the other lines.
+        'url' => 'https://www.payam-resan.com/uapi/v4/sandbox',
+    ],
+],
 ```
 
 <div dir="rtl">
+
+<a name="features-fa"></a>
+
+## امکانات هر سرویس
+
+این جدول می‌گوید پکیج با هر سرویس چه کاری می‌کند. ✓ یعنی از داخل پکیج کار می‌کند و — یعنی کار نمی‌کند.
+
+| سرویس | متن | پترن | فاصله در مقدار پترن | تماس صوتی | پیدا کردن پیام بعد از پاسخِ نرسیده |
+| --- | --- | --- | --- | --- | --- |
+| `kavenegar` | ✓ | ✓ | `token10`، `token20` | ✓ هر متن و پترن | ✓ |
+| `smsir` | ✓ | ✓ | ✓ | — | — |
+| `melipayamak` | ✓ | ✓ | ✓ | ✓ هر متن | — |
+| `farapayamak` | ✓ | ✓ | ✓ | — | — |
+| `farazsms` | ✓ | ✓ | ✓ | ✓ فقط کد | ✓ |
+| `payamresan` | ✓ | ✓ | ✓ | ✓ فقط کد | ✓ |
+| `niksms` | ✓ | — | — | — | — |
+| `ghasedak` | ✓ | ✓ | ✓ | ✓ هر متن و پترن | ✓ |
+| `magfa` | ✓ | — | — | — | ✓ |
+| `ippanel` | ✓ | ✓ | ✓ | ✓ فقط کد | — |
+| `asanak` | ✓ | ✓ | ✓ | ✓ فقط کد | — |
+| `amoot` | ✓ | ✓ | ✓ | — | — |
+| `msgway` | — | ✓ | ✓ | ✓ فقط پترن | — |
+| `najva` | ✓ | ✓ | `token10`، `token20` | — | — |
+| `mediana` | ✓ | ✓ | ✓ | ✓ فقط کد | — |
+| `raygansms` | ✓ | — | — | — | — |
+
+- **فاصله در مقدار پترن:** ✓ یعنی قانونی علیه فاصله پیدا نکردیم. بقیه‌ی محدودیت‌ها در بخش [پترن و کد ورود](#templates-fa) است.
+- **پیدا کردن پیام بعد از پاسخِ نرسیده:** وقتی پاسخ سرویس نمی‌رسد، پکیج می‌تواند بفهمد پیام ارسال شده یا نه. در کاوه‌نگار این برای متن کار می‌کند، نه پترن.
+
+خود سرویس‌ها امکانات بیشتری دارند. پکیج کارهای جدول بعدی را **انجام نمی‌دهد**، پس برای آن‌ها از پنل یا API خود سرویس استفاده کنید. — یعنی در مستنداتی که خواندیم آن را پیدا نکردیم، پس قبل از اینکه کنارش بگذارید از خود سرویس بپرسید.
+
+| سرویس | گزارش تحویل | اعتبار | پیامک دریافتی | ارسال زمان‌دار | چند شماره با هم | امکانات دیگر |
+| --- | --- | --- | --- | --- | --- | --- |
+| `kavenegar` | ✓ | ✓ | ✓ | ✓ | ✓ | — |
+| `smsir` | ✓ | ✓ | ✓ | ✓ | ✓ | — |
+| `melipayamak` | ✓ | ✓ | ✓ | ✓ | ✓ | تماس با فایل صوتی |
+| `farapayamak` | ✓ | ✓ | ✓ | ✓ | ✓ | — |
+| `farazsms` | ✓ | ✓ | ✓ | ✓ | ✓ | تماس با فایل صوتی |
+| `payamresan` | ✓ | ✓ | ✓ | ✓ | ✓ | — |
+| `niksms` | ✓ | ✓ | ✓ | ✓ | ✓ | — |
+| `ghasedak` | ✓ | ✓ | ✓ | ✓ | ✓ | — |
+| `magfa` | ✓ | ✓ | ✓ | — | ✓ | — |
+| `ippanel` | ✓ | ✓ | ✓ | ✓ | ✓ | — |
+| `asanak` | ✓ | ✓ | ✓ | ✓ | ✓ | تماس با فایل صوتی |
+| `amoot` | ✓ | ✓ | ✓ | ✓ | ✓ | — |
+| `msgway` | ✓ | ✓ | — | — | — | پیام‌رسان‌ها |
+| `najva` | ✓ | ✓ | ✓ | ✓ | ✓ | پیام‌رسان‌ها، ایمیل، پوش |
+| `mediana` | ✓ | — | ✓ | ✓ | ✓ | پیام‌رسان‌ها، ایمیل |
+| `raygansms` | — | — | ✓ | ✓ | ✓ | پترن، با کد دسترسی |
+
+مستندات را در دی ۱۴۰۵ خواندیم و سرویس‌ها آن را عوض می‌کنند.
 
 <a name="templates-fa"></a>
 
@@ -158,48 +243,57 @@ accounts.entry("payamresan".to_owned()).or_default().url = "https://www.payam-re
 </div>
 
 ```go
-payamak.New(func(cfg *payamak.Config) {
-	cfg.Templates = map[string]map[string]payamak.Template{
-		"login": {
-			payamak.Kavenegar:   {ID: "login-code"},
-			payamak.SMSIR:       {ID: "123456", Params: []string{"CODE=code"}},
-			payamak.Melipayamak: {ID: "4455"},
-			payamak.NikSMS:      {Text: "کد ورود شما: {code}"},
-		},
-		"order": {
-			payamak.Kavenegar:   {ID: "order-sent", Params: []string{"token=number", "token10=name"}},
-			payamak.Melipayamak: {ID: "7788", Params: []string{"name", "number"}},
-		},
-	}
-})
+// bootstrap/app.go
+// In Options:
+Packages: []laravel.Package{
+	payamak.New(func(cfg *payamak.Config) {
+		cfg.Templates = map[string]map[string]payamak.Template{
+			"login": {
+				payamak.Kavenegar:   {ID: "login-code"},
+				payamak.SMSIR:       {ID: "123456", Params: []string{"CODE=code"}},
+				payamak.Melipayamak: {ID: "4455"},
+				payamak.NikSMS:      {Text: "کد ورود شما: {code}"},
+			},
+			"order": {
+				payamak.Kavenegar:   {ID: "order-sent", Params: []string{"token=number", "token10=name"}},
+				payamak.Melipayamak: {ID: "7788", Params: []string{"name", "number"}},
+			},
+		}
+	}),
+},
 ```
 
 ```rust
-use laravel_payamak::{PayamakConfig, Template};
+// src/app.rs
+use laravel_payamak::{PayamakConfig, PayamakServiceProvider, Template};
 
-Application::configure().with_config(|config, _env| {
-    config.section_mut::<PayamakConfig>().templates = [
-        (
-            "login".to_owned(),
-            [
-                ("kavenegar".to_owned(), Template::id("login-code")),
-                ("smsir".to_owned(), Template::id("123456").params(["CODE=code"])),
-                ("melipayamak".to_owned(), Template::id("4455")),
-                ("niksms".to_owned(), Template::text("کد ورود شما: {code}")),
-            ]
-            .into(),
-        ),
-        (
-            "order".to_owned(),
-            [
-                ("kavenegar".to_owned(), Template::id("order-sent").params(["token=number", "token10=name"])),
-                ("melipayamak".to_owned(), Template::id("7788").params(["name", "number"])),
-            ]
-            .into(),
-        ),
-    ]
-    .into();
-})
+Application::configure()
+    .with_providers(|providers| {
+        providers.add(PayamakServiceProvider::new());
+    })
+    .with_config(|config, _env| {
+        config.section_mut::<PayamakConfig>().templates = [
+            (
+                "login".to_owned(),
+                [
+                    ("kavenegar".to_owned(), Template::id("login-code")),
+                    ("smsir".to_owned(), Template::id("123456").params(["CODE=code"])),
+                    ("melipayamak".to_owned(), Template::id("4455")),
+                    ("niksms".to_owned(), Template::text("کد ورود شما: {code}")),
+                ]
+                .into(),
+            ),
+            (
+                "order".to_owned(),
+                [
+                    ("kavenegar".to_owned(), Template::id("order-sent").params(["token=number", "token10=name"])),
+                    ("melipayamak".to_owned(), Template::id("7788").params(["name", "number"])),
+                ]
+                .into(),
+            ),
+        ]
+        .into();
+    })
 ```
 
 ```php
@@ -268,6 +362,239 @@ Payamak::to($mobile)->template('order', ['name' => 'علی', 'number' => '1405']
 
 اگر یک سرویس دارید و جایگزین خودکار خاموش است، تنظیم لازم نیست و می‌توانید اسم خود پترن را بفرستید، مثلاً `template('login-code', ...)` در کاوه‌نگار.
 
+<a name="database-fa"></a>
+
+## پترن در پایگاه داده
+
+اگر پترن‌ها در یک جدول باشند، مدیر سایت می‌تواند بدون انتشار نسخه‌ی جدید آن‌ها را عوض کند. پکیج برای هر پترن تابع شما را با همان اسمی که رویش گذاشته‌اید صدا می‌زند. اگر تابع چیزی پیدا نکند، پترن از تنظیمات خوانده می‌شود، پس می‌توانید هر دو را داشته باشید. جدولی اجباری نیست و پکیج هم آن را نمی‌سازد. شما تصمیم می‌گیرید پترن‌ها کجا بمانند.
+
+برای نمونه، یک migration برای جدولی به اسم `sms_templates` بسازید:
+
+| ستون | نوع | مثال |
+| --- | --- | --- |
+| `name` | رشته | `order`، اسمی که در کد می‌نویسید |
+| `provider` | رشته | `kavenegar` |
+| `template_id` | رشته، پیش‌فرض خالی | `order-sent` |
+| `params` | رشته، پیش‌فرض خالی | `token=number,token10=name` |
+| `text` | رشته، پیش‌فرض خالی | `سفارش {number} ارسال شد.` برای سرویسی که پترن ندارد |
+
+`name` و `provider` با هم باید یکتا (unique) باشند. هر ردیف نسخه‌ی یک سرویس از یک پترن است. بعد تابعی به پکیج بدهید که ردیف‌ها را بخواند:
+
+</div>
+
+```go
+// models/sms_template.go
+type SMSTemplate struct {
+	Provider   string
+	TemplateID string
+	Params     string
+	Text       string
+}
+
+func FindSMSTemplate(ctx context.Context, name string) (map[string]payamak.Template, error) {
+	return cache.Remember(ctx, "sms-template:"+name, 10*time.Minute, func(ctx context.Context) (map[string]payamak.Template, error) {
+		rows, err := db.Table("sms_templates").
+			Select("provider", "template_id", "params", "text").
+			Where("name", "=", name).
+			Get[SMSTemplate](ctx)
+
+		templates := map[string]payamak.Template{}
+		for _, row := range rows {
+			template := payamak.Template{ID: row.TemplateID, Text: row.Text}
+			if row.Params != "" {
+				template.Params = strings.Split(row.Params, ",")
+			}
+			templates[row.Provider] = template
+		}
+
+		return templates, err
+	})
+}
+```
+
+```go
+// bootstrap/app.go
+// In Options:
+Packages: []laravel.Package{
+	payamak.New(func(cfg *payamak.Config) {
+		cfg.FindTemplate = models.FindSMSTemplate
+	}),
+},
+```
+
+```rust
+// src/models/sms_template.rs
+use std::collections::BTreeMap;
+
+use laravel::db::{self, col};
+use laravel::cache;
+use laravel::prelude::*;
+use laravel_payamak::{FindTemplate, Template};
+use serde::{Deserialize, Serialize};
+
+#[derive(db::FromRow, Serialize, Deserialize)]
+struct SmsTemplate {
+    provider: String,
+    template_id: String,
+    params: String,
+    text: String,
+}
+
+pub struct SmsTemplates;
+
+impl FindTemplate for SmsTemplates {
+    async fn find(&self, name: &str) -> laravel::Result<BTreeMap<String, Template>> {
+        let key = format!("sms-template:{name}");
+        let rows: Vec<SmsTemplate> = cache::remember(&key, 10.minutes(), async || {
+            db::table("sms_templates").filter(col("name").eq(name)).get().await
+        })
+        .await?;
+
+        Ok(rows
+            .into_iter()
+            .map(|row| {
+                let template = if row.text.is_empty() {
+                    Template::id(row.template_id).params(row.params.split(',').filter(|param| !param.is_empty()))
+                } else {
+                    Template::text(row.text)
+                };
+
+                (row.provider, template)
+            })
+            .collect())
+    }
+}
+```
+
+```rust
+// src/app.rs
+// In with_providers:
+providers.add(PayamakServiceProvider::new().with_templates(SmsTemplates));
+```
+
+```php
+// app/Providers/AppServiceProvider.php
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Negahi\Payamak\Facades\Payamak;
+
+public function boot(): void
+{
+    Payamak::findTemplatesUsing(fn (string $name): array => Cache::remember(
+        "sms-template:$name",
+        now()->addMinutes(10),
+        fn () => DB::table('sms_templates')->where('name', $name)->get()
+            ->mapWithKeys(fn (object $row) => [$row->provider => [
+                'id' => $row->template_id,
+                'params' => $row->params === '' ? [] : explode(',', $row->params),
+                'text' => $row->text,
+            ]])
+            ->all(),
+    ));
+}
+```
+
+<div dir="rtl">
+
+- **کش** برای این است که تابع برای هر پیامِ پترن‌دار اجرا می‌شود. وقتی مدیر پترنی را ذخیره می‌کند، کلید آن را پاک کنید تا تغییر همان لحظه کار کند: در Go با `cache.Forget(ctx, "sms-template:"+name)`، در Rust با `cache::forget(&format!("sms-template:{name}")).await?` و در PHP با `Cache::forget("sms-template:$name")`.
+- **اشتباه در یک ردیف**، مثلاً حروف به‌جای شماره‌ی پترن sms.ir، هنگام ارسال خطا می‌دهد، نه هنگام بالا آمدن برنامه. پس بگذارید مدیر بعد از هر تغییر یک پیام آزمایشی بفرستد.
+- **اگر پایگاه داده قطع باشد** همان خطا را می‌گیرید و چیزی ارسال نمی‌شود. پکیج بی‌خبر سراغ تنظیمات نمی‌رود.
+- با سرویس `fake` این تابع صدا زده نمی‌شود و صفحه‌ی پیام‌ها اسم پترن و متغیرهایش را نشان می‌دهد.
+- در جدول فقط شماره‌ی پترن و مقدارهایش هست. خود متن را باز هم باید در پنل سرویس بسازید و تأیید بگیرید، به‌جز `text`.
+
+<a name="calls-fa"></a>
+
+## تماس صوتی
+
+تماس صوتی یک متن یا کد ورود را برای کسی که گوشی را برمی‌دارد می‌خواند. وقتی پیامک نمی‌رسد به کار می‌آید، مثلاً برای دکمه‌ی «کد را با تماس بگو».
+
+</div>
+
+```go
+_, err := payamak.To(mobile).Call(ctx, "کد ورود شما چهار، هشت، دو، یک است.")
+_, err = payamak.To(mobile).CallTemplate(ctx, "login-call", payamak.Vars{"code": "4821"})
+```
+
+```rust
+laravel_payamak::to(mobile).call("کد ورود شما چهار، هشت، دو، یک است.").await?;
+laravel_payamak::to(mobile).call_template("login-call", [("code", 4821)]).await?;
+```
+
+```php
+Payamak::to($mobile)->call('کد ورود شما چهار، هشت، دو، یک است.');
+Payamak::to($mobile)->callTemplate('login-call', ['code' => 4821]);
+```
+
+<div dir="rtl">
+
+نُه سرویس تماس صوتی دارند و هر کدام چیز متفاوتی می‌خواند:
+
+| چه می‌خواند | سرویس‌ها |
+| --- | --- |
+| هر متنی | کاوه‌نگار، قاصدک، ملی‌پیامک |
+| فقط کد، مثل `4821` | فراز اس‌ام‌اس، پیام‌رسان، آی‌پی‌پنل، آسانک، مدیانا |
+| پترن | کاوه‌نگار، قاصدک، راه پیام |
+
+در مستندات هفت سرویس دیگر تماس صوتی نیست: sms.ir، فراپیامک، نیک اس‌ام‌اس، مگفا، آموت، نجوا و رایگان اس‌ام‌اس. سرویسی که نتواند تماس بگیرد رد می‌شود و اگر جایگزین خودکار روشن باشد نوبت سرویس بعدی است. اگر هیچ‌کدام نتوانند، چیزی ارسال نمی‌شود و خطا دلیل هر کدام را می‌گوید.
+
+پس کد ورود پترنی می‌خواهد که برای هر سرویس یک نسخه داشته باشد:
+
+</div>
+
+```go
+// bootstrap/app.go
+// In Options:
+Packages: []laravel.Package{
+	payamak.New(func(cfg *payamak.Config) {
+		cfg.Templates = map[string]map[string]payamak.Template{
+			"login-call": {
+				payamak.Kavenegar:   {ID: "login-call"}, // a template that the panel allows for calls
+				payamak.FarazSMS:    {Text: "{code}"},   // this one reads only a code
+				payamak.Melipayamak: {Text: "کُدِ وُرودِ شُما {code} اَست."},
+			},
+		}
+	}),
+},
+```
+
+```rust
+// src/app.rs
+// In with_config:
+config.section_mut::<PayamakConfig>().templates = [(
+    "login-call".to_owned(),
+    [
+        // A template that the panel allows for calls.
+        ("kavenegar".to_owned(), Template::id("login-call")),
+        // This one reads only a code.
+        ("farazsms".to_owned(), Template::text("{code}")),
+        ("melipayamak".to_owned(), Template::text("کُدِ وُرودِ شُما {code} اَست.")),
+    ]
+    .into(),
+)]
+.into();
+```
+
+```php
+// config/payamak.php
+'templates' => [
+    'login-call' => [
+        'kavenegar' => ['id' => 'login-call'],   // a template that the panel allows for calls
+        'farazsms' => ['text' => '{code}'],      // this one reads only a code
+        'melipayamak' => ['text' => 'کُدِ وُرودِ شُما {code} اَست.'],
+    ],
+],
+```
+
+<div dir="rtl">
+
+- تماس صوتی فرستنده (`SENDER`) نمی‌خواهد.
+- **کاوه‌نگار** در پترنِ تماس فقط مقدار عددی را می‌خواند و پترن باید در پنل آن برای تماس مجاز باشد.
+- **قاصدک** اسم مقدارها را `param1` تا `param10` گذاشته است. یک مقدار اسم نمی‌خواهد و برای بیشتر از یکی `params` را بنویسید، مثل `param1=number`.
+- **ملی‌پیامک** می‌خواهد متن اعراب داشته باشد تا درست خوانده شود.
+- **کد** بهتر است چهار تا هشت رقم باشد و با صفر شروع نشود، چون فراز اس‌ام‌اس و پیام‌رسان فقط همین طول را قبول می‌کنند و فراز اس‌ام‌اس صفرِ اول را رد می‌کند.
+- رسید یعنی سرویس تماس را قبول کرده، نه اینکه کسی جواب داده است.
+- در نوتیفیکیشن به‌جای پیام یک تماس برگردانید: در Go `payamak.Message{Text: "4821", Voice: true}`، در Rust `Message::call("4821")` و در PHP `Message::call('4821')`.
+
 <a name="failover-fa"></a>
 
 ## جایگزین خودکار
@@ -277,6 +604,7 @@ Payamak::to($mobile)->template('order', ['name' => 'علی', 'number' => '1405']
 </div>
 
 ```ini
+# .env
 PAYAMAK_PROVIDER=kavenegar
 PAYAMAK_FAILOVER=smsir,melipayamak
 ```
@@ -393,33 +721,63 @@ try {
 
 ## نوتیفیکیشن و صف
 
+اول بگویید شماره‌ی کاربر کجاست:
+
 </div>
 
 ```go
-func (u User) SMSNumber() string { return u.Mobile }
-
-type OrderSent struct{ Number string }
-
-func (n OrderSent) Messages(ctx context.Context, user User) (notification.Messages, error) {
-	return notification.Messages{Channels: []any{
-		payamak.Message{Text: "سفارش " + n.Number + " ارسال شد."},
-		// Or a template: payamak.Message{Template: "order", Vars: payamak.Vars{"number": n.Number}}
-	}}, nil
+// models/user.go
+func (u User) SMSNumber() string {
+	return u.Mobile
 }
-
-err := notification.Queue(ctx, OrderSent{Number: "1405"}, user)
 ```
 
 ```rust
-use laravel::notification::{self, Receives};
-use laravel_payamak::{Message, Payamak};
-use serde::{Deserialize, Serialize};
+// src/models/user.rs
+use laravel::notification::Receives;
+use laravel_payamak::Payamak;
 
 impl Receives<Payamak> for User {
     fn route(&self) -> Option<String> {
         self.mobile.clone()
     }
 }
+```
+
+```php
+// app/Models/User.php
+public function routeNotificationForPayamak(): ?string
+{
+    return $this->mobile;
+}
+```
+
+<div dir="rtl">
+
+بعد نوتیفیکیشن را بنویسید:
+
+</div>
+
+```go
+// notifications/order_sent.go
+type OrderSent struct {
+	Number string
+}
+
+func (n OrderSent) Messages(ctx context.Context, user models.User) (notification.Messages, error) {
+	return notification.Messages{Channels: []any{
+		payamak.Message{Text: "سفارش " + n.Number + " ارسال شد."},
+		// Or a template: payamak.Message{Template: "order", Vars: payamak.Vars{"number": n.Number}}
+	}}, nil
+}
+```
+
+```rust
+// src/notifications.rs
+use laravel_payamak::{Message, Payamak};
+use serde::{Deserialize, Serialize};
+
+use crate::models::User;
 
 #[derive(Clone, Serialize, Deserialize)]
 pub struct OrderSent {
@@ -434,11 +792,12 @@ impl OrderSent {
         Message::text(format!("سفارش {} ارسال شد.", self.number))
     }
 }
-
-notification::to(&user).queue(OrderSent { number: "1405".into() }).await?;
 ```
 
 ```php
+// app/Notifications/OrderSent.php
+namespace App\Notifications;
+
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Notification;
@@ -461,13 +820,23 @@ class OrderSent extends Notification implements ShouldQueue
         return Message::text("سفارش {$this->number} ارسال شد.");
     }
 }
+```
 
-// In the User model:
-public function routeNotificationForPayamak(): ?string
-{
-    return $this->mobile;
-}
+<div dir="rtl">
 
+و آن را بفرستید:
+
+</div>
+
+```go
+err := notification.Queue(ctx, notifications.OrderSent{Number: "1405"}, user)
+```
+
+```rust
+laravel::notification::to(&user).queue(OrderSent { number: "1405".into() }).await?;
+```
+
+```php
 $user->notify(new OrderSent('1405'));
 ```
 
@@ -491,6 +860,7 @@ $user->notify(new OrderSent('1405'));
 </div>
 
 ```ini
+# .env
 PAYAMAK_FAKE_RESULT=failed        # هیچ سرویسی پیام را نفرستاد
 PAYAMAK_FAKE_RESULT=unconfirmed   # پاسخ سرویس نرسید
 ```
@@ -504,6 +874,7 @@ PAYAMAK_FAKE_RESULT=unconfirmed   # پاسخ سرویس نرسید
 </div>
 
 ```go
+// tests/feature/orders_test.go
 func TestAnOrderSendsAMessage(t *testing.T) {
 	client := laraveltest.New(t, bootstrap.Options())
 	sms := payamaktest.New(t, client)
@@ -518,6 +889,9 @@ func TestAnOrderSendsAMessage(t *testing.T) {
 ```
 
 ```rust
+// tests/orders.rs
+use laravel::testing::prelude::*;
+
 #[laravel::test]
 async fn an_order_sends_a_message(app: Application) {
     let sms = laravel_payamak::fake().await;
@@ -530,6 +904,7 @@ async fn an_order_sends_a_message(app: Application) {
 ```
 
 ```php
+// tests/Feature/OrdersTest.php
 use Negahi\Payamak\Facades\Payamak;
 use Negahi\Payamak\Testing\SentMessage;
 
@@ -567,28 +942,33 @@ public function test_an_order_sends_a_message(): void
 </div>
 
 ```go
-payamak.New(func(cfg *payamak.Config) {
-	cfg.Providers = map[string]payamak.Provider{
-		"mypanel": payamak.ProviderFunc(func(ctx context.Context, d payamak.Delivery) (string, error) {
-			res, err := httpclient.JSON(map[string]string{"to": d.To, "text": d.Text}).Post(ctx, "https://sms.example.com/send")
-			if err != nil {
-				return "", err // It may have been sent.
-			}
-			if res.ClientError() {
-				return "", payamak.Rejected(res.Text()) // It wasn't sent, so failover goes on.
-			}
+// bootstrap/app.go
+// In Options:
+Packages: []laravel.Package{
+	payamak.New(func(cfg *payamak.Config) {
+		cfg.Providers = map[string]payamak.Provider{
+			"mypanel": payamak.ProviderFunc(func(ctx context.Context, d payamak.Delivery) (string, error) {
+				res, err := httpclient.JSON(map[string]string{"to": d.To, "text": d.Text}).Post(ctx, "https://sms.example.com/send")
+				if err != nil {
+					return "", err // It may have been sent.
+				}
+				if res.ClientError() {
+					return "", payamak.Rejected(res.Text()) // It wasn't sent, so failover goes on.
+				}
 
-			return res.Text(), nil // The provider's number for the message.
-		}),
-	}
-})
+				return res.Text(), nil // The provider's number for the message.
+			}),
+		}
+	}),
+},
 ```
 
 ```rust
+// src/my_panel.rs
 use laravel::http::client;
-use laravel_payamak::{Delivery, PayamakServiceProvider, Provider, ProviderError};
+use laravel_payamak::{Delivery, Provider, ProviderError};
 
-struct MyPanel;
+pub struct MyPanel;
 
 impl Provider for MyPanel {
     async fn send(&self, delivery: &Delivery) -> Result<String, ProviderError> {
@@ -604,11 +984,18 @@ impl Provider for MyPanel {
         Ok(response.text().into_owned()) // The provider's number for the message.
     }
 }
+```
 
-let provider = PayamakServiceProvider::new().with_provider("mypanel", MyPanel);
+```rust
+// src/app.rs
+// In with_providers:
+providers.add(PayamakServiceProvider::new().with_provider("mypanel", MyPanel));
 ```
 
 ```php
+// app/Sms/MyPanel.php
+namespace App\Sms;
+
 use Illuminate\Support\Facades\Http;
 use Negahi\Payamak\Contracts\Provider;
 use Negahi\Payamak\Delivery;
@@ -626,14 +1013,24 @@ class MyPanel implements Provider
             : Result::sent($response->body());     // The provider's number for the message.
     }
 }
+```
 
-// In a service provider's boot method:
-Payamak::extend('mypanel', fn () => new MyPanel);
+```php
+// app/Providers/AppServiceProvider.php
+use App\Sms\MyPanel;
+use Negahi\Payamak\Facades\Payamak;
+
+public function boot(): void
+{
+    Payamak::extend('mypanel', fn () => new MyPanel);
+}
 ```
 
 <div dir="rtl">
 
 حالا `PAYAMAK_PROVIDER=mypanel`، جایگزین خودکار، پترن و تست با آن کار می‌کنند. برای پترن، `text` خالی است و اسم پترن و مقدارهایش در delivery هست. اگر مشکل از شماره است، `payamak.Refused(...)`، `ProviderError::Refused(...)` یا `Result::refused(...)` برگردانید تا سراغ سرویس بعدی نرود.
+
+برای [تماس صوتی](#calls-fa) در Go متد `Call` را هم بنویسید (`payamak.Caller`)، در Rust خط `const CALLS: bool = true` را اضافه کنید و در `send` به `delivery.voice` نگاه کنید، و در PHP از `Negahi\Payamak\Contracts\Caller` استفاده کنید. بدون آن، تماس از سرویس شما رد می‌شود.
 
 <a name="events-fa"></a>
 
@@ -644,31 +1041,43 @@ Payamak::extend('mypanel', fn () => new MyPanel);
 </div>
 
 ```go
-laravel.Listen(func(ctx context.Context, e payamak.MessageFailed) error {
+// listeners/log_failed_message.go
+func LogFailedMessage(ctx context.Context, e payamak.MessageFailed) error {
 	slog.ErrorContext(ctx, "A text message failed.", "error", e.Err)
 
 	return nil
-})
+}
+
+// Then add it to All in listeners/listeners.go:
+// laravel.Listen(LogFailedMessage),
 ```
 
 ```rust
+// src/listeners/log_failed_message.rs
 use laravel::event::{Event, listener};
 use laravel_payamak::MessageFailed;
 
 #[listener]
-pub async fn log_failure(event: Event<MessageFailed>) {
+pub async fn log_failed_message(event: Event<MessageFailed>) {
     println!("a text message failed: {}", event.error);
 }
 ```
 
 ```php
-use Illuminate\Support\Facades\Event;
+// app/Listeners/LogFailedMessage.php
+namespace App\Listeners;
+
 use Illuminate\Support\Facades\Log;
 use Negahi\Payamak\Events\MessageFailed;
 
-Event::listen(function (MessageFailed $event) {
-    Log::error('A text message failed.', ['error' => $event->exception->getMessage()]);
-});
+class LogFailedMessage
+{
+    // Laravel 11 and later find this by itself. In Laravel 10, list it in EventServiceProvider.
+    public function handle(MessageFailed $event): void
+    {
+        Log::error('A text message failed.', ['error' => $event->exception->getMessage()]);
+    }
+}
 ```
 
 <div dir="rtl">
@@ -683,6 +1092,7 @@ Event::listen(function (MessageFailed $event) {
 | --- | --- |
 | `to` | شماره |
 | `text`، `template`، `vars` | چیزی که ارسال شد |
+| `voice` | آیا تماس صوتی بود |
 | `status` | `sent`، `failed` یا `unconfirmed` |
 | `provider`، `provider_id` | سرویسی که پیام را فرستاد و شماره‌ی پیام در آن |
 | `error` | دلیل خطا |
@@ -711,7 +1121,7 @@ Event::listen(function (MessageFailed $event) {
 ## قبل از استفاده‌ی واقعی
 
 1. سرویس واقعی را تنظیم کنید و یک پیام به گوشی خودتان بفرستید، یک بار متن و یک بار هر پترن.
-2. همین کار را با `Via`، `via` یا `->via()` برای هر سرویس جایگزین هم بکنید.
+2. همین کار را با `Via`، `via` یا `->via()` برای هر سرویس جایگزین هم بکنید، و اگر تماس صوتی دارید برای آن هم.
 3. اگر سرویسی پاسخی داد که پکیج نمی‌شناسد، پاسخ را بدون کلیدتان در [issueها](https://github.com/spirket/laravel-payamak/issues) بنویسید.
 
 نیک اس‌ام‌اس و آموت از همه نامطمئن‌ترند. مستندات نیک اس‌ام‌اس شکل دقیق پاسخ را نشان نمی‌دهد و مستندات آموت فهرست خطاها را ندارد. پاسخی که پکیج نتواند بخواند «معلوم نیست» حساب می‌شود، نه «ارسال شد».
@@ -721,7 +1131,7 @@ Event::listen(function (MessageFailed $event) {
 ## خوب است بدانید
 
 - هر پیام به یک شماره می‌رود. برای شماره‌های زیاد، برای هر کدام یک نوتیفیکیشن در صف بگذارید.
-- پکیج اعتبار و گزارش تحویل را نمی‌خواند و تماس صوتی ندارد.
+- پکیج اعتبار، گزارش تحویل و پیامک دریافتی را نمی‌خواند. [جدول سرویس‌ها](#features-fa) می‌گوید کدام سرویس این‌ها را دارد.
 - ملی‌پیامک، فراپیامک، نیک اس‌ام‌اس، آسانک و پیام‌رسان کلید را داخل درخواست می‌گیرند، کاوه‌نگار آن را در آدرس می‌گیرد و نجوا هم کلید و هم متن پیام را در آدرس، چون API آن‌ها این‌طور است. پکیج این‌ها را در خطاها و لاگ خودش نمی‌آورد.
 
 ## مجوز

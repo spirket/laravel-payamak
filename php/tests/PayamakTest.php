@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Notification as Notifications;
 use Illuminate\Support\Facades\Schema;
+use Negahi\Payamak\Contracts\Caller;
 use Negahi\Payamak\Contracts\Provider;
 use Negahi\Payamak\Delivery;
 use Negahi\Payamak\Events\MessageFailed;
@@ -236,6 +237,70 @@ final class PayamakTest extends TestCase
             $this->settings($settings);
             $this->assertFails(InvalidSettings::class, fn () => Payamak::to('09121234567')->send('سلام'), $message);
         }
+    }
+
+    public function test_calls(): void
+    {
+        Payamak::to('09121234567')->call('کد شما ۴۸۲۱');
+        $this->get('/payamak')->assertOk()->assertSee('voice call');
+
+        $this->withFailover();
+        $this->settings(['accounts.farazsms.key' => 'c']);
+        Payamak::extend('texts', fn () => new class implements Provider
+        {
+            public function send(Delivery $delivery): Result
+            {
+                return Result::sent('text');
+            }
+        })->extend('calls', fn () => new class implements Caller
+        {
+            public function send(Delivery $delivery): Result
+            {
+                return Result::sent('text');
+            }
+
+            public function call(Delivery $delivery): Result
+            {
+                return Result::sent("call-$delivery->text");
+            }
+        });
+        $receipt = Payamak::to('09121234567')->via('texts')->failover('calls')->call('hi');
+        $this->assertSame(['calls', 'call-hi'], [$receipt->provider, $receipt->id]);
+
+        $sms = Payamak::fake();
+        $this->assertFails(
+            InvalidMessage::class,
+            fn () => Payamak::to('09121234567')->via('smsir')->failover('farazsms', 'texts')->call('سلام'),
+            'smsir has no voice calls; farazsms reads only a code in a call, so the text must have only digits; texts has no voice calls',
+        );
+        Payamak::to('09121234567')->callTemplate('login', ['code' => 1234]);
+        $sms->assertSentCount(1)->assertSent(fn (SentMessage $sent) => $sent->provider === 'kavenegar' && $sent->message->voice);
+    }
+
+    public function test_the_application_can_find_templates(): void
+    {
+        $this->withFailover();
+        $this->settings(['templates' => [
+            'login' => ['kavenegar' => ['text' => 'settings {code}']],
+            'order' => ['kavenegar' => ['text' => 'settings {code}']],
+        ]]);
+        Payamak::findTemplatesUsing(fn (string $name): ?array => match ($name) {
+            'login' => ['smsir' => ['text' => 'table {code}']],
+            'wrong' => ['smsir' => ['id' => 'letters']],
+            'broken' => throw new RuntimeException('the database is down'),
+            default => null,
+        });
+        $sms = Payamak::fake();
+        $send = fn (string $name) => Payamak::to('09121234567')->template($name, ['code' => 1]);
+
+        $this->assertSame('smsir', $send('login')->provider);
+        $this->assertSame('kavenegar', $send('order')->provider);
+        $this->assertSame('kavenegar', $send('its-own-name')->provider);
+        $this->assertFails(InvalidSettings::class, fn () => $send('wrong'), 'must be a number');
+        $sms->assertSentCount(3);
+
+        $this->expectExceptionMessage('the database is down');
+        $send('broken');
     }
 }
 

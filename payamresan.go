@@ -32,6 +32,16 @@ var payamresan = provider{
 			"recipients":  []map[string]any{recipient},
 		})
 	},
+	callsReadCodes: true,
+	// https://github.com/Mojeshahr/go-sms-webservice has this one, and the page doesn't.
+	call: func(ctx context.Context, api api, d Delivery) result {
+		body := payamresanRecipient(d)
+		body["apiKey"] = api.Key
+		body["code"] = d.Text
+		body["repeat"] = false
+
+		return payamresanSend(ctx, api, "/SendVoiceOtp", body)
+	},
 	confirm: func(ctx context.Context, api api, d Delivery) result {
 		answer, _, failure := api.json[payamresanAnswer](ctx, "/StatusByUserTraceId", map[string]any{
 			"apiKey":       api.Key,

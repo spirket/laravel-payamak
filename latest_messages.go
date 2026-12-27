@@ -13,6 +13,7 @@ type storedMessage struct {
 	Text      *string
 	Template  *string
 	Vars      *string
+	Voice     bool
 	Status    string
 	Provider  *string
 	Error     *string

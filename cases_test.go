@@ -42,6 +42,7 @@ type contractCase struct {
 	Template        string
 	Vars            Vars
 	AllowDuplicates bool
+	Voice           bool
 	Unreachable     []string
 	Exchanges       []struct {
 		// Method is POST when it is empty.
@@ -106,6 +107,9 @@ func TestProvidersAndFailover(t *testing.T) {
 			bases := map[string]string{}
 			for name, p := range providers {
 				bases[name] = p.url
+				if c.Voice {
+					bases[name] = cmp.Or(p.callURL, p.url)
+				}
 			}
 			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				next := int(requests.Add(1))
@@ -163,9 +167,9 @@ func TestProvidersAndFailover(t *testing.T) {
 				cfg.Accounts[name].URL = closedPort(t)
 			}
 
-			message := Message{ID: contract.ID, Text: contract.Text}
+			message := Message{ID: contract.ID, Text: contract.Text, Voice: c.Voice}
 			if c.Template != "" {
-				message = Message{ID: contract.ID, Template: c.Template, Vars: c.Vars}
+				message = Message{ID: contract.ID, Template: c.Template, Vars: c.Vars, Voice: c.Voice}
 			}
 			receipt, err := To(contract.To).AllowDuplicates(c.AllowDuplicates).deliver(boot(t, cfg).Context(), message)
 

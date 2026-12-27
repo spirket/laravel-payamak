@@ -19,7 +19,7 @@ pub(crate) async fn send_message(
     let config = laravel::config().section::<PayamakConfig>().clone();
     let to = normalize(number)?;
     message.check()?;
-    let deliveries = plan(service, &config, &to, &message, failover.unwrap_or(&config.failover))?;
+    let deliveries = plan(service, &config, &to, &message, failover.unwrap_or(&config.failover)).await?;
     let allow_duplicates = allow_duplicates.unwrap_or(config.allow_duplicates);
 
     let fake = service.fake();
@@ -39,7 +39,7 @@ pub(crate) async fn send_message(
 
 /// Lists the message's providers, each with its version of the message. It finds mistakes before any provider is asked,
 /// so a wrong template doesn't wait for the day that failover is needed.
-fn plan(
+async fn plan(
     service: &Service,
     config: &PayamakConfig,
     to: &str,
@@ -56,7 +56,19 @@ fn plan(
         }
     }
 
+    let versions = match &message.template {
+        Some(template) if first != FAKE => versions(service, config, template).await?,
+        _ => None,
+    };
     let mut deliveries = Vec::new();
+    let mut cannot = Vec::new();
+    let mut add = |name: &String, mut delivery: Delivery| {
+        delivery.voice = message.voice;
+        match cannot_call(service, name, &delivery) {
+            Some(reason) if message.voice => cannot.push(reason),
+            _ => deliveries.push((name.clone(), delivery)),
+        }
+    };
     for (i, &name) in names.iter().enumerate() {
         config.check_provider(service, name)?;
         if i > 0 && name == FAKE {
@@ -65,7 +77,8 @@ fn plan(
             ));
         }
         let Some(template) = &message.template else {
-            deliveries.push((name.clone(), Delivery::text(message.id, to, message.text.clone())));
+            let delivery = Delivery::text(message.id, to, message.text.clone());
+            add(name, delivery);
             continue;
         };
         if name == FAKE {
@@ -76,23 +89,28 @@ fn plan(
             let mut delivery = Delivery::text(message.id, to, String::new());
             delivery.template = Some(template.clone());
             delivery.params = params.collect();
-            deliveries.push((name.clone(), delivery));
+            add(name, delivery);
             continue;
         }
 
-        let versions = config.templates.get(template);
         let own_name;
-        let version = match versions.and_then(|versions| versions.get(name)) {
+        let version = match versions.as_ref().and_then(|versions| versions.get(name)) {
             Some(version) => version,
             None if versions.is_none() && i == 0 => {
                 own_name = Template::id(template);
-                check_template(service, template, name, &own_name)?;
                 &own_name
             }
             None => continue,
         };
+        check_template(service, template, name, version)?;
         let positional = included(name).is_some_and(|provider| provider.positional);
-        deliveries.push((name.clone(), fill(version, template, name, positional, message, to)?));
+        add(name, fill(version, template, name, positional, message, to)?);
+    }
+    if deliveries.is_empty() && !cannot.is_empty() {
+        return Err(Error::Invalid(format!(
+            "no provider can make this call: {}",
+            cannot.join("; ")
+        )));
     }
     if deliveries.is_empty() {
         let names = names.iter().map(|name| name.as_str()).collect::<Vec<_>>().join(" or ");
@@ -104,6 +122,34 @@ fn plan(
     }
 
     Ok(deliveries)
+}
+
+/// Finds a template's versions. There are none when it isn't in the settings and the application didn't find it either.
+async fn versions(
+    service: &Service,
+    config: &PayamakConfig,
+    name: &str,
+) -> Result<Option<BTreeMap<String, Template>>, Error> {
+    if let Some(templates) = &service.templates {
+        let found = templates
+            .find_boxed(name)
+            .await
+            .map_err(|error| Error::Template(format!("the template `{name}` couldn't be read: {error}")))?;
+        if !found.is_empty() {
+            return Ok(Some(found));
+        }
+    }
+
+    Ok(config.templates.get(name).cloned())
+}
+
+/// Says why the provider can't make this call.
+fn cannot_call(service: &Service, name: &str, delivery: &Delivery) -> Option<String> {
+    if let Some(custom) = service.custom.get(name) {
+        return (!custom.calls()).then(|| format!("{name} has no voice calls"));
+    }
+
+    included(name).and_then(|provider| provider.cannot_call(delivery))
 }
 
 /// Sends one message.
@@ -170,7 +216,9 @@ impl Sender<'_> {
             return custom.send_boxed(delivery).await;
         }
         if let Some(provider) = included(name) {
-            return provider.send(&self.config.api(provider), delivery).await;
+            return provider
+                .send(&self.config.api(provider, delivery.voice), delivery)
+                .await;
         }
 
         const NOTE: &str = "PAYAMAK_PROVIDER is fake, so this text message was only written here.";
@@ -181,9 +229,9 @@ impl Sender<'_> {
                     .iter()
                     .map(|param| (param.name.as_str(), param.value.as_str()))
                     .collect();
-                tracing::info!(to = %delivery.to, %template, ?vars, "{NOTE}");
+                tracing::info!(to = %delivery.to, %template, ?vars, voice = delivery.voice, "{NOTE}");
             }
-            None => tracing::info!(to = %delivery.to, text = %delivery.text, "{NOTE}"),
+            None => tracing::info!(to = %delivery.to, text = %delivery.text, voice = delivery.voice, "{NOTE}"),
         }
 
         match self.config.fake_result.as_str() {

@@ -10,6 +10,7 @@ pub(crate) struct StoredMessage {
     pub text: Option<String>,
     pub template: Option<String>,
     pub vars: Option<String>,
+    pub voice: bool,
     pub status: String,
     pub provider: Option<String>,
     pub error: Option<String>,

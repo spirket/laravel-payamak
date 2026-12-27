@@ -17,6 +17,8 @@ final class Delivery
         public readonly string $template = '',
         /** The template's values, in order. */
         public readonly array $params = [],
+        /** Whether this is a voice call. */
+        public readonly bool $voice = false,
     ) {}
 
     /** @return list<string> */

@@ -31,7 +31,7 @@ func (p *Pending) deliver(ctx context.Context, message Message) (Receipt, error)
 	if err := message.Validate(); err != nil {
 		return Receipt{}, err
 	}
-	steps, err := service.plan(p, to, message)
+	steps, err := service.plan(ctx, p, to, message)
 	if err != nil {
 		return Receipt{}, err
 	}
@@ -62,7 +62,7 @@ func (p *Pending) deliver(ctx context.Context, message Message) (Receipt, error)
 // plan lists the message's providers, each with its version of the message. It
 // finds mistakes before any provider is asked, so a wrong template doesn't wait
 // for the day that failover is needed.
-func (s *Service) plan(p *Pending, to string, message Message) ([]step, error) {
+func (s *Service) plan(ctx context.Context, p *Pending, to string, message Message) ([]step, error) {
 	first, failover := s.cfg.Provider, s.cfg.Failover
 	if message.Provider != "" {
 		first = message.Provider
@@ -77,9 +77,15 @@ func (s *Service) plan(p *Pending, to string, message Message) ([]step, error) {
 		failover = nil
 	}
 
-	versions, configured := s.cfg.Templates[message.Template]
+	var versions map[string]Template
+	if message.Template != "" && first != Fake {
+		var err error
+		if versions, err = s.versions(ctx, message.Template); err != nil {
+			return nil, err
+		}
+	}
 	var steps []step
-	var seen []string
+	var seen, cannot []string
 	for i, name := range append([]string{first}, failover...) {
 		if slices.Contains(seen, name) {
 			continue
@@ -93,7 +99,7 @@ func (s *Service) plan(p *Pending, to string, message Message) ([]step, error) {
 		}
 
 		p, _ := s.cfg.provider(name)
-		d := Delivery{ID: message.ID, To: to, Text: message.Text}
+		d := Delivery{ID: message.ID, To: to, Text: message.Text, Voice: message.Voice}
 		if message.Template != "" && name == Fake {
 			d.Template = message.Template
 			for _, name := range slices.Sorted(maps.Keys(message.Vars)) {
@@ -101,27 +107,52 @@ func (s *Service) plan(p *Pending, to string, message Message) ([]step, error) {
 			}
 		} else if message.Template != "" {
 			version, ok := versions[name]
-			if !ok && (configured || i > 0) {
+			if !ok && (versions != nil || i > 0) {
 				continue
 			}
 			if !ok {
 				version = Template{ID: message.Template}
-				if err := s.cfg.checkTemplate(message.Template, name, version); err != nil {
-					return nil, &InvalidError{Reason: strings.TrimPrefix(err.Error(), "payamak: ")}
-				}
+			}
+			if err := s.cfg.checkTemplate(message.Template, name, version); err != nil {
+				return nil, &InvalidError{Reason: strings.TrimPrefix(err.Error(), "payamak: ")}
 			}
 			var err error
 			if d, err = version.fill(d, message.Template, p, message.Vars); err != nil {
 				return nil, err
 			}
 		}
+		if d.Voice {
+			if reason := p.cannotCall(d); reason != "" {
+				cannot = append(cannot, reason)
+				continue
+			}
+		}
 		steps = append(steps, step{provider: p, delivery: d})
+	}
+	if len(steps) == 0 && len(cannot) > 0 {
+		return nil, &InvalidError{Reason: "no provider can make this call: " + strings.Join(cannot, "; ")}
 	}
 	if len(steps) == 0 {
 		return nil, &InvalidError{Reason: fmt.Sprintf("the template %q has no version for %s", message.Template, strings.Join(seen, " or "))}
 	}
 
 	return steps, nil
+}
+
+// versions finds a template's versions. They are nil when it isn't in the
+// settings and the application didn't find it either.
+func (s *Service) versions(ctx context.Context, name string) (map[string]Template, error) {
+	if s.cfg.FindTemplate != nil {
+		found, err := s.cfg.FindTemplate(ctx, name)
+		if err != nil {
+			return nil, fmt.Errorf("payamak: the template %q couldn't be read: %w", name, err)
+		}
+		if len(found) > 0 {
+			return found, nil
+		}
+	}
+
+	return s.cfg.Templates[name], nil
 }
 
 // run tries the providers in order until one accepts the message.
@@ -165,13 +196,19 @@ func failure(attempts []Attempt, unconfirmed, recipient bool) error {
 // the provider what became of the message, if the provider can tell.
 func (s *Service) try(ctx context.Context, step step) result {
 	p, d := step.provider, step.delivery
+	if caller, ok := p.custom.(Caller); ok && d.Voice {
+		return custom(caller.Call(ctx, d))
+	}
 	if p.custom != nil {
 		return custom(p.custom.Send(ctx, d))
 	}
 
-	api := p.api(&s.cfg)
+	api := p.api(&s.cfg, d.Voice)
 	send, needsSender := p.text, p.needsSender
-	if d.Template != "" {
+	switch {
+	case d.Voice:
+		send, needsSender = p.call, false
+	case d.Template != "":
 		send, needsSender = p.template, p.templatesNeedSender
 	}
 	if send == nil {

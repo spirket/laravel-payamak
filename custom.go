@@ -18,6 +18,15 @@ type Provider interface {
 	Send(ctx context.Context, delivery Delivery) (id string, err error)
 }
 
+// Caller is a [Provider] that can also make voice calls. Without it, a call
+// skips the provider.
+type Caller interface {
+	Provider
+	// Call reads the text or the template to the person who answers. Its answers
+	// are those of Send.
+	Call(ctx context.Context, delivery Delivery) (id string, err error)
+}
+
 // ProviderFunc makes a [Provider] of a function.
 type ProviderFunc func(ctx context.Context, delivery Delivery) (id string, err error)
 
@@ -38,6 +47,8 @@ type Delivery struct {
 	Template string
 	// Params has the template's values, in order.
 	Params []Param
+	// Voice says that this is a voice call.
+	Voice bool
 }
 
 // Param is one value of a template.
@@ -98,6 +109,9 @@ func fake(answer string) Provider {
 				vars[i] = slog.String(param.Name, param.Value)
 			}
 			args = append(args, "template", d.Template, slog.Group("vars", vars...))
+		}
+		if d.Voice {
+			args = append(args, "voice", true)
 		}
 		slog.InfoContext(ctx, "PAYAMAK_PROVIDER is fake, so this text message was only written here.", args...)
 

@@ -14,6 +14,8 @@ final class Message
         public readonly array $vars,
         /** The first provider to try, in place of the default one. */
         public readonly ?string $provider = null,
+        /** Whether this is a voice call, in place of a text message. */
+        public readonly bool $voice = false,
     ) {}
 
     public static function text(string $text): self
@@ -39,8 +41,29 @@ final class Message
         return new self('', $name, array_map('strval', $vars));
     }
 
+    /** A voice call that reads this text. Providers that can't make the call are skipped. */
+    public static function call(string $text): self
+    {
+        return self::text($text)->asCall();
+    }
+
+    /**
+     * A voice call that reads a template.
+     *
+     * @param  array<string, string|int>  $vars
+     */
+    public static function callTemplate(string $name, array $vars = []): self
+    {
+        return self::template($name, $vars)->asCall();
+    }
+
+    private function asCall(): self
+    {
+        return new self($this->text, $this->template, $this->vars, $this->provider, true);
+    }
+
     public function via(string $provider): self
     {
-        return new self($this->text, $this->template, $this->vars, $provider);
+        return new self($this->text, $this->template, $this->vars, $provider, $this->voice);
     }
 }

@@ -74,7 +74,11 @@ final class ProvidersTest extends TestCase
             return Http::response($exchange['body'], $exchange['status']);
         });
 
-        $message = isset($case['template']) ? Message::template($case['template'], $case['vars']) : Message::text($contract['text']);
+        $voice = $case['voice'] ?? false;
+        $message = match (true) {
+            isset($case['template']) => $voice ? Message::callTemplate($case['template'], $case['vars']) : Message::template($case['template'], $case['vars']),
+            default => $voice ? Message::call($contract['text']) : Message::text($contract['text']),
+        };
         $result = $case['result'];
         $attempts = static fn (array $expected): array => array_map(static fn (array $attempt): Attempt => new Attempt(...$attempt), $expected);
         try {

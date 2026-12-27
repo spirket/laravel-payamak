@@ -19,6 +19,10 @@ final class FarazSms extends HttpProvider
 
     public const TEMPLATES_NEED_SENDER = true;
 
+    public const CALLS = true;
+
+    public const CALLS_READ_CODES = true;
+
     protected function text(Delivery $delivery): Result
     {
         return $this->call('/sms/simple', $delivery, [
@@ -40,10 +44,19 @@ final class FarazSms extends HttpProvider
         ]);
     }
 
+    protected function voice(Delivery $delivery): Result
+    {
+        return $this->call('/voice-otp/send', $delivery, ['recipient' => $delivery->to, 'code' => $delivery->text]);
+    }
+
     /** The same Idempotency-Key gets the first answer again, not a new message. */
     protected function confirm(Delivery $delivery): Result
     {
-        return self::repeated($delivery->template === '' ? $this->text($delivery) : $this->template($delivery));
+        return self::repeated(match (true) {
+            $delivery->voice => $this->voice($delivery),
+            $delivery->template === '' => $this->text($delivery),
+            default => $this->template($delivery),
+        });
     }
 
     /** @param array<string, mixed> $body */

@@ -43,7 +43,7 @@ final class RecordMessage
                     'provider_id' => $result instanceof Receipt ? $result->id : null,
                     'error' => $result instanceof Receipt ? null : $result->getMessage(),
                     'created_at' => now('UTC')->format('Y-m-d H:i:s'),
-                ]));
+                ] + ($message->voice ? ['voice' => true] : [])));
             } catch (Throwable $e) {
                 report(new InvalidSettings("A text message couldn't be stored in ".self::TABLE.'. Run the migrations, or set PAYAMAK_STORE=false.', 0, $e));
             }

@@ -21,7 +21,7 @@ abstract class PayamakPanel extends HttpProvider
     public const POSITIONAL = true;
 
     /** What the codes mean, which come without a text. */
-    private const CODES = [
+    protected const CODES = [
         -112 => "the account's access is off",
         -111 => "the server's IP address isn't allowed",
         -110 => 'an API key is needed in place of the password',

@@ -18,6 +18,9 @@ pub enum Error {
     /// The message can't be sent as it is, such as one to a wrong number, or the settings are wrong. No provider was
     /// asked.
     Invalid(String),
+    /// The application's own [`FindTemplate`](crate::FindTemplate) couldn't read the template. No provider was asked, and it
+    /// is safe to try again.
+    Template(String),
     /// No provider sent the message. It is safe to try again.
     Failed {
         /// Every provider that was tried, in order.
@@ -36,7 +39,7 @@ pub enum Error {
 impl Error {
     /// Whether the queue must not send the message again.
     pub fn is_permanent(&self) -> bool {
-        !matches!(self, Self::Failed { recipient: false, .. })
+        !matches!(self, Self::Failed { recipient: false, .. } | Self::Template(_))
     }
 
     /// The error for a queued notification, which stops trying after a permanent one.
@@ -52,7 +55,7 @@ impl Error {
 impl fmt::Display for Error {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         let attempts = match self {
-            Self::Invalid(reason) => return f.write_str(reason),
+            Self::Invalid(reason) | Self::Template(reason) => return f.write_str(reason),
             Self::Failed { attempts, .. } => {
                 f.write_str("the text message wasn't sent: ")?;
                 attempts

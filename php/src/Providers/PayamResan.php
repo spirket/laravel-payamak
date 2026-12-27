@@ -20,6 +20,10 @@ final class PayamResan extends HttpProvider
 
     public const POSITIONAL = true;
 
+    public const CALLS = true;
+
+    public const CALLS_READ_CODES = true;
+
     protected function text(Delivery $delivery): Result
     {
         return $this->call('/Send', [
@@ -37,6 +41,16 @@ final class PayamResan extends HttpProvider
             'apiKey' => $this->account['key'],
             'templateKey' => $delivery->template,
             'recipients' => [self::recipient($delivery) + ['parameters' => $delivery->values()]],
+        ]);
+    }
+
+    /** https://github.com/Mojeshahr/go-sms-webservice has this one, and the page above doesn't. */
+    protected function voice(Delivery $delivery): Result
+    {
+        return $this->call('/SendVoiceOtp', self::recipient($delivery) + [
+            'apiKey' => $this->account['key'],
+            'code' => $delivery->text,
+            'repeat' => false,
         ]);
     }
 

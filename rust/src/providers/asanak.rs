@@ -10,10 +10,34 @@ pub const PROVIDER: Included = Included {
     key: "PASSWORD",
     username: true,
     numeric_templates: true,
+    calls: true,
+    call_url: Some("https://callapi.asanak.com/v1"),
+    calls_read_codes: true,
     ..Included::new("asanak", "https://sms.asanak.ir/webservice/v2rest", |api, delivery| {
-        Box::pin(send(api, delivery))
+        Box::pin(async move {
+            if delivery.voice {
+                call(api, delivery).await
+            } else {
+                send(api, delivery).await
+            }
+        })
     })
 };
+
+async fn call(api: &Api, delivery: &Delivery) -> Result<String, ProviderError> {
+    let body = json!({
+        "username": api.username,
+        "password": api.key,
+        "code": delivery.text,
+        "destination": delivery.to,
+    });
+    let answer = api.json("/call/otp", body).await?;
+
+    match scalar(&answer.body["call_id"]) {
+        id if answer.body["success"] == true && !id.is_empty() => Ok(id),
+        _ => Err(answer.unreadable()),
+    }
+}
 
 async fn send(api: &Api, delivery: &Delivery) -> Result<String, ProviderError> {
     let (path, body) = if let Some(template) = &delivery.template {

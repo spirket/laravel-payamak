@@ -11,6 +11,7 @@ use crate::api::Api;
 use crate::payamak::Service;
 use crate::provider::{AnyProvider, Provider};
 use crate::providers::{FAKE, Included, PROVIDERS, included};
+use crate::templates::{AnyTemplates, FindTemplate};
 use crate::{Error, inbox};
 
 /// The package's settings, which [`PayamakServiceProvider`] reads from the environment. To set them in code, change the
@@ -128,10 +129,10 @@ impl PayamakConfig {
         self.store.unwrap_or(self.provider == FAKE)
     }
 
-    pub(crate) fn api(&self, provider: &Included) -> Api {
+    pub(crate) fn api(&self, provider: &Included, voice: bool) -> Api {
         let account = self.accounts.get(provider.name).cloned().unwrap_or_default();
         let url = if account.url.is_empty() {
-            provider.url
+            provider.call_url.filter(|_| voice).unwrap_or(provider.url)
         } else {
             &account.url
         };
@@ -193,7 +194,7 @@ impl PayamakConfig {
             )));
         };
 
-        let api = self.api(provider);
+        let api = self.api(provider, false);
         let prefix = name.to_uppercase();
         if api.key.is_empty() {
             return Err(Error::Invalid(format!("{name} needs {prefix}_{}", provider.key)));
@@ -237,7 +238,7 @@ pub(crate) fn check_template(service: &Service, name: &str, provider: &str, vers
     Err(Error::Invalid(reason))
 }
 
-fn is_number(text: &str) -> bool {
+pub(crate) fn is_number(text: &str) -> bool {
     (1..=18).contains(&text.len()) && text.bytes().all(|byte| byte.is_ascii_digit())
 }
 
@@ -258,6 +259,7 @@ laravel::db::migrations!(fn migrations = "database/migrations");
 #[derive(Default)]
 pub struct PayamakServiceProvider {
     custom: BTreeMap<String, Arc<dyn AnyProvider>>,
+    templates: Option<Arc<dyn AnyTemplates>>,
 }
 
 impl PayamakServiceProvider {
@@ -270,6 +272,14 @@ impl PayamakServiceProvider {
     #[must_use]
     pub fn with_provider(mut self, name: impl Into<String>, provider: impl Provider) -> Self {
         self.custom.insert(name.into(), Arc::new(provider));
+        self
+    }
+
+    /// Finds templates outside the settings, such as in a table that an admin can change. It is asked before
+    /// [`PayamakConfig::templates`].
+    #[must_use]
+    pub fn with_templates(mut self, templates: impl FindTemplate) -> Self {
+        self.templates = Some(Arc::new(templates));
         self
     }
 }
@@ -299,7 +309,7 @@ impl ServiceProvider for PayamakServiceProvider {
     }
 
     fn register(&self, app: &mut Registrar) {
-        app.instance(Service::new(self.custom.clone()));
+        app.instance(Service::new(self.custom.clone(), self.templates.clone()));
         app.migrations().add(migrations());
 
         let is_local = app.config().app.env.is_local();

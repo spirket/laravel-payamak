@@ -59,7 +59,7 @@ async fn store(to: &str, message: &Message, result: &Result<Receipt, Error>) -> 
     } else {
         Some(serde_json::to_string(&message.vars)?)
     };
-    let row = values! {
+    let mut row = values! {
         to: to.to_owned(),
         text: is_text.then(|| message.text.clone()),
         template: message.template.clone(),
@@ -70,6 +70,10 @@ async fn store(to: &str, message: &Message, result: &Result<Receipt, Error>) -> 
         error: result.as_ref().err().map(ToString::to_string),
         created_at: laravel::now().timestamp(),
     };
+
+    if message.voice {
+        row = row.set("voice", true);
+    }
 
     db::transaction(async |_| {
         db::table(TABLE).insert(row).await?;

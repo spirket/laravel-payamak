@@ -15,6 +15,9 @@ final class PayamakManager
     /** @var array<string, Closure(Application): Provider> */
     private array $custom = [];
 
+    /** @var (Closure(string): ?array<string, array{id?: string|int, params?: list<string>, text?: string}>)|null */
+    private ?Closure $findTemplate = null;
+
     private ?PayamakFake $fake = null;
 
     public function __construct(private readonly Application $app) {}
@@ -40,6 +43,20 @@ final class PayamakManager
         return $this;
     }
 
+    /**
+     * Finds a template by your name for it, such as in a table that an admin can change. It returns the versions by
+     * provider, as in config/payamak.php. It is asked for each message with a template, so cache its answer. When it finds
+     * none, the template comes from config/payamak.php.
+     *
+     * @param  Closure(string): ?array<string, array{id?: string|int, params?: list<string>, text?: string}>  $find
+     */
+    public function findTemplatesUsing(Closure $find): self
+    {
+        $this->findTemplate = $find;
+
+        return $this;
+    }
+
     /** Records messages in a test, in place of sending them. */
     public function fake(): PayamakFake
     {
@@ -55,7 +72,7 @@ final class PayamakManager
     {
         $settings = new Settings((array) $this->app->make('config')->get('payamak'), array_keys($this->custom));
 
-        return (new SendMessage($this->app, $settings, $this->custom, $this->fake))
+        return (new SendMessage($this->app, $settings, $this->custom, $this->fake, $this->findTemplate))
             ->handle($number, $message, $failover ?? $settings->failover, $allowDuplicates ?? $settings->allowDuplicates, $id);
     }
 }

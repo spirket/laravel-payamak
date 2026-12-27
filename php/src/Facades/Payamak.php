@@ -8,6 +8,7 @@ use Negahi\Payamak\PayamakManager;
 /**
  * @method static \Negahi\Payamak\PendingMessage to(string $number)
  * @method static \Negahi\Payamak\PayamakManager extend(string $name, \Closure $make)
+ * @method static \Negahi\Payamak\PayamakManager findTemplatesUsing(\Closure $find)
  * @method static \Negahi\Payamak\Testing\PayamakFake fake()
  *
  * @see PayamakManager

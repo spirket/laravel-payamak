@@ -18,9 +18,13 @@ final class Mediana extends HttpProvider
 
     public const NEEDS_SENDER = false;
 
+    public const CALLS = true;
+
+    public const CALLS_READ_CODES = true;
+
     protected function text(Delivery $delivery): Result
     {
-        return $this->call('/sms/v1/send/sms', ['recipients' => [$delivery->to], 'messageText' => $delivery->text]);
+        return $this->call('/sms/v1/send/sms', ['recipients' => [$delivery->to], 'messageText' => $delivery->text, ...$this->line()]);
     }
 
     protected function template(Delivery $delivery): Result
@@ -29,15 +33,29 @@ final class Mediana extends HttpProvider
             'recipients' => [$delivery->to],
             'patternCode' => $delivery->template,
             'parameters' => self::named($delivery),
+            ...$this->line(),
         ]);
+    }
+
+    protected function voice(Delivery $delivery): Result
+    {
+        return $this->call('/Voip/v1/send/otp', ['recipient' => $delivery->to, 'otp' => $delivery->text]);
+    }
+
+    /**
+     * Without a line, Mediana chooses one for this type of message.
+     *
+     * @return array<string, string>
+     */
+    private function line(): array
+    {
+        return $this->account['sender'] === '' ? ['type' => 'Informational'] : ['sendingNumber' => $this->account['sender']];
     }
 
     /** @param array<string, mixed> $body */
     private function call(string $path, array $body): Result
     {
-        // Without a line, Mediana chooses one for this type of message.
-        $line = $this->account['sender'] === '' ? ['type' => 'Informational'] : ['sendingNumber' => $this->account['sender']];
-        $answer = $this->post($path, [...$body, ...$line], ['X-API-KEY' => $this->account['key']]);
+        $answer = $this->post($path, $body, ['X-API-KEY' => $this->account['key']]);
         if ($answer instanceof Result) {
             return $answer;
         }

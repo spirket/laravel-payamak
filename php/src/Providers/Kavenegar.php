@@ -20,6 +20,10 @@ class Kavenegar extends HttpProvider
 
     public const POSITIONAL = true;
 
+    public const CALLS = true;
+
+    public const CALLS_WITH_TEMPLATES = true;
+
     /**
      * A template's values, and how many spaces the provider takes in each.
      *
@@ -37,6 +41,17 @@ class Kavenegar extends HttpProvider
         return $this->call('/sms/send.json', $form);
     }
 
+    protected function voice(Delivery $delivery): Result
+    {
+        if ($delivery->template !== '') {
+            return $this->template($delivery);
+        }
+
+        return $this->call('/call/maketts.json', [
+            'receptor' => $delivery->to, 'message' => $delivery->text, 'localid' => (string) $delivery->id,
+        ]);
+    }
+
     protected function template(Delivery $delivery): Result
     {
         $form = ['receptor' => $delivery->to, 'template' => $delivery->template];
@@ -49,6 +64,10 @@ class Kavenegar extends HttpProvider
                 $name = array_keys(static::SPACES)[$i];
             }
             $form[$name] = self::value($param['value'], static::SPACES[$name]);
+        }
+
+        if ($delivery->voice) {
+            $form['type'] = 'call';
         }
 
         return $this->call('/verify/lookup.json', $form);
@@ -68,7 +87,11 @@ class Kavenegar extends HttpProvider
     /** Kavenegar doesn't send a localid twice. It returns the first message. */
     protected function confirm(Delivery $delivery): Result
     {
-        return $delivery->template === '' ? self::repeated($this->text($delivery)) : Result::unknown('');
+        if ($delivery->template !== '') {
+            return Result::unknown('');
+        }
+
+        return self::repeated($delivery->voice ? $this->voice($delivery) : $this->text($delivery));
     }
 
     /** @param array<string, string> $form */
@@ -99,7 +122,8 @@ class Kavenegar extends HttpProvider
             };
         }
 
-        $entry = $body['entries'][0] ?? [];
+        // A call's answer has one message without a list.
+        $entry = $body['entries'][0] ?? $body['entries'] ?? [];
         $id = self::scalar($entry['messageid'] ?? null);
         if ($id === '') {
             return self::fromStatus($status);

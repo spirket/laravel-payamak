@@ -27,7 +27,8 @@ p { margin: 0; }
 <ul>
 @foreach ($messages as $message)
 <li>
-<p class="about"><strong>{{ $message->to }}</strong><span class="{{ $message->status }}">{{ $message->status }}</span>@if ($message->provider)<span>{{ $message->provider }}</span>@endif<time>{{ $message->created_at }} UTC</time></p>
+<p class="about"><strong>{{ $message->to }}</strong><span class="{{ $message->status }}">{{ $message->status }}</span>@if ($message->provider)<span>{{ $message->provider }}</span>@endif
+@if ($message->voice ?? false)<span>voice call</span>@endif<time>{{ $message->created_at }} UTC</time></p>
 @if ($message->text)<p class="text" dir="auto">{{ $message->text }}</p>@endif
 @if ($message->template)<p>Template <strong>{{ $message->template }}</strong></p>@endif
 @if ($message->vars)<p class="text" dir="auto">{{ $message->vars }}</p>@endif

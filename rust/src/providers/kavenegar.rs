@@ -11,6 +11,8 @@ use crate::{Delivery, ProviderError};
 pub const PROVIDER: Included = Included {
     needs_sender: false,
     positional: true,
+    calls: true,
+    calls_with_templates: true,
     // Kavenegar doesn't send a localid twice. It returns the first message.
     confirm: Some(|api, delivery| {
         Box::pin(async move {
@@ -33,18 +35,27 @@ type Fields<'a> = Vec<(&'static str, Cow<'a, str>)>;
 
 async fn send(api: &Api, delivery: &Delivery) -> Result<String, ProviderError> {
     let (path, form) = if delivery.template.is_some() {
-        ("verify/lookup.json", template(delivery, [0, 0, 0, 5, 8])?)
+        let mut form = template(delivery, [0, 0, 0, 5, 8])?;
+        if delivery.voice {
+            form.push(("type", "call".into()));
+        }
+
+        ("verify/lookup.json", form)
     } else {
         let mut form = vec![
             ("receptor", Cow::from(&delivery.to)),
             ("message", (&delivery.text).into()),
             ("localid", delivery.id.to_string().into()),
         ];
-        if !api.sender.is_empty() {
-            form.push(("sender", (&api.sender).into()));
-        }
+        if delivery.voice {
+            ("call/maketts.json", form)
+        } else {
+            if !api.sender.is_empty() {
+                form.push(("sender", (&api.sender).into()));
+            }
 
-        ("sms/send.json", form)
+            ("sms/send.json", form)
+        }
     };
 
     result(&read(request(api, path).form(form)).await?)
@@ -92,7 +103,9 @@ pub(super) fn result(answer: &Answer) -> Result<String, ProviderError> {
         _ => return Err(ProviderError::Rejected(reason)),
     }
 
-    let entry = &answer.body["entries"][0];
+    // A call's answer has one message without a list.
+    let entries = &answer.body["entries"];
+    let entry = entries.get(0).unwrap_or(entries);
     let id = scalar(&entry["messageid"]);
     if id.is_empty() {
         return Err(answer.unreadable());

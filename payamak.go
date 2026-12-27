@@ -73,7 +73,7 @@ func (p *Package) Register(app *laravel.Registrar) error {
 	}
 	app.Services(&Service{cfg: cfg})
 	app.NotificationChannels(Channel)
-	app.Migrations(migration)
+	app.Migrations(migration, voiceMigration)
 	if cfg.Inbox && cfg.Store {
 		app.Web(func(route *routing.Router, _ *config.Config) {
 			route.Get("/payamak", inbox)
@@ -130,4 +130,17 @@ func (p *Pending) Send(ctx context.Context, text string) (Receipt, error) {
 // template's own name or number.
 func (p *Pending) Template(ctx context.Context, name string, vars Vars) (Receipt, error) {
 	return p.deliver(ctx, Message{Template: name, Vars: vars})
+}
+
+// Call calls the number and reads text to the person who answers. Providers
+// that can't make the call are skipped: some have no voice calls, and some read
+// only a code, such as "1234". It returns once a provider accepts the call, not
+// once someone answers it.
+func (p *Pending) Call(ctx context.Context, text string) (Receipt, error) {
+	return p.deliver(ctx, Message{Text: text, Voice: true})
+}
+
+// CallTemplate calls the number and reads a template of [Pending.Template].
+func (p *Pending) CallTemplate(ctx context.Context, name string, vars Vars) (Receipt, error) {
+	return p.deliver(ctx, Message{Template: name, Vars: vars, Voice: true})
 }

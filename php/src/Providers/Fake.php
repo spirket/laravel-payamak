@@ -21,6 +21,9 @@ final class Fake implements Provider
         $content = $delivery->template === ''
             ? ['text' => $delivery->text]
             : ['template' => $delivery->template, 'vars' => array_column($delivery->params, 'value', 'name')];
+        if ($delivery->voice) {
+            $content['voice'] = true;
+        }
         $this->log->info('PAYAMAK_PROVIDER is fake, so this text message was only written here.', ['to' => $delivery->to] + $content);
 
         return match ($this->result) {

@@ -76,6 +76,38 @@ type provider struct {
 	// confirm asks what became of a message whose answer is missing. It is nil
 	// when the provider can't tell.
 	confirm func(ctx context.Context, api api, d Delivery) result
+
+	// call makes a voice call. It is nil when the provider has none.
+	call func(ctx context.Context, api api, d Delivery) result
+	// callURL is the address for calls, when it isn't url.
+	callURL string
+	// callsWithTemplates says whether a call can read a template.
+	callsWithTemplates bool
+	// callsReadCodes says whether a call reads only a code, and no other text.
+	callsReadCodes bool
+}
+
+// cannotCall says why the provider can't make this call. It is empty when it can.
+func (p provider) cannotCall(d Delivery) string {
+	if p.custom != nil {
+		if _, ok := p.custom.(Caller); !ok && p.name != Fake {
+			return p.name + " has no voice calls"
+		}
+
+		return ""
+	}
+	switch {
+	case p.call == nil:
+		return p.name + " has no voice calls"
+	case d.Template == "" && p.text == nil:
+		return p.name + " sends only templates"
+	case d.Template != "" && !p.callsWithTemplates:
+		return p.name + " can't read a template in a call, so give the template a text for it"
+	case d.Template == "" && p.callsReadCodes && !isNumber(d.Text):
+		return p.name + " reads only a code in a call, so the text must have only digits"
+	}
+
+	return ""
 }
 
 var providers map[string]provider
@@ -96,10 +128,13 @@ type api struct {
 	client *httpclient.Client
 }
 
-func (p provider) api(cfg *Config) api {
+func (p provider) api(cfg *Config, call bool) api {
 	account := cfg.account(p.name)
 	if account.URL == "" {
 		account.URL = p.url
+		if call && p.callURL != "" {
+			account.URL = p.callURL
+		}
 	}
 	account.URL = strings.TrimSuffix(account.URL, "/")
 
@@ -138,6 +173,22 @@ func (a api) get[T any](ctx context.Context, path string) (T, int, *result) {
 
 func request[T any](ctx context.Context, send func(context.Context, string) (*httpclient.Response, error), url string) (T, int, *result) {
 	var answer T
+	res, failure := exchange(ctx, send, url)
+	if failure != nil {
+		return answer, 0, failure
+	}
+	if err := json.Unmarshal(res.Body, &answer, json.MatchCaseInsensitiveNames(true)); err != nil {
+		failure := fromStatus(res.Status)
+
+		return answer, res.Status, &failure
+	}
+
+	return answer, res.Status, nil
+}
+
+// exchange makes a request. When there is no answer, it returns what that means
+// for the message.
+func exchange(ctx context.Context, send func(context.Context, string) (*httpclient.Response, error), url string) (*httpclient.Response, *result) {
 	// A request that never got a connection can't have reached the provider.
 	var connected atomic.Bool
 	ctx = httptrace.WithClientTrace(ctx, &httptrace.ClientTrace{
@@ -157,15 +208,10 @@ func request[T any](ctx context.Context, send func(context.Context, string) (*ht
 			failure = unsure("the provider didn't answer in time")
 		}
 
-		return answer, 0, &failure
-	}
-	if err := json.Unmarshal(res.Body, &answer, json.MatchCaseInsensitiveNames(true)); err != nil {
-		failure := fromStatus(res.Status)
-
-		return answer, res.Status, &failure
+		return nil, &failure
 	}
 
-	return answer, res.Status, nil
+	return res, nil
 }
 
 // fromStatus is what an answer means when only its status can be read.

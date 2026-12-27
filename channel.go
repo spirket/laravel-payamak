@@ -28,6 +28,9 @@ type Message struct {
 	Vars Vars `json:"vars,omitzero"`
 	// Provider is the first provider to try, in place of the default one.
 	Provider string `json:"provider,omitzero"`
+	// Voice makes a voice call that reads the text or the template, in place of a
+	// text message. Providers without voice calls are skipped.
+	Voice bool `json:"voice,omitzero"`
 	// ID lets a provider recognize a message that it already got. Each message
 	// has a new one unless it is set. A queued message keeps its ID.
 	ID int64 `json:"id,omitzero"`

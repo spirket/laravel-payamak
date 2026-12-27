@@ -8,6 +8,8 @@ use crate::{Delivery, ProviderError};
 
 pub const PROVIDER: Included = Included {
     needs_sender: false,
+    calls: true,
+    calls_read_codes: true,
     ..Included::new("mediana", "https://api.mediana.ir", |api, delivery| {
         Box::pin(send(api, delivery))
     })
@@ -19,17 +21,24 @@ async fn send(api: &Api, delivery: &Delivery) -> Result<String, ProviderError> {
             "/sms/v1/send/pattern",
             json!({ "recipients": [delivery.to], "patternCode": template, "parameters": named(delivery) }),
         )
+    } else if delivery.voice {
+        (
+            "/Voip/v1/send/otp",
+            json!({ "recipient": delivery.to, "otp": delivery.text }),
+        )
     } else {
         (
             "/sms/v1/send/sms",
             json!({ "recipients": [delivery.to], "messageText": delivery.text }),
         )
     };
-    // Without a line, Mediana chooses one for this type of message.
-    if api.sender.is_empty() {
-        body["type"] = json!("Informational");
-    } else {
-        body["sendingNumber"] = json!(api.sender);
+    // Without a line, Mediana chooses one for this type of message. A call has none.
+    if !delivery.voice {
+        if api.sender.is_empty() {
+            body["type"] = json!("Informational");
+        } else {
+            body["sendingNumber"] = json!(api.sender);
+        }
     }
 
     let answer = read(api.post(path).header("X-API-KEY", &api.key).json(body)).await?;

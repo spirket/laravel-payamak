@@ -31,6 +31,9 @@ fn list(messages: &[StoredMessage]) -> String {
         if let Some(provider) = &message.provider {
             let _ = write!(list, "<span>{}</span>", escape(provider));
         }
+        if message.voice {
+            list.push_str("<span>voice call</span>");
+        }
         let _ = write!(
             list,
             "<time>{} UTC</time></p>",

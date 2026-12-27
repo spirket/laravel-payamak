@@ -8,6 +8,8 @@ use crate::{Delivery, ProviderError};
 
 pub const PROVIDER: Included = Included {
     templates_need_sender: true,
+    calls: true,
+    calls_read_codes: true,
     ..Included::new("ippanel", "https://edge.ippanel.com/v1", |api, delivery| {
         Box::pin(send(api, delivery))
     })
@@ -22,6 +24,12 @@ async fn send(api: &Api, delivery: &Delivery) -> Result<String, ProviderError> {
             "code": template,
             "recipients": recipients,
             "params": named(delivery),
+        })
+    } else if delivery.voice {
+        json!({
+            "sending_type": "votp",
+            "message": delivery.text,
+            "params": { "recipients": recipients },
         })
     } else {
         json!({

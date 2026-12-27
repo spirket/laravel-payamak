@@ -6,6 +6,7 @@ use laravel::event::Event;
 use crate::actions::send_message;
 use crate::fake::Recording;
 use crate::provider::AnyProvider;
+use crate::templates::AnyTemplates;
 use crate::{Error, Message};
 
 /// Says who sent a message.
@@ -42,13 +43,15 @@ pub struct MessageFailed {
 /// What the package keeps in the application's container.
 pub(crate) struct Service {
     pub custom: BTreeMap<String, Arc<dyn AnyProvider>>,
+    pub templates: Option<Arc<dyn AnyTemplates>>,
     fake: Mutex<Option<Arc<Recording>>>,
 }
 
 impl Service {
-    pub fn new(custom: BTreeMap<String, Arc<dyn AnyProvider>>) -> Self {
+    pub fn new(custom: BTreeMap<String, Arc<dyn AnyProvider>>, templates: Option<Arc<dyn AnyTemplates>>) -> Self {
         Self {
             custom,
+            templates,
             fake: Mutex::new(None),
         }
     }
@@ -144,6 +147,40 @@ impl Pending {
         vars: impl IntoIterator<Item = (K, V)>,
     ) -> Result<Receipt, Error> {
         let message = Message::template(name, vars);
+
+        self.message(message).await
+    }
+
+    /// Calls the number and reads the text to the person who answers. Providers that can't make the call are skipped: some
+    /// have no voice calls, and some read only a code, such as `1234`. It returns once a provider accepts the call, not once
+    /// someone answers it.
+    ///
+    /// # Errors
+    ///
+    /// Returns each kind of [`Error`].
+    ///
+    /// # Panics
+    ///
+    /// Panics outside an application with [`PayamakServiceProvider`](crate::PayamakServiceProvider).
+    pub async fn call(self, text: impl Into<String>) -> Result<Receipt, Error> {
+        self.message(Message::call(text)).await
+    }
+
+    /// Calls the number and reads a template of [`template`](Self::template).
+    ///
+    /// # Errors
+    ///
+    /// Returns each kind of [`Error`].
+    ///
+    /// # Panics
+    ///
+    /// Panics outside an application with [`PayamakServiceProvider`](crate::PayamakServiceProvider).
+    pub async fn call_template<K: Into<String>, V: ToString>(
+        self,
+        name: impl Into<String>,
+        vars: impl IntoIterator<Item = (K, V)>,
+    ) -> Result<Receipt, Error> {
+        let message = Message::call_template(name, vars);
 
         self.message(message).await
     }

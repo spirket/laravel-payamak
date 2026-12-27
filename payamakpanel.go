@@ -2,6 +2,9 @@ package payamak
 
 import (
 	"context"
+	"encoding/xml"
+	"net/http"
+	"net/url"
 	"strconv"
 	"strings"
 )
@@ -10,9 +13,44 @@ import (
 //
 // https://www.melipayamak.com/api/ and https://farapayamak.ir/content/webservice/
 var (
-	melipayamak = payamakPanel(Melipayamak)
+	melipayamak = melipayamakWithCalls()
 	farapayamak = payamakPanel(Farapayamak)
 )
+
+// Only Melipayamak's documentation has voice calls:
+// https://www.melipayamak.com/api/sendspeechtext/
+func melipayamakWithCalls() provider {
+	p := payamakPanel(Melipayamak)
+	p.callURL = "https://api.payamak-panel.com/post/Voice.asmx"
+	p.call = func(ctx context.Context, api api, d Delivery) result {
+		form := url.Values{"username": {api.Username}, "password": {api.Key}, "text": {d.Text}, "to": {d.To}}
+		res, failure := exchange(ctx, api.client.Form(form).Post, api.URL+"/SendSpeechText")
+		if failure != nil {
+			return *failure
+		}
+		// The answer is XML with one value: <string xmlns="...">123</string>
+		var value string
+		if res.Status != http.StatusOK || xml.Unmarshal(res.Body, &value) != nil {
+			return fromStatus(res.Status)
+		}
+
+		value = strings.TrimSpace(value)
+		code, err := strconv.Atoi(value)
+		message, known := payamakPanelCodes[code]
+		switch {
+		case value == "1" || len(value) >= 10 && strings.Trim(value, "0123456789") == "":
+			return sent(value)
+		case err != nil || !known:
+			return unsure(answered("", value))
+		case code == 18:
+			return refuse(answered(message, value))
+		default:
+			return reject(answered(message, value))
+		}
+	}
+
+	return p
+}
 
 func payamakPanel(name string) provider {
 	return provider{

@@ -22,16 +22,25 @@ final class MsgWay extends HttpProvider
 
     public const POSITIONAL = true;
 
+    public const CALLS = true;
+
+    public const CALLS_WITH_TEMPLATES = true;
+
     protected function text(Delivery $delivery): Result
     {
         return Result::rejected('msgway sends only templates');
+    }
+
+    protected function voice(Delivery $delivery): Result
+    {
+        return $this->template($delivery);
     }
 
     protected function template(Delivery $delivery): Result
     {
         $body = [
             'mobile' => '+98'.substr($delivery->to, 1),
-            'method' => 'sms',
+            'method' => $delivery->voice ? 'ivr' : 'sms',
             'templateID' => (int) $delivery->template,
         ];
         // A login code has its own field. The other values go by their order.

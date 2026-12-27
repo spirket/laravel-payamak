@@ -50,6 +50,20 @@ impl Api {
     }
 }
 
+/// Makes a request whose answer is XML with one value: `<string xmlns="...">123</string>`.
+pub(crate) async fn read_xml(request: PendingRequest) -> Result<String, ProviderError> {
+    let response = request.send().await?;
+    let status = response.status().as_u16();
+    let text = response.text();
+    let value = text
+        .split_once("<string")
+        .and_then(|(_, rest)| rest.split_once('>'))
+        .and_then(|(_, rest)| rest.split_once("</string>"))
+        .map(|(value, _)| value.trim().to_owned());
+
+    value.filter(|_| status == 200).ok_or_else(|| from_status(status))
+}
+
 pub(crate) async fn read(request: PendingRequest) -> Result<Answer, ProviderError> {
     let response = request.send().await?;
     let status = response.status().as_u16();

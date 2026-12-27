@@ -9,6 +9,8 @@ use crate::{Delivery, ProviderError};
 pub const PROVIDER: Included = Included {
     numeric_sender: true,
     positional: true,
+    calls: true,
+    calls_read_codes: true,
     confirm: Some(|api, delivery| Box::pin(find(api, delivery))),
     ..Included::new("payamresan", "https://www.payam-resan.com/uapi/v4", |api, delivery| {
         Box::pin(send(api, delivery))
@@ -24,6 +26,19 @@ async fn send(api: &Api, delivery: &Delivery) -> Result<String, ProviderError> {
         api.json(
             "/SendTokenMulti",
             json!({ "apiKey": api.key, "templateKey": template, "recipients": [recipient] }),
+        )
+        .await?
+    } else if delivery.voice {
+        // https://github.com/Mojeshahr/go-sms-webservice has this one, and the page above doesn't.
+        api.json(
+            "/SendVoiceOtp",
+            json!({
+                "apiKey": api.key,
+                "destination": destination,
+                "userTraceId": trace_id,
+                "code": delivery.text,
+                "repeat": false,
+            }),
         )
         .await?
     } else {

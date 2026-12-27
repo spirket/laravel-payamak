@@ -301,3 +301,77 @@ func TestWrongSettingsStopTheApplication(t *testing.T) {
 		}
 	}
 }
+
+// caller is a provider of the application's own that makes calls.
+type caller struct{ payamak.ProviderFunc }
+
+func (caller) Call(_ context.Context, d payamak.Delivery) (string, error) {
+	return "call-" + d.Text, nil
+}
+
+func TestCalls(t *testing.T) {
+	ctx := boot(t, env{"PAYAMAK_INBOX": "true"}, laravel.Options{})
+	if _, err := payamak.To("09121234567").Call(ctx.Context(), "کد شما ۴۸۲۱"); err != nil {
+		t.Fatal(err)
+	}
+	ctx.Get("/payamak").AssertOK().AssertSee("voice call")
+
+	client := boot(t, env{}, laravel.Options{}, withFailover, func(cfg *payamak.Config) {
+		text := payamak.ProviderFunc(func(context.Context, payamak.Delivery) (string, error) { return "text", nil })
+		cfg.Providers = map[string]payamak.Provider{"texts": text, "calls": caller{text}}
+		cfg.Accounts[payamak.FarazSMS].Key = "key"
+	})
+	receipt, err := payamak.To("09121234567").Via("texts").Failover("calls").Call(client.Context(), "hi")
+	if err != nil || receipt != (payamak.Receipt{Provider: "calls", ID: "call-hi"}) {
+		t.Errorf("got %+v and %v", receipt, err)
+	}
+
+	sms := payamaktest.New(t, client)
+	_, err = payamak.To("09121234567").Via(payamak.SMSIR).Failover(payamak.FarazSMS, "texts").Call(client.Context(), "سلام")
+	if invalid, ok := errors.AsType[*payamak.InvalidError](err); !ok || !strings.Contains(invalid.Reason, "smsir has no voice calls; farazsms reads only a code in a call, so the text must have only digits; texts has no voice calls") {
+		t.Errorf("got %v", err)
+	}
+	if _, err := payamak.To("09121234567").CallTemplate(client.Context(), "login", payamak.Vars{"code": "1234"}); err != nil {
+		t.Error(err)
+	}
+	sms.AssertSentCount(1)
+	sms.AssertSent(func(sent payamaktest.Sent) bool { return sent.Provider == payamak.Kavenegar && sent.Message.Voice })
+}
+
+func TestTheApplicationCanFindTemplates(t *testing.T) {
+	var broken error
+	client := boot(t, env{}, laravel.Options{}, withFailover, func(cfg *payamak.Config) {
+		cfg.Templates = map[string]map[string]payamak.Template{
+			"login": {payamak.Kavenegar: {Text: "settings {code}"}},
+			"order": {payamak.Kavenegar: {Text: "settings {code}"}},
+		}
+		cfg.FindTemplate = func(_ context.Context, name string) (map[string]payamak.Template, error) {
+			switch name {
+			case "login":
+				return map[string]payamak.Template{payamak.SMSIR: {Text: "table {code}"}}, broken
+			case "wrong":
+				return map[string]payamak.Template{payamak.SMSIR: {ID: "letters"}}, nil
+			default:
+				return nil, nil
+			}
+		}
+	})
+	sms := payamaktest.New(t, client)
+	send := func(name string) (payamak.Receipt, error) {
+		return payamak.To("09121234567").Template(client.Context(), name, payamak.Vars{"code": "1"})
+	}
+
+	for name, provider := range map[string]string{"login": payamak.SMSIR, "order": payamak.Kavenegar, "its-own-name": payamak.Kavenegar} {
+		if receipt, err := send(name); err != nil || receipt.Provider != provider {
+			t.Errorf("%s: got %+v and %v, not %s", name, receipt, err, provider)
+		}
+	}
+	if _, err := send("wrong"); err == nil || !strings.Contains(err.Error(), "must be a number") {
+		t.Errorf("got %v", err)
+	}
+	broken = errors.New("the database is down")
+	if _, err := send("login"); !errors.Is(err, broken) {
+		t.Errorf("got %v", err)
+	}
+	sms.AssertSentCount(3)
+}

@@ -1,6 +1,7 @@
 package payamak
 
 import (
+	"context"
 	"fmt"
 	"maps"
 	"slices"
@@ -59,6 +60,11 @@ type Config struct {
 	//		},
 	//	}
 	Templates map[string]map[string]Template
+	// FindTemplate finds a template by your name for it, such as in a table that
+	// an admin can change. It returns the versions by provider, as in Templates.
+	// It is asked for each message with a template, so cache its answer. When it
+	// finds none, the template comes from Templates.
+	FindTemplate func(ctx context.Context, name string) (map[string]Template, error)
 
 	// Providers has your own providers, by name. Failover, templates, and tests
 	// treat them like the included ones.

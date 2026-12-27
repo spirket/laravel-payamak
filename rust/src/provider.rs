@@ -29,6 +29,10 @@ use crate::Delivery;
 /// }
 /// ```
 pub trait Provider: Send + Sync + 'static {
+    /// Whether the provider can make voice calls. [`send`](Self::send) then gets them too, with
+    /// [`Delivery::voice`]. Without it, a call skips the provider.
+    const CALLS: bool = false;
+
     /// Returns the provider's number for the message once the provider accepts it.
     fn send(&self, delivery: &Delivery) -> impl Future<Output = Result<String, ProviderError>> + Send;
 }
@@ -111,10 +115,15 @@ pub(crate) type Sending<'a> = Pin<Box<dyn Future<Output = Result<String, Provide
 
 /// A [`Provider`] of any type.
 pub(crate) trait AnyProvider: Send + Sync {
+    fn calls(&self) -> bool;
     fn send_boxed<'a>(&'a self, delivery: &'a Delivery) -> Sending<'a>;
 }
 
 impl<P: Provider> AnyProvider for P {
+    fn calls(&self) -> bool {
+        P::CALLS
+    }
+
     fn send_boxed<'a>(&'a self, delivery: &'a Delivery) -> Sending<'a> {
         Box::pin(self.send(delivery))
     }

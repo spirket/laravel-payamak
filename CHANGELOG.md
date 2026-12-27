@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0
+
+- Voice calls that read a login code or a text, through Kavenegar, Ghasedak, Melipayamak, FarazSMS, Payam Resan, IPPanel, Asanak, Mediana, and MsgWay: `Call` and `CallTemplate` in Go, `call` and `call_template` in Rust, and `call` and `callTemplate` in PHP.
+- Templates from your own place, such as a table that an admin can change: `Config.FindTemplate` in Go, `with_templates` in Rust, and `Payamak::findTemplatesUsing` in PHP.
+- The guide has a table of what each provider can do.
+
+To upgrade, run the application's migrations, which add a `voice` column to `payamak_messages`. In Rust, `Message` and `Delivery` have a new `voice` field, so code that makes one with every field needs it.
+
 ## 0.1.0
 
 The first version, for Laravel Go, Laravel Rust, and Laravel for PHP.

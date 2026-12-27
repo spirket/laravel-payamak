@@ -22,6 +22,12 @@ final class Asanak extends HttpProvider
 
     public const NUMERIC_TEMPLATES = true;
 
+    public const CALL_URL = 'https://callapi.asanak.com/v1';
+
+    public const CALLS = true;
+
+    public const CALLS_READ_CODES = true;
+
     protected function text(Delivery $delivery): Result
     {
         return $this->call('/sendsms', [
@@ -38,6 +44,23 @@ final class Asanak extends HttpProvider
             'destination' => $delivery->to,
             'parameters' => self::named($delivery),
         ]);
+    }
+
+    protected function voice(Delivery $delivery): Result
+    {
+        $answer = $this->post('/call/otp', [
+            'username' => $this->account['username'],
+            'password' => $this->account['key'],
+            'code' => $delivery->text,
+            'destination' => $delivery->to,
+        ]);
+        if ($answer instanceof Result) {
+            return $answer;
+        }
+        [$status, $body] = $answer;
+        $id = self::scalar($body['call_id'] ?? null);
+
+        return ($body['success'] ?? null) === true && $id !== '' ? Result::sent($id) : self::fromStatus($status);
     }
 
     /** @param array<string, mixed> $body */

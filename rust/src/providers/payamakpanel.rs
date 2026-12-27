@@ -5,7 +5,7 @@
 use serde_json::json;
 
 use super::Included;
-use crate::api::{Api, answered, number, scalar};
+use crate::api::{Api, answered, number, read_xml, scalar};
 use crate::{Delivery, ProviderError};
 
 const URL: &str = "https://rest.payamak-panel.com/api/SendSMS";
@@ -14,7 +14,18 @@ pub const MELIPAYAMAK: Included = Included {
     username: true,
     numeric_templates: true,
     positional: true,
-    ..Included::new("melipayamak", URL, |api, delivery| Box::pin(send(api, delivery, true)))
+    // Only Melipayamak's documentation has voice calls.
+    calls: true,
+    call_url: Some("https://api.payamak-panel.com/post/Voice.asmx"),
+    ..Included::new("melipayamak", URL, |api, delivery| {
+        Box::pin(async move {
+            if delivery.voice {
+                call(api, delivery).await
+            } else {
+                send(api, delivery, true).await
+            }
+        })
+    })
 };
 
 pub const FARAPAYAMAK: Included = Included {
@@ -85,6 +96,32 @@ async fn send(api: &Api, delivery: &Delivery, blacklist: bool) -> Result<String,
         -6 | -100 => ProviderError::Unknown(reason),
         _ if known.is_none() && returned == 1 => ProviderError::Unknown(reason),
         _ => ProviderError::Rejected(reason),
+    })
+}
+
+/// <https://www.melipayamak.com/api/sendspeechtext/>
+async fn call(api: &Api, delivery: &Delivery) -> Result<String, ProviderError> {
+    let form = [
+        ("username", &api.username),
+        ("password", &api.key),
+        ("text", &delivery.text),
+        ("to", &delivery.to),
+    ];
+    let value = read_xml(api.post("/SendSpeechText").form(form)).await?;
+    if value == "1" || value.len() >= 10 && value.bytes().all(|byte| byte.is_ascii_digit()) {
+        return Ok(value);
+    }
+
+    let code = value.parse().ok();
+    let Some((code, message)) = code.and_then(|code| Some((code, describe(code)?))) else {
+        return Err(ProviderError::Unknown(format!("code {value}")));
+    };
+    let reason = answered(message, code);
+
+    Err(if code == 18 {
+        ProviderError::Refused(reason)
+    } else {
+        ProviderError::Rejected(reason)
     })
 }
 

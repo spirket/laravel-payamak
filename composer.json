@@ -1,6 +1,6 @@
 {
     "name": "spirket/laravel-payamak",
-    "description": "Text messages through Kavenegar, sms.ir, Melipayamak, Farapayamak, FarazSMS, Payam Resan, NikSMS, Ghasedak, Magfa, IPPanel, Asanak, Amoot, MsgWay, Najva, Mediana, and Raygan SMS, with failover and a fake provider.",
+    "description": "Text messages and voice calls through Kavenegar, sms.ir, Melipayamak, Farapayamak, FarazSMS, Payam Resan, NikSMS, Ghasedak, Magfa, IPPanel, Asanak, Amoot, MsgWay, Najva, Mediana, and Raygan SMS, with failover and a fake provider.",
     "keywords": ["laravel", "sms", "payamak", "iran", "kavenegar", "melipayamak", "sms.ir", "otp", "notification"],
     "license": "MIT",
     "authors": [

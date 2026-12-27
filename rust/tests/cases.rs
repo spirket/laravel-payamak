@@ -85,7 +85,7 @@ fn fields(encoded: &str) -> Value {
 }
 
 /// Compares each request with the case, and answers it.
-async fn serve(listener: TcpListener, exchanges: Vec<Value>, served: Arc<AtomicUsize>) {
+async fn serve(listener: TcpListener, exchanges: Vec<Value>, voice: bool, served: Arc<AtomicUsize>) {
     let mut lost = Vec::new();
     loop {
         let (mut stream, _) = listener.accept().await.unwrap();
@@ -99,7 +99,11 @@ async fn serve(listener: TcpListener, exchanges: Vec<Value>, served: Arc<AtomicU
             exchange["query"].as_object().map_or(json!({}), |query| json!(query))
         );
         let (name, path) = path[1..].split_once('/').unwrap();
-        let (_, url) = URLS.iter().find(|(provider, _)| *provider == name).unwrap();
+        let url = match name {
+            "melipayamak" if voice => "https://api.payamak-panel.com/post/Voice.asmx",
+            "asanak" if voice => "https://callapi.asanak.com/v1",
+            _ => URLS.iter().find(|(provider, _)| *provider == name).unwrap().1,
+        };
         assert_eq!(format!("{url}/{path}"), text(&exchange["url"]));
         for (name, value) in exchange["headers"].as_object().into_iter().flatten() {
             assert_eq!(
@@ -225,7 +229,7 @@ async fn test(contract: &Value, case: &Value) {
     let exchanges = case["exchanges"].as_array().unwrap().clone();
     let expected_requests = exchanges.len();
     let served = Arc::new(AtomicUsize::new(0));
-    let serving = tokio::spawn(serve(listener, exchanges, Arc::clone(&served)));
+    let serving = tokio::spawn(serve(listener, exchanges, case["voice"] == true, Arc::clone(&served)));
 
     let app = application(contract, case, &server, &closed);
     let result = app
@@ -240,6 +244,7 @@ async fn test(contract: &Value, case: &Value) {
                 Some(name) => Message::template(name, vars),
                 None => Message::text(text(&contract["text"])),
             };
+            message.voice = case["voice"] == true;
             message.id = contract["id"].as_u64().unwrap();
 
             pending.message(message).await

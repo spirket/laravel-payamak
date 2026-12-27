@@ -13,27 +13,36 @@ var mediana = provider{
 	url:  "https://api.mediana.ir",
 	key:  "API_KEY",
 	text: func(ctx context.Context, api api, d Delivery) result {
-		return medianaSend(ctx, api, "/sms/v1/send/sms", map[string]any{
+		return medianaSend(ctx, api, "/sms/v1/send/sms", medianaLine(api, map[string]any{
 			"recipients":  []string{d.To},
 			"messageText": d.Text,
-		})
+		}))
 	},
 	template: func(ctx context.Context, api api, d Delivery) result {
-		return medianaSend(ctx, api, "/sms/v1/send/pattern", map[string]any{
+		return medianaSend(ctx, api, "/sms/v1/send/pattern", medianaLine(api, map[string]any{
 			"recipients":  []string{d.To},
 			"patternCode": d.Template,
 			"parameters":  named(d),
-		})
+		}))
+	},
+	callsReadCodes: true,
+	call: func(ctx context.Context, api api, d Delivery) result {
+		return medianaSend(ctx, api, "/Voip/v1/send/otp", map[string]any{"recipient": d.To, "otp": d.Text})
 	},
 }
 
-func medianaSend(ctx context.Context, api api, path string, body map[string]any) result {
-	// Without a line, Mediana chooses one for this type of message.
+// medianaLine adds the line. Without one, Mediana chooses it for this type of message.
+func medianaLine(api api, body map[string]any) map[string]any {
 	if api.Sender == "" {
 		body["type"] = "Informational"
 	} else {
 		body["sendingNumber"] = api.Sender
 	}
+
+	return body
+}
+
+func medianaSend(ctx context.Context, api api, path string, body map[string]any) result {
 	answer, status, failure := api.header("X-API-KEY", api.Key).json[struct {
 		Meta *struct {
 			Message scalar `json:"errorMessage"`

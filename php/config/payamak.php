@@ -19,7 +19,8 @@ return [
 
     // The templates that you made in the providers' panels, by a name that you choose and then by provider. "params" lists
     // the values that the provider gets, as the name of a variable or as "CODE=code" when the provider calls it something
-    // else. "text" sends normal text in place of a template.
+    // else. "text" sends normal text in place of a template. To keep
+    // templates in your database, see Payamak::findTemplatesUsing().
     'templates' => [
         // 'login' => [
         //     'kavenegar' => ['id' => 'login-code'],

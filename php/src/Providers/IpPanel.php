@@ -18,6 +18,10 @@ final class IpPanel extends HttpProvider
 
     public const TEMPLATES_NEED_SENDER = true;
 
+    public const CALLS = true;
+
+    public const CALLS_READ_CODES = true;
+
     protected function text(Delivery $delivery): Result
     {
         return $this->call([
@@ -36,6 +40,15 @@ final class IpPanel extends HttpProvider
             'code' => $delivery->template,
             'recipients' => ['+98'.substr($delivery->to, 1)],
             'params' => self::named($delivery),
+        ]);
+    }
+
+    protected function voice(Delivery $delivery): Result
+    {
+        return $this->call([
+            'sending_type' => 'votp',
+            'message' => $delivery->text,
+            'params' => ['recipients' => ['+98'.substr($delivery->to, 1)]],
         ]);
     }
 

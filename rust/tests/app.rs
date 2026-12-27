@@ -1,3 +1,4 @@
+use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex};
 
 use laravel::db;
@@ -6,8 +7,8 @@ use laravel::foundation::ApplicationBuilder;
 use laravel::notification::{self, Receives};
 use laravel::testing::prelude::*;
 use laravel_payamak::{
-    Delivery, Error, Message, MessageFailed, MessageSent, Payamak, PayamakConfig, PayamakServiceProvider, Provider,
-    ProviderError, Template, fake, to,
+    Delivery, Error, FindTemplate, Message, MessageFailed, MessageSent, Payamak, PayamakConfig, PayamakServiceProvider,
+    Provider, ProviderError, Template, fake, to,
 };
 use serde::{Deserialize, Serialize};
 
@@ -19,6 +20,33 @@ impl Provider for MyPanel {
             "refused" => Err(ProviderError::Refused("blocked".into())),
             _ => Ok(format!("g-{}", delivery.to)),
         }
+    }
+}
+
+struct MyCalls;
+
+impl Provider for MyCalls {
+    const CALLS: bool = true;
+
+    async fn send(&self, delivery: &Delivery) -> Result<String, ProviderError> {
+        Ok(format!(
+            "{} {}",
+            if delivery.voice { "call" } else { "text" },
+            delivery.text
+        ))
+    }
+}
+
+struct MyTemplates;
+
+impl FindTemplate for MyTemplates {
+    async fn find(&self, name: &str) -> laravel::Result<BTreeMap<String, Template>> {
+        Ok(match name {
+            "login" => [("smsir".to_owned(), Template::text("table {code}"))].into(),
+            "wrong" => [("smsir".to_owned(), Template::id("letters"))].into(),
+            "broken" => return Err(laravel::Error::msg("the database is down")),
+            _ => BTreeMap::new(),
+        })
     }
 }
 
@@ -400,4 +428,88 @@ async fn wrong_settings_stop_the_application() {
         let error = app.create().boot().await.unwrap_err();
         assert!(error.to_string().contains(expected), "{error}");
     }
+}
+
+fn with_calls() -> Application {
+    Application::configure()
+        .for_testing(env!("CARGO_MANIFEST_DIR"))
+        .with_envs([("DATABASE_URL", "sqlite::memory:")])
+        .with_envs(FAILOVER)
+        .with_envs([("FARAZSMS_API_KEY", "c")])
+        .with_providers(|providers| {
+            providers.add(
+                PayamakServiceProvider::new()
+                    .with_provider("texts", MyPanel)
+                    .with_provider("calls", MyCalls)
+                    .with_templates(MyTemplates),
+            );
+        })
+        .with_config(|config, _| {
+            config.section_mut::<PayamakConfig>().templates = ["login", "order"]
+                .map(|name| {
+                    let template = Template::text("settings {code}");
+
+                    (name.to_owned(), [("kavenegar".to_owned(), template)].into())
+                })
+                .into();
+        })
+        .create()
+}
+
+#[laravel::test(app = with_inbox)]
+async fn the_inbox_shows_calls(app: Application) -> laravel::Result<()> {
+    to("09121234567").call("کد شما ۴۸۲۱").await?;
+
+    app.get("/payamak").await.assert_ok().assert_see("voice call");
+
+    Ok(())
+}
+
+#[laravel::test(app = with_calls)]
+async fn calls(_app: Application) -> laravel::Result<()> {
+    let receipt = to("09121234567").via("texts").failover(["calls"]).call("hi").await?;
+    assert_eq!((receipt.provider.as_str(), receipt.id.as_str()), ("calls", "call hi"));
+
+    let sms = fake().await;
+    let error = to("09121234567")
+        .via("smsir")
+        .failover(["farazsms", "texts"])
+        .call("سلام")
+        .await
+        .unwrap_err();
+    assert_eq!(
+        error,
+        Error::Invalid(
+            "no provider can make this call: smsir has no voice calls; farazsms reads only a code in a call, so the text must have only digits; texts has no voice calls"
+                .into()
+        )
+    );
+    to("09121234567")
+        .call_template("its-own-name", [("code", 1234)])
+        .await?;
+    sms.assert_sent_count(1)
+        .assert_sent(|sent| sent.provider == "kavenegar" && sent.message.voice);
+
+    Ok(())
+}
+
+#[laravel::test(app = with_calls)]
+async fn the_application_can_find_templates(_app: Application) {
+    let sms = fake().await;
+    let send = async |name: &str| to("09121234567").template(name, [("code", 1)]).await;
+
+    for (name, provider) in [
+        ("login", "smsir"),
+        ("order", "kavenegar"),
+        ("its-own-name", "kavenegar"),
+    ] {
+        assert_eq!(send(name).await.unwrap().provider, provider);
+    }
+    assert!(matches!(send("wrong").await, Err(Error::Invalid(reason)) if reason.contains("must be a number")));
+    let error = send("broken").await.unwrap_err();
+    assert!(
+        matches!(&error, Error::Template(reason) if reason.contains("the database is down")) && !error.is_permanent(),
+        "{error}"
+    );
+    sms.assert_sent_count(3);
 }

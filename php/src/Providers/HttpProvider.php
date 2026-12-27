@@ -14,6 +14,7 @@ use Negahi\Payamak\Contracts\Provider;
 use Negahi\Payamak\Delivery;
 use Negahi\Payamak\Outcome;
 use Negahi\Payamak\Result;
+use Negahi\Payamak\Settings;
 use Throwable;
 
 /** @internal */
@@ -22,6 +23,9 @@ abstract class HttpProvider implements Provider
     public const NAME = '';
 
     public const URL = '';
+
+    /** The address for calls, when it isn't URL. */
+    public const CALL_URL = '';
 
     /** The end of the name of the variable that has the key. */
     public const KEY = 'API_KEY';
@@ -45,10 +49,21 @@ abstract class HttpProvider implements Provider
     /** Whether the provider gets a template's values by their order, without names. */
     public const POSITIONAL = false;
 
+    public const CALLS = false;
+
+    /** Whether a call can read a template. */
+    public const CALLS_WITH_TEMPLATES = false;
+
+    /** Whether a call reads only a code, and no other text. */
+    public const CALLS_READ_CODES = false;
+
     /** libcurl's codes for a name that wasn't found, a refused connection, and a failed handshake. */
     private const NEVER_CONNECTED = [5, 6, 7, 35, 60];
 
     private const TIMED_OUT = 28;
+
+    /** The address for the message that is being sent. */
+    protected string $url = '';
 
     /** @param array{username: string, key: string, sender: string, url: string} $account */
     final public function __construct(
@@ -60,6 +75,26 @@ abstract class HttpProvider implements Provider
     abstract protected function text(Delivery $delivery): Result;
 
     abstract protected function template(Delivery $delivery): Result;
+
+    /** Makes a voice call. */
+    protected function voice(Delivery $delivery): Result
+    {
+        return Result::rejected(static::NAME.' has no voice calls');
+    }
+
+    /** Says why the provider can't make this call. */
+    final public static function cannotCall(Delivery $delivery): ?string
+    {
+        $isTemplate = $delivery->template !== '';
+
+        return match (true) {
+            ! static::CALLS => static::NAME.' has no voice calls',
+            ! $isTemplate && ! static::TEXTS => static::NAME.' sends only templates',
+            $isTemplate && ! static::CALLS_WITH_TEMPLATES => static::NAME." can't read a template in a call, so give the template a text for it",
+            ! $isTemplate && static::CALLS_READ_CODES && ! Settings::isNumber($delivery->text) => static::NAME.' reads only a code in a call, so the text must have only digits',
+            default => null,
+        };
+    }
 
     /** Asks what became of a message whose answer is missing. */
     protected function confirm(Delivery $delivery): Result
@@ -73,11 +108,16 @@ abstract class HttpProvider implements Provider
         if (! $isTemplate && ! static::TEXTS) {
             return Result::rejected(static::NAME.' sends only templates');
         }
-        if ($this->account['sender'] === '' && ($isTemplate ? static::TEMPLATES_NEED_SENDER : static::NEEDS_SENDER)) {
+        if (! $delivery->voice && $this->account['sender'] === '' && ($isTemplate ? static::TEMPLATES_NEED_SENDER : static::NEEDS_SENDER)) {
             return Result::rejected(strtoupper(static::NAME)."_SENDER isn't set");
         }
 
-        $result = $isTemplate ? $this->template($delivery) : $this->text($delivery);
+        $this->url = $this->account['url'] ?: ($delivery->voice && static::CALL_URL !== '' ? static::CALL_URL : static::URL);
+        $result = match (true) {
+            $delivery->voice => $this->voice($delivery),
+            $isTemplate => $this->template($delivery),
+            default => $this->text($delivery),
+        };
         if ($result->outcome !== Outcome::Unknown) {
             return $result;
         }
@@ -106,7 +146,7 @@ abstract class HttpProvider implements Provider
     {
         return $this->request(fn (PendingRequest $request) => $request
             ->when($form, static fn (PendingRequest $request) => $request->asForm())
-            ->post($this->account['url'].$path, $body), $headers);
+            ->post($this->url.$path, $body), $headers);
     }
 
     /**
@@ -116,7 +156,7 @@ abstract class HttpProvider implements Provider
      */
     protected function get(string $path, array $query = [], array $headers = []): array|Result
     {
-        return $this->request(fn (PendingRequest $request) => $request->get($this->account['url'].$path, $query ?: null), $headers);
+        return $this->request(fn (PendingRequest $request) => $request->get($this->url.$path, $query ?: null), $headers);
     }
 
     /** @return array{Authorization: string} */
@@ -138,17 +178,30 @@ abstract class HttpProvider implements Provider
      */
     private function request(Closure $send, array $headers): array|Result
     {
+        $response = $this->exchange($send, $headers);
+        if ($response instanceof Result) {
+            return $response;
+        }
+        $answer = json_decode($response->body(), true, 64, JSON_BIGINT_AS_STRING);
+
+        return is_array($answer) ? [$response->status(), self::lowercase($answer)] : self::fromStatus($response->status());
+    }
+
+    /**
+     * Makes a request, or returns what it means that there is no answer.
+     *
+     * @param  Closure(PendingRequest): Response  $send
+     * @param  array<string, string>  $headers
+     */
+    protected function exchange(Closure $send, array $headers = []): Response|Result
+    {
         try {
-            $response = $send($this->http->acceptJson()
+            return $send($this->http->acceptJson()
                 ->withHeaders($headers)
                 ->withOptions(['timeout' => $this->timeout, 'connect_timeout' => $this->timeout, 'allow_redirects' => false]));
         } catch (ConnectionException|TransferException $e) {
             return self::fromException($e);
         }
-
-        $answer = json_decode($response->body(), true, 64, JSON_BIGINT_AS_STRING);
-
-        return is_array($answer) ? [$response->status(), self::lowercase($answer)] : self::fromStatus($response->status());
     }
 
     /** The exception's own message can have the key, so it isn't in the reason. */

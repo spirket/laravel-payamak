@@ -2,6 +2,7 @@ package payamak
 
 import (
 	"context"
+	"encoding/json/v2"
 	"net/http"
 	"net/url"
 	"slices"
@@ -27,6 +28,19 @@ var kavenegar = provider{
 
 		return kavenegarSend(ctx, api, "/verify/lookup.json", form)
 	},
+	callsWithTemplates: true,
+	call: func(ctx context.Context, api api, d Delivery) result {
+		if d.Template == "" {
+			return kavenegarText(ctx, api, d)
+		}
+		form, failure := kavenegarTemplate(d, []int{0, 0, 0, 5, 8})
+		if failure != nil {
+			return *failure
+		}
+		form.Set("type", "call")
+
+		return kavenegarSend(ctx, api, "/verify/lookup.json", form)
+	},
 	// Kavenegar doesn't send a localid twice. It returns the first message.
 	confirm: func(ctx context.Context, api api, d Delivery) result {
 		if d.Template != "" {
@@ -39,6 +53,9 @@ var kavenegar = provider{
 
 func kavenegarText(ctx context.Context, api api, d Delivery) result {
 	form := url.Values{"receptor": {d.To}, "message": {d.Text}, "localid": {strconv.FormatInt(d.ID, 10)}}
+	if d.Voice {
+		return kavenegarSend(ctx, api, "/call/maketts.json", form)
+	}
 	if api.Sender != "" {
 		form.Set("sender", api.Sender)
 	}
@@ -85,11 +102,24 @@ type kavenegarAnswer struct {
 		Status  int    `json:"status"`
 		Message scalar `json:"message"`
 	} `json:"return"`
-	Entries []struct {
-		MessageID  scalar `json:"messageid"`
-		Status     int    `json:"status"`
-		StatusText scalar `json:"statustext"`
-	} `json:"entries"`
+	Entries kavenegarEntries `json:"entries"`
+}
+
+// kavenegarEntries is a list, or one message without a list, as a call has it.
+type kavenegarEntries []struct {
+	MessageID  scalar `json:"messageid"`
+	Status     int    `json:"status"`
+	StatusText scalar `json:"statustext"`
+}
+
+// UnmarshalJSON implements [json.Unmarshaler].
+func (e *kavenegarEntries) UnmarshalJSON(data []byte) error {
+	if data[0] == '{' {
+		data = slices.Concat([]byte("["), data, []byte("]"))
+	}
+	type plain kavenegarEntries
+
+	return json.Unmarshal(data, (*plain)(e), json.MatchCaseInsensitiveNames(true))
 }
 
 func kavenegarResult(answer kavenegarAnswer, status int, failure *result) result {

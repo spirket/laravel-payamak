@@ -72,6 +72,36 @@ final class PendingMessage
         return $this->deliver(Message::template($name, $vars));
     }
 
+    /**
+     * Calls the number and reads the text to the person who answers. Providers that can't make the call are skipped: some
+     * have no voice calls, and some read only a code, such as "1234". It returns once a provider accepts the call, not
+     * once someone answers it.
+     *
+     * @throws InvalidMessage
+     * @throws InvalidSettings
+     * @throws SendFailed
+     * @throws SendUnconfirmed
+     */
+    public function call(string $text): Receipt
+    {
+        return $this->deliver(Message::call($text));
+    }
+
+    /**
+     * Calls the number and reads a template of template().
+     *
+     * @param  array<string, string|int>  $vars
+     *
+     * @throws InvalidMessage
+     * @throws InvalidSettings
+     * @throws SendFailed
+     * @throws SendUnconfirmed
+     */
+    public function callTemplate(string $name, array $vars = []): Receipt
+    {
+        return $this->deliver(Message::callTemplate($name, $vars));
+    }
+
     private function deliver(Message $message): Receipt
     {
         if ($this->provider !== null) {

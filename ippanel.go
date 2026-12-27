@@ -29,6 +29,14 @@ var ippanel = provider{
 			"params":       named(d),
 		})
 	},
+	callsReadCodes: true,
+	call: func(ctx context.Context, api api, d Delivery) result {
+		return ippanelSend(ctx, api, map[string]any{
+			"sending_type": "votp",
+			"message":      d.Text,
+			"params":       map[string]any{"recipients": []string{"+98" + d.To[1:]}},
+		})
+	},
 }
 
 func ippanelSend(ctx context.Context, api api, body any) result {

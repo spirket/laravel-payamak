@@ -86,7 +86,7 @@ final class Settings
         $this->check();
     }
 
-    /** @return array{username: string, key: string, sender: string, url: string} */
+    /** @return array{username: string, key: string, sender: string, url: string} The url is empty unless it is set. */
     public function account(string $name): array
     {
         $account = $this->accounts[$name] ?? [];
@@ -95,7 +95,7 @@ final class Settings
             'username' => (string) ($account['username'] ?? ''),
             'key' => (string) ($account['key'] ?? ''),
             'sender' => (string) ($account['sender'] ?? ''),
-            'url' => rtrim((string) (($account['url'] ?? '') ?: (self::PROVIDERS[$name])::URL), '/'),
+            'url' => rtrim((string) ($account['url'] ?? ''), '/'),
         ];
     }
 
@@ -179,7 +179,7 @@ final class Settings
         }
     }
 
-    private static function isNumber(string $text): bool
+    public static function isNumber(string $text): bool
     {
         return ctype_digit($text) && strlen($text) <= 18;
     }

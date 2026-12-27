@@ -9,6 +9,8 @@ use crate::{Delivery, ProviderError};
 
 pub const PROVIDER: Included = Included {
     templates_need_sender: true,
+    calls: true,
+    calls_read_codes: true,
     // The same Idempotency-Key gets the first answer again, not a new message.
     confirm: Some(|api, delivery| Box::pin(async move { send(api, delivery).await.map_err(ProviderError::repeated) })),
     ..Included::new("farazsms", "https://api.iranpayamak.com/ws/v1", |api, delivery| {
@@ -17,7 +19,12 @@ pub const PROVIDER: Included = Included {
 };
 
 async fn send(api: &Api, delivery: &Delivery) -> Result<String, ProviderError> {
-    let (path, body) = if let Some(template) = &delivery.template {
+    let (path, body) = if delivery.voice {
+        (
+            "/voice-otp/send",
+            json!({ "recipient": delivery.to, "code": delivery.text }),
+        )
+    } else if let Some(template) = &delivery.template {
         (
             "/sms/pattern",
             json!({
