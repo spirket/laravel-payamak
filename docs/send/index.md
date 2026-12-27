@@ -1,6 +1,8 @@
 # Send an SMS from Laravel
 
-One line sends a text message to an Iranian mobile number, or one text to many numbers.
+Send a text message to one Iranian mobile number, or the same text to many numbers.
+
+To send a text message, pass the number to `To` and the text to `Send`. The receipt tells you which provider accepted the message, and the ID that the provider gave it:
 
 ```go
 import payamak "github.com/spirket/laravel-payamak"
@@ -24,9 +26,13 @@ $receipt = Payamak::to('09121234567')->send('سفارش شما ارسال شد.'
 // $receipt->provider is "kavenegar", and $receipt->id is its number for the message.
 ```
 
-The number can be typed in any way: `09121234567`, `+98 912 123 4567`, `00989121234567`, or `۰۹۱۲۱۲۳۴۵۶۷`. Only Iranian mobile numbers work.
+You may write the number in any common form: `09121234567`, `+98 912 123 4567`, `00989121234567`, or `۰۹۱۲۱۲۳۴۵۶۷`. Only Iranian mobile numbers are accepted.
+
+If the message can't be sent, you get an error that says why, and whether it is safe to try again. See [Error handling](../errors/index.md).
 
 ## One text to many numbers
+
+To send the same text to several numbers, use `SendEach`. Each number has its own result, so one failure doesn't hide the others:
 
 ```go
 results, err := payamak.To("09121234567", "09351234567").SendEach(ctx, "فردا تعطیل هستیم.")
@@ -64,9 +70,12 @@ foreach ($results as $sent) {
 }
 ```
 
-- Each number has its own result, its own row in the [stored messages](../stored/index.md), and its own [event](../events/index.md). A number that is there twice gets the text once.
-- Seven providers get the numbers in one request, up to 200 at a time. The others get a request for each number. The [table of providers](../features/#more) says which.
-- With [failover](../failover/index.md), the next provider gets only the numbers that weren't sent.
-- With thousands of numbers, do this in a queued job, because each request takes time. A job that runs again sends to every number again, so don't let it retry.
-- This is for text. For a template, queue a [notification](../notifications/index.md) for each number.
+Each number also has its own row in the [stored messages](../stored/index.md) and its own [event](../events/index.md). A number that appears twice gets the text once.
+
+Seven providers accept many numbers in one request, up to 200 at a time. For the others, the package makes one request for each number. The [table of features](../features/#more) shows the limit of each provider. With [failover](../failover/index.md) on, the next provider gets only the numbers that weren't sent.
+
+This method sends text only. To send a template to many people, queue a [notification](../notifications/index.md) for each of them.
+
+> [!WARNING]
+> For thousands of numbers, call this method in a queued job, and turn off retries for that job. A job that runs again sends the text to every number again.
 

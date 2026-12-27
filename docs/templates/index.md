@@ -1,12 +1,12 @@
 # SMS templates and login codes in Laravel
 
-One name of your own for a template at every provider, for login codes and orders.
+Define a template once under your own name, and send it through any provider.
 
-Providers send templates (<span dir="rtl">پترن</span>) from their own lines, faster than normal text and to numbers that blocked advertising.
+A template (<span dir="rtl">پترن</span>) is a text that the provider approves in advance. The provider sends it from its own line, so it arrives faster than normal text, and it reaches numbers that have blocked advertising. Use templates for login codes and order updates.
 
-## Naming your templates
+## Defining templates
 
-Make the template in the provider's panel, and give it a name of your own here:
+Create the template in the provider's panel. Then give it a name of your own in the settings, with the provider's ID for it:
 
 ```go
 // bootstrap/app.go
@@ -78,11 +78,15 @@ Application::configure()
 ],
 ```
 
-In PHP, get the file with `php artisan vendor:publish --tag=payamak-config`.
+In PHP, publish the configuration file first:
+
+```sh
+php artisan vendor:publish --tag=payamak-config
+```
 
 ## Sending a template
 
-Send it by the name that you gave it:
+Send the template by the name that you gave it, with the value of each variable:
 
 ```go
 _, err := payamak.To(mobile).Template(ctx, "login", payamak.Vars{"code": "4821"})
@@ -99,34 +103,36 @@ Payamak::to($mobile)->template('login', ['code' => 4821]);
 Payamak::to($mobile)->template('order', ['name' => 'علی', 'number' => '1405']);
 ```
 
-With one provider and no failover you can skip the settings, and send the template's own name: `template('login-code', ...)` at Kavenegar.
+If you use one provider without failover, you may skip the settings and send the provider's own name for the template, such as `template('login-code', ...)` at Kavenegar.
 
-## Id, params, and text
+## Template options
 
 - **`id`** is the template's name, number, or code at the provider.
-- **`params`** lists the values that the provider gets, in order. `CODE=code` means that the provider calls it `CODE` and you call it `code`. Without `params`, every variable goes under its own name.
-- **`text`** sends normal text from your line, with the variables in braces. It is for a provider without templates: NikSMS, Magfa, or Raygan SMS.
+- **`params`** lists the values that the provider gets, in order. `CODE=code` means that the provider calls the variable `CODE` and you call it `code`. Without `params`, each variable is sent under its own name.
+- **`text`** sends normal text from your own line, with the variables in braces. Use it for the providers that have no templates: NikSMS, Magfa, and Raygan SMS.
 
-Kavenegar, Melipayamak, Farapayamak, Payam Resan, Amoot, MsgWay, and Najva go by the order, so a template with two or more variables needs `params` for them. MsgWay has its own field for a login code: a value with the name `code` goes there, and the rest go by their order.
+Kavenegar, Melipayamak, Farapayamak, Payam Resan, Amoot, MsgWay, and Najva read the values by their order. For these providers, a template with two or more variables must have `params`. MsgWay has a separate field for a login code: the value named `code` goes there, and the others go in order.
 
-## What a value can have
+## Limits of template values
 
 Each provider refuses some values:
 
-| Provider | Its rule for a template's value |
+| Provider | Limits |
 | --- | --- |
-| Kavenegar | 100 characters. No spaces in `token`, `token2`, and `token3`, five in `token10`, and eight in `token20`. No line breaks or underscores |
-| sms.ir | 25 characters |
-| Melipayamak, Farapayamak | No links, IP addresses, or email addresses. No `;`, because it separates the values |
-| FarazSMS | The type and length that you chose for the variable in the panel |
-| Najva | No spaces in `token`, `token2`, and `token3`, and 100 bytes, which is 50 Persian letters. Four spaces in `token10` and eight in `token20` |
-| Amoot | No `,`, because it separates the values |
-| MsgWay | Ten values of 40 characters, without links. The login code has 4 to 12 digits |
-| Payam Resan, Ghasedak, IPPanel, Asanak, Mediana | The documentation that we read has no rule |
+| `kavenegar` | 100 characters. No spaces in `token`, `token2`, and `token3`, five in `token10`, and eight in `token20`. No line breaks or underscores |
+| `smsir` | 25 characters |
+| `melipayamak`, `farapayamak` | No links, IP addresses, or email addresses. No `;`, because it separates the values |
+| `farazsms` | The type and length that you chose for the variable in the panel |
+| `najva` | No spaces in `token`, `token2`, and `token3`, and 100 bytes, which is 50 Persian letters. Four spaces in `token10` and eight in `token20` |
+| `amoot` | No `,`, because it separates the values |
+| `msgway` | Ten values of 40 characters, without links. The login code has 4 to 12 digits |
+| `payamresan`, `ghasedak`, `ippanel`, `asanak`, `mediana` | The documentation has no rule |
 
-A refused value is never lost silently. The error has the reason, and with failover on, the next provider gets the message.
+When a provider refuses a value, the error has the reason. If failover is on, the next provider gets the message.
 
-## Names with spaces
+## Values with spaces
 
-This is about Kavenegar and Najva. For a value with spaces, such as a name, write `%token10` in the template and `token10=name` in `params`. The template still needs `%token` somewhere, because Kavenegar requires it. When a value has more spaces than its token takes, the package puts no-break spaces (U+00A0) in their place, which look the same on a phone, and a line break becomes a space. If Kavenegar refuses them, you get the error that says to use `%token10`.
+Kavenegar and Najva accept spaces only in some tokens. For a value such as a person's name, write `%token10` in the template and `token10=name` in `params`. Kavenegar also requires `%token` somewhere in the template.
+
+When a value has more spaces than its token accepts, the package replaces them with no-break spaces (U+00A0), which look the same on a phone. A line break becomes a space. If Kavenegar refuses the value, the error tells you to use `%token10`.
 

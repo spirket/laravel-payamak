@@ -1,8 +1,12 @@
-# Add your own SMS provider
+# Add a custom SMS provider
 
-A provider of your own works with failover, templates, and tests.
+Add a provider that the package doesn't have, and use it with failover, templates, and tests.
+
+If the package doesn't have your provider, you may add it. Failover, templates, and tests work with it too.
 
 ## Writing the provider
+
+A provider has one method, which sends a message and returns its ID:
 
 ```go
 // bootstrap/app.go
@@ -90,11 +94,18 @@ public function boot(): void
 }
 ```
 
-## Using it
+What you return decides what happens next:
 
-Then `PAYAMAK_PROVIDER=mypanel`, failover, templates, and tests work with it. For a template, `text` is empty and the delivery has the template and its params. When the number is the problem, answer `payamak.Refused(...)`, `ProviderError::Refused(...)`, or `Result::refused(...)`, and failover stops. When it isn't sent for a reason that has [a code](../errors/#codes), give the code: `payamak.Rejected(reason, payamak.FailureNoCredit)`, `ProviderError::Rejected(Failure::NoCredit, reason)`, or `Result::rejected($reason, Failure::NoCredit)`.
+- **The ID:** the message was sent.
+- **Rejected:** the message wasn't sent, and failover continues. You may add [an error code](../errors/#codes): `payamak.Rejected(reason, payamak.FailureNoCredit)` in Go, `ProviderError::Rejected(Failure::NoCredit, reason)` in Rust, or `Result::rejected($reason, Failure::NoCredit)` in PHP.
+- **Refused:** the number is the problem, and failover stops. Return `payamak.Refused(...)`, `ProviderError::Refused(...)`, or `Result::refused(...)`.
+- **Any other error:** the message may have been sent, so it is unconfirmed.
 
-## Adding voice calls
+## Using the provider
 
-For [voice calls](../calls/index.md), add a `Call` method in Go (`payamak.Caller`), `const CALLS: bool = true` in Rust and look at `delivery.voice` in `send`, or implement `Negahi\Payamak\Contracts\Caller` in PHP. Without it, a call skips your provider.
+Set `PAYAMAK_PROVIDER=mypanel`, or add the name to `PAYAMAK_FAILOVER`. For a template, the `text` of the delivery is empty, and the delivery has the template and its params.
+
+## Supporting voice calls
+
+To support [voice calls](../calls/index.md), add a `Call` method in Go (`payamak.Caller`), or implement `Negahi\Payamak\Contracts\Caller` in PHP. In Rust, set `const CALLS: bool = true` and check `delivery.voice` in `send`. Without this, calls skip your provider.
 

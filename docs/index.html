@@ -23,10 +23,10 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://spirket.github.io/laravel-payamak/#site","name":"laravel-payamak","alternateName":"Laravel Payamak: Iranian SMS for PHP, Golang, and Rust","url":"https://spirket.github.io/laravel-payamak/","inLanguage":"en"},{"@type":"SoftwareSourceCode","@id":"https://spirket.github.io/laravel-payamak/#package","name":"laravel-payamak","alternateName":["Laravel Payamak","Laravel Iranian SMS","پیامک لاراول"],"description":"Text messages (SMS) through Kavenegar, sms.ir, Melipayamak, and 13 more Iranian providers for Laravel PHP, Laravel Go (Golang), and Laravel Rust, with failover, templates, and a fake provider.","url":"https://spirket.github.io/laravel-payamak/","codeRepository":"https://github.com/spirket/laravel-payamak","programmingLanguage":["Rust","Go","PHP"],"license":"https://opensource.org/license/mit","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"}}]}</script>
   <link rel="icon" href="images/icon.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=981d147e">
+  <link rel="stylesheet" href="style.css?v=6cc25263">
   <script src="https://spirket.github.io/assets/packages-menu.js" defer></script>
   <script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") ?? ""; const code = new URLSearchParams(location.search).get("code") ?? localStorage.getItem("code"); document.documentElement.dataset.code = ['rust','go','php'].includes(code) ? code : "rust"; } catch {}</script>
-  <script src="site.js?v=981d147e" defer></script>
+  <script src="site.js?v=6cc25263" defer></script>
 </head>
 <body class="home" data-home="./">
   <a class="skip" href="#content">Skip to content</a>
@@ -39,7 +39,7 @@
         <spirket-packages lang="en" current="laravel-payamak"><a href="https://spirket.github.io/packages/">Packages</a></spirket-packages>
       </nav>
       <div class="tools">
-        <button type="button" class="search" aria-label="Search"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M9 15A6 6 0 1 0 9 3a6 6 0 0 0 0 12Zm4.5-1.5L17 17"/></svg><span>Search</span></button>
+        <button type="button" class="search" aria-label="Search"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M9 15A6 6 0 1 0 9 3a6 6 0 0 0 0 12Zm4.5-1.5L17 17"/></svg><span>Search</span><kbd aria-hidden="true">/</kbd></button>
         <div class="code-in"><span>Code in</span><div class="switch" role="group" aria-label="Code in" dir="ltr"><button type="button" data-code="rust">Rust</button><button type="button" data-code="go">Go</button><button type="button" data-code="php">PHP</button></div></div>
         <button type="button" class="theme" aria-label="Switch between light and dark"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17a7 7 0 1 0 0-14v14Zm0 0a7 7 0 0 1 0-14"/></svg></button>
         <a class="other" href="fa/" lang="fa" hreflang="fa"><svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><path fill="#239f40" d="M0 0h24v5.4H0z"/><path fill="#fff" d="M0 5.4h24v5.2H0z"/><path fill="#da0000" d="M0 10.6h24V16H0z"/><circle cx="12" cy="8" r="1.5" fill="#da0000"/></svg>فارسی</a>
@@ -83,7 +83,7 @@
         <p>Choose your language. Every example follows it.</p>
         <div class="switch" role="group" aria-label="Code in" dir="ltr"><button type="button" data-code="rust">Laravel Rust</button><button type="button" data-code="go">Laravel Go</button><button type="button" data-code="php">Laravel PHP</button></div>
         <div class="command" dir="ltr"><code class="go">go get github.com/spirket/laravel-payamak</code><code class="rust">cargo add laravel-payamak</code><code class="php">composer require spirket/laravel-payamak</code><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></div>
-        <figure class="code" dir="ltr"><pre class="rust" tabindex="0"><code><span class="hljs-keyword">let</span> <span class="hljs-variable">receipt</span> = laravel_payamak::<span class="hljs-title function_ invoke__">to</span>(<span class="hljs-string">&quot;09121234567&quot;</span>).<span class="hljs-title function_ invoke__">send</span>(<span class="hljs-string"><bdi>&quot;سفارش شما ارسال شد.&quot;</bdi></span>).<span class="hljs-keyword">await</span>?;
+        <figure class="code" dir="ltr"><div class="head" role="group" aria-label="Code in"><button type="button" data-code="rust">Rust</button><button type="button" data-code="go">Go</button><button type="button" data-code="php">PHP</button></div><pre class="rust" tabindex="0"><code><span class="hljs-keyword">let</span> <span class="hljs-variable">receipt</span> = laravel_payamak::<span class="hljs-title function_ invoke__">to</span>(<span class="hljs-string">&quot;09121234567&quot;</span>).<span class="hljs-title function_ invoke__">send</span>(<span class="hljs-string"><bdi>&quot;سفارش شما ارسال شد.&quot;</bdi></span>).<span class="hljs-keyword">await</span>?;
 <span class="hljs-comment">// receipt.provider is &quot;kavenegar&quot;, and receipt.id is its number for the message.</span></code></pre><pre class="go" tabindex="0"><code><span class="hljs-keyword">import</span> payamak <span class="hljs-string">&quot;github.com/spirket/laravel-payamak&quot;</span>
 
 receipt, err := payamak.To(<span class="hljs-string">&quot;09121234567&quot;</span>).Send(r, <span class="hljs-string"><bdi>&quot;سفارش شما ارسال شد.&quot;</bdi></span>)
@@ -156,10 +156,10 @@ receipt, err := payamak.To(<span class="hljs-string">&quot;09121234567&quot;</sp
     <section class="index" id="guide">
       <h2>The guide</h2>
       <div>
-        <div><h3>Get started</h3><ul><li><a href="install/">Install</a></li><li><a href="send/">Send a message</a></li><li><a href="providers/">Providers</a></li><li><a href="features/">What each provider can do</a></li></ul></div>
-        <div><h3>Messages</h3><ul><li><a href="templates/">Templates and login codes</a></li><li><a href="database/">Templates in your database</a></li><li><a href="accounts/">Accounts in your database</a></li><li><a href="calls/">Voice calls</a></li><li><a href="reports/">Reports, credit, and sending later</a></li><li><a href="failover/">Failover</a></li><li><a href="errors/">Errors</a></li><li><a href="notifications/">Notifications and queues</a></li></ul></div>
-        <div><h3>Develop and test</h3><ul><li><a href="fake/">The fake provider</a></li><li><a href="tests/">Tests</a></li><li><a href="custom/">Your own provider</a></li></ul></div>
-        <div><h3>Reference</h3><ul><li><a href="events/">Events</a></li><li><a href="stored/">Stored messages</a></li><li><a href="settings/">Settings</a></li><li><a href="live/">Before you go live</a></li><li><a href="notes/">Good to know</a></li></ul></div>
+        <div><h3>Get started</h3><ul><li><a href="install/">Installation</a></li><li><a href="send/">Sending messages</a></li><li><a href="providers/">Providers</a></li><li><a href="features/">Provider features</a></li></ul></div>
+        <div><h3>Messages</h3><ul><li><a href="templates/">Templates and login codes</a></li><li><a href="database/">Templates in your database</a></li><li><a href="accounts/">Accounts in your database</a></li><li><a href="calls/">Voice calls</a></li><li><a href="reports/">Reports, credit, and scheduling</a></li><li><a href="failover/">Failover</a></li><li><a href="errors/">Error handling</a></li><li><a href="notifications/">Notifications and queues</a></li></ul></div>
+        <div><h3>Develop and test</h3><ul><li><a href="fake/">The fake provider</a></li><li><a href="tests/">Testing</a></li><li><a href="custom/">Custom providers</a></li></ul></div>
+        <div><h3>Reference</h3><ul><li><a href="events/">Events</a></li><li><a href="stored/">Stored messages</a></li><li><a href="settings/">Configuration</a></li><li><a href="live/">Going to production</a></li><li><a href="upgrade/">Upgrading</a></li><li><a href="notes/">Security notes</a></li></ul></div>
       </div>
     </section>
     <footer><a class="family" href="https://spirket.github.io/">A Spirket package</a><span>Made by <a href="https://github.com/m-negahi" rel="author">Morteza Negahi</a></span><a href="https://spirket.github.io/packages/">All packages</a><a href="https://github.com/spirket/laravel-payamak">GitHub</a><a href="https://github.com/spirket/laravel-payamak/blob/main/LICENSE">MIT</a></footer>

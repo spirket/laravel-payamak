@@ -1,16 +1,24 @@
 # نصب Laravel Payamak در PHP، Go یا Rust
 
-پکیج را به برنامه‌ای در Laravel Go، Laravel Rust یا Laravel برای PHP اضافه کنید و یک سرویس انتخاب کنید.
+پکیج را به برنامه‌ای در Laravel برای PHP، Laravel Go یا Laravel Rust اضافه و یک سرویس انتخاب کنید.
+
+پکیج را در برنامه‌ی خود نصب کنید:
 
 
-| | |
-| --- | --- |
-| **Go** | `go get github.com/spirket/laravel-payamak` |
-| **Rust** | `cargo add laravel-payamak` |
-| **PHP** | `composer require spirket/laravel-payamak` |
+```sh
+go get github.com/spirket/laravel-payamak
+```
+
+```sh
+cargo add laravel-payamak
+```
+
+```sh
+composer require spirket/laravel-payamak
+```
 
 
-لاراول PHP خودش پکیج را پیدا می‌کند و کار دیگری لازم نیست. در Go و Rust آن را به برنامه اضافه کنید:
+در PHP، لاراول سرویس‌پروایدر پکیج را خودش پیدا می‌کند و کار دیگری لازم نیست. در Go و Rust، پکیج را در برنامه ثبت کنید:
 
 
 ```go
@@ -22,7 +30,7 @@ import (
 
 func Options() laravel.Options {
 	return laravel.Options{
-		// Keep what is here already, and add the package:
+		// محتوای فعلی را نگه دارید و پکیج را اضافه کنید:
 		Packages: []laravel.Package{
 			payamak.New(),
 		},
@@ -37,7 +45,7 @@ use laravel::foundation::ApplicationBuilder;
 use laravel_payamak::PayamakServiceProvider;
 
 pub fn configure() -> ApplicationBuilder {
-    // Keep what is here already, and add the package:
+    // محتوای فعلی را نگه دارید و پکیج را اضافه کنید:
     Application::configure().with_providers(|providers| {
         providers.add(PayamakServiceProvider::new());
     })
@@ -45,9 +53,7 @@ pub fn configure() -> ApplicationBuilder {
 ```
 
 
-پکیج جدولی نمی‌سازد و مسیر یا صفحه‌ای هم اضافه نمی‌کند. اگر می‌خواهید پیام‌ها را در یک صفحه ببینید یا برای گزارش نگه دارید، [هر چه لازم دارید منتشر کنید](../stored/index.md).
-
-بدون هیچ تنظیمی، سرویس `fake` است و چیزی واقعاً ارسال نمی‌شود. برای پیام واقعی، سرویس را در `.env` مشخص کنید، یا [حساب‌ها را در پایگاه داده نگه دارید](../accounts/index.md):
+تا زمانی که سرویسی تنظیم نکرده باشید، پکیج از سرویس `fake` استفاده می‌کند که چیزی ارسال نمی‌کند. برای ارسال واقعی، سرویس و کلید آن را در `.env` بنویسید:
 
 
 ```ini
@@ -57,4 +63,9 @@ KAVENEGAR_API_KEY=your-key
 KAVENEGAR_SENDER=2000500666
 ```
 
+
+همچنین می‌توانید [حساب‌ها را در دیتابیس نگه دارید](../accounts/index.md) تا مدیر سایت آن‌ها را از پنل تغییر دهد.
+
+> [!NOTE]
+> پکیج دیتابیس شما را تغییر نمی‌دهد و مسیری اضافه نمی‌کند. برای نگه داشتن سابقه‌ی پیام‌ها یا خواندن آن‌ها در یک صفحه هنگام توسعه، [مایگریشن‌ها و صفحه را منتشر کنید](../stored/index.md).
 

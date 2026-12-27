@@ -1,8 +1,8 @@
 # SMS failover between providers
 
-When a provider refuses a message or is down, the next one sends it. A message that may have been sent already isn't sent again.
+Let the next provider send a message when the first one can't, without sending it twice.
 
-Failover is off until you list the next providers:
+With failover, a second provider sends the message when the first one can't. It is off until you list the next providers:
 
 ```ini
 # .env
@@ -10,18 +10,18 @@ PAYAMAK_PROVIDER=kavenegar
 PAYAMAK_FAILOVER=smsir,melipayamak
 ```
 
-Each message first goes to Kavenegar. What happens next depends on the answer:
+Each message goes to Kavenegar first. What happens next depends on the answer:
 
 | What happened | Example | What the package does |
 | --- | --- | --- |
 | The provider refused the message | No credit, wrong key, too many requests | Tries the next provider |
-| The provider couldn't be reached | It is down, or its name isn't found | Tries the next provider |
+| The provider couldn't be reached | It is down, or its address isn't found | Tries the next provider |
 | The number is the problem | Wrong number, blacklist | Stops, because no provider should send it |
 | The answer never came | Timeout, HTTP 500 | Asks the provider about the message where it can. Otherwise it stops, so nobody gets the message twice |
 
-After a lost answer, Kavenegar (for text) and FarazSMS recognize a repeated message, and Payam Resan, Ghasedak, and Magfa have a request that finds it. The other providers can't tell.
+After a lost answer, the package can find out what happened at five providers. Kavenegar (for text) and FarazSMS recognize a repeated message, and Payam Resan, Ghasedak, and Magfa have a request that finds it.
 
-A login code is different: getting it twice is better than not getting it. Turn that on for one message, as below, or for every message with `PAYAMAK_ALLOW_DUPLICATES=true`.
+For a login code, two copies are better than none. You may allow duplicates for one message, as in the last line of this example, or for every message with `PAYAMAK_ALLOW_DUPLICATES=true`:
 
 ```go
 payamak.To(mobile).Via(payamak.SMSIR).Send(ctx, text)                          // sms.ir first
@@ -46,5 +46,5 @@ Payamak::to($mobile)->failover()->send($text);                        // no fail
 Payamak::to($mobile)->allowDuplicates()->template('login', $vars);    // go on after a lost answer too
 ```
 
-A template goes only through the providers that have a version of it, so give each failover provider one. Each provider that fails is in the log as a warning, with its reason and [its code](../errors/#codes), and without the number.
+A template goes only through the providers that have a version of it, so define one for each failover provider. The log has a warning for each provider that fails, with the reason and [the error code](../errors/#codes), but without the number.
 

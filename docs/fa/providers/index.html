@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>سرویس‌های پیامک ایرانی برای لاراول: کاوه‌نگار، sms.ir، ملی‌پیامک و ۱۳ سرویس دیگر | Laravel Payamak</title>
-  <meta name="description" content="۱۶ سرویس، متغیرهایی که هر کدام لازم دارد و روش پترن در هر کدام.">
+  <meta name="description" content="۱۶ سرویس پشتیبانی‌شده، متغیرهای مورد نیاز هر کدام و روش استفاده از محیط آزمایشی.">
   <meta name="author" content="مرتضی نگهی">
   <link rel="canonical" href="https://spirket.github.io/laravel-payamak/fa/providers/">
   <link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-payamak/providers/">
@@ -16,17 +16,17 @@
   <meta property="og:locale" content="fa_IR">
   <meta property="og:locale:alternate" content="en_US">
   <meta property="og:title" content="سرویس‌های پیامک ایرانی برای لاراول: کاوه‌نگار، sms.ir، ملی‌پیامک و ۱۳ سرویس دیگر | Laravel Payamak">
-  <meta property="og:description" content="۱۶ سرویس، متغیرهایی که هر کدام لازم دارد و روش پترن در هر کدام.">
+  <meta property="og:description" content="۱۶ سرویس پشتیبانی‌شده، متغیرهای مورد نیاز هر کدام و روش استفاده از محیط آزمایشی.">
   <meta property="og:url" content="https://spirket.github.io/laravel-payamak/fa/providers/">
   <meta name="twitter:card" content="summary">
   <link rel="alternate" type="text/markdown" href="https://spirket.github.io/laravel-payamak/fa/providers/index.md">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"سرویس‌های پیامک ایرانی برای لاراول: کاوه‌نگار، sms.ir، ملی‌پیامک و ۱۳ سرویس دیگر","description":"۱۶ سرویس، متغیرهایی که هر کدام لازم دارد و روش پترن در هر کدام.","inLanguage":"fa","url":"https://spirket.github.io/laravel-payamak/fa/providers/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-payamak/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-payamak/fa/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-payamak","item":"https://spirket.github.io/laravel-payamak/fa/"},{"@type":"ListItem","position":2,"name":"سرویس‌های پیامک ایرانی برای لاراول: کاوه‌نگار، sms.ir، ملی‌پیامک و ۱۳ سرویس دیگر","item":"https://spirket.github.io/laravel-payamak/fa/providers/"}]}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"سرویس‌های پیامک ایرانی برای لاراول: کاوه‌نگار، sms.ir، ملی‌پیامک و ۱۳ سرویس دیگر","description":"۱۶ سرویس پشتیبانی‌شده، متغیرهای مورد نیاز هر کدام و روش استفاده از محیط آزمایشی.","inLanguage":"fa","url":"https://spirket.github.io/laravel-payamak/fa/providers/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-payamak/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-payamak/fa/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-payamak","item":"https://spirket.github.io/laravel-payamak/fa/"},{"@type":"ListItem","position":2,"name":"سرویس‌های پیامک ایرانی برای لاراول: کاوه‌نگار، sms.ir، ملی‌پیامک و ۱۳ سرویس دیگر","item":"https://spirket.github.io/laravel-payamak/fa/providers/"}]}]}</script>
   <link rel="icon" href="../../images/icon.svg" type="image/svg+xml">
   <link rel="preload" href="../../fonts/vazirmatn-arabic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../../style.css?v=981d147e">
+  <link rel="stylesheet" href="../../style.css?v=6cc25263">
   <script src="https://spirket.github.io/assets/packages-menu.js" defer></script>
   <script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") ?? ""; const code = new URLSearchParams(location.search).get("code") ?? localStorage.getItem("code"); document.documentElement.dataset.code = ['rust','go','php'].includes(code) ? code : "rust"; } catch {}</script>
-  <script src="../../site.js?v=981d147e" defer></script>
+  <script src="../../site.js?v=6cc25263" defer></script>
 </head>
 <body class="docs" data-home="../">
   <a class="skip" href="#content">رفتن به محتوا</a>
@@ -39,7 +39,7 @@
         <spirket-packages lang="fa" current="laravel-payamak"><a href="https://spirket.github.io/fa/packages/">پکیج‌ها</a></spirket-packages>
       </nav>
       <div class="tools">
-        <button type="button" class="search" aria-label="جست‌وجو"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M9 15A6 6 0 1 0 9 3a6 6 0 0 0 0 12Zm4.5-1.5L17 17"/></svg><span>جست‌وجو</span></button>
+        <button type="button" class="search" aria-label="جست‌وجو"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M9 15A6 6 0 1 0 9 3a6 6 0 0 0 0 12Zm4.5-1.5L17 17"/></svg><span>جست‌وجو</span><kbd aria-hidden="true">/</kbd></button>
         <div class="code-in"><span>زبان کد</span><div class="switch" role="group" aria-label="زبان کد" dir="ltr"><button type="button" data-code="rust">Rust</button><button type="button" data-code="go">Go</button><button type="button" data-code="php">PHP</button></div></div>
         <button type="button" class="theme" aria-label="تغییر حالت روشن و تیره"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17a7 7 0 1 0 0-14v14Zm0 0a7 7 0 0 1 0-14"/></svg></button>
         <a class="other" href="../../providers/" lang="en" hreflang="en"><svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><path fill="#012169" d="M0 0h24v16H0z"/><path stroke="#fff" stroke-width="3.2" d="m0 0 24 16M24 0 0 16"/><path stroke="#c8102e" stroke-width="1.3" d="m0 0 24 16M24 0 0 16"/><path stroke="#fff" stroke-width="5.4" d="M12 0v16M0 8h24"/><path stroke="#c8102e" stroke-width="3.2" d="M12 0v16M0 8h24"/></svg>English</a>
@@ -49,137 +49,139 @@
   </header>
   <div class="columns">
     <aside id="menu">
-      <p class="ways"><a class="all" href="https://spirket.github.io/fa/packages/"><svg class="icon arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="m12 5-5 5 5 5"/></svg>همهٔ پکیج‌ها</a><a class="other" href="../../providers/" lang="en" hreflang="en"><svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><path fill="#012169" d="M0 0h24v16H0z"/><path stroke="#fff" stroke-width="3.2" d="m0 0 24 16M24 0 0 16"/><path stroke="#c8102e" stroke-width="1.3" d="m0 0 24 16M24 0 0 16"/><path stroke="#fff" stroke-width="5.4" d="M12 0v16M0 8h24"/><path stroke="#c8102e" stroke-width="3.2" d="M12 0v16M0 8h24"/></svg>English</a></p>
+      <p class="ways"><a class="all" href="https://spirket.github.io/fa/packages/"><svg class="icon arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="m12 5-5 5 5 5"/></svg>همه‌ی پکیج‌ها</a><a class="other" href="../../providers/" lang="en" hreflang="en"><svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><path fill="#012169" d="M0 0h24v16H0z"/><path stroke="#fff" stroke-width="3.2" d="m0 0 24 16M24 0 0 16"/><path stroke="#c8102e" stroke-width="1.3" d="m0 0 24 16M24 0 0 16"/><path stroke="#fff" stroke-width="5.4" d="M12 0v16M0 8h24"/><path stroke="#c8102e" stroke-width="3.2" d="M12 0v16M0 8h24"/></svg>English</a></p>
       <nav aria-label="راهنما">
-        <strong>شروع</strong><ul><li><a href="../install/">نصب</a></li><li><a href="../send/">ارسال پیام</a></li><li><a href="../providers/" aria-current="page">سرویس‌ها</a></li><li><a href="../features/">امکانات هر سرویس</a></li></ul>
-        <strong>پیام‌ها</strong><ul><li><a href="../templates/">پترن و کد ورود</a></li><li><a href="../database/">پترن در پایگاه داده</a></li><li><a href="../accounts/">حساب‌ها در پایگاه داده</a></li><li><a href="../calls/">تماس صوتی</a></li><li><a href="../reports/">گزارش، اعتبار و ارسال زمان‌دار</a></li><li><a href="../failover/">جایگزین خودکار</a></li><li><a href="../errors/">خطاها</a></li><li><a href="../notifications/">نوتیفیکیشن و صف</a></li></ul>
-        <strong>توسعه و تست</strong><ul><li><a href="../fake/">سرویس fake</a></li><li><a href="../tests/">تست</a></li><li><a href="../custom/">سرویس دلخواه خودتان</a></li></ul>
-        <strong>مرجع</strong><ul><li><a href="../events/">رویدادها</a></li><li><a href="../stored/">ذخیره‌ی پیام‌ها</a></li><li><a href="../settings/">تنظیمات</a></li><li><a href="../live/">قبل از استفاده‌ی واقعی</a></li><li><a href="../notes/">خوب است بدانید</a></li></ul>
+        <strong>شروع</strong><ul><li><a href="../install/">نصب</a></li><li><a href="../send/">ارسال پیامک</a></li><li><a href="../providers/" aria-current="page">سرویس‌ها</a></li><li><a href="../features/">امکانات سرویس‌ها</a></li></ul>
+        <strong>پیام‌ها</strong><ul><li><a href="../templates/">پترن و کد ورود</a></li><li><a href="../database/">پترن‌ها در دیتابیس</a></li><li><a href="../accounts/">حساب‌ها در دیتابیس</a></li><li><a href="../calls/">تماس صوتی</a></li><li><a href="../reports/">گزارش، اعتبار و زمان‌بندی</a></li><li><a href="../failover/">جایگزین خودکار</a></li><li><a href="../errors/">مدیریت خطاها</a></li><li><a href="../notifications/">نوتیفیکیشن و صف</a></li></ul>
+        <strong>توسعه و تست</strong><ul><li><a href="../fake/">سرویس fake</a></li><li><a href="../tests/">تست</a></li><li><a href="../custom/">سرویس دلخواه</a></li></ul>
+        <strong>مرجع</strong><ul><li><a href="../events/">ایونت‌ها</a></li><li><a href="../stored/">ذخیره‌ی پیام‌ها</a></li><li><a href="../settings/">تنظیمات</a></li><li><a href="../live/">آماده‌سازی برای محیط واقعی</a></li><li><a href="../upgrade/">به‌روزرسانی</a></li><li><a href="../notes/">نکته‌های امنیتی</a></li></ul>
       </nav>
     </aside>
     <main id="content">
       <p class="crumb"><a href="../" dir="ltr">laravel-payamak</a><i aria-hidden="true">/</i><span>شروع</span></p>
       <h1>سرویس‌های پیامک ایرانی برای لاراول: کاوه‌نگار، sms.ir، ملی‌پیامک و ۱۳ سرویس دیگر</h1>
-      <p class="lead">۱۶ سرویس، متغیرهایی که هر کدام لازم دارد و روش پترن در هر کدام.</p>
-      <details class="jump"><summary>در این صفحه</summary><ul><li><a href="#variables">متغیرهای هر سرویس</a></li><li><a href="#sender">شماره‌ی خط</a></li><li><a href="#sandbox">محیط آزمایشی</a></li></ul></details>
+      <p class="lead">۱۶ سرویس پشتیبانی‌شده، متغیرهای مورد نیاز هر کدام و روش استفاده از محیط آزمایشی.</p>
+      <details class="jump"><summary>در این صفحه</summary><ul><li><a href="#variables">متغیرهای هر سرویس</a></li><li><a href="#sender">خط فرستنده</a></li><li><a href="#sandbox">استفاده از محیط آزمایشی</a></li></ul></details>
       <div class="text">
 <h2 id="variables"><a href="#variables">متغیرهای هر سرویس</a></h2>
+<p>یکی از نام‌های این جدول را در <code dir="ltr">PAYAMAK_PROVIDER</code> بنویسید و متغیرهای همان سرویس را در <code dir="ltr">.env</code> تنظیم کنید:</p>
 <div class="table names" tabindex="0"><table>
 <thead>
 <tr>
-<th>اسم</th>
+<th>نام</th>
 <th>متغیرها</th>
 <th>پترن</th>
 </tr>
 </thead>
 <tbody><tr><th scope="row" data-label="
 
-اسم"><span class="who"><img src="../../images/providers/kavenegar.webp" alt="" width="32" height="32" loading="lazy"><span><strong>کاوه‌نگار</strong><code dir="ltr">kavenegar</code></span></span></th>
+نام"><span class="who"><img src="../../images/providers/kavenegar.webp" alt="" width="32" height="32" loading="lazy"><span><strong>کاوه‌نگار</strong><code dir="ltr">kavenegar</code></span></span></th>
 <td data-label="متغیرها"><code dir="ltr">KAVENEGAR_API_KEY</code>، <code dir="ltr">KAVENEGAR_SENDER</code> (اختیاری)</td>
-<td data-label="پترن">با اسم، تا پنج مقدار</td>
+<td data-label="پترن">با نام، تا پنج مقدار</td>
 </tr>
 <tr><th scope="row" data-label="
 
-اسم"><span class="who"><img src="../../images/providers/smsir.webp" alt="" width="32" height="32" loading="lazy"><span><strong>sms.ir</strong><code dir="ltr">smsir</code></span></span></th>
+نام"><span class="who"><img src="../../images/providers/smsir.webp" alt="" width="32" height="32" loading="lazy"><span><strong>sms.ir</strong><code dir="ltr">smsir</code></span></span></th>
 <td data-label="متغیرها"><code dir="ltr">SMSIR_API_KEY</code>، <code dir="ltr">SMSIR_SENDER</code></td>
 <td data-label="پترن">با شماره</td>
 </tr>
 <tr><th scope="row" data-label="
 
-اسم"><span class="who"><img src="../../images/providers/melipayamak.webp" alt="" width="32" height="32" loading="lazy"><span><strong>ملی‌پیامک</strong><code dir="ltr">melipayamak</code></span></span></th>
+نام"><span class="who"><img src="../../images/providers/melipayamak.webp" alt="" width="32" height="32" loading="lazy"><span><strong>ملی‌پیامک</strong><code dir="ltr">melipayamak</code></span></span></th>
 <td data-label="متغیرها"><code dir="ltr">MELIPAYAMAK_USERNAME</code>، <code dir="ltr">MELIPAYAMAK_API_KEY</code>، <code dir="ltr">MELIPAYAMAK_SENDER</code></td>
 <td data-label="پترن">با شماره (<code dir="ltr">bodyId</code>)</td>
 </tr>
 <tr><th scope="row" data-label="
 
-اسم"><span class="who"><img src="../../images/providers/farapayamak.webp" alt="" width="32" height="32" loading="lazy"><span><strong>فراپیامک</strong><code dir="ltr">farapayamak</code></span></span></th>
+نام"><span class="who"><img src="../../images/providers/farapayamak.webp" alt="" width="32" height="32" loading="lazy"><span><strong>فراپیامک</strong><code dir="ltr">farapayamak</code></span></span></th>
 <td data-label="متغیرها"><code dir="ltr">FARAPAYAMAK_USERNAME</code>، <code dir="ltr">FARAPAYAMAK_API_KEY</code>، <code dir="ltr">FARAPAYAMAK_SENDER</code></td>
 <td data-label="پترن">با شماره (<code dir="ltr">bodyId</code>)</td>
 </tr>
 <tr><th scope="row" data-label="
 
-اسم"><span class="who"><img src="../../images/providers/farazsms.webp" alt="" width="32" height="32" loading="lazy"><span><strong>فراز اس‌ام‌اس</strong><code dir="ltr">farazsms</code></span></span></th>
+نام"><span class="who"><img src="../../images/providers/farazsms.webp" alt="" width="32" height="32" loading="lazy"><span><strong>فراز اس‌ام‌اس</strong><code dir="ltr">farazsms</code></span></span></th>
 <td data-label="متغیرها"><code dir="ltr">FARAZSMS_API_KEY</code>، <code dir="ltr">FARAZSMS_SENDER</code></td>
 <td data-label="پترن">با کد</td>
 </tr>
 <tr><th scope="row" data-label="
 
-اسم"><span class="who"><img src="../../images/providers/payamresan.webp" alt="" width="32" height="32" loading="lazy"><span><strong>پیام‌رسان</strong><code dir="ltr">payamresan</code></span></span></th>
+نام"><span class="who"><img src="../../images/providers/payamresan.webp" alt="" width="32" height="32" loading="lazy"><span><strong>پیام‌رسان</strong><code dir="ltr">payamresan</code></span></span></th>
 <td data-label="متغیرها"><code dir="ltr">PAYAMRESAN_API_KEY</code>، <code dir="ltr">PAYAMRESAN_SENDER</code></td>
 <td data-label="پترن">با کلید</td>
 </tr>
 <tr><th scope="row" data-label="
 
-اسم"><span class="who"><img src="../../images/providers/niksms.webp" alt="" width="32" height="32" loading="lazy"><span><strong>نیک اس‌ام‌اس</strong><code dir="ltr">niksms</code></span></span></th>
+نام"><span class="who"><img src="../../images/providers/niksms.webp" alt="" width="32" height="32" loading="lazy"><span><strong>نیک اس‌ام‌اس</strong><code dir="ltr">niksms</code></span></span></th>
 <td data-label="متغیرها"><code dir="ltr">NIKSMS_USERNAME</code>، <code dir="ltr">NIKSMS_PASSWORD</code>، <code dir="ltr">NIKSMS_SENDER</code></td>
 <td data-label="پترن">ندارد، از <a href="../templates/">متن</a> استفاده کنید</td>
 </tr>
 <tr><th scope="row" data-label="
 
-اسم"><span class="who"><img src="../../images/providers/ghasedak.webp" alt="" width="32" height="32" loading="lazy"><span><strong>قاصدک</strong><code dir="ltr">ghasedak</code></span></span></th>
+نام"><span class="who"><img src="../../images/providers/ghasedak.webp" alt="" width="32" height="32" loading="lazy"><span><strong>قاصدک</strong><code dir="ltr">ghasedak</code></span></span></th>
 <td data-label="متغیرها"><code dir="ltr">GHASEDAK_API_KEY</code>، <code dir="ltr">GHASEDAK_SENDER</code> (اختیاری)</td>
-<td data-label="پترن">با اسم</td>
+<td data-label="پترن">با نام</td>
 </tr>
 <tr><th scope="row" data-label="
 
-اسم"><span class="who"><img src="../../images/providers/magfa.webp" alt="" width="32" height="32" loading="lazy"><span><strong>مگفا</strong><code dir="ltr">magfa</code></span></span></th>
+نام"><span class="who"><img src="../../images/providers/magfa.webp" alt="" width="32" height="32" loading="lazy"><span><strong>مگفا</strong><code dir="ltr">magfa</code></span></span></th>
 <td data-label="متغیرها"><code dir="ltr">MAGFA_USERNAME</code> (به شکل <code dir="ltr">username/domain</code>)، <code dir="ltr">MAGFA_PASSWORD</code>، <code dir="ltr">MAGFA_SENDER</code></td>
 <td data-label="پترن">ندارد، از <a href="../templates/">متن</a> استفاده کنید</td>
 </tr>
 <tr><th scope="row" data-label="
 
-اسم"><span class="who"><img src="../../images/providers/ippanel.webp" alt="" width="32" height="32" loading="lazy"><span><strong>آی‌پی‌پنل</strong><code dir="ltr">ippanel</code></span></span></th>
+نام"><span class="who"><img src="../../images/providers/ippanel.webp" alt="" width="32" height="32" loading="lazy"><span><strong>آی‌پی‌پنل</strong><code dir="ltr">ippanel</code></span></span></th>
 <td data-label="متغیرها"><code dir="ltr">IPPANEL_API_KEY</code>، <code dir="ltr">IPPANEL_SENDER</code> (مثل <code dir="ltr">+983000505</code>)</td>
 <td data-label="پترن">با کد</td>
 </tr>
 <tr><th scope="row" data-label="
 
-اسم"><span class="who"><img src="../../images/providers/asanak.webp" alt="" width="32" height="32" loading="lazy"><span><strong>آسانک</strong><code dir="ltr">asanak</code></span></span></th>
+نام"><span class="who"><img src="../../images/providers/asanak.webp" alt="" width="32" height="32" loading="lazy"><span><strong>آسانک</strong><code dir="ltr">asanak</code></span></span></th>
 <td data-label="متغیرها"><code dir="ltr">ASANAK_USERNAME</code>، <code dir="ltr">ASANAK_PASSWORD</code>، <code dir="ltr">ASANAK_SENDER</code></td>
 <td data-label="پترن">با شماره</td>
 </tr>
 <tr><th scope="row" data-label="
 
-اسم"><span class="who"><img src="../../images/providers/amoot.webp" alt="" width="32" height="32" loading="lazy"><span><strong>آموت</strong><code dir="ltr">amoot</code></span></span></th>
+نام"><span class="who"><img src="../../images/providers/amoot.webp" alt="" width="32" height="32" loading="lazy"><span><strong>آموت</strong><code dir="ltr">amoot</code></span></span></th>
 <td data-label="متغیرها"><code dir="ltr">AMOOT_API_KEY</code>، <code dir="ltr">AMOOT_SENDER</code> (برای خط عمومی <code dir="ltr">public</code>)</td>
 <td data-label="پترن">با شماره</td>
 </tr>
 <tr><th scope="row" data-label="
 
-اسم"><span class="who"><img src="../../images/providers/msgway.webp" alt="" width="32" height="32" loading="lazy"><span><strong>راه پیام</strong><code dir="ltr">msgway</code></span></span></th>
+نام"><span class="who"><img src="../../images/providers/msgway.webp" alt="" width="32" height="32" loading="lazy"><span><strong>راه پیام</strong><code dir="ltr">msgway</code></span></span></th>
 <td data-label="متغیرها"><code dir="ltr">MSGWAY_API_KEY</code></td>
 <td data-label="پترن">با شماره. فقط پترن می‌فرستد و متن عادی ندارد</td>
 </tr>
 <tr><th scope="row" data-label="
 
-اسم"><span class="who"><img src="../../images/providers/najva.webp" alt="" width="32" height="32" loading="lazy"><span><strong>نجوا</strong><code dir="ltr">najva</code></span></span></th>
+نام"><span class="who"><img src="../../images/providers/najva.webp" alt="" width="32" height="32" loading="lazy"><span><strong>نجوا</strong><code dir="ltr">najva</code></span></span></th>
 <td data-label="متغیرها"><code dir="ltr">NAJVA_API_KEY</code>، <code dir="ltr">NAJVA_SENDER</code> (برای متن اختیاری)</td>
-<td data-label="پترن">با اسم، تا پنج مقدار</td>
+<td data-label="پترن">با نام، تا پنج مقدار</td>
 </tr>
 <tr><th scope="row" data-label="
 
-اسم"><span class="who"><img src="../../images/providers/mediana.webp" alt="" width="32" height="32" loading="lazy"><span><strong>مدیانا</strong><code dir="ltr">mediana</code></span></span></th>
+نام"><span class="who"><img src="../../images/providers/mediana.webp" alt="" width="32" height="32" loading="lazy"><span><strong>مدیانا</strong><code dir="ltr">mediana</code></span></span></th>
 <td data-label="متغیرها"><code dir="ltr">MEDIANA_API_KEY</code>، <code dir="ltr">MEDIANA_SENDER</code> (اختیاری)</td>
 <td data-label="پترن">با کد</td>
 </tr>
 <tr><th scope="row" data-label="
 
-اسم"><span class="who"><img src="../../images/providers/raygansms.webp" alt="" width="32" height="32" loading="lazy"><span><strong>رایگان اس‌ام‌اس</strong><code dir="ltr">raygansms</code></span></span></th>
+نام"><span class="who"><img src="../../images/providers/raygansms.webp" alt="" width="32" height="32" loading="lazy"><span><strong>رایگان اس‌ام‌اس</strong><code dir="ltr">raygansms</code></span></span></th>
 <td data-label="متغیرها"><code dir="ltr">RAYGANSMS_USERNAME</code>، <code dir="ltr">RAYGANSMS_PASSWORD</code>، <code dir="ltr">RAYGANSMS_SENDER</code></td>
 <td data-label="پترن">ندارد، از <a href="../templates/">متن</a> استفاده کنید</td>
 </tr>
 <tr><td data-label="
 
-اسم"><code dir="ltr">fake</code></td>
+نام"><code dir="ltr">fake</code></td>
 <td data-label="متغیرها">ندارد</td>
 <td data-label="پترن">هر پترنی</td>
 </tr>
 </tbody></table></div>
-<h2 id="sender"><a href="#sender">شماره‌ی خط</a></h2>
-<p>فرستنده (<code dir="ltr">SENDER</code>) شماره‌ی خط شماست. برنامه‌ای که فقط پترن می‌فرستد به آن نیاز ندارد، به‌جز در فراز اس‌ام‌اس، آی‌پی‌پنل و نجوا. در نجوا باید IP سرورتان را هم در پنل ثبت کنید. اگر سرویسِ انتخاب‌شده کلید نداشته باشد، برنامه در Go و Rust بالا نمی‌آید و در PHP هنگام ارسال خطا می‌دهد.</p>
-<h2 id="sandbox"><a href="#sandbox">محیط آزمایشی</a></h2>
-<p>محیط آزمایشی (sandbox) یک سرویس آدرس دیگری دارد:</p>
-<figure class="code" dir="ltr"><pre class="rust" tabindex="0" data-file="src/app.rs"><code dir="ltr"><span class="hljs-keyword">use</span> laravel_payamak::{PayamakConfig, PayamakServiceProvider};
+<p>اگر سرویس انتخاب‌شده کلید نداشته باشد، برنامه در Go و Rust اجرا نمی‌شود. در PHP هنگام ارسال خطا می‌گیرید.</p>
+<h2 id="sender"><a href="#sender">خط فرستنده</a></h2>
+<p>فرستنده (<code dir="ltr">SENDER</code>) شماره‌ی خط شماست. اگر برنامه‌ی شما فقط پترن ارسال می‌کند، به آن نیاز ندارید؛ به‌جز در فراز اس‌ام‌اس، آی‌پی‌پنل و نجوا. در نجوا باید آدرس IP سرور را هم در پنل ثبت کنید.</p>
+<h2 id="sandbox"><a href="#sandbox">استفاده از محیط آزمایشی</a></h2>
+<p>بعضی سرویس‌ها یک محیط آزمایشی (sandbox) با آدرس جداگانه دارند. برای استفاده از آن، آدرس همان حساب را تغییر دهید:</p>
+<figure class="code" dir="ltr"><div class="head" role="group" aria-label="زبان کد"><button type="button" data-code="rust">Rust</button><button type="button" data-code="go">Go</button><button type="button" data-code="php">PHP</button></div><pre class="rust" tabindex="0" data-file="src/app.rs"><code dir="ltr"><span class="hljs-keyword">use</span> laravel_payamak::{PayamakConfig, PayamakServiceProvider};
 
 Application::<span class="hljs-title function_ invoke__">configure</span>()
     .<span class="hljs-title function_ invoke__">with_providers</span>(|providers| {
@@ -188,25 +190,26 @@ Application::<span class="hljs-title function_ invoke__">configure</span>()
     .<span class="hljs-title function_ invoke__">with_config</span>(|config, _env| {
         <span class="hljs-keyword">let</span> <span class="hljs-variable">accounts</span> = &amp;<span class="hljs-keyword">mut</span> config.section_mut::&lt;PayamakConfig&gt;().accounts;
         accounts.<span class="hljs-title function_ invoke__">entry</span>(<span class="hljs-string">&quot;payamresan&quot;</span>.<span class="hljs-title function_ invoke__">to_owned</span>()).<span class="hljs-title function_ invoke__">or_default</span>().url = <span class="hljs-string">&quot;https://www.payam-resan.com/uapi/v4/sandbox&quot;</span>.<span class="hljs-title function_ invoke__">to_owned</span>();
-    })</code></pre><pre class="go" tabindex="0" data-file="bootstrap/app.go"><code dir="ltr"><span class="hljs-comment">// In Options:</span>
+    })</code></pre><pre class="go" tabindex="0" data-file="bootstrap/app.go"><code dir="ltr"><span class="hljs-comment">// <bdi dir="rtl">داخل Options:</bdi></span>
 Packages: []laravel.Package{
 	payamak.New(<span class="hljs-function"><span class="hljs-keyword">func</span><span class="hljs-params">(cfg *payamak.Config)</span></span> {
 		cfg.Accounts[payamak.PayamResan].URL = <span class="hljs-string">&quot;https://www.payam-resan.com/uapi/v4/sandbox&quot;</span>
 	}),
 },</code></pre><pre class="php" tabindex="0" data-file="config/payamak.php"><code dir="ltr"><span class="hljs-string">&#x27;accounts&#x27;</span> =&gt; [
     <span class="hljs-string">&#x27;payamresan&#x27;</span> =&gt; [
-        <span class="hljs-comment">// Keep the other lines.</span>
+        <span class="hljs-comment">// <bdi dir="rtl">بقیه‌ی خط‌ها را نگه دارید.</bdi></span>
         <span class="hljs-string">&#x27;url&#x27;</span> =&gt; <span class="hljs-string">&#x27;https://www.payam-resan.com/uapi/v4/sandbox&#x27;</span>,
     ],
 ],</code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
 
       </div>
-      <nav class="steps" aria-label="قبلی / بعدی"><a class="previous" href="../send/"><span>قبلی</span><strong>ارسال پیام</strong></a><a class="next" href="../features/"><span>بعدی</span><strong>امکانات هر سرویس</strong></a></nav>
-      <footer><a class="family" href="https://spirket.github.io/fa/">از پکیج‌های اسپرکت</a><span>ساختهٔ <a href="https://github.com/m-negahi" rel="author">مرتضی نگهی</a></span><a href="https://spirket.github.io/fa/packages/">همهٔ پکیج‌ها</a><a href="https://github.com/spirket/laravel-payamak">گیت‌هاب</a><a href="https://github.com/spirket/laravel-payamak/blob/main/LICENSE">MIT</a></footer>
+      <p class="help"><a href="https://github.com/spirket/laravel-payamak/edit/main/README.fa.md">ویرایش این صفحه</a><a href="https://github.com/spirket/laravel-payamak/issues/new?title=Docs%3A%20providers">گزارش مشکل</a><a href="https://github.com/spirket/laravel-payamak/blob/main/CHANGELOG.md">تغییرات نسخه‌ها</a></p>
+      <nav class="steps" aria-label="قبلی / بعدی"><a class="previous" href="../send/"><span>قبلی</span><strong>ارسال پیامک</strong></a><a class="next" href="../features/"><span>بعدی</span><strong>امکانات سرویس‌ها</strong></a></nav>
+      <footer><a class="family" href="https://spirket.github.io/fa/">از پکیج‌های اسپرکت</a><span>ساخته‌ی <a href="https://github.com/m-negahi" rel="author">مرتضی نگهی</a></span><a href="https://spirket.github.io/fa/packages/">همه‌ی پکیج‌ها</a><a href="https://github.com/spirket/laravel-payamak">گیت‌هاب</a><a href="https://github.com/spirket/laravel-payamak/blob/main/LICENSE">MIT</a></footer>
     </main>
     <div class="side">
       <button type="button" class="markdown"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg><span>کپی به‌صورت Markdown</span></button>
-      <nav class="toc" aria-label="در این صفحه"><strong>در این صفحه</strong><ul><li><a href="#variables">متغیرهای هر سرویس</a></li><li><a href="#sender">شماره‌ی خط</a></li><li><a href="#sandbox">محیط آزمایشی</a></li></ul></nav>
+      <nav class="toc" aria-label="در این صفحه"><strong>در این صفحه</strong><ul><li><a href="#variables">متغیرهای هر سرویس</a></li><li><a href="#sender">خط فرستنده</a></li><li><a href="#sandbox">استفاده از محیط آزمایشی</a></li></ul></nav>
     </div>
   </div>
   <p class="unseen" role="status" data-copied="کپی شد"></p>

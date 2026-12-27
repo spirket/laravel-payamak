@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>نصب Laravel Payamak در PHP، Go یا Rust | Laravel Payamak</title>
-  <meta name="description" content="پکیج را به برنامه‌ای در Laravel Go، Laravel Rust یا Laravel برای PHP اضافه کنید و یک سرویس انتخاب کنید.">
+  <meta name="description" content="پکیج را به برنامه‌ای در Laravel برای PHP، Laravel Go یا Laravel Rust اضافه و یک سرویس انتخاب کنید.">
   <meta name="author" content="مرتضی نگهی">
   <link rel="canonical" href="https://spirket.github.io/laravel-payamak/fa/install/">
   <link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-payamak/install/">
@@ -16,17 +16,17 @@
   <meta property="og:locale" content="fa_IR">
   <meta property="og:locale:alternate" content="en_US">
   <meta property="og:title" content="نصب Laravel Payamak در PHP، Go یا Rust | Laravel Payamak">
-  <meta property="og:description" content="پکیج را به برنامه‌ای در Laravel Go، Laravel Rust یا Laravel برای PHP اضافه کنید و یک سرویس انتخاب کنید.">
+  <meta property="og:description" content="پکیج را به برنامه‌ای در Laravel برای PHP، Laravel Go یا Laravel Rust اضافه و یک سرویس انتخاب کنید.">
   <meta property="og:url" content="https://spirket.github.io/laravel-payamak/fa/install/">
   <meta name="twitter:card" content="summary">
   <link rel="alternate" type="text/markdown" href="https://spirket.github.io/laravel-payamak/fa/install/index.md">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"نصب Laravel Payamak در PHP، Go یا Rust","description":"پکیج را به برنامه‌ای در Laravel Go، Laravel Rust یا Laravel برای PHP اضافه کنید و یک سرویس انتخاب کنید.","inLanguage":"fa","url":"https://spirket.github.io/laravel-payamak/fa/install/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-payamak/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-payamak/fa/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-payamak","item":"https://spirket.github.io/laravel-payamak/fa/"},{"@type":"ListItem","position":2,"name":"نصب Laravel Payamak در PHP، Go یا Rust","item":"https://spirket.github.io/laravel-payamak/fa/install/"}]}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"نصب Laravel Payamak در PHP، Go یا Rust","description":"پکیج را به برنامه‌ای در Laravel برای PHP، Laravel Go یا Laravel Rust اضافه و یک سرویس انتخاب کنید.","inLanguage":"fa","url":"https://spirket.github.io/laravel-payamak/fa/install/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-payamak/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-payamak/fa/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-payamak","item":"https://spirket.github.io/laravel-payamak/fa/"},{"@type":"ListItem","position":2,"name":"نصب Laravel Payamak در PHP، Go یا Rust","item":"https://spirket.github.io/laravel-payamak/fa/install/"}]}]}</script>
   <link rel="icon" href="../../images/icon.svg" type="image/svg+xml">
   <link rel="preload" href="../../fonts/vazirmatn-arabic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../../style.css?v=981d147e">
+  <link rel="stylesheet" href="../../style.css?v=6cc25263">
   <script src="https://spirket.github.io/assets/packages-menu.js" defer></script>
   <script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") ?? ""; const code = new URLSearchParams(location.search).get("code") ?? localStorage.getItem("code"); document.documentElement.dataset.code = ['rust','go','php'].includes(code) ? code : "rust"; } catch {}</script>
-  <script src="../../site.js?v=981d147e" defer></script>
+  <script src="../../site.js?v=6cc25263" defer></script>
 </head>
 <body class="docs" data-home="../">
   <a class="skip" href="#content">رفتن به محتوا</a>
@@ -39,7 +39,7 @@
         <spirket-packages lang="fa" current="laravel-payamak"><a href="https://spirket.github.io/fa/packages/">پکیج‌ها</a></spirket-packages>
       </nav>
       <div class="tools">
-        <button type="button" class="search" aria-label="جست‌وجو"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M9 15A6 6 0 1 0 9 3a6 6 0 0 0 0 12Zm4.5-1.5L17 17"/></svg><span>جست‌وجو</span></button>
+        <button type="button" class="search" aria-label="جست‌وجو"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M9 15A6 6 0 1 0 9 3a6 6 0 0 0 0 12Zm4.5-1.5L17 17"/></svg><span>جست‌وجو</span><kbd aria-hidden="true">/</kbd></button>
         <div class="code-in"><span>زبان کد</span><div class="switch" role="group" aria-label="زبان کد" dir="ltr"><button type="button" data-code="rust">Rust</button><button type="button" data-code="go">Go</button><button type="button" data-code="php">PHP</button></div></div>
         <button type="button" class="theme" aria-label="تغییر حالت روشن و تیره"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17a7 7 0 1 0 0-14v14Zm0 0a7 7 0 0 1 0-14"/></svg></button>
         <a class="other" href="../../install/" lang="en" hreflang="en"><svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><path fill="#012169" d="M0 0h24v16H0z"/><path stroke="#fff" stroke-width="3.2" d="m0 0 24 16M24 0 0 16"/><path stroke="#c8102e" stroke-width="1.3" d="m0 0 24 16M24 0 0 16"/><path stroke="#fff" stroke-width="5.4" d="M12 0v16M0 8h24"/><path stroke="#c8102e" stroke-width="3.2" d="M12 0v16M0 8h24"/></svg>English</a>
@@ -49,50 +49,29 @@
   </header>
   <div class="columns">
     <aside id="menu">
-      <p class="ways"><a class="all" href="https://spirket.github.io/fa/packages/"><svg class="icon arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="m12 5-5 5 5 5"/></svg>همهٔ پکیج‌ها</a><a class="other" href="../../install/" lang="en" hreflang="en"><svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><path fill="#012169" d="M0 0h24v16H0z"/><path stroke="#fff" stroke-width="3.2" d="m0 0 24 16M24 0 0 16"/><path stroke="#c8102e" stroke-width="1.3" d="m0 0 24 16M24 0 0 16"/><path stroke="#fff" stroke-width="5.4" d="M12 0v16M0 8h24"/><path stroke="#c8102e" stroke-width="3.2" d="M12 0v16M0 8h24"/></svg>English</a></p>
+      <p class="ways"><a class="all" href="https://spirket.github.io/fa/packages/"><svg class="icon arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="m12 5-5 5 5 5"/></svg>همه‌ی پکیج‌ها</a><a class="other" href="../../install/" lang="en" hreflang="en"><svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><path fill="#012169" d="M0 0h24v16H0z"/><path stroke="#fff" stroke-width="3.2" d="m0 0 24 16M24 0 0 16"/><path stroke="#c8102e" stroke-width="1.3" d="m0 0 24 16M24 0 0 16"/><path stroke="#fff" stroke-width="5.4" d="M12 0v16M0 8h24"/><path stroke="#c8102e" stroke-width="3.2" d="M12 0v16M0 8h24"/></svg>English</a></p>
       <nav aria-label="راهنما">
-        <strong>شروع</strong><ul><li><a href="../install/" aria-current="page">نصب</a></li><li><a href="../send/">ارسال پیام</a></li><li><a href="../providers/">سرویس‌ها</a></li><li><a href="../features/">امکانات هر سرویس</a></li></ul>
-        <strong>پیام‌ها</strong><ul><li><a href="../templates/">پترن و کد ورود</a></li><li><a href="../database/">پترن در پایگاه داده</a></li><li><a href="../accounts/">حساب‌ها در پایگاه داده</a></li><li><a href="../calls/">تماس صوتی</a></li><li><a href="../reports/">گزارش، اعتبار و ارسال زمان‌دار</a></li><li><a href="../failover/">جایگزین خودکار</a></li><li><a href="../errors/">خطاها</a></li><li><a href="../notifications/">نوتیفیکیشن و صف</a></li></ul>
-        <strong>توسعه و تست</strong><ul><li><a href="../fake/">سرویس fake</a></li><li><a href="../tests/">تست</a></li><li><a href="../custom/">سرویس دلخواه خودتان</a></li></ul>
-        <strong>مرجع</strong><ul><li><a href="../events/">رویدادها</a></li><li><a href="../stored/">ذخیره‌ی پیام‌ها</a></li><li><a href="../settings/">تنظیمات</a></li><li><a href="../live/">قبل از استفاده‌ی واقعی</a></li><li><a href="../notes/">خوب است بدانید</a></li></ul>
+        <strong>شروع</strong><ul><li><a href="../install/" aria-current="page">نصب</a></li><li><a href="../send/">ارسال پیامک</a></li><li><a href="../providers/">سرویس‌ها</a></li><li><a href="../features/">امکانات سرویس‌ها</a></li></ul>
+        <strong>پیام‌ها</strong><ul><li><a href="../templates/">پترن و کد ورود</a></li><li><a href="../database/">پترن‌ها در دیتابیس</a></li><li><a href="../accounts/">حساب‌ها در دیتابیس</a></li><li><a href="../calls/">تماس صوتی</a></li><li><a href="../reports/">گزارش، اعتبار و زمان‌بندی</a></li><li><a href="../failover/">جایگزین خودکار</a></li><li><a href="../errors/">مدیریت خطاها</a></li><li><a href="../notifications/">نوتیفیکیشن و صف</a></li></ul>
+        <strong>توسعه و تست</strong><ul><li><a href="../fake/">سرویس fake</a></li><li><a href="../tests/">تست</a></li><li><a href="../custom/">سرویس دلخواه</a></li></ul>
+        <strong>مرجع</strong><ul><li><a href="../events/">ایونت‌ها</a></li><li><a href="../stored/">ذخیره‌ی پیام‌ها</a></li><li><a href="../settings/">تنظیمات</a></li><li><a href="../live/">آماده‌سازی برای محیط واقعی</a></li><li><a href="../upgrade/">به‌روزرسانی</a></li><li><a href="../notes/">نکته‌های امنیتی</a></li></ul>
       </nav>
     </aside>
     <main id="content">
       <p class="crumb"><a href="../" dir="ltr">laravel-payamak</a><i aria-hidden="true">/</i><span>شروع</span></p>
       <h1>نصب Laravel Payamak در PHP، Go یا Rust</h1>
-      <p class="lead">پکیج را به برنامه‌ای در Laravel Go، Laravel Rust یا Laravel برای PHP اضافه کنید و یک سرویس انتخاب کنید.</p>
+      <p class="lead">پکیج را به برنامه‌ای در Laravel برای PHP، Laravel Go یا Laravel Rust اضافه و یک سرویس انتخاب کنید.</p>
       
       <div class="text">
-<div class="table names" tabindex="0"><table>
-<thead>
-<tr>
-<th></th>
-<th></th>
-</tr>
-</thead>
-<tbody><tr><td data-label="
-
-"><strong>Go</strong></td>
-<td data-label=""><code dir="ltr">go get github.com/spirket/laravel-payamak</code></td>
-</tr>
-<tr><td data-label="
-
-"><strong>Rust</strong></td>
-<td data-label=""><code dir="ltr">cargo add laravel-payamak</code></td>
-</tr>
-<tr><td data-label="
-
-"><strong>PHP</strong></td>
-<td data-label=""><code dir="ltr">composer require spirket/laravel-payamak</code></td>
-</tr>
-</tbody></table></div>
-<p>لاراول PHP خودش پکیج را پیدا می‌کند و کار دیگری لازم نیست. در Go و Rust آن را به برنامه اضافه کنید:</p>
-<figure class="code" dir="ltr"><pre class="rust" tabindex="0" data-file="src/app.rs"><code dir="ltr"><span class="hljs-keyword">use</span> laravel::Application;
+<p>پکیج را در برنامه‌ی خود نصب کنید:</p>
+<figure class="code" dir="ltr"><div class="head" role="group" aria-label="زبان کد"><button type="button" data-code="rust">Rust</button><button type="button" data-code="go">Go</button><button type="button" data-code="php">PHP</button></div><pre class="rust" tabindex="0"><code dir="ltr">cargo add laravel-payamak</code></pre><pre class="go" tabindex="0"><code dir="ltr">go get github.com/spirket/laravel-payamak</code></pre><pre class="php" tabindex="0"><code dir="ltr">composer require spirket/laravel-payamak</code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+<p>در PHP، لاراول سرویس‌پروایدر پکیج را خودش پیدا می‌کند و کار دیگری لازم نیست. در Go و Rust، پکیج را در برنامه ثبت کنید:</p>
+<figure class="code" dir="ltr"><div class="head" role="group" aria-label="زبان کد"><button type="button" data-code="rust">Rust</button><button type="button" data-code="go">Go</button></div><pre class="rust" tabindex="0" data-file="src/app.rs"><code dir="ltr"><span class="hljs-keyword">use</span> laravel::Application;
 <span class="hljs-keyword">use</span> laravel::foundation::ApplicationBuilder;
 <span class="hljs-keyword">use</span> laravel_payamak::PayamakServiceProvider;
 
 <span class="hljs-keyword">pub</span> <span class="hljs-keyword">fn</span> <span class="hljs-title function_">configure</span>() <span class="hljs-punctuation">-&gt;</span> ApplicationBuilder {
-    <span class="hljs-comment">// Keep what is here already, and add the package:</span>
+    <span class="hljs-comment">// <bdi dir="rtl">محتوای فعلی را نگه دارید و پکیج را اضافه کنید:</bdi></span>
     Application::<span class="hljs-title function_ invoke__">configure</span>().<span class="hljs-title function_ invoke__">with_providers</span>(|providers| {
         providers.<span class="hljs-title function_ invoke__">add</span>(PayamakServiceProvider::<span class="hljs-title function_ invoke__">new</span>());
     })
@@ -103,21 +82,24 @@
 
 <span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-title">Options</span><span class="hljs-params">()</span></span> laravel.Options {
 	<span class="hljs-keyword">return</span> laravel.Options{
-		<span class="hljs-comment">// Keep what is here already, and add the package:</span>
+		<span class="hljs-comment">// <bdi dir="rtl">محتوای فعلی را نگه دارید و پکیج را اضافه کنید:</bdi></span>
 		Packages: []laravel.Package{
 			payamak.New(),
 		},
 	}
 }</code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
-<p>پکیج جدولی نمی‌سازد و مسیر یا صفحه‌ای هم اضافه نمی‌کند. اگر می‌خواهید پیام‌ها را در یک صفحه ببینید یا برای گزارش نگه دارید، <a href="../stored/">هر چه لازم دارید منتشر کنید</a>.</p>
-<p>بدون هیچ تنظیمی، سرویس <code dir="ltr">fake</code> است و چیزی واقعاً ارسال نمی‌شود. برای پیام واقعی، سرویس را در <code dir="ltr">.env</code> مشخص کنید، یا <a href="../accounts/">حساب‌ها را در پایگاه داده نگه دارید</a>:</p>
+<p>تا زمانی که سرویسی تنظیم نکرده باشید، پکیج از سرویس <code dir="ltr">fake</code> استفاده می‌کند که چیزی ارسال نمی‌کند. برای ارسال واقعی، سرویس و کلید آن را در <code dir="ltr">.env</code> بنویسید:</p>
 <figure class="code prompt" dir="ltr"><pre tabindex="0" data-file=".env"><code dir="ltr"><span class="hljs-attr">PAYAMAK_PROVIDER</span>=kavenegar
 <span class="hljs-attr">KAVENEGAR_API_KEY</span>=your-key
 <span class="hljs-attr">KAVENEGAR_SENDER</span>=<span class="hljs-number">2000500666</span></code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+<p>همچنین می‌توانید <a href="../accounts/">حساب‌ها را در دیتابیس نگه دارید</a> تا مدیر سایت آن‌ها را از پنل تغییر دهد.</p>
+<div class="callout note" role="note"><strong>نکته</strong><p>پکیج دیتابیس شما را تغییر نمی‌دهد و مسیری اضافه نمی‌کند. برای نگه داشتن سابقه‌ی پیام‌ها یا خواندن آن‌ها در یک صفحه هنگام توسعه، <a href="../stored/">مایگریشن‌ها و صفحه را منتشر کنید</a>.</p>
+</div>
 
       </div>
-      <nav class="steps" aria-label="قبلی / بعدی"><span></span><a class="next" href="../send/"><span>بعدی</span><strong>ارسال پیام</strong></a></nav>
-      <footer><a class="family" href="https://spirket.github.io/fa/">از پکیج‌های اسپرکت</a><span>ساختهٔ <a href="https://github.com/m-negahi" rel="author">مرتضی نگهی</a></span><a href="https://spirket.github.io/fa/packages/">همهٔ پکیج‌ها</a><a href="https://github.com/spirket/laravel-payamak">گیت‌هاب</a><a href="https://github.com/spirket/laravel-payamak/blob/main/LICENSE">MIT</a></footer>
+      <p class="help"><a href="https://github.com/spirket/laravel-payamak/edit/main/README.fa.md">ویرایش این صفحه</a><a href="https://github.com/spirket/laravel-payamak/issues/new?title=Docs%3A%20install">گزارش مشکل</a><a href="https://github.com/spirket/laravel-payamak/blob/main/CHANGELOG.md">تغییرات نسخه‌ها</a></p>
+      <nav class="steps" aria-label="قبلی / بعدی"><span></span><a class="next" href="../send/"><span>بعدی</span><strong>ارسال پیامک</strong></a></nav>
+      <footer><a class="family" href="https://spirket.github.io/fa/">از پکیج‌های اسپرکت</a><span>ساخته‌ی <a href="https://github.com/m-negahi" rel="author">مرتضی نگهی</a></span><a href="https://spirket.github.io/fa/packages/">همه‌ی پکیج‌ها</a><a href="https://github.com/spirket/laravel-payamak">گیت‌هاب</a><a href="https://github.com/spirket/laravel-payamak/blob/main/LICENSE">MIT</a></footer>
     </main>
     <div class="side">
       <button type="button" class="markdown"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg><span>کپی به‌صورت Markdown</span></button>

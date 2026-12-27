@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>قبل از استفاده‌ی واقعی از یک سرویس | Laravel Payamak</title>
-  <meta name="description" content="چه چیزهایی را با حساب، خط و پترن خودتان بررسی کنید، و محدود کردن کد ورود.">
+  <title>آماده‌سازی Laravel Payamak برای محیط واقعی | Laravel Payamak</title>
+  <meta name="description" content="مواردی که پیش از ارسال پیام به کاربران واقعی بررسی می‌کنید، و محدود کردن کد ورود.">
   <meta name="author" content="مرتضی نگهی">
   <link rel="canonical" href="https://spirket.github.io/laravel-payamak/fa/live/">
   <link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-payamak/live/">
@@ -15,18 +15,18 @@
   <meta property="og:site_name" content="laravel-payamak">
   <meta property="og:locale" content="fa_IR">
   <meta property="og:locale:alternate" content="en_US">
-  <meta property="og:title" content="قبل از استفاده‌ی واقعی از یک سرویس | Laravel Payamak">
-  <meta property="og:description" content="چه چیزهایی را با حساب، خط و پترن خودتان بررسی کنید، و محدود کردن کد ورود.">
+  <meta property="og:title" content="آماده‌سازی Laravel Payamak برای محیط واقعی | Laravel Payamak">
+  <meta property="og:description" content="مواردی که پیش از ارسال پیام به کاربران واقعی بررسی می‌کنید، و محدود کردن کد ورود.">
   <meta property="og:url" content="https://spirket.github.io/laravel-payamak/fa/live/">
   <meta name="twitter:card" content="summary">
   <link rel="alternate" type="text/markdown" href="https://spirket.github.io/laravel-payamak/fa/live/index.md">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"قبل از استفاده‌ی واقعی از یک سرویس","description":"چه چیزهایی را با حساب، خط و پترن خودتان بررسی کنید، و محدود کردن کد ورود.","inLanguage":"fa","url":"https://spirket.github.io/laravel-payamak/fa/live/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-payamak/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-payamak/fa/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-payamak","item":"https://spirket.github.io/laravel-payamak/fa/"},{"@type":"ListItem","position":2,"name":"قبل از استفاده‌ی واقعی از یک سرویس","item":"https://spirket.github.io/laravel-payamak/fa/live/"}]}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"آماده‌سازی Laravel Payamak برای محیط واقعی","description":"مواردی که پیش از ارسال پیام به کاربران واقعی بررسی می‌کنید، و محدود کردن کد ورود.","inLanguage":"fa","url":"https://spirket.github.io/laravel-payamak/fa/live/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-payamak/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-payamak/fa/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-payamak","item":"https://spirket.github.io/laravel-payamak/fa/"},{"@type":"ListItem","position":2,"name":"آماده‌سازی Laravel Payamak برای محیط واقعی","item":"https://spirket.github.io/laravel-payamak/fa/live/"}]}]}</script>
   <link rel="icon" href="../../images/icon.svg" type="image/svg+xml">
   <link rel="preload" href="../../fonts/vazirmatn-arabic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../../style.css?v=981d147e">
+  <link rel="stylesheet" href="../../style.css?v=6cc25263">
   <script src="https://spirket.github.io/assets/packages-menu.js" defer></script>
   <script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") ?? ""; const code = new URLSearchParams(location.search).get("code") ?? localStorage.getItem("code"); document.documentElement.dataset.code = ['rust','go','php'].includes(code) ? code : "rust"; } catch {}</script>
-  <script src="../../site.js?v=981d147e" defer></script>
+  <script src="../../site.js?v=6cc25263" defer></script>
 </head>
 <body class="docs" data-home="../">
   <a class="skip" href="#content">رفتن به محتوا</a>
@@ -39,7 +39,7 @@
         <spirket-packages lang="fa" current="laravel-payamak"><a href="https://spirket.github.io/fa/packages/">پکیج‌ها</a></spirket-packages>
       </nav>
       <div class="tools">
-        <button type="button" class="search" aria-label="جست‌وجو"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M9 15A6 6 0 1 0 9 3a6 6 0 0 0 0 12Zm4.5-1.5L17 17"/></svg><span>جست‌وجو</span></button>
+        <button type="button" class="search" aria-label="جست‌وجو"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M9 15A6 6 0 1 0 9 3a6 6 0 0 0 0 12Zm4.5-1.5L17 17"/></svg><span>جست‌وجو</span><kbd aria-hidden="true">/</kbd></button>
         <div class="code-in"><span>زبان کد</span><div class="switch" role="group" aria-label="زبان کد" dir="ltr"><button type="button" data-code="rust">Rust</button><button type="button" data-code="go">Go</button><button type="button" data-code="php">PHP</button></div></div>
         <button type="button" class="theme" aria-label="تغییر حالت روشن و تیره"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17a7 7 0 1 0 0-14v14Zm0 0a7 7 0 0 1 0-14"/></svg></button>
         <a class="other" href="../../live/" lang="en" hreflang="en"><svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><path fill="#012169" d="M0 0h24v16H0z"/><path stroke="#fff" stroke-width="3.2" d="m0 0 24 16M24 0 0 16"/><path stroke="#c8102e" stroke-width="1.3" d="m0 0 24 16M24 0 0 16"/><path stroke="#fff" stroke-width="5.4" d="M12 0v16M0 8h24"/><path stroke="#c8102e" stroke-width="3.2" d="M12 0v16M0 8h24"/></svg>English</a>
@@ -49,56 +49,58 @@
   </header>
   <div class="columns">
     <aside id="menu">
-      <p class="ways"><a class="all" href="https://spirket.github.io/fa/packages/"><svg class="icon arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="m12 5-5 5 5 5"/></svg>همهٔ پکیج‌ها</a><a class="other" href="../../live/" lang="en" hreflang="en"><svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><path fill="#012169" d="M0 0h24v16H0z"/><path stroke="#fff" stroke-width="3.2" d="m0 0 24 16M24 0 0 16"/><path stroke="#c8102e" stroke-width="1.3" d="m0 0 24 16M24 0 0 16"/><path stroke="#fff" stroke-width="5.4" d="M12 0v16M0 8h24"/><path stroke="#c8102e" stroke-width="3.2" d="M12 0v16M0 8h24"/></svg>English</a></p>
+      <p class="ways"><a class="all" href="https://spirket.github.io/fa/packages/"><svg class="icon arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="m12 5-5 5 5 5"/></svg>همه‌ی پکیج‌ها</a><a class="other" href="../../live/" lang="en" hreflang="en"><svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><path fill="#012169" d="M0 0h24v16H0z"/><path stroke="#fff" stroke-width="3.2" d="m0 0 24 16M24 0 0 16"/><path stroke="#c8102e" stroke-width="1.3" d="m0 0 24 16M24 0 0 16"/><path stroke="#fff" stroke-width="5.4" d="M12 0v16M0 8h24"/><path stroke="#c8102e" stroke-width="3.2" d="M12 0v16M0 8h24"/></svg>English</a></p>
       <nav aria-label="راهنما">
-        <strong>شروع</strong><ul><li><a href="../install/">نصب</a></li><li><a href="../send/">ارسال پیام</a></li><li><a href="../providers/">سرویس‌ها</a></li><li><a href="../features/">امکانات هر سرویس</a></li></ul>
-        <strong>پیام‌ها</strong><ul><li><a href="../templates/">پترن و کد ورود</a></li><li><a href="../database/">پترن در پایگاه داده</a></li><li><a href="../accounts/">حساب‌ها در پایگاه داده</a></li><li><a href="../calls/">تماس صوتی</a></li><li><a href="../reports/">گزارش، اعتبار و ارسال زمان‌دار</a></li><li><a href="../failover/">جایگزین خودکار</a></li><li><a href="../errors/">خطاها</a></li><li><a href="../notifications/">نوتیفیکیشن و صف</a></li></ul>
-        <strong>توسعه و تست</strong><ul><li><a href="../fake/">سرویس fake</a></li><li><a href="../tests/">تست</a></li><li><a href="../custom/">سرویس دلخواه خودتان</a></li></ul>
-        <strong>مرجع</strong><ul><li><a href="../events/">رویدادها</a></li><li><a href="../stored/">ذخیره‌ی پیام‌ها</a></li><li><a href="../settings/">تنظیمات</a></li><li><a href="../live/" aria-current="page">قبل از استفاده‌ی واقعی</a></li><li><a href="../notes/">خوب است بدانید</a></li></ul>
+        <strong>شروع</strong><ul><li><a href="../install/">نصب</a></li><li><a href="../send/">ارسال پیامک</a></li><li><a href="../providers/">سرویس‌ها</a></li><li><a href="../features/">امکانات سرویس‌ها</a></li></ul>
+        <strong>پیام‌ها</strong><ul><li><a href="../templates/">پترن و کد ورود</a></li><li><a href="../database/">پترن‌ها در دیتابیس</a></li><li><a href="../accounts/">حساب‌ها در دیتابیس</a></li><li><a href="../calls/">تماس صوتی</a></li><li><a href="../reports/">گزارش، اعتبار و زمان‌بندی</a></li><li><a href="../failover/">جایگزین خودکار</a></li><li><a href="../errors/">مدیریت خطاها</a></li><li><a href="../notifications/">نوتیفیکیشن و صف</a></li></ul>
+        <strong>توسعه و تست</strong><ul><li><a href="../fake/">سرویس fake</a></li><li><a href="../tests/">تست</a></li><li><a href="../custom/">سرویس دلخواه</a></li></ul>
+        <strong>مرجع</strong><ul><li><a href="../events/">ایونت‌ها</a></li><li><a href="../stored/">ذخیره‌ی پیام‌ها</a></li><li><a href="../settings/">تنظیمات</a></li><li><a href="../live/" aria-current="page">آماده‌سازی برای محیط واقعی</a></li><li><a href="../upgrade/">به‌روزرسانی</a></li><li><a href="../notes/">نکته‌های امنیتی</a></li></ul>
       </nav>
     </aside>
     <main id="content">
       <p class="crumb"><a href="../" dir="ltr">laravel-payamak</a><i aria-hidden="true">/</i><span>مرجع</span></p>
-      <h1>قبل از استفاده‌ی واقعی از یک سرویس</h1>
-      <p class="lead">چه چیزهایی را با حساب، خط و پترن خودتان بررسی کنید، و محدود کردن کد ورود.</p>
+      <h1>آماده‌سازی Laravel Payamak برای محیط واقعی</h1>
+      <p class="lead">مواردی که پیش از ارسال پیام به کاربران واقعی بررسی می‌کنید، و محدود کردن کد ورود.</p>
       
       <div class="text">
+<p>پیش از ارسال پیام به کاربران واقعی:</p>
 <ol>
-<li>سرویس واقعی را تنظیم کنید و یک پیام به گوشی خودتان بفرستید، یک بار متن و یک بار هر پترن.</li>
-<li>همین کار را با <code dir="ltr">Via</code>، <code dir="ltr">via</code> یا <code dir="ltr">-&gt;via()</code> برای هر سرویس جایگزین هم بکنید، و اگر تماس صوتی دارید برای آن هم.</li>
-<li>اگر سرویسی پاسخی داد که پکیج نمی‌شناسد، پاسخ را بدون کلیدتان در <a href="https://github.com/spirket/laravel-payamak/issues">issueها</a> بنویسید.</li>
+<li>سرویس واقعی را تنظیم کنید و یک متن و همه‌ی پترن‌ها را به گوشی خودتان ارسال کنید.</li>
+<li>همین کار را با <code dir="ltr">Via</code>، <code dir="ltr">via</code> یا <code dir="ltr">-&gt;via()</code> برای هر سرویس جایگزین انجام دهید. اگر از تماس صوتی استفاده می‌کنید، آن را هم با هر سرویس امتحان کنید.</li>
+<li><a href="../reports/#alert">هشدار کمبود اعتبار</a> را روشن کنید.</li>
+<li>تعداد درخواست کد ورود را مطابق بخش زیر محدود کنید.</li>
 </ol>
-<p>پاسخی که پکیج نتواند بخواند «معلوم نیست» حساب می‌شود، نه «ارسال شد».</p>
-<h2 id="limit"><a href="#limit">محدود کردن درخواست کد</a></h2>
-<p>هر کسی می‌تواند با صفحه‌ای که کد ورود می‌فرستد اعتبار شما را خالی کند، کافی است برای شماره‌های زیاد کد بخواهد. پکیج فقط شماره را می‌بیند، پس محدودیت را در برنامه‌ی خودتان بگذارید که می‌داند چه کسی درخواست داده است. لاراول ابزارش را دارد:</p>
-<figure class="code" dir="ltr"><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-comment">// In the handler that sends the code:</span>
+<p>اگر سرویسی پاسخی بدهد که پکیج نتواند بخواند، نتیجه‌ی پیام «نامشخص» است. لطفاً آن پاسخ را بدون کلیدتان در <a href="https://github.com/spirket/laravel-payamak/issues">issueهای پروژه</a> گزارش کنید.</p>
+<h2 id="limit"><a href="#limit">محدود کردن درخواست کد ورود</a></h2>
+<p>هر کسی می‌تواند با درخواست کد برای شماره‌های زیاد، اعتبار حساب شما را خالی کند. پکیج فقط شماره را می‌بیند، بنابراین محدودیت را باید برنامه‌ی شما با rate limiter لاراول اعمال کند:</p>
+<figure class="code" dir="ltr"><div class="head" role="group" aria-label="زبان کد"><button type="button" data-code="rust">Rust</button><button type="button" data-code="go">Go</button><button type="button" data-code="php">PHP</button></div><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-comment">// <bdi dir="rtl">در handlerای که کد را ارسال می‌کند:</bdi></span>
 <span class="hljs-keyword">use</span> laravel::rate_limit::{<span class="hljs-keyword">self</span>, Limit};
 
 rate_limit::<span class="hljs-title function_ invoke__">attempt</span>(&amp;<span class="hljs-built_in">format!</span>(<span class="hljs-string">&quot;code:ip:{}&quot;</span>, request.<span class="hljs-title function_ invoke__">ip_network</span>()), Limit::<span class="hljs-title function_ invoke__">per_hour</span>(<span class="hljs-number">30</span>)).<span class="hljs-keyword">await</span>??;
 rate_limit::<span class="hljs-title function_ invoke__">attempt</span>(&amp;<span class="hljs-built_in">format!</span>(<span class="hljs-string">&quot;code:mobile:{mobile}&quot;</span>), Limit::<span class="hljs-title function_ invoke__">per_hour</span>(<span class="hljs-number">5</span>)).<span class="hljs-keyword">await</span>??;
-laravel_payamak::<span class="hljs-title function_ invoke__">to</span>(mobile).<span class="hljs-title function_ invoke__">template</span>(<span class="hljs-string">&quot;login&quot;</span>, [(<span class="hljs-string">&quot;code&quot;</span>, code)]).<span class="hljs-keyword">await</span>?;</code></pre><pre class="go" tabindex="0"><code dir="ltr"><span class="hljs-comment">// In the handler that sends the code:</span>
+laravel_payamak::<span class="hljs-title function_ invoke__">to</span>(mobile).<span class="hljs-title function_ invoke__">template</span>(<span class="hljs-string">&quot;login&quot;</span>, [(<span class="hljs-string">&quot;code&quot;</span>, code)]).<span class="hljs-keyword">await</span>?;</code></pre><pre class="go" tabindex="0"><code dir="ltr"><span class="hljs-comment">// <bdi dir="rtl">در handlerای که کد را ارسال می‌کند:</bdi></span>
 <span class="hljs-keyword">if</span> _, err := rate.Attempt(r, <span class="hljs-string">&quot;code:ip:&quot;</span>+r.IPNetwork(), rate.PerHour(<span class="hljs-number">30</span>)); err != <span class="hljs-literal">nil</span> {
 	<span class="hljs-keyword">return</span> web.Fail(err)
 }
 <span class="hljs-keyword">if</span> _, err := rate.Attempt(r, <span class="hljs-string">&quot;code:mobile:&quot;</span>+mobile, rate.PerHour(<span class="hljs-number">5</span>)); err != <span class="hljs-literal">nil</span> {
 	<span class="hljs-keyword">return</span> web.Fail(err)
 }
-_, err := payamak.To(mobile).Template(r, <span class="hljs-string">&quot;login&quot;</span>, payamak.Vars{<span class="hljs-string">&quot;code&quot;</span>: code})</code></pre><pre class="php" tabindex="0"><code dir="ltr"><span class="hljs-comment">// In the controller that sends the code:</span>
+_, err := payamak.To(mobile).Template(r, <span class="hljs-string">&quot;login&quot;</span>, payamak.Vars{<span class="hljs-string">&quot;code&quot;</span>: code})</code></pre><pre class="php" tabindex="0"><code dir="ltr"><span class="hljs-comment">// <bdi dir="rtl">در کنترلری که کد را ارسال می‌کند:</bdi></span>
 <span class="hljs-keyword">use</span> <span class="hljs-title">Illuminate</span>\<span class="hljs-title">Support</span>\<span class="hljs-title">Facades</span>\<span class="hljs-title">RateLimiter</span>;
 
 <span class="hljs-title function_ invoke__">abort_unless</span>(<span class="hljs-title class_">RateLimiter</span>::<span class="hljs-title function_ invoke__">attempt</span>(<span class="hljs-string">&#x27;code:ip:&#x27;</span>.<span class="hljs-variable">$request</span>-&gt;<span class="hljs-title function_ invoke__">ip</span>(), <span class="hljs-number">30</span>, fn () =&gt; <span class="hljs-literal">true</span>, <span class="hljs-number">3600</span>), <span class="hljs-number">429</span>);
 <span class="hljs-title function_ invoke__">abort_unless</span>(<span class="hljs-title class_">RateLimiter</span>::<span class="hljs-title function_ invoke__">attempt</span>(<span class="hljs-string">&quot;code:mobile:<span class="hljs-subst">$mobile</span>&quot;</span>, <span class="hljs-number">5</span>, fn () =&gt; <span class="hljs-literal">true</span>, <span class="hljs-number">3600</span>), <span class="hljs-number">429</span>);
 <span class="hljs-title class_">Payamak</span>::<span class="hljs-title function_ invoke__">to</span>(<span class="hljs-variable">$mobile</span>)-&gt;<span class="hljs-title function_ invoke__">template</span>(<span class="hljs-string">&#x27;login&#x27;</span>, [<span class="hljs-string">&#x27;code&#x27;</span> =&gt; <span class="hljs-variable">$code</span>]);</code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
 <ul>
-<li>محدودیت اول برای کسی است که درخواست می‌دهد و دومی نمی‌گذارد یک شماره پیام زیادی بگیرد. عددهای 30 و 5 را برای برنامه‌ی خودتان تنظیم کنید. در اینترنت موبایل خیلی‌ها یک IP مشترک دارند، پس عدد اول را خیلی کم نگذارید.</li>
-<li>قبل از این، بررسی کنید که شماره به شکل <code dir="ltr">09121234567</code> نوشته شده باشد. وگرنه هر شکل نوشتن شماره جدا شمرده می‌شود.</li>
-<li>اگر برنامه پشت load balancer یا CDN است، trusted proxyها را در لاراول تنظیم کنید. بدون آن IP همه یکی است.</li>
-<li>اگر چیزی از این‌ها رد شد، <a href="../reports/#alert">هشدار کم شدن اعتبار</a> خبرتان می‌کند.</li>
+<li>محدودیت اول برای کسی است که درخواست می‌دهد و محدودیت دوم از صاحب شماره محافظت می‌کند. عددهای 30 و 5 را متناسب با برنامه‌ی خود تغییر دهید. در اینترنت موبایل، افراد زیادی یک IP مشترک دارند، پس محدودیت اول را خیلی کم نگذارید.</li>
+<li>پیش از بررسی محدودیت، شماره را به شکل <code dir="ltr">09121234567</code> تبدیل کنید. در غیر این صورت، هر شکل نوشتن شماره جداگانه شمرده می‌شود.</li>
+<li>اگر برنامه پشت load balancer یا CDN است، trusted proxyهای لاراول را تنظیم کنید. در غیر این صورت، IP همه‌ی کاربران یکسان دیده می‌شود.</li>
 </ul>
 
       </div>
-      <nav class="steps" aria-label="قبلی / بعدی"><a class="previous" href="../settings/"><span>قبلی</span><strong>تنظیمات</strong></a><a class="next" href="../notes/"><span>بعدی</span><strong>خوب است بدانید</strong></a></nav>
-      <footer><a class="family" href="https://spirket.github.io/fa/">از پکیج‌های اسپرکت</a><span>ساختهٔ <a href="https://github.com/m-negahi" rel="author">مرتضی نگهی</a></span><a href="https://spirket.github.io/fa/packages/">همهٔ پکیج‌ها</a><a href="https://github.com/spirket/laravel-payamak">گیت‌هاب</a><a href="https://github.com/spirket/laravel-payamak/blob/main/LICENSE">MIT</a></footer>
+      <p class="help"><a href="https://github.com/spirket/laravel-payamak/edit/main/README.fa.md">ویرایش این صفحه</a><a href="https://github.com/spirket/laravel-payamak/issues/new?title=Docs%3A%20live">گزارش مشکل</a><a href="https://github.com/spirket/laravel-payamak/blob/main/CHANGELOG.md">تغییرات نسخه‌ها</a></p>
+      <nav class="steps" aria-label="قبلی / بعدی"><a class="previous" href="../settings/"><span>قبلی</span><strong>تنظیمات</strong></a><a class="next" href="../upgrade/"><span>بعدی</span><strong>به‌روزرسانی</strong></a></nav>
+      <footer><a class="family" href="https://spirket.github.io/fa/">از پکیج‌های اسپرکت</a><span>ساخته‌ی <a href="https://github.com/m-negahi" rel="author">مرتضی نگهی</a></span><a href="https://spirket.github.io/fa/packages/">همه‌ی پکیج‌ها</a><a href="https://github.com/spirket/laravel-payamak">گیت‌هاب</a><a href="https://github.com/spirket/laravel-payamak/blob/main/LICENSE">MIT</a></footer>
     </main>
     <div class="side">
       <button type="button" class="markdown"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg><span>کپی به‌صورت Markdown</span></button>

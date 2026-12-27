@@ -1,8 +1,14 @@
 # Events for sent and failed messages
 
-Listen for each message that was sent or that failed.
+Listen for messages that were sent, messages that failed, and accounts that run low on credit.
 
-`MessageSent` has the number, the message, the receipt, and the attempts that failed before it. `MessageFailed` has the number, the message, and the error. `CreditLow` is about [an account that runs low](../reports/#alert). A listener that fails is reported, and doesn't fail the message.
+The package dispatches an event after each message, so you can log it or tell someone:
+
+- **`MessageSent`** has the number, the message, the receipt, and the attempts that failed before it.
+- **`MessageFailed`** has the number, the message, and the error.
+- **`CreditLow`** is dispatched when [an account runs low](../reports/#alert).
+
+For example, this listener writes each failure to the log:
 
 ```go
 // listeners/log_failed_message.go
@@ -43,4 +49,6 @@ class LogFailedMessage
     }
 }
 ```
+
+If a listener fails, its error is reported, and the message isn't affected.
 

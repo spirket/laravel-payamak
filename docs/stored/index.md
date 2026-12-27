@@ -1,10 +1,10 @@
-# Keep the sent messages in the database
+# Store sent messages in the database
 
-Publish the table and the page of the messages, or read them in JSON.
+Keep a history of messages in a table, and read it as JSON or in a page.
 
-The package can keep every message in a table, for a report or for a page that shows the messages during development. All of it is off, and none of it comes by itself: your application's database is made only by your application's own migrations.
+The package can keep every message in a table, for reports or for a page that shows the messages during development. This is off by default, and you publish the files that you need.
 
-## What you can publish
+## Publishing the files
 
 | | PHP | Go and Rust |
 | --- | --- | --- |
@@ -12,28 +12,31 @@ The package can keep every message in a table, for a report or for a page that s
 | **Page** | `php artisan vendor:publish --tag=payamak-views` | `laravel payamak:publish views` |
 | **Settings** | `php artisan vendor:publish --tag=payamak-config` | In code |
 
-Publishing copies the files into your application, and from then on they are yours. A file that is already there stays as it is.
+These commands copy the files into your application, where you may change them. A file that already exists isn't changed.
 
-## Keeping the messages
+## Storing messages
 
-1. Publish the migrations, and run `migrate`.
-2. Set `PAYAMAK_STORE=true`.
+1. Publish the migrations and run `migrate`.
+2. Set `PAYAMAK_STORE=true` in `.env`.
 
-| Column | |
+The table has these columns:
+
+| Column | Content |
 | --- | --- |
 | `to` | The number |
 | `text`, `template`, `vars` | What was sent |
 | `voice` | Whether it was a voice call |
-| `status` | `sent`, `failed`, or `unconfirmed` |
-| `provider`, `provider_id` | Who sent it, and its number there |
+| `status` | `sent`, `failed`, or `unconfirmed`. `sent` means that the provider accepted the message |
+| `provider`, `provider_id` | The provider that sent it, and its ID there |
 | `error` | Why it failed |
-| `created_at` | When, in UTC |
+| `created_at` | The time, in UTC |
 
-The table then has your users' numbers and login codes, so delete old rows on a schedule. `sent` means that the provider accepted the message, not that the phone got it.
+> [!WARNING]
+> The table has your users' numbers and login codes. Delete old rows on a schedule.
 
-## The messages in JSON
+## Messages as JSON
 
-The package has a handler that answers with the newest 50 stored messages. It adds no route for it, so choose the address yourself:
+The package has a handler that returns the newest 50 stored messages. It adds no route for the handler, so choose the address yourself:
 
 ```go
 // routes/web.go
@@ -61,7 +64,7 @@ if (app()->isLocal()) {
 }
 ```
 
-It answers like this:
+The response looks like this:
 
 ```json
 {
@@ -83,11 +86,12 @@ It answers like this:
 }
 ```
 
-**The messages can have login codes**, so add this route only in local development, as above, or behind a login that only your team has.
+> [!WARNING]
+> The messages may have login codes. Add this route only in local development, as in the example, or behind a login that only your team has.
 
-## The page
+## The messages page
 
-If you don't want to make a page of your own, publish ours, and give it an address in the same place. It reads the messages from `/payamak`, which is a constant in the file, and updates by itself:
+You may publish a page that shows these messages and updates by itself. Add its route beside the one above. The page reads the messages from `/payamak`, which is a constant in the published file:
 
 ```go
 // routes/web.go

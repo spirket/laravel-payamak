@@ -4,23 +4,24 @@
 
 یک روش ارسال برای ۱۶ سرویس ایرانی، با جایگزین خودکاری که اگر پیام شاید ارسال شده باشد، متوقف می‌شود.
 
-- [نصب Laravel Payamak در PHP، Go یا Rust](https://spirket.github.io/laravel-payamak/fa/install/index.md): پکیج را به برنامه‌ای در Laravel Go، Laravel Rust یا Laravel برای PHP اضافه کنید و یک سرویس انتخاب کنید.
-- [ارسال پیامک در لاراول](https://spirket.github.io/laravel-payamak/fa/send/index.md): با یک خط به یک شماره‌ی موبایل ایران پیامک بفرستید.
-- [سرویس‌های پیامک ایرانی برای لاراول: کاوه‌نگار، sms.ir، ملی‌پیامک و ۱۳ سرویس دیگر](https://spirket.github.io/laravel-payamak/fa/providers/index.md): ۱۶ سرویس، متغیرهایی که هر کدام لازم دارد و روش پترن در هر کدام.
-- [امکانات هر سرویس پیامک ایرانی](https://spirket.github.io/laravel-payamak/fa/features/index.md): متن، پترن، تماس صوتی و بیشتر: کاری که پکیج با هر کدام از ۱۶ سرویس می‌کند، و چیزهایی که فقط خود سرویس دارد.
-- [پترن پیامک و کد ورود در لاراول](https://spirket.github.io/laravel-payamak/fa/templates/index.md): یک اسم دلخواه برای پترن در همه‌ی سرویس‌ها، برای کد ورود و سفارش.
-- [نگه داشتن پترن پیامک در پایگاه داده](https://spirket.github.io/laravel-payamak/fa/database/index.md): پترن‌ها را از جدول خودتان بخوانید تا مدیر سایت بدون انتشار نسخه‌ی جدید آن‌ها را عوض کند.
-- [نگه داشتن حساب سرویس‌های پیامک در پایگاه داده](https://spirket.github.io/laravel-payamak/fa/accounts/index.md): سرویس‌ها و کلیدهایشان را از جدول خودتان بخوانید تا هر تغییر همان لحظه کار کند.
-- [تماس صوتی برای کد ورود](https://spirket.github.io/laravel-payamak/fa/calls/index.md): تماس صوتی یک متن یا کد ورود را برای مخاطب می‌خواند، با نُه سرویسی که آن را دارند.
-- [گزارش تحویل پیامک، اعتبار و ارسال زمان‌دار](https://spirket.github.io/laravel-payamak/fa/reports/index.md): بپرسید پیام رسیده یا نه، هشدار کم شدن اعتبار بگیرید، پیامک‌های دریافتی را بخوانید و متن را بعداً بفرستید.
-- [جایگزین خودکار بین سرویس‌های پیامک](https://spirket.github.io/laravel-payamak/fa/failover/index.md): اگر سرویسی پیام را رد کند یا قطع باشد، سرویس بعدی آن را می‌فرستد. پیامی که شاید ارسال شده باشد دوباره فرستاده نمی‌شود.
-- [خطاهای ارسال پیامک](https://spirket.github.io/laravel-payamak/fa/errors/index.md): سه نوع خطا، اینکه بعد از کدام‌ها تلاش دوباره بی‌خطر است، و کد هر خطا.
-- [نوتیفیکیشن پیامکی و صف در لاراول](https://spirket.github.io/laravel-payamak/fa/notifications/index.md): پیامک را به شکل نوتیفیکیشن بفرستید، همان لحظه یا از صف.
-- [سرویس fake پیامک برای زمان توسعه](https://spirket.github.io/laravel-payamak/fa/fake/index.md): در زمان توسعه چیزی ارسال نمی‌شود و همه‌ی پیام‌ها در لاگ می‌آیند.
-- [تست پیامک در لاراول](https://spirket.github.io/laravel-payamak/fa/tests/index.md): بررسی کنید چه پیامی فرستاده شده، و خطا را برای هر سرویس جدا روشن کنید.
-- [اضافه کردن سرویس پیامک دلخواه](https://spirket.github.io/laravel-payamak/fa/custom/index.md): سرویس دلخواه شما هم با جایگزین خودکار، پترن و تست کار می‌کند.
-- [رویدادهای ارسال و خطای پیامک](https://spirket.github.io/laravel-payamak/fa/events/index.md): به هر پیامی که ارسال شده یا خطا داده گوش کنید.
-- [ذخیره‌ی پیامک‌های ارسالی در پایگاه داده](https://spirket.github.io/laravel-payamak/fa/stored/index.md): جدول و صفحه‌ی پیام‌ها را منتشر کنید، یا پیام‌ها را به شکل JSON بخوانید.
-- [تنظیمات Laravel Payamak](https://spirket.github.io/laravel-payamak/fa/settings/index.md): همه‌ی متغیرهای پکیج و مقدار پیش‌فرض هر کدام.
-- [قبل از استفاده‌ی واقعی از یک سرویس](https://spirket.github.io/laravel-payamak/fa/live/index.md): چه چیزهایی را با حساب، خط و پترن خودتان بررسی کنید، و محدود کردن کد ورود.
-- [نکته‌هایی درباره‌ی Laravel Payamak](https://spirket.github.io/laravel-payamak/fa/notes/index.md): هر سرویس کلید را چطور می‌گیرد، و چه چیزی در لاگ نمی‌آید.
+- [نصب Laravel Payamak در PHP، Go یا Rust](https://spirket.github.io/laravel-payamak/fa/install/index.md): پکیج را به برنامه‌ای در Laravel برای PHP، Laravel Go یا Laravel Rust اضافه و یک سرویس انتخاب کنید.
+- [ارسال پیامک در لاراول](https://spirket.github.io/laravel-payamak/fa/send/index.md): به یک شماره‌ی موبایل ایران پیامک ارسال کنید، یا یک متن را به چند شماره بفرستید.
+- [سرویس‌های پیامک ایرانی برای لاراول: کاوه‌نگار، sms.ir، ملی‌پیامک و ۱۳ سرویس دیگر](https://spirket.github.io/laravel-payamak/fa/providers/index.md): ۱۶ سرویس پشتیبانی‌شده، متغیرهای مورد نیاز هر کدام و روش استفاده از محیط آزمایشی.
+- [امکانات هر سرویس پیامک ایرانی](https://spirket.github.io/laravel-payamak/fa/features/index.md): متن، پترن، تماس صوتی، گزارش تحویل و امکانات دیگر: پکیج با هر یک از ۱۶ سرویس از چه چیزی پشتیبانی می‌کند.
+- [پترن پیامک و کد ورود در لاراول](https://spirket.github.io/laravel-payamak/fa/templates/index.md): پترن را یک بار با نام دلخواه خود تعریف و از طریق هر سرویسی ارسال کنید.
+- [نگه داشتن پترن پیامک در دیتابیس](https://spirket.github.io/laravel-payamak/fa/database/index.md): پترن‌ها را از جدول خودتان بخوانید تا مدیر سایت بدون انتشار نسخه‌ی جدید آن‌ها را تغییر دهد.
+- [نگه داشتن حساب سرویس‌های پیامک در دیتابیس](https://spirket.github.io/laravel-payamak/fa/accounts/index.md): سرویس‌ها و کلیدهایشان را از جدول خودتان بخوانید تا هر تغییر از پیام بعدی اعمال شود.
+- [تماس صوتی برای کد ورود](https://spirket.github.io/laravel-payamak/fa/calls/index.md): یک متن یا کد ورود را با تماس تلفنی برای مخاطب بخوانید، از طریق نُه سرویس.
+- [گزارش تحویل پیامک، اعتبار و زمان‌بندی](https://spirket.github.io/laravel-payamak/fa/reports/index.md): رسیدن پیام را بررسی کنید، اعتبار را زیر نظر بگیرید، پیامک‌های دریافتی را بخوانید و متن را زمان‌بندی کنید.
+- [جایگزین خودکار بین سرویس‌های پیامک](https://spirket.github.io/laravel-payamak/fa/failover/index.md): اگر سرویس اول نتواند پیام را ارسال کند، سرویس بعدی آن را ارسال می‌کند، بدون ارسال تکراری.
+- [مدیریت خطاهای ارسال پیامک](https://spirket.github.io/laravel-payamak/fa/errors/index.md): سه نوع خطای ارسال پیام، زمان بی‌خطر بودن تلاش دوباره و کد هر خطا.
+- [نوتیفیکیشن پیامکی و صف در لاراول](https://spirket.github.io/laravel-payamak/fa/notifications/index.md): پیامک را با نوتیفیکیشن‌های لاراول ارسال کنید، همان لحظه یا از صف.
+- [سرویس fake پیامک برای زمان توسعه](https://spirket.github.io/laravel-payamak/fa/fake/index.md): هنگام توسعه چیزی ارسال نکنید و همه‌ی پیام‌ها را در لاگ بخوانید.
+- [تست پیامک در لاراول](https://spirket.github.io/laravel-payamak/fa/tests/index.md): پیام‌های ارسال‌شده‌ی برنامه را بررسی کنید و در تست، یک سرویس را وادار به خطا کنید.
+- [افزودن سرویس پیامک دلخواه](https://spirket.github.io/laravel-payamak/fa/custom/index.md): سرویسی را که در پکیج نیست اضافه کنید و از آن با جایگزین خودکار، پترن و تست استفاده کنید.
+- [ایونت‌های ارسال و خطای پیامک](https://spirket.github.io/laravel-payamak/fa/events/index.md): به پیام‌های ارسال‌شده، پیام‌های ناموفق و کمبود اعتبار حساب‌ها گوش دهید.
+- [ذخیره‌ی پیامک‌های ارسالی در دیتابیس](https://spirket.github.io/laravel-payamak/fa/stored/index.md): سابقه‌ی پیام‌ها را در یک جدول نگه دارید و آن را به صورت JSON یا در یک صفحه بخوانید.
+- [تنظیمات Laravel Payamak](https://spirket.github.io/laravel-payamak/fa/settings/index.md): همه‌ی متغیرهای محیطی پکیج، همراه با مقدار پیش‌فرض.
+- [آماده‌سازی Laravel Payamak برای محیط واقعی](https://spirket.github.io/laravel-payamak/fa/live/index.md): مواردی که پیش از ارسال پیام به کاربران واقعی بررسی می‌کنید، و محدود کردن کد ورود.
+- [به‌روزرسانی Laravel Payamak](https://spirket.github.io/laravel-payamak/fa/upgrade/index.md): تغییرهایی که هر نسخه‌ی جدید در برنامه‌ی شما لازم دارد.
+- [نکته‌های امنیتی Laravel Payamak](https://spirket.github.io/laravel-payamak/fa/notes/index.md): چه اطلاعاتی در لاگ نمی‌آید، هر سرویس کلید را چگونه دریافت می‌کند و گزارش آسیب‌پذیری.

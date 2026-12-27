@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>گزارش تحویل پیامک، اعتبار و ارسال زمان‌دار | Laravel Payamak</title>
-  <meta name="description" content="بپرسید پیام رسیده یا نه، هشدار کم شدن اعتبار بگیرید، پیامک‌های دریافتی را بخوانید و متن را بعداً بفرستید.">
+  <title>گزارش تحویل پیامک، اعتبار و زمان‌بندی | Laravel Payamak</title>
+  <meta name="description" content="رسیدن پیام را بررسی کنید، اعتبار را زیر نظر بگیرید، پیامک‌های دریافتی را بخوانید و متن را زمان‌بندی کنید.">
   <meta name="author" content="مرتضی نگهی">
   <link rel="canonical" href="https://spirket.github.io/laravel-payamak/fa/reports/">
   <link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-payamak/reports/">
@@ -15,18 +15,18 @@
   <meta property="og:site_name" content="laravel-payamak">
   <meta property="og:locale" content="fa_IR">
   <meta property="og:locale:alternate" content="en_US">
-  <meta property="og:title" content="گزارش تحویل پیامک، اعتبار و ارسال زمان‌دار | Laravel Payamak">
-  <meta property="og:description" content="بپرسید پیام رسیده یا نه، هشدار کم شدن اعتبار بگیرید، پیامک‌های دریافتی را بخوانید و متن را بعداً بفرستید.">
+  <meta property="og:title" content="گزارش تحویل پیامک، اعتبار و زمان‌بندی | Laravel Payamak">
+  <meta property="og:description" content="رسیدن پیام را بررسی کنید، اعتبار را زیر نظر بگیرید، پیامک‌های دریافتی را بخوانید و متن را زمان‌بندی کنید.">
   <meta property="og:url" content="https://spirket.github.io/laravel-payamak/fa/reports/">
   <meta name="twitter:card" content="summary">
   <link rel="alternate" type="text/markdown" href="https://spirket.github.io/laravel-payamak/fa/reports/index.md">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"گزارش تحویل پیامک، اعتبار و ارسال زمان‌دار","description":"بپرسید پیام رسیده یا نه، هشدار کم شدن اعتبار بگیرید، پیامک‌های دریافتی را بخوانید و متن را بعداً بفرستید.","inLanguage":"fa","url":"https://spirket.github.io/laravel-payamak/fa/reports/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-payamak/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-payamak/fa/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-payamak","item":"https://spirket.github.io/laravel-payamak/fa/"},{"@type":"ListItem","position":2,"name":"گزارش تحویل پیامک، اعتبار و ارسال زمان‌دار","item":"https://spirket.github.io/laravel-payamak/fa/reports/"}]}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"گزارش تحویل پیامک، اعتبار و زمان‌بندی","description":"رسیدن پیام را بررسی کنید، اعتبار را زیر نظر بگیرید، پیامک‌های دریافتی را بخوانید و متن را زمان‌بندی کنید.","inLanguage":"fa","url":"https://spirket.github.io/laravel-payamak/fa/reports/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-payamak/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-payamak/fa/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-payamak","item":"https://spirket.github.io/laravel-payamak/fa/"},{"@type":"ListItem","position":2,"name":"گزارش تحویل پیامک، اعتبار و زمان‌بندی","item":"https://spirket.github.io/laravel-payamak/fa/reports/"}]}]}</script>
   <link rel="icon" href="../../images/icon.svg" type="image/svg+xml">
   <link rel="preload" href="../../fonts/vazirmatn-arabic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../../style.css?v=981d147e">
+  <link rel="stylesheet" href="../../style.css?v=6cc25263">
   <script src="https://spirket.github.io/assets/packages-menu.js" defer></script>
   <script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") ?? ""; const code = new URLSearchParams(location.search).get("code") ?? localStorage.getItem("code"); document.documentElement.dataset.code = ['rust','go','php'].includes(code) ? code : "rust"; } catch {}</script>
-  <script src="../../site.js?v=981d147e" defer></script>
+  <script src="../../site.js?v=6cc25263" defer></script>
 </head>
 <body class="docs" data-home="../">
   <a class="skip" href="#content">رفتن به محتوا</a>
@@ -39,7 +39,7 @@
         <spirket-packages lang="fa" current="laravel-payamak"><a href="https://spirket.github.io/fa/packages/">پکیج‌ها</a></spirket-packages>
       </nav>
       <div class="tools">
-        <button type="button" class="search" aria-label="جست‌وجو"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M9 15A6 6 0 1 0 9 3a6 6 0 0 0 0 12Zm4.5-1.5L17 17"/></svg><span>جست‌وجو</span></button>
+        <button type="button" class="search" aria-label="جست‌وجو"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M9 15A6 6 0 1 0 9 3a6 6 0 0 0 0 12Zm4.5-1.5L17 17"/></svg><span>جست‌وجو</span><kbd aria-hidden="true">/</kbd></button>
         <div class="code-in"><span>زبان کد</span><div class="switch" role="group" aria-label="زبان کد" dir="ltr"><button type="button" data-code="rust">Rust</button><button type="button" data-code="go">Go</button><button type="button" data-code="php">PHP</button></div></div>
         <button type="button" class="theme" aria-label="تغییر حالت روشن و تیره"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17a7 7 0 1 0 0-14v14Zm0 0a7 7 0 0 1 0-14"/></svg></button>
         <a class="other" href="../../reports/" lang="en" hreflang="en"><svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><path fill="#012169" d="M0 0h24v16H0z"/><path stroke="#fff" stroke-width="3.2" d="m0 0 24 16M24 0 0 16"/><path stroke="#c8102e" stroke-width="1.3" d="m0 0 24 16M24 0 0 16"/><path stroke="#fff" stroke-width="5.4" d="M12 0v16M0 8h24"/><path stroke="#c8102e" stroke-width="3.2" d="M12 0v16M0 8h24"/></svg>English</a>
@@ -49,51 +49,52 @@
   </header>
   <div class="columns">
     <aside id="menu">
-      <p class="ways"><a class="all" href="https://spirket.github.io/fa/packages/"><svg class="icon arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="m12 5-5 5 5 5"/></svg>همهٔ پکیج‌ها</a><a class="other" href="../../reports/" lang="en" hreflang="en"><svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><path fill="#012169" d="M0 0h24v16H0z"/><path stroke="#fff" stroke-width="3.2" d="m0 0 24 16M24 0 0 16"/><path stroke="#c8102e" stroke-width="1.3" d="m0 0 24 16M24 0 0 16"/><path stroke="#fff" stroke-width="5.4" d="M12 0v16M0 8h24"/><path stroke="#c8102e" stroke-width="3.2" d="M12 0v16M0 8h24"/></svg>English</a></p>
+      <p class="ways"><a class="all" href="https://spirket.github.io/fa/packages/"><svg class="icon arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="m12 5-5 5 5 5"/></svg>همه‌ی پکیج‌ها</a><a class="other" href="../../reports/" lang="en" hreflang="en"><svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><path fill="#012169" d="M0 0h24v16H0z"/><path stroke="#fff" stroke-width="3.2" d="m0 0 24 16M24 0 0 16"/><path stroke="#c8102e" stroke-width="1.3" d="m0 0 24 16M24 0 0 16"/><path stroke="#fff" stroke-width="5.4" d="M12 0v16M0 8h24"/><path stroke="#c8102e" stroke-width="3.2" d="M12 0v16M0 8h24"/></svg>English</a></p>
       <nav aria-label="راهنما">
-        <strong>شروع</strong><ul><li><a href="../install/">نصب</a></li><li><a href="../send/">ارسال پیام</a></li><li><a href="../providers/">سرویس‌ها</a></li><li><a href="../features/">امکانات هر سرویس</a></li></ul>
-        <strong>پیام‌ها</strong><ul><li><a href="../templates/">پترن و کد ورود</a></li><li><a href="../database/">پترن در پایگاه داده</a></li><li><a href="../accounts/">حساب‌ها در پایگاه داده</a></li><li><a href="../calls/">تماس صوتی</a></li><li><a href="../reports/" aria-current="page">گزارش، اعتبار و ارسال زمان‌دار</a></li><li><a href="../failover/">جایگزین خودکار</a></li><li><a href="../errors/">خطاها</a></li><li><a href="../notifications/">نوتیفیکیشن و صف</a></li></ul>
-        <strong>توسعه و تست</strong><ul><li><a href="../fake/">سرویس fake</a></li><li><a href="../tests/">تست</a></li><li><a href="../custom/">سرویس دلخواه خودتان</a></li></ul>
-        <strong>مرجع</strong><ul><li><a href="../events/">رویدادها</a></li><li><a href="../stored/">ذخیره‌ی پیام‌ها</a></li><li><a href="../settings/">تنظیمات</a></li><li><a href="../live/">قبل از استفاده‌ی واقعی</a></li><li><a href="../notes/">خوب است بدانید</a></li></ul>
+        <strong>شروع</strong><ul><li><a href="../install/">نصب</a></li><li><a href="../send/">ارسال پیامک</a></li><li><a href="../providers/">سرویس‌ها</a></li><li><a href="../features/">امکانات سرویس‌ها</a></li></ul>
+        <strong>پیام‌ها</strong><ul><li><a href="../templates/">پترن و کد ورود</a></li><li><a href="../database/">پترن‌ها در دیتابیس</a></li><li><a href="../accounts/">حساب‌ها در دیتابیس</a></li><li><a href="../calls/">تماس صوتی</a></li><li><a href="../reports/" aria-current="page">گزارش، اعتبار و زمان‌بندی</a></li><li><a href="../failover/">جایگزین خودکار</a></li><li><a href="../errors/">مدیریت خطاها</a></li><li><a href="../notifications/">نوتیفیکیشن و صف</a></li></ul>
+        <strong>توسعه و تست</strong><ul><li><a href="../fake/">سرویس fake</a></li><li><a href="../tests/">تست</a></li><li><a href="../custom/">سرویس دلخواه</a></li></ul>
+        <strong>مرجع</strong><ul><li><a href="../events/">ایونت‌ها</a></li><li><a href="../stored/">ذخیره‌ی پیام‌ها</a></li><li><a href="../settings/">تنظیمات</a></li><li><a href="../live/">آماده‌سازی برای محیط واقعی</a></li><li><a href="../upgrade/">به‌روزرسانی</a></li><li><a href="../notes/">نکته‌های امنیتی</a></li></ul>
       </nav>
     </aside>
     <main id="content">
       <p class="crumb"><a href="../" dir="ltr">laravel-payamak</a><i aria-hidden="true">/</i><span>پیام‌ها</span></p>
-      <h1>گزارش تحویل پیامک، اعتبار و ارسال زمان‌دار</h1>
-      <p class="lead">بپرسید پیام رسیده یا نه، هشدار کم شدن اعتبار بگیرید، پیامک‌های دریافتی را بخوانید و متن را بعداً بفرستید.</p>
-      <details class="jump"><summary>در این صفحه</summary><ul><li><a href="#later">ارسال زمان‌دار</a></li><li><a href="#status">وضعیت پیام</a></li><li><a href="#credit">اعتبار</a></li><li><a href="#alert">هشدار کم شدن اعتبار</a></li><li><a href="#received">پیامک‌های دریافتی</a></li><li><a href="#problems">وقتی سرویس پاسخ نمی‌دهد</a></li><li><a href="#fake">در تست</a></li></ul></details>
+      <h1>گزارش تحویل پیامک، اعتبار و زمان‌بندی</h1>
+      <p class="lead">رسیدن پیام را بررسی کنید، اعتبار را زیر نظر بگیرید، پیامک‌های دریافتی را بخوانید و متن را زمان‌بندی کنید.</p>
+      <details class="jump"><summary>در این صفحه</summary><ul><li><a href="#later">زمان‌بندی پیام</a></li><li><a href="#status">گزارش تحویل</a></li><li><a href="#credit">اعتبار حساب</a></li><li><a href="#alert">هشدار کمبود اعتبار</a></li><li><a href="#received">پیامک‌های دریافتی</a></li><li><a href="#problems">خطای این درخواست‌ها</a></li><li><a href="#fake">تست این درخواست‌ها</a></li></ul></details>
       <div class="text">
-<p>پکیج می‌تواند درباره‌ی پیام‌ها و حسابتان از سرویس بپرسد، یا پیامی را به آن بدهد تا بعداً ارسال کند. اینکه هر سرویس کدام را دارد در <a href="../features/">امکانات هر سرویس</a> است.</p>
-<h2 id="later"><a href="#later">ارسال زمان‌دار</a></h2>
-<figure class="code" dir="ltr"><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-keyword">use</span> laravel::time::{Dates, ToSpan};
+<p>می‌توانید درباره‌ی پیام‌ها و حساب خود از سرویس بپرسید، یا پیامی را برای ارسال در زمان دیگری به آن بسپارید. <a href="../features/#more">جدول امکانات</a> نشان می‌دهد هر سرویس از کدام موارد پشتیبانی می‌کند.</p>
+<h2 id="later"><a href="#later">زمان‌بندی پیام</a></h2>
+<p>برای ارسال متن در زمانی دیگر، زمان را به <code dir="ltr">At</code> بدهید:</p>
+<figure class="code" dir="ltr"><div class="head" role="group" aria-label="زبان کد"><button type="button" data-code="rust">Rust</button><button type="button" data-code="go">Go</button><button type="button" data-code="php">PHP</button></div><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-keyword">use</span> laravel::time::{Dates, ToSpan};
 
 <span class="hljs-keyword">let</span> <span class="hljs-variable">tomorrow</span> = laravel::<span class="hljs-title function_ invoke__">now</span>().<span class="hljs-title function_ invoke__">plus</span>(<span class="hljs-number">1</span>.<span class="hljs-title function_ invoke__">day</span>());
 laravel_payamak::<span class="hljs-title function_ invoke__">to</span>(mobile).<span class="hljs-title function_ invoke__">at</span>(tomorrow).<span class="hljs-title function_ invoke__">send</span>(<span class="hljs-string"><bdi>&quot;فردا ساعت ده نوبت شماست.&quot;</bdi></span>).<span class="hljs-keyword">await</span>?;</code></pre><pre class="go" tabindex="0"><code dir="ltr">payamak.To(mobile).At(time.Now().Add(<span class="hljs-number">24</span>*time.Hour)).Send(ctx, <span class="hljs-string"><bdi>&quot;فردا ساعت ده نوبت شماست.&quot;</bdi></span>)</code></pre><pre class="php" tabindex="0"><code dir="ltr"><span class="hljs-title class_">Payamak</span>::<span class="hljs-title function_ invoke__">to</span>(<span class="hljs-variable">$mobile</span>)-&gt;<span class="hljs-title function_ invoke__">at</span>(<span class="hljs-title function_ invoke__">now</span>()-&gt;<span class="hljs-title function_ invoke__">addDay</span>())-&gt;<span class="hljs-title function_ invoke__">send</span>(<span class="hljs-string"><bdi>&#x27;فردا ساعت ده نوبت شماست.&#x27;</bdi></span>);</code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
 <ul>
-<li>فقط متن می‌تواند منتظر بماند. در پترن، برای آن سرویس <code dir="ltr">text</code> بنویسید.</li>
-<li>سرویسی که ارسال زمان‌دار ندارد رد می‌شود و اگر جایگزین خودکار روشن باشد نوبت سرویس بعدی است. اگر هیچ‌کدام نتوانند، چیزی ارسال نمی‌شود و خطا می‌گیرید.</li>
-<li>sms.ir زمانی از یک ساعت تا ۳۶۵ روز بعد را قبول می‌کند و نجوا از یک دقیقه بعد.</li>
-<li>وقتی پیام به سرویس رسید، پکیج نمی‌تواند آن را پس بگیرد. اگر می‌خواهید پترن را بعداً بفرستید یا شاید پشیمان شوید، به‌جای این یک <a href="../notifications/">نوتیفیکیشن در صف</a> را با تأخیر بفرستید. این روش با همه‌ی سرویس‌ها کار می‌کند.</li>
+<li>فقط متن را می‌توان زمان‌بندی کرد. برای پترن، گزینه‌ی <code dir="ltr">text</code> را برای آن سرویس بنویسید.</li>
+<li>پکیج از سرویسی که زمان‌بندی ندارد عبور می‌کند و جایگزین خودکار به سراغ سرویس بعدی می‌رود. اگر هیچ سرویسی نتواند، چیزی ارسال نمی‌شود و خطا می‌گیرید.</li>
+<li>sms.ir زمانی بین یک ساعت تا ۳۶۵ روز بعد را می‌پذیرد و نجوا از یک دقیقه بعد.</li>
 </ul>
-<h2 id="status"><a href="#status">وضعیت پیام</a></h2>
-<p>رسید یعنی سرویس پیام را قبول کرده است. برای اینکه بدانید به گوشی رسیده، کمی بعد بپرسید:</p>
-<figure class="code" dir="ltr"><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-keyword">use</span> laravel_payamak::DeliveryStatus;
+<p>بعد از اینکه سرویس پیام را گرفت، نمی‌توانید آن را لغو کنید. برای زمان‌بندی پترن، یا برای اینکه امکان لغو داشته باشید، یک <a href="../notifications/">نوتیفیکیشن در صف</a> را با تأخیر ارسال کنید. این روش با همه‌ی سرویس‌ها کار می‌کند.</p>
+<h2 id="status"><a href="#status">گزارش تحویل</a></h2>
+<p>رسید یعنی سرویس پیام را پذیرفته است. برای اطلاع از رسیدن پیام به گوشی، کمی بعد وضعیت آن را بپرسید:</p>
+<figure class="code" dir="ltr"><div class="head" role="group" aria-label="زبان کد"><button type="button" data-code="rust">Rust</button><button type="button" data-code="go">Go</button><button type="button" data-code="php">PHP</button></div><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-keyword">use</span> laravel_payamak::DeliveryStatus;
 
 <span class="hljs-keyword">let</span> <span class="hljs-variable">receipt</span> = laravel_payamak::<span class="hljs-title function_ invoke__">to</span>(mobile).<span class="hljs-title function_ invoke__">send</span>(text).<span class="hljs-keyword">await</span>?;
-<span class="hljs-comment">// Later, with the same receipt:</span>
+<span class="hljs-comment">// <bdi dir="rtl">مدتی بعد، با همان رسید:</bdi></span>
 <span class="hljs-keyword">if</span> laravel_payamak::<span class="hljs-title function_ invoke__">status</span>(&amp;receipt).<span class="hljs-keyword">await</span>? == DeliveryStatus::Delivered {
-    <span class="hljs-comment">// The phone has it.</span>
+    <span class="hljs-comment">// <bdi dir="rtl">پیام به گوشی رسیده است.</bdi></span>
 }</code></pre><pre class="go" tabindex="0"><code dir="ltr">receipt, err := payamak.To(mobile).Send(ctx, text)
-<span class="hljs-comment">// Later, with the same receipt:</span>
+<span class="hljs-comment">// <bdi dir="rtl">مدتی بعد، با همان رسید:</bdi></span>
 status, err := payamak.Status(ctx, receipt)
 <span class="hljs-keyword">if</span> status == payamak.DeliveryDelivered {
-	<span class="hljs-comment">// The phone has it.</span>
+	<span class="hljs-comment">// <bdi dir="rtl">پیام به گوشی رسیده است.</bdi></span>
 }</code></pre><pre class="php" tabindex="0"><code dir="ltr"><span class="hljs-keyword">use</span> <span class="hljs-title">Negahi</span>\<span class="hljs-title">Payamak</span>\<span class="hljs-title">DeliveryStatus</span>;
 
 <span class="hljs-variable">$receipt</span> = <span class="hljs-title class_">Payamak</span>::<span class="hljs-title function_ invoke__">to</span>(<span class="hljs-variable">$mobile</span>)-&gt;<span class="hljs-title function_ invoke__">send</span>(<span class="hljs-variable">$text</span>);
-<span class="hljs-comment">// Later, with the same receipt:</span>
+<span class="hljs-comment">// <bdi dir="rtl">مدتی بعد، با همان رسید:</bdi></span>
 <span class="hljs-keyword">if</span> (<span class="hljs-title class_">Payamak</span>::<span class="hljs-title function_ invoke__">status</span>(<span class="hljs-variable">$receipt</span>) === <span class="hljs-title class_">DeliveryStatus</span>::<span class="hljs-variable constant_">Delivered</span>) {
-    <span class="hljs-comment">// The phone has it.</span>
+    <span class="hljs-comment">// <bdi dir="rtl">پیام به گوشی رسیده است.</bdi></span>
 }</code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
 <div class="table names" tabindex="0"><table>
 <thead>
@@ -105,7 +106,7 @@ status, err := payamak.Status(ctx, receipt)
 <tbody><tr><td data-label="
 
 وضعیت"><code dir="ltr">pending</code></td>
-<td data-label="معنی">پیام هنوز پیش سرویس است یا منتظر زمانش است</td>
+<td data-label="معنی">پیام هنوز نزد سرویس است یا در انتظار زمان ارسال است</td>
 </tr>
 <tr><td data-label="
 
@@ -120,12 +121,12 @@ status, err := payamak.Status(ctx, receipt)
 <tr><td data-label="
 
 وضعیت"><code dir="ltr">undelivered</code></td>
-<td data-label="معنی">پیام به مخابرات رسیده ولی به گوشی نرسیده است</td>
+<td data-label="معنی">پیام به مخابرات رسیده اما به گوشی نرسیده است</td>
 </tr>
 <tr><td data-label="
 
 وضعیت"><code dir="ltr">blocked</code></td>
-<td data-label="معنی">صاحب شماره این نوع پیام را بسته است</td>
+<td data-label="معنی">صاحب شماره این نوع پیام را مسدود کرده است</td>
 </tr>
 <tr><td data-label="
 
@@ -135,49 +136,45 @@ status, err := payamak.Status(ctx, receipt)
 <tr><td data-label="
 
 وضعیت"><code dir="ltr">unknown</code></td>
-<td data-label="معنی">سرویس نمی‌داند، یا پاسخی داده که پکیج نمی‌شناسد</td>
+<td data-label="معنی">سرویس وضعیت را نمی‌داند، یا پاسخ آن برای پکیج ناشناخته است</td>
 </tr>
 </tbody></table></div>
-<ul>
-<li>برای پرسیدن در یک درخواست دیگر، سرویس و شناسه‌ی رسید را نگه دارید. <a href="../stored/">پیام‌های ذخیره‌شده</a> و <a href="../events/">رویدادها</a> هر دو را دارند.</li>
-<li>کاوه‌نگار تا ۴۸ ساعت بعد از پیام پاسخ می‌دهد و مگفا تا ۲۴ ساعت.</li>
-<li>این برای متن و پترن است. مستندات نمی‌گوید برای تماس صوتی هم کار می‌کند یا نه.</li>
-</ul>
-<h2 id="credit"><a href="#credit">اعتبار</a></h2>
-<figure class="code" dir="ltr"><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-keyword">let</span> <span class="hljs-variable">balance</span> = laravel_payamak::<span class="hljs-title function_ invoke__">credit</span>(<span class="hljs-string">&quot;kavenegar&quot;</span>).<span class="hljs-keyword">await</span>?;
-<span class="hljs-comment">// balance.amount is 1500032, and balance.unit is &quot;rial&quot;.</span></code></pre><pre class="go" tabindex="0"><code dir="ltr">balance, err := payamak.Credit(ctx, payamak.Kavenegar)
-<span class="hljs-comment">// balance.Amount is 1500032, and balance.Unit is &quot;rial&quot;.</span></code></pre><pre class="php" tabindex="0"><code dir="ltr"><span class="hljs-variable">$balance</span> = <span class="hljs-title class_">Payamak</span>::<span class="hljs-title function_ invoke__">credit</span>(<span class="hljs-string">&#x27;kavenegar&#x27;</span>);
-<span class="hljs-comment">// $balance-&gt;amount is 1500032, and $balance-&gt;unit is &quot;rial&quot;.</span></code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
-<p>مقدار همیشه عدد صحیح است و پول همیشه به ریال: پکیج تومانِ فراز اس‌ام‌اس را به ریال تبدیل می‌کند و کسری ریال را کنار می‌گذارد. ملی‌پیامک و فراپیامک تعداد پیام را می‌گویند، پس واحدشان <code dir="ltr">messages</code> است. اگر مستندات سرویس واحد را نگفته باشد، واحد خالی است.</p>
-<p>برای پرسیدن از همه‌ی سرویس‌هایی که در تنظیمات کلید دارند:</p>
-<figure class="code" dir="ltr"><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-keyword">for</span> <span class="hljs-variable">credit</span> <span class="hljs-keyword">in</span> laravel_payamak::<span class="hljs-title function_ invoke__">credits</span>().<span class="hljs-keyword">await</span>? {
-    <span class="hljs-comment">// credit.provider, credit.is_low(), and credit.result with the balance, or with the error.</span>
+<p>برای پرسیدن وضعیت در درخواستی دیگر، نام سرویس و شناسه‌ی رسید را نگه دارید. <a href="../stored/">پیام‌های ذخیره‌شده</a> و <a href="../events/">ایونت‌ها</a> هر دو را دارند. کاوه‌نگار تا ۴۸ ساعت و مگفا تا ۲۴ ساعت بعد از ارسال پاسخ می‌دهند.</p>
+<p>گزارش تحویل برای متن و پترن کار می‌کند. سرویس‌ها مستند نکرده‌اند که برای تماس صوتی هم کار می‌کند یا نه.</p>
+<h2 id="credit"><a href="#credit">اعتبار حساب</a></h2>
+<p>برای خواندن اعتبار یک سرویس، <code dir="ltr">Credit</code> را با نام آن فراخوانی کنید:</p>
+<figure class="code" dir="ltr"><div class="head" role="group" aria-label="زبان کد"><button type="button" data-code="rust">Rust</button><button type="button" data-code="go">Go</button><button type="button" data-code="php">PHP</button></div><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-keyword">let</span> <span class="hljs-variable">balance</span> = laravel_payamak::<span class="hljs-title function_ invoke__">credit</span>(<span class="hljs-string">&quot;kavenegar&quot;</span>).<span class="hljs-keyword">await</span>?;
+<span class="hljs-comment">// <bdi dir="rtl">مقدار balance.amount برابر 1500032 و balance.unit برابر &quot;rial&quot; است.</bdi></span></code></pre><pre class="go" tabindex="0"><code dir="ltr">balance, err := payamak.Credit(ctx, payamak.Kavenegar)
+<span class="hljs-comment">// <bdi dir="rtl">مقدار balance.Amount برابر 1500032 و balance.Unit برابر &quot;rial&quot; است.</bdi></span></code></pre><pre class="php" tabindex="0"><code dir="ltr"><span class="hljs-variable">$balance</span> = <span class="hljs-title class_">Payamak</span>::<span class="hljs-title function_ invoke__">credit</span>(<span class="hljs-string">&#x27;kavenegar&#x27;</span>);
+<span class="hljs-comment">// <bdi dir="rtl">مقدار $balance-&gt;amount برابر 1500032 و $balance-&gt;unit برابر &quot;rial&quot; است.</bdi></span></code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+<p>مقدار اعتبار عدد صحیح است و پول همیشه به ریال است. پکیج تومان فراز اس‌ام‌اس را به ریال تبدیل و کسر ریال را حذف می‌کند. ملی‌پیامک و فراپیامک تعداد پیام را برمی‌گردانند و واحد آن‌ها <code dir="ltr">messages</code> است. اگر سرویس واحد را مستند نکرده باشد، واحد خالی است.</p>
+<p>برای خواندن اعتبار همه‌ی سرویس‌هایی که کلید دارند از <code dir="ltr">Credits</code> استفاده کنید. سرویسی که پاسخ ندهد، به‌جای اعتبار یک خطا دارد:</p>
+<figure class="code" dir="ltr"><div class="head" role="group" aria-label="زبان کد"><button type="button" data-code="rust">Rust</button><button type="button" data-code="go">Go</button><button type="button" data-code="php">PHP</button></div><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-keyword">for</span> <span class="hljs-variable">credit</span> <span class="hljs-keyword">in</span> laravel_payamak::<span class="hljs-title function_ invoke__">credits</span>().<span class="hljs-keyword">await</span>? {
+    <span class="hljs-comment">// <bdi dir="rtl">شامل credit.provider، credit.is_low() و credit.result که اعتبار یا خطا را دارد</bdi></span>
 }</code></pre><pre class="go" tabindex="0"><code dir="ltr">credits, err := payamak.Credits(ctx)
 <span class="hljs-keyword">for</span> _, credit := <span class="hljs-keyword">range</span> credits {
-	<span class="hljs-comment">// credit.Provider, credit.Balance, credit.Low(), and credit.Err when the provider didn&#x27;t answer.</span>
+	<span class="hljs-comment">// <bdi dir="rtl">شامل credit.Provider، credit.Balance، credit.Low() و در صورت پاسخ ندادن سرویس credit.Err</bdi></span>
 }</code></pre><pre class="php" tabindex="0"><code dir="ltr"><span class="hljs-keyword">foreach</span> (<span class="hljs-title class_">Payamak</span>::<span class="hljs-title function_ invoke__">credits</span>() <span class="hljs-keyword">as</span> <span class="hljs-variable">$credit</span>) {
-    <span class="hljs-comment">// $credit-&gt;provider, $credit-&gt;balance, $credit-&gt;isLow(), and $credit-&gt;error when the provider didn&#x27;t answer.</span>
+    <span class="hljs-comment">// <bdi dir="rtl">شامل $credit-&gt;provider، $credit-&gt;balance، $credit-&gt;isLow() و در صورت پاسخ ندادن سرویس $credit-&gt;error</bdi></span>
 }</code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
-<p>دستور <code dir="ltr">payamak:credit</code> همین را در ترمینال نشان می‌دهد:</p>
+<p>دستور <code dir="ltr">payamak:credit</code> همین فهرست را در ترمینال چاپ می‌کند:</p>
 <figure class="code prompt" dir="ltr"><pre tabindex="0"><code dir="ltr">Provider    Credit        Alert at  Status
 kavenegar   1500032 rial  500000    OK
 smsir       120           200       Low</code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
-<p>سرویسی که جواب ندهد به‌جای اعتبار خطا دارد.</p>
-<h2 id="alert"><a href="#alert">هشدار کم شدن اعتبار</a></h2>
-<p>برای هر سرویسی که می‌خواهید، بنویسید اعتبار به چه عددی برسد تا خبرتان کند:</p>
+<h2 id="alert"><a href="#alert">هشدار کمبود اعتبار</a></h2>
+<p>برای هر سرویسی که می‌خواهید زیر نظر باشد، مقداری را بنویسید که با رسیدن به آن هشدار بگیرید:</p>
 <figure class="code prompt" dir="ltr"><pre tabindex="0" data-file=".env"><code dir="ltr"><span class="hljs-attr">KAVENEGAR_LOW_CREDIT</span>=<span class="hljs-number">500000</span>
 <span class="hljs-attr">SMSIR_LOW_CREDIT</span>=<span class="hljs-number">200</span>
 <span class="hljs-attr">PAYAMAK_LOW_CREDIT_NUMBERS</span>=<span class="hljs-number">09121234567</span>,<span class="hljs-number">09351234567</span></code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+<p>این مقدار یک عدد صحیح و به واحد <a href="../reports/#credit">اعتبار همان سرویس</a> است که برای پول، ریال است. پکیج هر ساعت <code dir="ltr">payamak:credit --alert</code> را اجرا می‌کند. زمان‌بند (scheduler) برنامه‌ی شما باید مثل هر کار زمان‌بندی‌شده‌ی دیگر در حال اجرا باشد.</p>
+<p>وقتی اعتبار به این مقدار برسد، دو اتفاق می‌افتد:</p>
 <ul>
-<li>عدد باید صحیح و به همان واحد اعتبار باشد، که برای پول ریال است. واحدها در <a href="../features/">جدول امکانات</a> است.</li>
-<li>بعد از آن، پکیج خودش هر ساعت <code dir="ltr">payamak:credit --alert</code> را اجرا می‌کند. زمان‌بند (scheduler) برنامه‌ی شما باید روشن باشد، مثل هر کار زمان‌بندی‌شده‌ی دیگر.</li>
-<li>وقتی اعتبار به آن عدد برسد، یک هشدار در لاگ نوشته می‌شود. با <code dir="ltr">PAYAMAK_LOW_CREDIT_LOG=false</code> خاموش می‌شود.</li>
-<li>شماره‌های <code dir="ltr">PAYAMAK_LOW_CREDIT_NUMBERS</code> پیامک می‌گیرند. حساب خالی نمی‌تواند این پیامک را بفرستد، پس <a href="../failover/">جایگزین خودکار</a> را روشن کنید.</li>
-<li>هر هشدار یک بار می‌آید و فقط وقتی تکرار می‌شود که اعتبار در این بین از آن عدد بالاتر رفته باشد. این در کش می‌ماند، پس کشی داشته باشید که بین همه‌ی پردازش‌ها مشترک باشد، نه کشی که در حافظه است.</li>
-<li>در PHP، اگر <code dir="ltr">config/payamak.php</code> را قبل از نسخه‌ی 0.4 منتشر کرده‌اید، <code dir="ltr">low_credit</code> را از فایل پکیج به حساب‌های آن اضافه کنید.</li>
+<li>یک هشدار در لاگ نوشته می‌شود. برای خاموش کردن آن، <code dir="ltr">PAYAMAK_LOW_CREDIT_LOG=false</code> را تنظیم کنید.</li>
+<li>شماره‌های <code dir="ltr">PAYAMAK_LOW_CREDIT_NUMBERS</code> پیامک می‌گیرند. حساب بدون اعتبار نمی‌تواند این پیامک را ارسال کند، پس <a href="../failover/">جایگزین خودکار</a> را روشن کنید.</li>
 </ul>
-<p>برای ایمیل یا هر نوتیفیکیشن دیگر، به <code dir="ltr">CreditLow</code> گوش دهید و <a href="../notifications/">نوتیفیکیشن خودتان</a> را بفرستید:</p>
-<figure class="code" dir="ltr"><pre class="rust" tabindex="0" data-file="src/listeners/tell_about_credit.rs"><code dir="ltr"><span class="hljs-keyword">use</span> laravel::event::{Event, listener};
+<p>هر هشدار یک بار ارسال می‌شود و فقط زمانی تکرار می‌شود که اعتبار در این فاصله از آن مقدار بالاتر رفته باشد. این وضعیت در کش می‌ماند، بنابراین از کشی استفاده کنید که بین همه‌ی پردازش‌ها مشترک است و نه کش داخل حافظه.</p>
+<p>برای ارسال ایمیل یا نوتیفیکیشن دیگر، به ایونت <code dir="ltr">CreditLow</code> گوش دهید و <a href="../notifications/#write">نوتیفیکیشن خودتان</a> را ارسال کنید:</p>
+<figure class="code" dir="ltr"><div class="head" role="group" aria-label="زبان کد"><button type="button" data-code="rust">Rust</button><button type="button" data-code="go">Go</button><button type="button" data-code="php">PHP</button></div><pre class="rust" tabindex="0" data-file="src/listeners/tell_about_credit.rs"><code dir="ltr"><span class="hljs-keyword">use</span> laravel::event::{Event, listener};
 <span class="hljs-keyword">use</span> laravel_payamak::CreditLow;
 
 <span class="hljs-keyword">use</span> crate::models::User;
@@ -198,7 +195,7 @@ smsir       120           200       Low</code></pre><button type="button" class=
 	<span class="hljs-keyword">return</span> notification.Queue(ctx, notifications.LowCredit{Provider: e.Provider, Left: e.Balance.Amount}, admin)
 }
 
-<span class="hljs-comment">// Then add it to All in listeners/listeners.go:</span>
+<span class="hljs-comment">// <bdi dir="rtl">سپس آن را به All در listeners/listeners.go اضافه کنید:</bdi></span>
 <span class="hljs-comment">// laravel.Listen(TellAboutCredit),</span></code></pre><pre class="php" tabindex="0" data-file="app/Listeners/TellAboutCredit.php"><code dir="ltr"><span class="hljs-keyword">namespace</span> <span class="hljs-title class_">App</span>\<span class="hljs-title class_">Listeners</span>;
 
 <span class="hljs-keyword">use</span> <span class="hljs-title">App</span>\<span class="hljs-title">Models</span>\<span class="hljs-title">User</span>;
@@ -213,39 +210,40 @@ smsir       120           200       Low</code></pre><button type="button" class=
     }
 }</code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
 <h2 id="received"><a href="#received">پیامک‌های دریافتی</a></h2>
-<figure class="code" dir="ltr"><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-keyword">for</span> <span class="hljs-variable">message</span> <span class="hljs-keyword">in</span> laravel_payamak::<span class="hljs-title function_ invoke__">received</span>(<span class="hljs-string">&quot;kavenegar&quot;</span>).<span class="hljs-keyword">await</span>? {
-    <span class="hljs-comment">// message.from is &quot;09121234567&quot;, and message.text is what the person wrote.</span>
+<p>برای خواندن پیام‌هایی که به خط شما ارسال شده‌اند، <code dir="ltr">Received</code> را در یک کار زمان‌بندی‌شده فراخوانی کنید. هر بار حداکثر ۱۰۰ پیام برمی‌گردد:</p>
+<figure class="code" dir="ltr"><div class="head" role="group" aria-label="زبان کد"><button type="button" data-code="rust">Rust</button><button type="button" data-code="go">Go</button><button type="button" data-code="php">PHP</button></div><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-keyword">for</span> <span class="hljs-variable">message</span> <span class="hljs-keyword">in</span> laravel_payamak::<span class="hljs-title function_ invoke__">received</span>(<span class="hljs-string">&quot;kavenegar&quot;</span>).<span class="hljs-keyword">await</span>? {
+    <span class="hljs-comment">// <bdi dir="rtl">مقدار message.from برابر &quot;09121234567&quot; و message.text متن فرستنده است.</bdi></span>
 }</code></pre><pre class="go" tabindex="0"><code dir="ltr">messages, err := payamak.Received(ctx, payamak.Kavenegar)
 <span class="hljs-keyword">for</span> _, message := <span class="hljs-keyword">range</span> messages {
-	<span class="hljs-comment">// message.From is &quot;09121234567&quot;, and message.Text is what the person wrote.</span>
+	<span class="hljs-comment">// <bdi dir="rtl">مقدار message.From برابر &quot;09121234567&quot; و message.Text متن فرستنده است.</bdi></span>
 }</code></pre><pre class="php" tabindex="0"><code dir="ltr"><span class="hljs-keyword">foreach</span> (<span class="hljs-title class_">Payamak</span>::<span class="hljs-title function_ invoke__">received</span>(<span class="hljs-string">&#x27;kavenegar&#x27;</span>) <span class="hljs-keyword">as</span> <span class="hljs-variable">$message</span>) {
-    <span class="hljs-comment">// $message-&gt;from is &quot;09121234567&quot;, and $message-&gt;text is what the person wrote.</span>
+    <span class="hljs-comment">// <bdi dir="rtl">مقدار $message-&gt;from برابر &quot;09121234567&quot; و $message-&gt;text متن فرستنده است.</bdi></span>
 }</code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
-<ul>
-<li>هر بار حداکثر ۱۰۰ پیام برمی‌گردد. آن را در یک کار زمان‌بندی‌شده اجرا کنید.</li>
-<li><strong>هر چه گرفتید ذخیره کنید.</strong> کاوه‌نگار، نجوا، sms.ir، پیام‌رسان و آموت هر پیام را فقط یک بار می‌دهند. فراز اس‌ام‌اس، آی‌پی‌پنل و مدیانا هر بار جدیدترین پیام‌ها را دوباره می‌دهند. برای قاصدک و مگفا مستندات روشن نیست.</li>
-<li>پیام در همه‌ی سرویس‌ها شناسه دارد، به‌جز sms.ir، فراز اس‌ام‌اس و مگفا. با شناسه، پیام‌هایی را که قبلاً گرفته‌اید رد کنید.</li>
-<li>کاوه‌نگار، قاصدک و نجوا شماره‌ی خط (<code dir="ltr">SENDER</code>) را لازم دارند.</li>
-</ul>
-<h2 id="problems"><a href="#problems">وقتی سرویس پاسخ نمی‌دهد</a></h2>
-<p>در Go خطای <code dir="ltr">*payamak.RequestError</code>، در Rust <code dir="ltr">Error::Request</code> و در PHP <code dir="ltr">RequestFailed</code> می‌گیرید که سرویس، دلیل و <a href="../errors/#codes">کد خطا</a> را دارد. چیزی ارسال نشده، پس دوباره پرسیدن بی‌خطر است. اینجا جایگزین خودکار وجود ندارد، چون پاسخ را فقط همان سرویس می‌داند. اگر پکیج نتواند چیزی را از سرویسی بپرسد، خطا <code dir="ltr">InvalidError</code>، <code dir="ltr">Error::Invalid</code> یا <code dir="ltr">InvalidSettings</code> است.</p>
-<h2 id="fake"><a href="#fake">در تست</a></h2>
-<p><a href="../tests/">سرویس fake تست</a> به این سؤال‌ها هم پاسخ می‌دهد. وضعیت پیام <code dir="ltr">delivered</code> است، مگر اینکه چیز دیگری بگویید:</p>
-<figure class="code" dir="ltr"><pre class="rust" tabindex="0"><code dir="ltr">sms.<span class="hljs-title function_ invoke__">report</span>(DeliveryStatus::Blocked);  <span class="hljs-comment">// the status of every message</span>
-sms.<span class="hljs-title function_ invoke__">credit</span>(balance);                  <span class="hljs-comment">// the credit of every provider</span>
-sms.<span class="hljs-title function_ invoke__">receive</span>([message]);               <span class="hljs-comment">// a received message, given once</span></code></pre><pre class="go" tabindex="0"><code dir="ltr">sms.Report(payamak.DeliveryBlocked)                                      <span class="hljs-comment">// the status of every message</span>
-sms.Credit(payamak.Balance{Amount: <span class="hljs-number">5000</span>, Unit: <span class="hljs-string">&quot;rial&quot;</span>})                  <span class="hljs-comment">// the credit of every provider</span>
-sms.Receive(payamak.ReceivedMessage{From: <span class="hljs-string">&quot;09121234567&quot;</span>, Text: <span class="hljs-string"><bdi>&quot;سلام&quot;</bdi></span>})  <span class="hljs-comment">// a received message, given once</span></code></pre><pre class="php" tabindex="0"><code dir="ltr"><span class="hljs-variable">$sms</span>-&gt;<span class="hljs-title function_ invoke__">reportAs</span>(<span class="hljs-title class_">DeliveryStatus</span>::<span class="hljs-variable constant_">Blocked</span>);  <span class="hljs-comment">// the status of every message</span>
-<span class="hljs-variable">$sms</span>-&gt;<span class="hljs-title function_ invoke__">setCredit</span>(<span class="hljs-variable">$balance</span>);                <span class="hljs-comment">// the credit of every provider</span>
-<span class="hljs-variable">$sms</span>-&gt;<span class="hljs-title function_ invoke__">receive</span>(<span class="hljs-variable">$message</span>);                  <span class="hljs-comment">// a received message, given once</span></code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+<div class="callout warning" role="note"><strong>هشدار</strong><p>همه‌ی پیام‌هایی را که می‌گیرید ذخیره کنید. کاوه‌نگار، نجوا، sms.ir، پیام‌رسان و آموت هر پیام را فقط یک بار برمی‌گردانند.</p>
+</div>
+<p>فراز اس‌ام‌اس، آی‌پی‌پنل و مدیانا هر بار جدیدترین پیام‌ها را دوباره برمی‌گردانند. قاصدک و مگفا مستند نکرده‌اند که کدام رفتار را دارند. برای رد کردن پیام‌های تکراری، شناسه‌ی آن‌ها را مقایسه کنید. همه‌ی سرویس‌ها به‌جز sms.ir، فراز اس‌ام‌اس و مگفا شناسه می‌دهند.</p>
+<p>کاوه‌نگار، قاصدک و نجوا به شماره‌ی خط شما در متغیر <code dir="ltr">SENDER</code> نیاز دارند.</p>
+<h2 id="problems"><a href="#problems">خطای این درخواست‌ها</a></h2>
+<p>وقتی سرویس پاسخ ندهد، در Go خطای <code dir="ltr">*payamak.RequestError</code>، در Rust خطای <code dir="ltr">Error::Request</code> و در PHP خطای <code dir="ltr">RequestFailed</code> می‌گیرید که نام سرویس، دلیل و <a href="../errors/#codes">کد خطا</a> را دارد. این درخواست‌ها چیزی ارسال نمی‌کنند، پس تکرار آن‌ها بی‌خطر است. در اینجا جایگزین خودکار وجود ندارد، چون پاسخ را فقط همان سرویس دارد.</p>
+<p>اگر پکیج نتواند چنین پرسشی را از یک سرویس بپرسد، خطای <code dir="ltr">InvalidError</code>، <code dir="ltr">Error::Invalid</code> یا <code dir="ltr">InvalidSettings</code> می‌گیرید.</p>
+<h2 id="fake"><a href="#fake">تست این درخواست‌ها</a></h2>
+<p><a href="../tests/">fake مخصوص تست</a> به این درخواست‌ها هم پاسخ می‌دهد. وضعیت همه‌ی پیام‌ها <code dir="ltr">delivered</code> است، مگر اینکه وضعیت دیگری تنظیم کنید:</p>
+<figure class="code" dir="ltr"><div class="head" role="group" aria-label="زبان کد"><button type="button" data-code="rust">Rust</button><button type="button" data-code="go">Go</button><button type="button" data-code="php">PHP</button></div><pre class="rust" tabindex="0"><code dir="ltr">sms.<span class="hljs-title function_ invoke__">report</span>(DeliveryStatus::Blocked);  <span class="hljs-comment">// <bdi dir="rtl">وضعیت همه‌ی پیام‌ها</bdi></span>
+sms.<span class="hljs-title function_ invoke__">credit</span>(balance);                  <span class="hljs-comment">// <bdi dir="rtl">اعتبار همه‌ی سرویس‌ها</bdi></span>
+sms.<span class="hljs-title function_ invoke__">receive</span>([message]);               <span class="hljs-comment">// <bdi dir="rtl">یک پیامک دریافتی که یک بار برمی‌گردد</bdi></span></code></pre><pre class="go" tabindex="0"><code dir="ltr">sms.Report(payamak.DeliveryBlocked)                                      <span class="hljs-comment">// <bdi dir="rtl">وضعیت همه‌ی پیام‌ها</bdi></span>
+sms.Credit(payamak.Balance{Amount: <span class="hljs-number">5000</span>, Unit: <span class="hljs-string">&quot;rial&quot;</span>})                  <span class="hljs-comment">// <bdi dir="rtl">اعتبار همه‌ی سرویس‌ها</bdi></span>
+sms.Receive(payamak.ReceivedMessage{From: <span class="hljs-string">&quot;09121234567&quot;</span>, Text: <span class="hljs-string"><bdi>&quot;سلام&quot;</bdi></span>})  <span class="hljs-comment">// <bdi dir="rtl">یک پیامک دریافتی که یک بار برمی‌گردد</bdi></span></code></pre><pre class="php" tabindex="0"><code dir="ltr"><span class="hljs-variable">$sms</span>-&gt;<span class="hljs-title function_ invoke__">reportAs</span>(<span class="hljs-title class_">DeliveryStatus</span>::<span class="hljs-variable constant_">Blocked</span>);  <span class="hljs-comment">// <bdi dir="rtl">وضعیت همه‌ی پیام‌ها</bdi></span>
+<span class="hljs-variable">$sms</span>-&gt;<span class="hljs-title function_ invoke__">setCredit</span>(<span class="hljs-variable">$balance</span>);                <span class="hljs-comment">// <bdi dir="rtl">اعتبار همه‌ی سرویس‌ها</bdi></span>
+<span class="hljs-variable">$sms</span>-&gt;<span class="hljs-title function_ invoke__">receive</span>(<span class="hljs-variable">$message</span>);                  <span class="hljs-comment">// <bdi dir="rtl">یک پیامک دریافتی که یک بار برمی‌گردد</bdi></span></code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
 
       </div>
+      <p class="help"><a href="https://github.com/spirket/laravel-payamak/edit/main/README.fa.md">ویرایش این صفحه</a><a href="https://github.com/spirket/laravel-payamak/issues/new?title=Docs%3A%20reports">گزارش مشکل</a><a href="https://github.com/spirket/laravel-payamak/blob/main/CHANGELOG.md">تغییرات نسخه‌ها</a></p>
       <nav class="steps" aria-label="قبلی / بعدی"><a class="previous" href="../calls/"><span>قبلی</span><strong>تماس صوتی</strong></a><a class="next" href="../failover/"><span>بعدی</span><strong>جایگزین خودکار</strong></a></nav>
-      <footer><a class="family" href="https://spirket.github.io/fa/">از پکیج‌های اسپرکت</a><span>ساختهٔ <a href="https://github.com/m-negahi" rel="author">مرتضی نگهی</a></span><a href="https://spirket.github.io/fa/packages/">همهٔ پکیج‌ها</a><a href="https://github.com/spirket/laravel-payamak">گیت‌هاب</a><a href="https://github.com/spirket/laravel-payamak/blob/main/LICENSE">MIT</a></footer>
+      <footer><a class="family" href="https://spirket.github.io/fa/">از پکیج‌های اسپرکت</a><span>ساخته‌ی <a href="https://github.com/m-negahi" rel="author">مرتضی نگهی</a></span><a href="https://spirket.github.io/fa/packages/">همه‌ی پکیج‌ها</a><a href="https://github.com/spirket/laravel-payamak">گیت‌هاب</a><a href="https://github.com/spirket/laravel-payamak/blob/main/LICENSE">MIT</a></footer>
     </main>
     <div class="side">
       <button type="button" class="markdown"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg><span>کپی به‌صورت Markdown</span></button>
-      <nav class="toc" aria-label="در این صفحه"><strong>در این صفحه</strong><ul><li><a href="#later">ارسال زمان‌دار</a></li><li><a href="#status">وضعیت پیام</a></li><li><a href="#credit">اعتبار</a></li><li><a href="#alert">هشدار کم شدن اعتبار</a></li><li><a href="#received">پیامک‌های دریافتی</a></li><li><a href="#problems">وقتی سرویس پاسخ نمی‌دهد</a></li><li><a href="#fake">در تست</a></li></ul></nav>
+      <nav class="toc" aria-label="در این صفحه"><strong>در این صفحه</strong><ul><li><a href="#later">زمان‌بندی پیام</a></li><li><a href="#status">گزارش تحویل</a></li><li><a href="#credit">اعتبار حساب</a></li><li><a href="#alert">هشدار کمبود اعتبار</a></li><li><a href="#received">پیامک‌های دریافتی</a></li><li><a href="#problems">خطای این درخواست‌ها</a></li><li><a href="#fake">تست این درخواست‌ها</a></li></ul></nav>
     </div>
   </div>
   <p class="unseen" role="status" data-copied="کپی شد"></p>

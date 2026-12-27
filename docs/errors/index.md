@@ -1,6 +1,12 @@
-# Errors when a text message isn't sent
+# Handle SMS errors in Laravel
 
-The three kinds of failure, which of them are safe to try again, and the code of each.
+The three ways in which a message can fail, when it is safe to try again, and the code of each error.
+
+A message can fail in three ways, and each one needs a different response:
+
+- **Invalid:** the number, the text, or the template is wrong. No provider was asked.
+- **Not sent:** no provider sent the message. The error has the reason of each provider, and it is safe to try again. If `recipient` is true, the number is the problem.
+- **Unconfirmed:** a provider may have sent the message. If you try again, the person may get it twice.
 
 ```go
 _, err := payamak.To(mobile).Send(ctx, text)
@@ -48,11 +54,11 @@ try {
 }
 ```
 
-A request can take 10 seconds (`PAYAMAK_TIMEOUT`), and with failover each provider has its own 10 seconds. Queue the messages that a page doesn't have to wait for.
+A request can take up to 10 seconds, which you may change with `PAYAMAK_TIMEOUT`. With failover, each provider has its own 10 seconds. Queue the messages that a page doesn't need to wait for.
 
-## The code of each failure
+## Error codes
 
-`reason` is what the provider wrote, for a person to read. For your own text or alert, use `failure`, which every attempt has:
+Each attempt has a `reason`, which is the provider's own text for a person to read. For your own texts and alerts, use its `failure`:
 
 | Code | What happened |
 | --- | --- |
@@ -64,6 +70,8 @@ A request can take 10 seconds (`PAYAMAK_TIMEOUT`), and with failover each provid
 | `refused` | The number is the problem |
 | `no_answer` | The answer never came or can't be read, so the message may have been sent |
 | `rejected` | Another reason, such as a wrong sender line. The `reason` says which |
+
+For example, you may report an account that has no credit:
 
 ```go
 for _, attempt := range failed.Attempts {
@@ -93,5 +101,7 @@ foreach ($e->attempts as $attempt) {
 }
 ```
 
-The codes come from each provider's documentation. A provider that has no code of its own for something, such as an empty account, gives `rejected`. When a message was sent only after failover, the event [`MessageSent`](../events/index.md) has the attempts before it, so you also hear about an empty account that failover hid.
+The codes come from the documentation of each provider. If a provider has no separate code for a problem, such as an empty account, you get `rejected`.
+
+When failover sends the message, you get no error. The [`MessageSent`](../events/index.md) event has the attempts that failed before it, so you can still find an account that ran out of credit.
 

@@ -1,8 +1,10 @@
 # Iranian SMS providers for Laravel: Kavenegar, sms.ir, Melipayamak, and 13 more
 
-The 16 providers, the variables that each one needs, and how each one takes templates.
+The 16 supported providers, the variables that each one needs, and how to use a sandbox.
 
-## Variables of each provider
+## Provider variables
+
+Set `PAYAMAK_PROVIDER` to a name from this table, and set the variables of that provider in `.env`:
 
 | Name | Variables | Templates |
 | --- | --- | --- |
@@ -24,13 +26,15 @@ The 16 providers, the variables that each one needs, and how each one takes temp
 | `raygansms` | `RAYGANSMS_USERNAME`, `RAYGANSMS_PASSWORD`, `RAYGANSMS_SENDER` | None. Use a [text](../templates/index.md) |
 | `fake` | None | Any |
 
+If the chosen provider has no key, the application doesn't start in Go and Rust. In PHP, you get an error when you send.
+
 ## The sender line
 
-The sender is your line's number. An application that sends only templates doesn't need one, except at FarazSMS, IPPanel, and Najva. Najva also needs your server's IP address in its panel. The application doesn't start, or in PHP doesn't send, when the chosen provider has no key.
+The sender is the number of your line. You don't need one if your application sends only templates, except at FarazSMS, IPPanel, and Najva. Najva also requires you to register your server's IP address in its panel.
 
 ## Using a sandbox
 
-A provider's sandbox has another address:
+Some providers have a sandbox at another address. To use it, change the URL of that account:
 
 ```go
 // bootstrap/app.go

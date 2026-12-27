@@ -1,24 +1,24 @@
-# خطاهای ارسال پیامک
+# مدیریت خطاهای ارسال پیامک
 
-سه نوع خطا، اینکه بعد از کدام‌ها تلاش دوباره بی‌خطر است، و کد هر خطا.
+سه نوع خطای ارسال پیام، زمان بی‌خطر بودن تلاش دوباره و کد هر خطا.
 
-سه نوع خطا داریم:
+ارسال پیام به سه شکل ممکن است خطا بدهد و هر کدام واکنش متفاوتی لازم دارد:
 
-- **پیام اشتباه است:** شماره، متن یا پترن ایراد دارد و از هیچ سرویسی چیزی خواسته نشده است.
-- **ارسال نشد:** هیچ سرویسی پیام را نفرستاد. دلیل هر سرویس در خطا هست و تلاش دوباره مشکلی ندارد. اگر مشکل از شماره باشد، `recipient` روشن است.
-- **معلوم نیست:** شاید سرویسی پیام را فرستاده باشد. با تلاش دوباره ممکن است پیام دو بار برسد.
+- **نامعتبر:** شماره، متن یا پترن اشتباه است و درخواستی به هیچ سرویسی فرستاده نشده است.
+- **ارسال‌نشده:** هیچ سرویسی پیام را ارسال نکرده است. دلیل هر سرویس در خطا آمده و تلاش دوباره بی‌خطر است. اگر `recipient` برابر true باشد، مشکل از شماره است.
+- **نامشخص:** ممکن است سرویسی پیام را ارسال کرده باشد. اگر دوباره تلاش کنید، شاید پیام دو بار به گیرنده برسد.
 
 
 ```go
 _, err := payamak.To(mobile).Send(ctx, text)
 if _, ok := errors.AsType[*payamak.InvalidError](err); ok {
-	// The number, the text, or the template is wrong. No provider was asked.
+	// شماره، متن یا پترن اشتباه است. درخواستی به هیچ سرویسی فرستاده نشده است.
 } else if failed, ok := errors.AsType[*payamak.FailedError](err); ok && failed.Recipient {
-	// The number doesn't exist, or its owner blocked messages like this one.
+	// شماره وجود ندارد یا صاحب آن این نوع پیام را بسته است.
 } else if ok {
-	// No provider sent it. failed.Attempts has each one's reason, and trying again is safe.
+	// هیچ سرویسی آن را ارسال نکرد. دلیل هر کدام در failed.Attempts است و تلاش دوباره بی‌خطر است.
 } else if _, ok := errors.AsType[*payamak.UnconfirmedError](err); ok {
-	// A provider may have sent it. Trying again could send it twice.
+	// ممکن است سرویسی آن را ارسال کرده باشد. با تلاش دوباره شاید دو بار ارسال شود.
 }
 ```
 
@@ -27,13 +27,13 @@ use laravel_payamak::Error;
 
 match laravel_payamak::to(mobile).send(text).await {
     Ok(receipt) => println!("sent by {}", receipt.provider),
-    // The number, the text, or the template is wrong. No provider was asked.
+    // شماره، متن یا پترن اشتباه است. درخواستی به هیچ سرویسی فرستاده نشده است.
     Err(Error::Invalid(reason)) => println!("{reason}"),
-    // The number doesn't exist, or its owner blocked messages like this one.
+    // شماره وجود ندارد یا صاحب آن این نوع پیام را بسته است.
     Err(Error::Failed { recipient: true, .. }) => println!("check the number"),
-    // No provider sent it. Each attempt has a reason, and trying again is safe.
+    // هیچ سرویسی آن را ارسال نکرد. هر تلاش یک دلیل دارد و تلاش دوباره بی‌خطر است.
     Err(Error::Failed { attempts, .. }) => println!("{attempts:?}"),
-    // A provider may have sent it. Trying again could send it twice.
+    // ممکن است سرویسی آن را ارسال کرده باشد. با تلاش دوباره شاید دو بار ارسال شود.
     Err(error) => println!("{error}"),
 }
 ```
@@ -46,32 +46,34 @@ use Negahi\Payamak\Exceptions\SendUnconfirmed;
 try {
     Payamak::to($mobile)->send($text);
 } catch (InvalidMessage $e) {
-    // The number, the text, or the template is wrong. No provider was asked.
+    // شماره، متن یا پترن اشتباه است. درخواستی به هیچ سرویسی فرستاده نشده است.
 } catch (SendFailed $e) {
-    // No provider sent it. $e->attempts has each one's reason, and trying again is safe.
-    // $e->recipient is true when the number doesn't exist or its owner blocked messages like this one.
+    // هیچ سرویسی آن را ارسال نکرد. دلیل هر کدام در $e->attempts است و تلاش دوباره بی‌خطر است.
+    // اگر شماره وجود نداشته باشد یا صاحب آن این نوع پیام را بسته باشد، $e->recipient برابر true است.
 } catch (SendUnconfirmed $e) {
-    // A provider may have sent it. Trying again could send it twice.
+    // ممکن است سرویسی آن را ارسال کرده باشد. با تلاش دوباره شاید دو بار ارسال شود.
 }
 ```
 
 
-هر درخواست تا ۱۰ ثانیه طول می‌کشد (`PAYAMAK_TIMEOUT`) و هر سرویس جایگزین هم ۱۰ ثانیه‌ی خودش را دارد. پیامی را که صفحه نباید منتظرش بماند در صف بگذارید.
+هر درخواست حداکثر ۱۰ ثانیه طول می‌کشد و می‌توانید آن را با `PAYAMAK_TIMEOUT` تغییر دهید. با جایگزین خودکار، هر سرویس ۱۰ ثانیه‌ی جداگانه دارد. پیام‌هایی را که صفحه نباید منتظر آن‌ها بماند، در صف بگذارید.
 
-## کد هر خطا
+## کدهای خطا
 
-متن `reason` را سرویس نوشته و برای خواندن است. برای متن یا هشدار خودتان از `failure` استفاده کنید که هر تلاش آن را دارد:
+هر تلاش یک `reason` دارد که متن خود سرویس و برای خواندن انسان است. برای متن‌ها و هشدارهای خودتان از `failure` استفاده کنید:
 
-| کد | چه شده |
+| کد | معنی |
 | --- | --- |
-| `unreachable` | سرویس در دسترس نبود یا گفت قطع یا شلوغ است |
-| `rate_limited` | درخواست یا پیام فعلاً زیاد است |
+| `unreachable` | سرویس در دسترس نبود، یا اعلام کرد که قطع یا شلوغ است |
+| `rate_limited` | تعداد درخواست‌ها یا پیام‌ها بیش از حد مجاز است |
 | `no_credit` | اعتبار حساب کافی نیست |
 | `invalid_key` | کلید، نام کاربری یا رمز اشتباه است |
-| `template_missing` | سرویس این پترن را ندارد یا تأیید نکرده است |
+| `template_missing` | سرویس این پترن را ندارد یا آن را تایید نکرده است |
 | `refused` | مشکل از شماره است |
-| `no_answer` | پاسخ نرسید یا خوانده نشد، پس شاید پیام ارسال شده باشد |
-| `rejected` | دلیل دیگر، مثل خط فرستنده‌ی اشتباه. `reason` می‌گوید کدام |
+| `no_answer` | پاسخ نرسید یا خوانده نشد، پس ممکن است پیام ارسال شده باشد |
+| `rejected` | دلیل دیگر، مانند خط فرستنده‌ی اشتباه. `reason` آن را مشخص می‌کند |
+
+برای نمونه، می‌توانید حسابی را که اعتبار ندارد گزارش کنید:
 
 
 ```go
@@ -87,7 +89,7 @@ for attempt in &attempts {
     if attempt.failure == Failure::NoCredit {
         println!("charge the account at {}", attempt.provider);
     }
-    // attempt.failure.as_str() is "no_credit", such as for a key in your translations.
+    // مقدار attempt.failure.as_str() برابر "no_credit" است، مثلاً برای کلید فایل ترجمه.
 }
 ```
 
@@ -98,10 +100,12 @@ foreach ($e->attempts as $attempt) {
     if ($attempt->failure === Failure::NoCredit) {
         Log::error('Charge the account.', ['provider' => $attempt->provider]);
     }
-    // $attempt->failure->value is "no_credit", such as for a key in your translations.
+    // مقدار $attempt->failure->value برابر "no_credit" است، مثلاً برای کلید فایل ترجمه.
 }
 ```
 
 
-کدها از مستندات هر سرویس آمده‌اند. سرویسی که برای چیزی، مثلاً حساب خالی، کد جدا ندارد `rejected` می‌دهد. اگر پیام با جایگزین خودکار ارسال شود، رویداد [`MessageSent`](../events/index.md) تلاش‌های قبل از آن را هم دارد. پس حساب خالی‌ای را که پشت جایگزین خودکار پنهان مانده هم می‌بینید.
+این کدها بر اساس مستندات هر سرویس هستند. اگر سرویسی برای مشکلی مانند نداشتن اعتبار کد جداگانه‌ای نداشته باشد، `rejected` می‌گیرید.
+
+وقتی پیام با جایگزین خودکار ارسال شود، خطایی نمی‌گیرید. ایونت [`MessageSent`](../events/index.md) تلاش‌های ناموفق قبلی را دارد، بنابراین همچنان می‌توانید حساب بدون اعتبار را پیدا کنید.
 

@@ -1,12 +1,12 @@
 # A fake SMS provider for development
 
-Nothing is sent during development, and every message goes to the log.
+Send nothing during development, and read every message in the log.
 
-`PAYAMAK_PROVIDER=fake` is the default. It sends nothing and costs nothing. Every message goes to the log. Ask for a login code in your application, and read it there.
+`PAYAMAK_PROVIDER=fake` is the default. It sends nothing, costs nothing, and writes every message to the log. During development, ask for a login code in your application and read it in the log.
 
-To read the messages in a page in place of the log, publish [the table, and the page](../stored/index.md) if you want ours.
+To read the messages in a page, publish [the table and the page](../stored/index.md).
 
-See what your application does when a message fails:
+You may also make the fake provider fail, to see what your application does:
 
 ```ini
 # .env

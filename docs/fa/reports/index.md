@@ -1,10 +1,12 @@
-# گزارش تحویل پیامک، اعتبار و ارسال زمان‌دار
+# گزارش تحویل پیامک، اعتبار و زمان‌بندی
 
-بپرسید پیام رسیده یا نه، هشدار کم شدن اعتبار بگیرید، پیامک‌های دریافتی را بخوانید و متن را بعداً بفرستید.
+رسیدن پیام را بررسی کنید، اعتبار را زیر نظر بگیرید، پیامک‌های دریافتی را بخوانید و متن را زمان‌بندی کنید.
 
-پکیج می‌تواند درباره‌ی پیام‌ها و حسابتان از سرویس بپرسد، یا پیامی را به آن بدهد تا بعداً ارسال کند. اینکه هر سرویس کدام را دارد در [امکانات هر سرویس](../features/index.md) است.
+می‌توانید درباره‌ی پیام‌ها و حساب خود از سرویس بپرسید، یا پیامی را برای ارسال در زمان دیگری به آن بسپارید. [جدول امکانات](../features/#more) نشان می‌دهد هر سرویس از کدام موارد پشتیبانی می‌کند.
 
-## ارسال زمان‌دار
+## زمان‌بندی پیام
+
+برای ارسال متن در زمانی دیگر، زمان را به `At` بدهید:
 
 
 ```go
@@ -23,22 +25,23 @@ Payamak::to($mobile)->at(now()->addDay())->send('فردا ساعت ده نوبت
 ```
 
 
-- فقط متن می‌تواند منتظر بماند. در پترن، برای آن سرویس `text` بنویسید.
-- سرویسی که ارسال زمان‌دار ندارد رد می‌شود و اگر جایگزین خودکار روشن باشد نوبت سرویس بعدی است. اگر هیچ‌کدام نتوانند، چیزی ارسال نمی‌شود و خطا می‌گیرید.
-- sms.ir زمانی از یک ساعت تا ۳۶۵ روز بعد را قبول می‌کند و نجوا از یک دقیقه بعد.
-- وقتی پیام به سرویس رسید، پکیج نمی‌تواند آن را پس بگیرد. اگر می‌خواهید پترن را بعداً بفرستید یا شاید پشیمان شوید، به‌جای این یک [نوتیفیکیشن در صف](../notifications/index.md) را با تأخیر بفرستید. این روش با همه‌ی سرویس‌ها کار می‌کند.
+- فقط متن را می‌توان زمان‌بندی کرد. برای پترن، گزینه‌ی `text` را برای آن سرویس بنویسید.
+- پکیج از سرویسی که زمان‌بندی ندارد عبور می‌کند و جایگزین خودکار به سراغ سرویس بعدی می‌رود. اگر هیچ سرویسی نتواند، چیزی ارسال نمی‌شود و خطا می‌گیرید.
+- sms.ir زمانی بین یک ساعت تا ۳۶۵ روز بعد را می‌پذیرد و نجوا از یک دقیقه بعد.
 
-## وضعیت پیام
+بعد از اینکه سرویس پیام را گرفت، نمی‌توانید آن را لغو کنید. برای زمان‌بندی پترن، یا برای اینکه امکان لغو داشته باشید، یک [نوتیفیکیشن در صف](../notifications/index.md) را با تأخیر ارسال کنید. این روش با همه‌ی سرویس‌ها کار می‌کند.
 
-رسید یعنی سرویس پیام را قبول کرده است. برای اینکه بدانید به گوشی رسیده، کمی بعد بپرسید:
+## گزارش تحویل
+
+رسید یعنی سرویس پیام را پذیرفته است. برای اطلاع از رسیدن پیام به گوشی، کمی بعد وضعیت آن را بپرسید:
 
 
 ```go
 receipt, err := payamak.To(mobile).Send(ctx, text)
-// Later, with the same receipt:
+// مدتی بعد، با همان رسید:
 status, err := payamak.Status(ctx, receipt)
 if status == payamak.DeliveryDelivered {
-	// The phone has it.
+	// پیام به گوشی رسیده است.
 }
 ```
 
@@ -46,9 +49,9 @@ if status == payamak.DeliveryDelivered {
 use laravel_payamak::DeliveryStatus;
 
 let receipt = laravel_payamak::to(mobile).send(text).await?;
-// Later, with the same receipt:
+// مدتی بعد، با همان رسید:
 if laravel_payamak::status(&receipt).await? == DeliveryStatus::Delivered {
-    // The phone has it.
+    // پیام به گوشی رسیده است.
 }
 ```
 
@@ -56,72 +59,74 @@ if laravel_payamak::status(&receipt).await? == DeliveryStatus::Delivered {
 use Negahi\Payamak\DeliveryStatus;
 
 $receipt = Payamak::to($mobile)->send($text);
-// Later, with the same receipt:
+// مدتی بعد، با همان رسید:
 if (Payamak::status($receipt) === DeliveryStatus::Delivered) {
-    // The phone has it.
+    // پیام به گوشی رسیده است.
 }
 ```
 
 
 | وضعیت | معنی |
 | --- | --- |
-| `pending` | پیام هنوز پیش سرویس است یا منتظر زمانش است |
+| `pending` | پیام هنوز نزد سرویس است یا در انتظار زمان ارسال است |
 | `sent` | پیام به مخابرات رسیده است |
 | `delivered` | پیام به گوشی رسیده است |
-| `undelivered` | پیام به مخابرات رسیده ولی به گوشی نرسیده است |
-| `blocked` | صاحب شماره این نوع پیام را بسته است |
+| `undelivered` | پیام به مخابرات رسیده اما به گوشی نرسیده است |
+| `blocked` | صاحب شماره این نوع پیام را مسدود کرده است |
 | `failed` | پیام ارسال نشده یا لغو شده است |
-| `unknown` | سرویس نمی‌داند، یا پاسخی داده که پکیج نمی‌شناسد |
+| `unknown` | سرویس وضعیت را نمی‌داند، یا پاسخ آن برای پکیج ناشناخته است |
 
-- برای پرسیدن در یک درخواست دیگر، سرویس و شناسه‌ی رسید را نگه دارید. [پیام‌های ذخیره‌شده](../stored/index.md) و [رویدادها](../events/index.md) هر دو را دارند.
-- کاوه‌نگار تا ۴۸ ساعت بعد از پیام پاسخ می‌دهد و مگفا تا ۲۴ ساعت.
-- این برای متن و پترن است. مستندات نمی‌گوید برای تماس صوتی هم کار می‌کند یا نه.
+برای پرسیدن وضعیت در درخواستی دیگر، نام سرویس و شناسه‌ی رسید را نگه دارید. [پیام‌های ذخیره‌شده](../stored/index.md) و [ایونت‌ها](../events/index.md) هر دو را دارند. کاوه‌نگار تا ۴۸ ساعت و مگفا تا ۲۴ ساعت بعد از ارسال پاسخ می‌دهند.
 
-## اعتبار
+گزارش تحویل برای متن و پترن کار می‌کند. سرویس‌ها مستند نکرده‌اند که برای تماس صوتی هم کار می‌کند یا نه.
+
+## اعتبار حساب
+
+برای خواندن اعتبار یک سرویس، `Credit` را با نام آن فراخوانی کنید:
 
 
 ```go
 balance, err := payamak.Credit(ctx, payamak.Kavenegar)
-// balance.Amount is 1500032, and balance.Unit is "rial".
+// مقدار balance.Amount برابر 1500032 و balance.Unit برابر "rial" است.
 ```
 
 ```rust
 let balance = laravel_payamak::credit("kavenegar").await?;
-// balance.amount is 1500032, and balance.unit is "rial".
+// مقدار balance.amount برابر 1500032 و balance.unit برابر "rial" است.
 ```
 
 ```php
 $balance = Payamak::credit('kavenegar');
-// $balance->amount is 1500032, and $balance->unit is "rial".
+// مقدار $balance->amount برابر 1500032 و $balance->unit برابر "rial" است.
 ```
 
 
-مقدار همیشه عدد صحیح است و پول همیشه به ریال: پکیج تومانِ فراز اس‌ام‌اس را به ریال تبدیل می‌کند و کسری ریال را کنار می‌گذارد. ملی‌پیامک و فراپیامک تعداد پیام را می‌گویند، پس واحدشان `messages` است. اگر مستندات سرویس واحد را نگفته باشد، واحد خالی است.
+مقدار اعتبار عدد صحیح است و پول همیشه به ریال است. پکیج تومان فراز اس‌ام‌اس را به ریال تبدیل و کسر ریال را حذف می‌کند. ملی‌پیامک و فراپیامک تعداد پیام را برمی‌گردانند و واحد آن‌ها `messages` است. اگر سرویس واحد را مستند نکرده باشد، واحد خالی است.
 
-برای پرسیدن از همه‌ی سرویس‌هایی که در تنظیمات کلید دارند:
+برای خواندن اعتبار همه‌ی سرویس‌هایی که کلید دارند از `Credits` استفاده کنید. سرویسی که پاسخ ندهد، به‌جای اعتبار یک خطا دارد:
 
 
 ```go
 credits, err := payamak.Credits(ctx)
 for _, credit := range credits {
-	// credit.Provider, credit.Balance, credit.Low(), and credit.Err when the provider didn't answer.
+	// شامل credit.Provider، credit.Balance، credit.Low() و در صورت پاسخ ندادن سرویس credit.Err
 }
 ```
 
 ```rust
 for credit in laravel_payamak::credits().await? {
-    // credit.provider, credit.is_low(), and credit.result with the balance, or with the error.
+    // شامل credit.provider، credit.is_low() و credit.result که اعتبار یا خطا را دارد
 }
 ```
 
 ```php
 foreach (Payamak::credits() as $credit) {
-    // $credit->provider, $credit->balance, $credit->isLow(), and $credit->error when the provider didn't answer.
+    // شامل $credit->provider، $credit->balance، $credit->isLow() و در صورت پاسخ ندادن سرویس $credit->error
 }
 ```
 
 
-دستور `payamak:credit` همین را در ترمینال نشان می‌دهد:
+دستور `payamak:credit` همین فهرست را در ترمینال چاپ می‌کند:
 
 
 ```text
@@ -131,11 +136,9 @@ smsir       120           200       Low
 ```
 
 
-سرویسی که جواب ندهد به‌جای اعتبار خطا دارد.
+## هشدار کمبود اعتبار
 
-## هشدار کم شدن اعتبار
-
-برای هر سرویسی که می‌خواهید، بنویسید اعتبار به چه عددی برسد تا خبرتان کند:
+برای هر سرویسی که می‌خواهید زیر نظر باشد، مقداری را بنویسید که با رسیدن به آن هشدار بگیرید:
 
 
 ```ini
@@ -146,14 +149,16 @@ PAYAMAK_LOW_CREDIT_NUMBERS=09121234567,09351234567
 ```
 
 
-- عدد باید صحیح و به همان واحد اعتبار باشد، که برای پول ریال است. واحدها در [جدول امکانات](../features/index.md) است.
-- بعد از آن، پکیج خودش هر ساعت `payamak:credit --alert` را اجرا می‌کند. زمان‌بند (scheduler) برنامه‌ی شما باید روشن باشد، مثل هر کار زمان‌بندی‌شده‌ی دیگر.
-- وقتی اعتبار به آن عدد برسد، یک هشدار در لاگ نوشته می‌شود. با `PAYAMAK_LOW_CREDIT_LOG=false` خاموش می‌شود.
-- شماره‌های `PAYAMAK_LOW_CREDIT_NUMBERS` پیامک می‌گیرند. حساب خالی نمی‌تواند این پیامک را بفرستد، پس [جایگزین خودکار](../failover/index.md) را روشن کنید.
-- هر هشدار یک بار می‌آید و فقط وقتی تکرار می‌شود که اعتبار در این بین از آن عدد بالاتر رفته باشد. این در کش می‌ماند، پس کشی داشته باشید که بین همه‌ی پردازش‌ها مشترک باشد، نه کشی که در حافظه است.
-- در PHP، اگر `config/payamak.php` را قبل از نسخه‌ی 0.4 منتشر کرده‌اید، `low_credit` را از فایل پکیج به حساب‌های آن اضافه کنید.
+این مقدار یک عدد صحیح و به واحد [اعتبار همان سرویس](../reports/#credit) است که برای پول، ریال است. پکیج هر ساعت `payamak:credit --alert` را اجرا می‌کند. زمان‌بند (scheduler) برنامه‌ی شما باید مثل هر کار زمان‌بندی‌شده‌ی دیگر در حال اجرا باشد.
 
-برای ایمیل یا هر نوتیفیکیشن دیگر، به `CreditLow` گوش دهید و [نوتیفیکیشن خودتان](../notifications/index.md) را بفرستید:
+وقتی اعتبار به این مقدار برسد، دو اتفاق می‌افتد:
+
+- یک هشدار در لاگ نوشته می‌شود. برای خاموش کردن آن، `PAYAMAK_LOW_CREDIT_LOG=false` را تنظیم کنید.
+- شماره‌های `PAYAMAK_LOW_CREDIT_NUMBERS` پیامک می‌گیرند. حساب بدون اعتبار نمی‌تواند این پیامک را ارسال کند، پس [جایگزین خودکار](../failover/index.md) را روشن کنید.
+
+هر هشدار یک بار ارسال می‌شود و فقط زمانی تکرار می‌شود که اعتبار در این فاصله از آن مقدار بالاتر رفته باشد. این وضعیت در کش می‌ماند، بنابراین از کشی استفاده کنید که بین همه‌ی پردازش‌ها مشترک است و نه کش داخل حافظه.
+
+برای ارسال ایمیل یا نوتیفیکیشن دیگر، به ایونت `CreditLow` گوش دهید و [نوتیفیکیشن خودتان](../notifications/#write) را ارسال کنید:
 
 
 ```go
@@ -167,7 +172,7 @@ func TellAboutCredit(ctx context.Context, e payamak.CreditLow) error {
 	return notification.Queue(ctx, notifications.LowCredit{Provider: e.Provider, Left: e.Balance.Amount}, admin)
 }
 
-// Then add it to All in listeners/listeners.go:
+// سپس آن را به All در listeners/listeners.go اضافه کنید:
 // laravel.Listen(TellAboutCredit),
 ```
 
@@ -208,57 +213,63 @@ class TellAboutCredit
 
 ## پیامک‌های دریافتی
 
+برای خواندن پیام‌هایی که به خط شما ارسال شده‌اند، `Received` را در یک کار زمان‌بندی‌شده فراخوانی کنید. هر بار حداکثر ۱۰۰ پیام برمی‌گردد:
+
 
 ```go
 messages, err := payamak.Received(ctx, payamak.Kavenegar)
 for _, message := range messages {
-	// message.From is "09121234567", and message.Text is what the person wrote.
+	// مقدار message.From برابر "09121234567" و message.Text متن فرستنده است.
 }
 ```
 
 ```rust
 for message in laravel_payamak::received("kavenegar").await? {
-    // message.from is "09121234567", and message.text is what the person wrote.
+    // مقدار message.from برابر "09121234567" و message.text متن فرستنده است.
 }
 ```
 
 ```php
 foreach (Payamak::received('kavenegar') as $message) {
-    // $message->from is "09121234567", and $message->text is what the person wrote.
+    // مقدار $message->from برابر "09121234567" و $message->text متن فرستنده است.
 }
 ```
 
 
-- هر بار حداکثر ۱۰۰ پیام برمی‌گردد. آن را در یک کار زمان‌بندی‌شده اجرا کنید.
-- **هر چه گرفتید ذخیره کنید.** کاوه‌نگار، نجوا، sms.ir، پیام‌رسان و آموت هر پیام را فقط یک بار می‌دهند. فراز اس‌ام‌اس، آی‌پی‌پنل و مدیانا هر بار جدیدترین پیام‌ها را دوباره می‌دهند. برای قاصدک و مگفا مستندات روشن نیست.
-- پیام در همه‌ی سرویس‌ها شناسه دارد، به‌جز sms.ir، فراز اس‌ام‌اس و مگفا. با شناسه، پیام‌هایی را که قبلاً گرفته‌اید رد کنید.
-- کاوه‌نگار، قاصدک و نجوا شماره‌ی خط (`SENDER`) را لازم دارند.
+> [!WARNING]
+> همه‌ی پیام‌هایی را که می‌گیرید ذخیره کنید. کاوه‌نگار، نجوا، sms.ir، پیام‌رسان و آموت هر پیام را فقط یک بار برمی‌گردانند.
 
-## وقتی سرویس پاسخ نمی‌دهد
+فراز اس‌ام‌اس، آی‌پی‌پنل و مدیانا هر بار جدیدترین پیام‌ها را دوباره برمی‌گردانند. قاصدک و مگفا مستند نکرده‌اند که کدام رفتار را دارند. برای رد کردن پیام‌های تکراری، شناسه‌ی آن‌ها را مقایسه کنید. همه‌ی سرویس‌ها به‌جز sms.ir، فراز اس‌ام‌اس و مگفا شناسه می‌دهند.
 
-در Go خطای `*payamak.RequestError`، در Rust `Error::Request` و در PHP `RequestFailed` می‌گیرید که سرویس، دلیل و [کد خطا](../errors/#codes) را دارد. چیزی ارسال نشده، پس دوباره پرسیدن بی‌خطر است. اینجا جایگزین خودکار وجود ندارد، چون پاسخ را فقط همان سرویس می‌داند. اگر پکیج نتواند چیزی را از سرویسی بپرسد، خطا `InvalidError`، `Error::Invalid` یا `InvalidSettings` است.
+کاوه‌نگار، قاصدک و نجوا به شماره‌ی خط شما در متغیر `SENDER` نیاز دارند.
 
-## در تست
+## خطای این درخواست‌ها
 
-[سرویس fake تست](../tests/index.md) به این سؤال‌ها هم پاسخ می‌دهد. وضعیت پیام `delivered` است، مگر اینکه چیز دیگری بگویید:
+وقتی سرویس پاسخ ندهد، در Go خطای `*payamak.RequestError`، در Rust خطای `Error::Request` و در PHP خطای `RequestFailed` می‌گیرید که نام سرویس، دلیل و [کد خطا](../errors/#codes) را دارد. این درخواست‌ها چیزی ارسال نمی‌کنند، پس تکرار آن‌ها بی‌خطر است. در اینجا جایگزین خودکار وجود ندارد، چون پاسخ را فقط همان سرویس دارد.
+
+اگر پکیج نتواند چنین پرسشی را از یک سرویس بپرسد، خطای `InvalidError`، `Error::Invalid` یا `InvalidSettings` می‌گیرید.
+
+## تست این درخواست‌ها
+
+[fake مخصوص تست](../tests/index.md) به این درخواست‌ها هم پاسخ می‌دهد. وضعیت همه‌ی پیام‌ها `delivered` است، مگر اینکه وضعیت دیگری تنظیم کنید:
 
 
 ```go
-sms.Report(payamak.DeliveryBlocked)                                      // the status of every message
-sms.Credit(payamak.Balance{Amount: 5000, Unit: "rial"})                  // the credit of every provider
-sms.Receive(payamak.ReceivedMessage{From: "09121234567", Text: "سلام"})  // a received message, given once
+sms.Report(payamak.DeliveryBlocked)                                      // وضعیت همه‌ی پیام‌ها
+sms.Credit(payamak.Balance{Amount: 5000, Unit: "rial"})                  // اعتبار همه‌ی سرویس‌ها
+sms.Receive(payamak.ReceivedMessage{From: "09121234567", Text: "سلام"})  // یک پیامک دریافتی که یک بار برمی‌گردد
 ```
 
 ```rust
-sms.report(DeliveryStatus::Blocked);  // the status of every message
-sms.credit(balance);                  // the credit of every provider
-sms.receive([message]);               // a received message, given once
+sms.report(DeliveryStatus::Blocked);  // وضعیت همه‌ی پیام‌ها
+sms.credit(balance);                  // اعتبار همه‌ی سرویس‌ها
+sms.receive([message]);               // یک پیامک دریافتی که یک بار برمی‌گردد
 ```
 
 ```php
-$sms->reportAs(DeliveryStatus::Blocked);  // the status of every message
-$sms->setCredit($balance);                // the credit of every provider
-$sms->receive($message);                  // a received message, given once
+$sms->reportAs(DeliveryStatus::Blocked);  // وضعیت همه‌ی پیام‌ها
+$sms->setCredit($balance);                // اعتبار همه‌ی سرویس‌ها
+$sms->receive($message);                  // یک پیامک دریافتی که یک بار برمی‌گردد
 ```
 
 

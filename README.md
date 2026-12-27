@@ -1,35 +1,41 @@
 # Laravel Payamak: Iranian SMS for PHP, Golang, and Rust
 
-Text messages through Kavenegar, sms.ir, Melipayamak, Farapayamak, FarazSMS, Payam Resan, NikSMS, Ghasedak, Magfa, IPPanel, Asanak, Amoot, MsgWay, Najva, Mediana, and Raygan SMS, for [Laravel Go](https://github.com/laravel/go-framework), [Laravel Rust](https://github.com/laravel/rust-framework), and [Laravel for PHP](https://github.com/laravel/framework), versions 10 to 13. [راهنمای فارسی](README.fa.md)
+Laravel Payamak sends text messages and voice calls through 16 Iranian providers, with one API for all of them. You choose the provider in `.env`, and your code stays the same when you change it. The package works with [Laravel for PHP](https://github.com/laravel/framework) 10 to 13, [Laravel Go](https://github.com/laravel/go-framework), and [Laravel Rust](https://github.com/laravel/rust-framework). [راهنمای فارسی](README.fa.md)
 
-- **One way to send** through 16 providers. Change the provider in `.env`, not in the code.
-- **Failover that you can turn on.** When a provider refuses a message or is down, the next one sends it. A message that may have been sent already isn't sent again.
-- **A fake provider for development**, and a page that you can publish to read a login code without a phone.
-- **Nothing by itself:** the package makes no table, route, or page in your application. You publish what you want.
-- **Accounts from your database**, so an admin changes a provider or a key and it works at once.
-- **A code for every failure**, such as `no_credit`, for your own text and alerts.
-- **Templates** with one name for every provider, from the settings or from your database.
-- **Voice calls** that read a login code, through nine of the providers.
-- **Delivery reports, credit, received messages, and sending later**, wherever the provider's documentation allows it.
-- **An alert when the credit runs low**, in the log, as a text message, or as your own notification.
-- **One text to many numbers**, with a result for each.
-- **Notifications, queues, events, and a fake for tests**, with failures that you can turn on.
-- **Your own provider** works with all of this too.
-- **The same behavior in all three languages**, tested on the same requests and answers.
+The providers are Kavenegar, sms.ir, Melipayamak, Farapayamak, FarazSMS, Payam Resan, NikSMS, Ghasedak, Magfa, IPPanel, Asanak, Amoot, MsgWay, Najva, Mediana, and Raygan SMS. You may also [add your own](#custom-providers).
+
+- **Failover:** when a provider refuses a message or is down, the next one sends it. A message that may already have been sent is not sent again.
+- **Templates:** one name of your own for a template at every provider, from the settings or from your database.
+- **Voice calls:** nine providers can read a login code to the person who answers.
+- **Reports and credit:** delivery reports, account credit, low-credit alerts, received messages, and scheduled messages, where the provider documents them.
+- **Bulk messages:** one text to many numbers, with a separate result for each number.
+- **Error codes:** every failure has a code, such as `no_credit`, for your own messages and alerts.
+- **Accounts from your database:** an admin can change a provider or a key without a new release.
+- **Laravel integration:** notifications, queues, and events, a `fake` provider for development, and a fake for tests.
+
+The package adds no table, route, or page to your application. You publish the parts that you want.
 
 ## Contents
 
-[Install](#install) · [Send a message](#send-a-message) · [Providers](#providers) · [What each provider can do](#what-each-provider-can-do) · [Templates](#templates-and-login-codes) · [Templates in your database](#templates-in-your-database) · [Accounts in your database](#accounts-in-your-database) · [Voice calls](#voice-calls) · [Reports, credit, and sending later](#reports-credit-and-sending-later) · [Failover](#failover) · [Errors](#errors) · [Notifications and queues](#notifications-and-queues) · [The fake provider](#the-fake-provider) · [Tests](#tests) · [Your own provider](#your-own-provider) · [Events](#events) · [Stored messages](#stored-messages) · [Settings](#settings) · [Before you go live](#before-you-go-live) · [Good to know](#good-to-know)
+[Installation](#installation) · [Sending messages](#sending-messages) · [Providers](#providers) · [Provider features](#provider-features) · [Templates and login codes](#templates-and-login-codes) · [Templates in your database](#templates-in-your-database) · [Accounts in your database](#accounts-in-your-database) · [Voice calls](#voice-calls) · [Reports, credit, and scheduling](#reports-credit-and-scheduling) · [Failover](#failover) · [Error handling](#error-handling) · [Notifications and queues](#notifications-and-queues) · [The fake provider](#the-fake-provider) · [Testing](#testing) · [Custom providers](#custom-providers) · [Events](#events) · [Stored messages](#stored-messages) · [Configuration](#configuration) · [Going to production](#going-to-production) · [Upgrading](#upgrading) · [Security notes](#security-notes)
 
-## Install
+## Installation
 
-| | |
-| --- | --- |
-| **Go** | `go get github.com/spirket/laravel-payamak` |
-| **Rust** | `cargo add laravel-payamak` |
-| **PHP** | `composer require spirket/laravel-payamak` |
+Install the package in your application:
 
-Laravel for PHP finds the package by itself, so there is nothing more to add. In Go and Rust, add it to the application:
+```sh go
+go get github.com/spirket/laravel-payamak
+```
+
+```sh rust
+cargo add laravel-payamak
+```
+
+```sh php
+composer require spirket/laravel-payamak
+```
+
+In PHP, Laravel discovers the service provider, so no other step is needed. In Go and Rust, register the package in your application:
 
 ```go
 // bootstrap/app.go
@@ -62,9 +68,7 @@ pub fn configure() -> ApplicationBuilder {
 }
 ```
 
-The package makes no table, and it adds no route and no page. To see the messages in a page, or to keep a report of them, [publish what you need](#stored-messages).
-
-Without any setting, the provider is `fake` and nothing is really sent. For real messages, set a provider in `.env`, or [keep the accounts in your database](#accounts-in-your-database):
+Until you configure a provider, the package uses the `fake` provider, which sends nothing. To send real messages, set a provider and its key in `.env`:
 
 ```ini
 # .env
@@ -73,7 +77,14 @@ KAVENEGAR_API_KEY=your-key
 KAVENEGAR_SENDER=2000500666
 ```
 
-## Send a message
+You may also [keep the accounts in your database](#accounts-in-your-database), so that an admin can change them in a panel.
+
+> [!NOTE]
+> The package doesn't change your database and adds no routes. To keep a history of messages, or to read them in a page during development, [publish the migrations and the page](#stored-messages).
+
+## Sending messages
+
+To send a text message, pass the number to `To` and the text to `Send`. The receipt tells you which provider accepted the message, and the ID that the provider gave it:
 
 ```go
 import payamak "github.com/spirket/laravel-payamak"
@@ -97,9 +108,13 @@ $receipt = Payamak::to('09121234567')->send('سفارش شما ارسال شد.'
 // $receipt->provider is "kavenegar", and $receipt->id is its number for the message.
 ```
 
-The number can be typed in any way: `09121234567`, `+98 912 123 4567`, `00989121234567`, or `۰۹۱۲۱۲۳۴۵۶۷`. Only Iranian mobile numbers work.
+You may write the number in any common form: `09121234567`, `+98 912 123 4567`, `00989121234567`, or `۰۹۱۲۱۲۳۴۵۶۷`. Only Iranian mobile numbers are accepted.
+
+If the message can't be sent, you get an error that says why, and whether it is safe to try again. See [Error handling](#error-handling).
 
 ### One text to many numbers
+
+To send the same text to several numbers, use `SendEach`. Each number has its own result, so one failure doesn't hide the others:
 
 ```go
 results, err := payamak.To("09121234567", "09351234567").SendEach(ctx, "فردا تعطیل هستیم.")
@@ -137,15 +152,20 @@ foreach ($results as $sent) {
 }
 ```
 
-- Each number has its own result, its own row in the [stored messages](#stored-messages), and its own [event](#events). A number that is there twice gets the text once.
-- Seven providers get the numbers in one request, up to 200 at a time. The others get a request for each number. The [table of providers](#reports-credit-and-more) says which.
-- With [failover](#failover), the next provider gets only the numbers that weren't sent.
-- With thousands of numbers, do this in a queued job, because each request takes time. A job that runs again sends to every number again, so don't let it retry.
-- This is for text. For a template, queue a [notification](#notifications-and-queues) for each number.
+Each number also has its own row in the [stored messages](#stored-messages) and its own [event](#events). A number that appears twice gets the text once.
+
+Seven providers accept many numbers in one request, up to 200 at a time. For the others, the package makes one request for each number. The [table of features](#reports-credit-and-more) shows the limit of each provider. With [failover](#failover) on, the next provider gets only the numbers that weren't sent.
+
+This method sends text only. To send a template to many people, queue a [notification](#notifications-and-queues) for each of them.
+
+> [!WARNING]
+> For thousands of numbers, call this method in a queued job, and turn off retries for that job. A job that runs again sends the text to every number again.
 
 ## Providers
 
-### Variables of each provider
+### Provider variables
+
+Set `PAYAMAK_PROVIDER` to a name from this table, and set the variables of that provider in `.env`:
 
 | Name | Variables | Templates |
 | --- | --- | --- |
@@ -167,13 +187,15 @@ foreach ($results as $sent) {
 | `raygansms` | `RAYGANSMS_USERNAME`, `RAYGANSMS_PASSWORD`, `RAYGANSMS_SENDER` | None. Use a [text](#templates-and-login-codes) |
 | `fake` | None | Any |
 
+If the chosen provider has no key, the application doesn't start in Go and Rust. In PHP, you get an error when you send.
+
 ### The sender line
 
-The sender is your line's number. An application that sends only templates doesn't need one, except at FarazSMS, IPPanel, and Najva. Najva also needs your server's IP address in its panel. The application doesn't start, or in PHP doesn't send, when the chosen provider has no key.
+The sender is the number of your line. You don't need one if your application sends only templates, except at FarazSMS, IPPanel, and Najva. Najva also requires you to register your server's IP address in its panel.
 
 ### Using a sandbox
 
-A provider's sandbox has another address:
+Some providers have a sandbox at another address. To use it, change the URL of that account:
 
 ```go
 // bootstrap/app.go
@@ -209,11 +231,11 @@ Application::configure()
 ],
 ```
 
-## What each provider can do
+## Provider features
 
-### Through this package
+### Supported by the package
 
-This is what the package can do with each provider. A ✓ means that it works through the package, and a — means that it doesn't.
+This table shows what you can do with each provider through the package. ✓ means that the package supports it, and — means that it doesn't.
 
 | Provider | Text | Templates | Spaces in a template's value | Voice call | Finds a message after a lost answer |
 | --- | --- | --- | --- | --- | --- |
@@ -236,12 +258,12 @@ This is what the package can do with each provider. A ✓ means that it works th
 
 ### Reading the table
 
-- **Spaces in a template's value:** a ✓ means that we found no rule against spaces. The other limits are in [What a value can have](#what-a-value-can-have).
-- **A message after a lost answer:** when an answer never comes, the package can find out whether the message was sent. For Kavenegar this works for text, and not for templates.
+- **Spaces in a template's value:** ✓ means that the provider's documentation has no rule against spaces. The other limits are in [Limits of template values](#limits-of-template-values).
+- **Finds a message after a lost answer:** when the provider's answer never arrives, the package can find out whether the message was sent. At Kavenegar this works for text and not for templates.
 
 ### Reports, credit, and more
 
-This works through the package too. How to use it is in [Reports, credit, and sending later](#reports-credit-and-sending-later).
+These features are explained in [Reports, credit, and scheduling](#reports-credit-and-scheduling) and in [One text to many numbers](#one-text-to-many-numbers).
 
 | Provider | Delivery report | Credit | Received messages | Send later | Many at once |
 | --- | --- | --- | --- | --- | --- |
@@ -262,14 +284,14 @@ This works through the package too. How to use it is in [Reports, credit, and se
 | `mediana` | ✓ | ✓ | ✓ | — | — |
 | `raygansms` | ✓ | ✓ | — | ✓ | — |
 
-- **Not shown by the provider:** Asanak's documentation doesn't show the answer for a delivery report, and the documentation of Melipayamak, Farapayamak, NikSMS, and Raygan SMS doesn't show it for received messages, so the package can't read them.
-- **NikSMS and Amoot** don't show every answer either. We found the rest in public code that uses them. NikSMS says that a message was sent, and never that the phone got it.
-- **Sending later** needs a time that both sides read the same way. FarazSMS, Asanak, Amoot, and Mediana don't document the format or the time zone, so the package skips them.
-- **Many at once:** the numbers go in one request. With a —, the package makes a request for each number, so [sending to many numbers](#one-text-to-many-numbers) still works. Some of these providers can take many numbers too, but give one ID for all of them, and a delivery report needs one for each. MsgWay sends no text.
+- **Delivery reports and received messages:** the package can't read an answer that the provider doesn't document. This is the case for delivery reports at Asanak, and for received messages at Melipayamak, Farapayamak, NikSMS, and Raygan SMS.
+- **NikSMS and Amoot** document only a part of their answers. The rest comes from public code that uses them. NikSMS reports that a message was sent, but never that the phone received it.
+- **Send later:** FarazSMS, Asanak, Amoot, and Mediana don't document the format or the time zone of the time, so the package doesn't schedule messages with them.
+- **Many at once:** ✓ means that the numbers go in one request. With —, the package makes a request for each number, so [sending to many numbers](#one-text-to-many-numbers) still works. Some of these providers accept several numbers, but give one ID for all of them, and a delivery report needs an ID for each number. MsgWay sends no text.
 
-### Only at the provider
+### Outside the package
 
-For these, use the provider's panel or its API:
+For these features, use the provider's panel or its own API:
 
 | Provider | What the package doesn't do |
 | --- | --- |
@@ -284,15 +306,15 @@ For these, use the provider's panel or its API:
 | `mediana` | Sending later, messengers, email |
 | `raygansms` | Received messages, templates, with an access code |
 
-We read the documentation in December 2026, and providers change it.
+This information comes from the documentation of each provider in December 2026.
 
 ## Templates and login codes
 
-Providers send templates (<span dir="rtl">پترن</span>) from their own lines, faster than normal text and to numbers that blocked advertising.
+A template (<span dir="rtl">پترن</span>) is a text that the provider approves in advance. The provider sends it from its own line, so it arrives faster than normal text, and it reaches numbers that have blocked advertising. Use templates for login codes and order updates.
 
-### Naming your templates
+### Defining templates
 
-Make the template in the provider's panel, and give it a name of your own here:
+Create the template in the provider's panel. Then give it a name of your own in the settings, with the provider's ID for it:
 
 ```go
 // bootstrap/app.go
@@ -364,11 +386,15 @@ Application::configure()
 ],
 ```
 
-In PHP, get the file with `php artisan vendor:publish --tag=payamak-config`.
+In PHP, publish the configuration file first:
+
+```sh
+php artisan vendor:publish --tag=payamak-config
+```
 
 ### Sending a template
 
-Send it by the name that you gave it:
+Send the template by the name that you gave it, with the value of each variable:
 
 ```go
 _, err := payamak.To(mobile).Template(ctx, "login", payamak.Vars{"code": "4821"})
@@ -385,44 +411,46 @@ Payamak::to($mobile)->template('login', ['code' => 4821]);
 Payamak::to($mobile)->template('order', ['name' => 'علی', 'number' => '1405']);
 ```
 
-With one provider and no failover you can skip the settings, and send the template's own name: `template('login-code', ...)` at Kavenegar.
+If you use one provider without failover, you may skip the settings and send the provider's own name for the template, such as `template('login-code', ...)` at Kavenegar.
 
-### Id, params, and text
+### Template options
 
 - **`id`** is the template's name, number, or code at the provider.
-- **`params`** lists the values that the provider gets, in order. `CODE=code` means that the provider calls it `CODE` and you call it `code`. Without `params`, every variable goes under its own name.
-- **`text`** sends normal text from your line, with the variables in braces. It is for a provider without templates: NikSMS, Magfa, or Raygan SMS.
+- **`params`** lists the values that the provider gets, in order. `CODE=code` means that the provider calls the variable `CODE` and you call it `code`. Without `params`, each variable is sent under its own name.
+- **`text`** sends normal text from your own line, with the variables in braces. Use it for the providers that have no templates: NikSMS, Magfa, and Raygan SMS.
 
-Kavenegar, Melipayamak, Farapayamak, Payam Resan, Amoot, MsgWay, and Najva go by the order, so a template with two or more variables needs `params` for them. MsgWay has its own field for a login code: a value with the name `code` goes there, and the rest go by their order.
+Kavenegar, Melipayamak, Farapayamak, Payam Resan, Amoot, MsgWay, and Najva read the values by their order. For these providers, a template with two or more variables must have `params`. MsgWay has a separate field for a login code: the value named `code` goes there, and the others go in order.
 
-### What a value can have
+### Limits of template values
 
 Each provider refuses some values:
 
-| Provider | Its rule for a template's value |
+| Provider | Limits |
 | --- | --- |
-| Kavenegar | 100 characters. No spaces in `token`, `token2`, and `token3`, five in `token10`, and eight in `token20`. No line breaks or underscores |
-| sms.ir | 25 characters |
-| Melipayamak, Farapayamak | No links, IP addresses, or email addresses. No `;`, because it separates the values |
-| FarazSMS | The type and length that you chose for the variable in the panel |
-| Najva | No spaces in `token`, `token2`, and `token3`, and 100 bytes, which is 50 Persian letters. Four spaces in `token10` and eight in `token20` |
-| Amoot | No `,`, because it separates the values |
-| MsgWay | Ten values of 40 characters, without links. The login code has 4 to 12 digits |
-| Payam Resan, Ghasedak, IPPanel, Asanak, Mediana | The documentation that we read has no rule |
+| `kavenegar` | 100 characters. No spaces in `token`, `token2`, and `token3`, five in `token10`, and eight in `token20`. No line breaks or underscores |
+| `smsir` | 25 characters |
+| `melipayamak`, `farapayamak` | No links, IP addresses, or email addresses. No `;`, because it separates the values |
+| `farazsms` | The type and length that you chose for the variable in the panel |
+| `najva` | No spaces in `token`, `token2`, and `token3`, and 100 bytes, which is 50 Persian letters. Four spaces in `token10` and eight in `token20` |
+| `amoot` | No `,`, because it separates the values |
+| `msgway` | Ten values of 40 characters, without links. The login code has 4 to 12 digits |
+| `payamresan`, `ghasedak`, `ippanel`, `asanak`, `mediana` | The documentation has no rule |
 
-A refused value is never lost silently. The error has the reason, and with failover on, the next provider gets the message.
+When a provider refuses a value, the error has the reason. If failover is on, the next provider gets the message.
 
-### Names with spaces
+### Values with spaces
 
-This is about Kavenegar and Najva. For a value with spaces, such as a name, write `%token10` in the template and `token10=name` in `params`. The template still needs `%token` somewhere, because Kavenegar requires it. When a value has more spaces than its token takes, the package puts no-break spaces (U+00A0) in their place, which look the same on a phone, and a line break becomes a space. If Kavenegar refuses them, you get the error that says to use `%token10`.
+Kavenegar and Najva accept spaces only in some tokens. For a value such as a person's name, write `%token10` in the template and `token10=name` in `params`. Kavenegar also requires `%token` somewhere in the template.
+
+When a value has more spaces than its token accepts, the package replaces them with no-break spaces (U+00A0), which look the same on a phone. A line break becomes a space. If Kavenegar refuses the value, the error tells you to use `%token10`.
 
 ## Templates in your database
 
-With templates in a table, an admin can change them without a new release. The package asks your function for each template, by the name that you gave it. When your function finds nothing, the template comes from the settings, so you can keep both. No table is required, and the package doesn't make one: how you store templates is up to you.
+You may keep the templates in a table of your own, so that an admin can change them without a new release. The package calls your function with the name of the template. If the function returns nothing, the package uses the template from the settings, so you can use both.
 
-### Making the table
+### Creating the table
 
-For example, make a migration for a table with the name `sms_templates`:
+The package doesn't create this table. For example, you may create a migration for a table named `sms_templates`, where each row is one provider's version of a template:
 
 | Column | Type | Example |
 | --- | --- | --- |
@@ -432,7 +460,7 @@ For example, make a migration for a table with the name `sms_templates`:
 | `params` | String, empty by default | `token=number,token10=name` |
 | `text` | String, empty by default | `Order {number} was sent.` It is for a provider without templates |
 
-Make `name` and `provider` unique together. Each row is one provider's version of a template.
+Add a unique index on `name` and `provider` together.
 
 ### Reading the templates
 
@@ -552,36 +580,51 @@ public function boot(): void
 
 ### Caching
 
-The cache is there because the function runs for every message with a template. When an admin saves a template, remove its key, and the change works at once: `cache.Forget(ctx, "sms-template:"+name)` in Go, `cache::forget(&format!("sms-template:{name}")).await?` in Rust, or `Cache::forget("sms-template:$name")` in PHP.
+The function runs for every message that has a template, so the example caches its result for 10 minutes. When an admin saves a template, remove its key from the cache, and the change applies at once:
 
-### When something is wrong
+```go
+cache.Forget(ctx, "sms-template:"+name)
+```
 
-- **A mistake in a row**, such as letters in the number of an sms.ir template, is an error when you send, not when the application starts. So let the admin send a test message after a change.
-- **When the database is down**, you get its error, and nothing is sent. The package doesn't use the settings in secret.
-- With the `fake` provider, the function isn't asked, so the log shows the template's name and variables without it.
-- The table has only the template's number and its values. The text itself must still be made and approved in the provider's panel, except for `text`.
+```rust
+cache::forget(&format!("sms-template:{name}")).await?;
+```
+
+```php
+Cache::forget("sms-template:$name");
+```
+
+### Errors in stored templates
+
+- A mistake in a row, such as letters in the number of an sms.ir template, gives an error when you send and not when the application starts. Let the admin send a test message after each change.
+- If the database is down, you get its error and nothing is sent. The package doesn't fall back to the settings.
+- The `fake` provider doesn't call your function. The log has the name of the template and its variables.
+- The table has only the ID of the template and its values. You must still create the text in the provider's panel and have it approved, except when you use `text`.
 
 ## Accounts in your database
 
-With the accounts in a table, an admin can change the provider, a key, or the order of failover in a panel, without a new release. Give the package a function that reads them. It asks your function once for each message and each question, and it never keeps the answer. So a change works in the next message, also under Octane and in a queue worker that is already running. When your function finds nothing, the settings are used.
+You may keep the providers' accounts in a table of your own, so that an admin can change the provider, a key, or the order of failover in a panel. The package calls your function once for each message or question and never keeps the result. A change applies to the next message, even under Octane or in a queue worker that is already running. If the function returns nothing, the package uses the settings.
 
-### Making the table
+### Creating the table
 
-The package doesn't make this table, and how you store the accounts is up to you. For example, make a migration for a table with the name `sms_accounts`:
+The package doesn't create this table. For example, you may create a migration for a table named `sms_accounts`:
 
 | Column | Type | Example |
 | --- | --- | --- |
 | `position` | Whole number | `1`. The first account that is on sends the messages, and the next ones are its failover, in order |
-| `provider` | String, unique | `kavenegar`, a name from the [providers](#providers), or [your own](#your-own-provider) |
+| `provider` | String, unique | `kavenegar`, a name from the [providers](#providers), or [your own](#custom-providers) |
 | `username` | String, empty by default | For the providers that need one |
 | `key` | Text | The API key or the password, encrypted |
 | `sender` | String, empty by default | `2000500666` |
-| `low_credit` | Whole number, 0 by default | `500000`, for an [alert](#an-alert-when-the-credit-is-low). 0 means no alert |
+| `low_credit` | Whole number, 0 by default | `500000`, for an [alert](#low-credit-alerts). 0 means no alert |
 | `disabled` | Boolean, false by default | Turns the account off |
 
-Keep the keys encrypted, as below, so that a copy of the database can't send messages from your account.
+> [!WARNING]
+> Encrypt the keys, as in the example below. Otherwise, anyone with a copy of your database can send messages from your account.
 
 ### Reading the accounts
+
+Give the package a function that returns the accounts in order:
 
 ```go
 // models/sms_account.go
@@ -687,21 +730,23 @@ public function boot(): void
 }
 ```
 
-### What the accounts change
+### How stored accounts work
 
-- They take the place of `PAYAMAK_PROVIDER`, `PAYAMAK_FAILOVER`, and the variables of each provider. The other settings, such as the timeout, stay where they are.
-- **An account that is off** is skipped, also when your code names it with `via`. The first account that is on then takes its place. You can still ask what became of the messages that it sent.
-- **A mistake**, such as an account without a key, is an error when you send, not when the application starts. So let the admin send a test message after a change.
-- **When the database is down**, you get its error, and nothing is sent. The package doesn't use the settings in secret.
-- The function runs for every message. If you cache its answer, remove the key when an admin saves an account, and use a cache that every process shares.
-- The hourly check of the credit is always in the schedule, and it asks only the accounts that have a `low_credit`.
-- `url` is there too, for a [sandbox](#using-a-sandbox).
+- They replace `PAYAMAK_PROVIDER`, `PAYAMAK_FAILOVER`, and the variables of each provider. The other settings, such as the timeout, still apply.
+- A disabled account is skipped, even when your code names it with `via`. The first enabled account takes its place. You can still ask for the status of the messages that it sent.
+- A mistake, such as an account without a key, gives an error when you send and not when the application starts. Let the admin send a test message after each change.
+- If the database is down, you get its error and nothing is sent. The package doesn't fall back to the settings.
+- If you cache the result, remove the key when an admin saves an account, and use a cache that all processes share.
+- The hourly credit check is always in the schedule, and it asks only the accounts that have a `low_credit`.
+- To use a [sandbox](#using-a-sandbox), return a `url` too.
 
 ## Voice calls
 
-A call reads a text or a login code to the person who answers. Use it when a text message doesn't arrive, such as a "Call me with the code" button.
+A voice call reads a text or a login code to the person who answers. Use it when a text message doesn't arrive, for example behind a "Call me with the code" button.
 
 ### Making a call
+
+To read a text, use `Call`. To read a template, use `CallTemplate`:
 
 ```go
 _, err := payamak.To(mobile).Call(ctx, "کد ورود شما چهار، هشت، دو، یک است.")
@@ -718,21 +763,23 @@ Payamak::to($mobile)->call('کد ورود شما چهار، هشت، دو، یک
 Payamak::to($mobile)->callTemplate('login-call', ['code' => 4821]);
 ```
 
+The receipt means that the provider accepted the call, not that someone answered it. A call doesn't need a sender.
+
 ### What each provider reads
 
-Nine providers make calls, and each one takes something different:
+Nine providers make calls, and each one accepts different content:
 
-| What it reads | Providers |
+| Content | Providers |
 | --- | --- |
-| Any text | Kavenegar, Ghasedak, Melipayamak |
-| Only a code, such as `4821` | FarazSMS, Payam Resan, IPPanel, Asanak, Mediana |
-| Templates | Kavenegar, Ghasedak, MsgWay |
+| Any text | `kavenegar`, `ghasedak`, `melipayamak` |
+| Only a code, such as `4821` | `farazsms`, `payamresan`, `ippanel`, `asanak`, `mediana` |
+| Templates | `kavenegar`, `ghasedak`, `msgway` |
 
-The documentation of the other seven has no calls: sms.ir, Farapayamak, NikSMS, Magfa, Amoot, Najva, and Raygan SMS. A provider that can't make the call is skipped, so with failover on, the next one gets it. When none of them can, nothing is sent, and the error says why for each one.
+The documentation of the other seven has no voice calls: sms.ir, Farapayamak, NikSMS, Magfa, Amoot, Najva, and Raygan SMS. With failover on, a provider that can't make the call is skipped. If none of them can, nothing is sent, and the error has the reason for each provider.
 
-### A login code for every provider
+### Login codes by voice
 
-A login code needs a template with a version for each provider:
+To read a login code through any of these providers, define a template with a version for each one:
 
 ```go
 // bootstrap/app.go
@@ -778,21 +825,34 @@ config.section_mut::<PayamakConfig>().templates = [(
 ],
 ```
 
-### Rules for calls
+### Rules of each provider
 
-- A call needs no sender.
-- **Kavenegar** reads only digits in the values of a template for a call, and the template must be allowed for calls in its panel.
-- **Ghasedak** calls the values `param1` to `param10`. One value needs no name, and more need `params`, such as `param1=number`.
-- **Melipayamak** asks for vowel marks (<span dir="rtl">اعراب</span>) in the text, so that it is read correctly.
-- **A code** should have four to eight digits and not start with 0, because FarazSMS and Payam Resan take only those lengths, and FarazSMS refuses a 0 first.
-- The receipt means that the provider accepted the call, not that someone answered it.
-- In a notification, return a call in place of a message: `payamak.Message{Text: "4821", Voice: true}` in Go, `Message::call("4821")` in Rust, or `Message::call('4821')` in PHP.
+- **Kavenegar** reads only digits in the values of a call's template, and you must allow the template for calls in its panel.
+- **Ghasedak** names the values `param1` to `param10`. One value needs no name. For more, set `params`, such as `param1=number`.
+- **Melipayamak** needs vowel marks (<span dir="rtl">اعراب</span>) in the text to read it correctly.
+- **FarazSMS and Payam Resan** accept codes of four to eight digits, and FarazSMS refuses a code that starts with 0. Generate codes that follow both rules.
 
-## Reports, credit, and sending later
+To make a call from a [notification](#notifications-and-queues), return a call in place of a text:
 
-The package can also ask a provider about your messages and your account, and leave a message with it until later. The [table of providers](#reports-credit-and-more) says which provider does what.
+```go
+payamak.Message{Text: "4821", Voice: true}
+```
 
-### Sending later
+```rust
+Message::call("4821")
+```
+
+```php
+Message::call('4821');
+```
+
+## Reports, credit, and scheduling
+
+You may ask a provider about your messages and your account, or give it a message to send later. The [table of features](#reports-credit-and-more) shows which provider supports each of these.
+
+### Scheduling a message
+
+To send a text at a later time, pass the time to `At`:
 
 ```go
 payamak.To(mobile).At(time.Now().Add(24*time.Hour)).Send(ctx, "فردا ساعت ده نوبت شماست.")
@@ -809,14 +869,15 @@ laravel_payamak::to(mobile).at(tomorrow).send("فردا ساعت ده نوبت �
 Payamak::to($mobile)->at(now()->addDay())->send('فردا ساعت ده نوبت شماست.');
 ```
 
-- Only text can wait. In a template, give the provider a `text`.
-- Providers that can't keep a message are skipped, so failover goes on to the next one that can. When none of them can, nothing is sent and you get an error.
-- sms.ir takes a time from one hour to 365 days from now, and Najva from one minute.
-- The package can't take a message back after the provider has it. To send a template later, or to be able to change your mind, delay a [queued notification](#notifications-and-queues) in place of this. That works with every provider.
+- Only text can be scheduled. For a template, give the provider a `text`.
+- A provider that can't schedule messages is skipped, and failover continues with the next one. If none of them can, nothing is sent and you get an error.
+- sms.ir accepts a time from one hour to 365 days ahead, and Najva from one minute ahead.
 
-### What became of a message
+You can't cancel the message after the provider has it. To schedule a template, or to be able to cancel, delay a [queued notification](#notifications-and-queues). That works with every provider.
 
-A receipt means that the provider accepted the message. To know whether the phone got it, ask some time later:
+### Delivery reports
+
+A receipt means that the provider accepted the message. To find out whether it reached the phone, ask for its status some time later:
 
 ```go
 receipt, err := payamak.To(mobile).Send(ctx, text)
@@ -857,11 +918,13 @@ if (Payamak::status($receipt) === DeliveryStatus::Delivered) {
 | `failed` | The message never went out, or was canceled |
 | `unknown` | The provider doesn't know, or answered something that this package doesn't know |
 
-- To ask in another request, keep the receipt's provider and ID. The [stored messages](#stored-messages) and the [events](#events) have both.
-- Kavenegar answers for 48 hours after the message, and Magfa for 24 hours.
-- This is for text messages and templates. The documentation doesn't say whether it works for a call.
+To ask in another request, keep the provider and the ID of the receipt. The [stored messages](#stored-messages) and the [events](#events) have both. Kavenegar answers for 48 hours after the message, and Magfa for 24 hours.
 
-### Credit
+Reports work for text and templates. The providers don't document whether they work for calls.
+
+### Account credit
+
+To read the credit of one provider, call `Credit` with its name:
 
 ```go
 balance, err := payamak.Credit(ctx, payamak.Kavenegar)
@@ -878,9 +941,9 @@ $balance = Payamak::credit('kavenegar');
 // $balance->amount is 1500032, and $balance->unit is "rial".
 ```
 
-The amount is a whole number, and money is always in rials: the package turns FarazSMS's tomans into rials, and drops a fraction of a rial. Melipayamak and Farapayamak count messages, so their unit is `messages`. The unit is empty when the provider's documentation doesn't say what it is.
+The amount is a whole number, and money is always in rials. The package converts the tomans of FarazSMS, and drops a fraction of a rial. Melipayamak and Farapayamak count messages, so their unit is `messages`. The unit is empty when the provider doesn't document it.
 
-To ask every provider that has a key in the settings:
+To read the credit of every provider that has a key, use `Credits`. A provider that doesn't answer has an error in place of its credit:
 
 ```go
 credits, err := payamak.Credits(ctx)
@@ -901,7 +964,7 @@ foreach (Payamak::credits() as $credit) {
 }
 ```
 
-The command `payamak:credit` shows the same in the terminal:
+The `payamak:credit` command prints the same list in the terminal:
 
 ```text
 Provider    Credit        Alert at  Status
@@ -909,11 +972,9 @@ kavenegar   1500032 rial  500000    OK
 smsir       120           200       Low
 ```
 
-A provider that doesn't answer has an error in its place.
+### Low-credit alerts
 
-### An alert when the credit is low
-
-Set the credit that is low enough, for each provider that you want to watch:
+Set the amount at which you want an alert, for each provider that you want to watch:
 
 ```ini
 # .env
@@ -922,14 +983,16 @@ SMSIR_LOW_CREDIT=200
 PAYAMAK_LOW_CREDIT_NUMBERS=09121234567,09351234567
 ```
 
-- The number is whole, and in the unit of [the credit](#credit), which is rials for money. The [table of providers](#reports-credit-and-more) has the units.
-- The package then runs `payamak:credit --alert` every hour by itself. Your application's scheduler must be running, as for any scheduled task.
-- When the credit reaches the number, a warning goes to the log. `PAYAMAK_LOW_CREDIT_LOG=false` turns that off.
-- The numbers in `PAYAMAK_LOW_CREDIT_NUMBERS` get a text message. An empty account can't send it, so turn on [failover](#failover) for this.
-- Each alert comes once. It comes again only after the credit was above the number in between. The cache remembers this, so use a cache that every process shares, and not one in memory.
-- In PHP, a `config/payamak.php` that you published before version 0.4 needs `low_credit` in its accounts. Copy it from the package's file.
+The amount is a whole number in the unit of [the provider's credit](#account-credit), which is rials for money. The package then runs `payamak:credit --alert` every hour. Your application's scheduler must be running, as for any scheduled task.
 
-For an email or any other notification, listen to `CreditLow` and send [a notification of your own](#writing-the-notification):
+When the credit reaches the amount, two things happen:
+
+- A warning goes to the log. To turn this off, set `PAYAMAK_LOW_CREDIT_LOG=false`.
+- The numbers in `PAYAMAK_LOW_CREDIT_NUMBERS` get a text message. An empty account can't send it, so turn on [failover](#failover).
+
+Each alert is sent once, and again only after the credit has been above the amount in between. The cache remembers this, so use a cache that all processes share and not an in-memory one.
+
+To send an email or another notification, listen for the `CreditLow` event and send [your own notification](#writing-the-notification):
 
 ```go
 // listeners/tell_about_credit.go
@@ -982,6 +1045,8 @@ class TellAboutCredit
 
 ### Received messages
 
+To read the messages that people sent to your line, call `Received` in a scheduled task. Each call returns up to 100 messages:
+
 ```go
 messages, err := payamak.Received(ctx, payamak.Kavenegar)
 for _, message := range messages {
@@ -1001,18 +1066,22 @@ foreach (Payamak::received('kavenegar') as $message) {
 }
 ```
 
-- Each call returns up to 100 messages. Run it in a scheduled task.
-- **Store what you get.** Kavenegar, Najva, sms.ir, Payam Resan, and Amoot give each message only once. FarazSMS, IPPanel, and Mediana give the newest messages again each time. For Ghasedak and Magfa the documentation isn't clear.
-- A message has an ID at every provider except sms.ir, FarazSMS, and Magfa. Use it to skip the ones that you already have.
-- Kavenegar, Ghasedak, and Najva need the line in `SENDER`.
+> [!WARNING]
+> Store every message that you get. Kavenegar, Najva, sms.ir, Payam Resan, and Amoot return each message only once.
 
-### When the provider doesn't answer
+FarazSMS, IPPanel, and Mediana return the newest messages again each time. Ghasedak and Magfa don't document which way they work. To skip the messages that you already have, compare their IDs. Every provider gives an ID except sms.ir, FarazSMS, and Magfa.
 
-You get a `*payamak.RequestError` in Go, an `Error::Request` in Rust, or a `RequestFailed` in PHP, with the provider, the reason, and [the code of the failure](#the-code-of-each-failure). Nothing was sent, so it is safe to ask again. There is no failover here, because only one provider knows the answer. A question that the package can't ask a provider is an `InvalidError`, an `Error::Invalid`, or an `InvalidSettings`.
+Kavenegar, Ghasedak, and Najva need your line in the `SENDER` variable.
 
-### In a test
+### Errors of these requests
 
-The [fake for tests](#tests) answers these questions too. A message is `delivered` unless you say otherwise:
+When the provider doesn't answer, you get a `*payamak.RequestError` in Go, an `Error::Request` in Rust, or a `RequestFailed` in PHP. It has the provider, the reason, and [the error code](#error-codes). These requests send nothing, so you may repeat them. There is no failover here, because only one provider knows the answer.
+
+If the package can't ask a provider that question, you get an `InvalidError`, an `Error::Invalid`, or an `InvalidSettings`.
+
+### Testing these requests
+
+The [fake for tests](#testing) answers these requests too. Every message is `delivered` unless you set another status:
 
 ```go
 sms.Report(payamak.DeliveryBlocked)                                      // the status of every message
@@ -1034,7 +1103,7 @@ $sms->receive($message);                  // a received message, given once
 
 ## Failover
 
-Failover is off until you list the next providers:
+With failover, a second provider sends the message when the first one can't. It is off until you list the next providers:
 
 ```ini
 # .env
@@ -1042,18 +1111,18 @@ PAYAMAK_PROVIDER=kavenegar
 PAYAMAK_FAILOVER=smsir,melipayamak
 ```
 
-Each message first goes to Kavenegar. What happens next depends on the answer:
+Each message goes to Kavenegar first. What happens next depends on the answer:
 
 | What happened | Example | What the package does |
 | --- | --- | --- |
 | The provider refused the message | No credit, wrong key, too many requests | Tries the next provider |
-| The provider couldn't be reached | It is down, or its name isn't found | Tries the next provider |
+| The provider couldn't be reached | It is down, or its address isn't found | Tries the next provider |
 | The number is the problem | Wrong number, blacklist | Stops, because no provider should send it |
 | The answer never came | Timeout, HTTP 500 | Asks the provider about the message where it can. Otherwise it stops, so nobody gets the message twice |
 
-After a lost answer, Kavenegar (for text) and FarazSMS recognize a repeated message, and Payam Resan, Ghasedak, and Magfa have a request that finds it. The other providers can't tell.
+After a lost answer, the package can find out what happened at five providers. Kavenegar (for text) and FarazSMS recognize a repeated message, and Payam Resan, Ghasedak, and Magfa have a request that finds it.
 
-A login code is different: getting it twice is better than not getting it. Turn that on for one message, as below, or for every message with `PAYAMAK_ALLOW_DUPLICATES=true`.
+For a login code, two copies are better than none. You may allow duplicates for one message, as in the last line of this example, or for every message with `PAYAMAK_ALLOW_DUPLICATES=true`:
 
 ```go
 payamak.To(mobile).Via(payamak.SMSIR).Send(ctx, text)                          // sms.ir first
@@ -1078,9 +1147,15 @@ Payamak::to($mobile)->failover()->send($text);                        // no fail
 Payamak::to($mobile)->allowDuplicates()->template('login', $vars);    // go on after a lost answer too
 ```
 
-A template goes only through the providers that have a version of it, so give each failover provider one. Each provider that fails is in the log as a warning, with its reason and [its code](#the-code-of-each-failure), and without the number.
+A template goes only through the providers that have a version of it, so define one for each failover provider. The log has a warning for each provider that fails, with the reason and [the error code](#error-codes), but without the number.
 
-## Errors
+## Error handling
+
+A message can fail in three ways, and each one needs a different response:
+
+- **Invalid:** the number, the text, or the template is wrong. No provider was asked.
+- **Not sent:** no provider sent the message. The error has the reason of each provider, and it is safe to try again. If `recipient` is true, the number is the problem.
+- **Unconfirmed:** a provider may have sent the message. If you try again, the person may get it twice.
 
 ```go
 _, err := payamak.To(mobile).Send(ctx, text)
@@ -1128,11 +1203,11 @@ try {
 }
 ```
 
-A request can take 10 seconds (`PAYAMAK_TIMEOUT`), and with failover each provider has its own 10 seconds. Queue the messages that a page doesn't have to wait for.
+A request can take up to 10 seconds, which you may change with `PAYAMAK_TIMEOUT`. With failover, each provider has its own 10 seconds. Queue the messages that a page doesn't need to wait for.
 
-### The code of each failure
+### Error codes
 
-`reason` is what the provider wrote, for a person to read. For your own text or alert, use `failure`, which every attempt has:
+Each attempt has a `reason`, which is the provider's own text for a person to read. For your own texts and alerts, use its `failure`:
 
 | Code | What happened |
 | --- | --- |
@@ -1144,6 +1219,8 @@ A request can take 10 seconds (`PAYAMAK_TIMEOUT`), and with failover each provid
 | `refused` | The number is the problem |
 | `no_answer` | The answer never came or can't be read, so the message may have been sent |
 | `rejected` | Another reason, such as a wrong sender line. The `reason` says which |
+
+For example, you may report an account that has no credit:
 
 ```go
 for _, attempt := range failed.Attempts {
@@ -1173,13 +1250,17 @@ foreach ($e->attempts as $attempt) {
 }
 ```
 
-The codes come from each provider's documentation. A provider that has no code of its own for something, such as an empty account, gives `rejected`. When a message was sent only after failover, the event [`MessageSent`](#events) has the attempts before it, so you also hear about an empty account that failover hid.
+The codes come from the documentation of each provider. If a provider has no separate code for a problem, such as an empty account, you get `rejected`.
+
+When failover sends the message, you get no error. The [`MessageSent`](#events) event has the attempts that failed before it, so you can still find an account that ran out of credit.
 
 ## Notifications and queues
 
-### The user's number
+The package adds a `payamak` channel to Laravel's notifications, so you can send a text message from a queue.
 
-First, say where a user's number is:
+### Routing notifications
+
+First, tell the channel where to find a user's number:
 
 ```go
 // models/user.go
@@ -1210,7 +1291,7 @@ public function routeNotificationForPayamak(): ?string
 
 ### Writing the notification
 
-Then write the notification:
+Then return a text or a template from the notification:
 
 ```go
 // notifications/order_sent.go
@@ -1276,9 +1357,9 @@ class OrderSent extends Notification implements ShouldQueue
 }
 ```
 
-### Sending it
+### Sending the notification
 
-And send it:
+Send it as you send any other notification:
 
 ```go
 err := notification.Queue(ctx, notifications.OrderSent{Number: "1405"}, user)
@@ -1292,20 +1373,20 @@ laravel::notification::to(&user).queue(OrderSent { number: "1405".into() }).awai
 $user->notify(new OrderSent('1405'));
 ```
 
-### Queues and other rules
+### Queue behavior
 
-- Send without a queue with `notification.Send` in Go, `.send()` in Rust, or without `ShouldQueue` in PHP.
+- To send without a queue, use `notification.Send` in Go or `.send()` in Rust. In PHP, remove `ShouldQueue` from the class.
 - A user without a number is skipped.
-- In PHP, send to a number without a user: `Notification::route('payamak', '09121234567')->notify(...)`.
-- The queue tries again after a failure that is safe to repeat. After a lost answer it doesn't. PHP then reports the exception and finishes the job.
+- In PHP, you may send to a number that has no user: `Notification::route('payamak', '09121234567')->notify(...)`.
+- The queue tries again only after a failure that is safe to repeat. After a lost answer it doesn't try again, and PHP reports the exception and finishes the job.
 
 ## The fake provider
 
-`PAYAMAK_PROVIDER=fake` is the default. It sends nothing and costs nothing. Every message goes to the log. Ask for a login code in your application, and read it there.
+`PAYAMAK_PROVIDER=fake` is the default. It sends nothing, costs nothing, and writes every message to the log. During development, ask for a login code in your application and read it in the log.
 
-To read the messages in a page in place of the log, publish [the table, and the page](#stored-messages) if you want ours.
+To read the messages in a page, publish [the table and the page](#stored-messages).
 
-See what your application does when a message fails:
+You may also make the fake provider fail, to see what your application does:
 
 ```ini
 # .env
@@ -1313,9 +1394,11 @@ PAYAMAK_FAKE_RESULT=failed        # no provider sent it
 PAYAMAK_FAKE_RESULT=unconfirmed   # the answer never came
 ```
 
-## Tests
+## Testing
 
-### Testing that a message is sent
+### Asserting that a message was sent
+
+In a test, replace the providers with the fake. It makes no request, and you can check what your application sent:
 
 ```go
 // tests/feature/orders_test.go
@@ -1363,31 +1446,35 @@ public function test_an_order_sends_a_message(): void
 }
 ```
 
-No request is made, but a wrong number or template still fails. In Go, import `github.com/spirket/laravel-payamak/payamaktest`.
+A wrong number or template still fails, as in production. In Go, import `github.com/spirket/laravel-payamak/payamaktest`.
 
-### Testing your failover
+### Testing failover
 
-The fake can also have problems, one provider at a time:
+You may make one provider fail, to test what your application does next:
 
-| Go | Rust | PHP | |
+| Go | Rust | PHP | Result |
 | --- | --- | --- | --- |
 | `sms.Fail("kavenegar")` | `sms.fail_at("kavenegar")` | `$sms->fail('kavenegar')` | Kavenegar refuses messages, and failover goes on |
-| `sms.FailWith(payamak.FailureNoCredit, "kavenegar")` | `sms.fail_at_with("kavenegar", Failure::NoCredit)` | `$sms->failWith(Failure::NoCredit, 'kavenegar')` | The same, with [the code of a failure](#the-code-of-each-failure) |
+| `sms.FailWith(payamak.FailureNoCredit, "kavenegar")` | `sms.fail_at_with("kavenegar", Failure::NoCredit)` | `$sms->failWith(Failure::NoCredit, 'kavenegar')` | The same, with [the code of a failure](#error-codes) |
 | `sms.Refuse("kavenegar")` | `sms.refuse_at("kavenegar")` | `$sms->refuse('kavenegar')` | Kavenegar says that the number is the problem |
 | `sms.LoseAnswer("kavenegar")` | `sms.lose_answer_at("kavenegar")` | `$sms->loseAnswer('kavenegar')` | Kavenegar's answer never comes |
-| `sms.Fail()` | `sms.fail()` | `$sms->fail()` | Every provider fails. The others work this way too |
+| `sms.Fail()` | `sms.fail()` | `$sms->fail()` | Every provider fails. The methods above work this way too |
 | `sms.Work()` | `sms.work()` | `$sms->work()` | Every provider works again |
 
-### Looking at the messages
+### Inspecting the messages
 
-| Go | Rust | PHP | |
+| Go | Rust | PHP | Result |
 | --- | --- | --- | --- |
 | `sms.Sent()` | `sms.sent()` | `$sms->sent()` | The messages, with the provider of each |
 | `sms.AssertNothingSent()` | `sms.assert_nothing_sent()` | `$sms->assertNothingSent()` | Fails the test if a message was sent |
 
-## Your own provider
+## Custom providers
+
+If the package doesn't have your provider, you may add it. Failover, templates, and tests work with it too.
 
 ### Writing the provider
+
+A provider has one method, which sends a message and returns its ID:
 
 ```go
 // bootstrap/app.go
@@ -1475,17 +1562,30 @@ public function boot(): void
 }
 ```
 
-### Using it
+What you return decides what happens next:
 
-Then `PAYAMAK_PROVIDER=mypanel`, failover, templates, and tests work with it. For a template, `text` is empty and the delivery has the template and its params. When the number is the problem, answer `payamak.Refused(...)`, `ProviderError::Refused(...)`, or `Result::refused(...)`, and failover stops. When it isn't sent for a reason that has [a code](#the-code-of-each-failure), give the code: `payamak.Rejected(reason, payamak.FailureNoCredit)`, `ProviderError::Rejected(Failure::NoCredit, reason)`, or `Result::rejected($reason, Failure::NoCredit)`.
+- **The ID:** the message was sent.
+- **Rejected:** the message wasn't sent, and failover continues. You may add [an error code](#error-codes): `payamak.Rejected(reason, payamak.FailureNoCredit)` in Go, `ProviderError::Rejected(Failure::NoCredit, reason)` in Rust, or `Result::rejected($reason, Failure::NoCredit)` in PHP.
+- **Refused:** the number is the problem, and failover stops. Return `payamak.Refused(...)`, `ProviderError::Refused(...)`, or `Result::refused(...)`.
+- **Any other error:** the message may have been sent, so it is unconfirmed.
 
-### Adding voice calls
+### Using the provider
 
-For [voice calls](#voice-calls), add a `Call` method in Go (`payamak.Caller`), `const CALLS: bool = true` in Rust and look at `delivery.voice` in `send`, or implement `Negahi\Payamak\Contracts\Caller` in PHP. Without it, a call skips your provider.
+Set `PAYAMAK_PROVIDER=mypanel`, or add the name to `PAYAMAK_FAILOVER`. For a template, the `text` of the delivery is empty, and the delivery has the template and its params.
+
+### Supporting voice calls
+
+To support [voice calls](#voice-calls), add a `Call` method in Go (`payamak.Caller`), or implement `Negahi\Payamak\Contracts\Caller` in PHP. In Rust, set `const CALLS: bool = true` and check `delivery.voice` in `send`. Without this, calls skip your provider.
 
 ## Events
 
-`MessageSent` has the number, the message, the receipt, and the attempts that failed before it. `MessageFailed` has the number, the message, and the error. `CreditLow` is about [an account that runs low](#an-alert-when-the-credit-is-low). A listener that fails is reported, and doesn't fail the message.
+The package dispatches an event after each message, so you can log it or tell someone:
+
+- **`MessageSent`** has the number, the message, the receipt, and the attempts that failed before it.
+- **`MessageFailed`** has the number, the message, and the error.
+- **`CreditLow`** is dispatched when [an account runs low](#low-credit-alerts).
+
+For example, this listener writes each failure to the log:
 
 ```go
 // listeners/log_failed_message.go
@@ -1527,11 +1627,13 @@ class LogFailedMessage
 }
 ```
 
+If a listener fails, its error is reported, and the message isn't affected.
+
 ## Stored messages
 
-The package can keep every message in a table, for a report or for a page that shows the messages during development. All of it is off, and none of it comes by itself: your application's database is made only by your application's own migrations.
+The package can keep every message in a table, for reports or for a page that shows the messages during development. This is off by default, and you publish the files that you need.
 
-### What you can publish
+### Publishing the files
 
 | | PHP | Go and Rust |
 | --- | --- | --- |
@@ -1539,28 +1641,31 @@ The package can keep every message in a table, for a report or for a page that s
 | **Page** | `php artisan vendor:publish --tag=payamak-views` | `laravel payamak:publish views` |
 | **Settings** | `php artisan vendor:publish --tag=payamak-config` | In code |
 
-Publishing copies the files into your application, and from then on they are yours. A file that is already there stays as it is.
+These commands copy the files into your application, where you may change them. A file that already exists isn't changed.
 
-### Keeping the messages
+### Storing messages
 
-1. Publish the migrations, and run `migrate`.
-2. Set `PAYAMAK_STORE=true`.
+1. Publish the migrations and run `migrate`.
+2. Set `PAYAMAK_STORE=true` in `.env`.
 
-| Column | |
+The table has these columns:
+
+| Column | Content |
 | --- | --- |
 | `to` | The number |
 | `text`, `template`, `vars` | What was sent |
 | `voice` | Whether it was a voice call |
-| `status` | `sent`, `failed`, or `unconfirmed` |
-| `provider`, `provider_id` | Who sent it, and its number there |
+| `status` | `sent`, `failed`, or `unconfirmed`. `sent` means that the provider accepted the message |
+| `provider`, `provider_id` | The provider that sent it, and its ID there |
 | `error` | Why it failed |
-| `created_at` | When, in UTC |
+| `created_at` | The time, in UTC |
 
-The table then has your users' numbers and login codes, so delete old rows on a schedule. `sent` means that the provider accepted the message, not that the phone got it.
+> [!WARNING]
+> The table has your users' numbers and login codes. Delete old rows on a schedule.
 
-### The messages in JSON
+### Messages as JSON
 
-The package has a handler that answers with the newest 50 stored messages. It adds no route for it, so choose the address yourself:
+The package has a handler that returns the newest 50 stored messages. It adds no route for the handler, so choose the address yourself:
 
 ```go
 // routes/web.go
@@ -1588,7 +1693,7 @@ if (app()->isLocal()) {
 }
 ```
 
-It answers like this:
+The response looks like this:
 
 ```json
 {
@@ -1610,11 +1715,12 @@ It answers like this:
 }
 ```
 
-**The messages can have login codes**, so add this route only in local development, as above, or behind a login that only your team has.
+> [!WARNING]
+> The messages may have login codes. Add this route only in local development, as in the example, or behind a login that only your team has.
 
-### The page
+### The messages page
 
-If you don't want to make a page of your own, publish ours, and give it an address in the same place. It reads the messages from `/payamak`, which is a constant in the file, and updates by itself:
+You may publish a page that shows these messages and updates by itself. Add its route beside the one above. The page reads the messages from `/payamak`, which is a constant in the published file:
 
 ```go
 // routes/web.go
@@ -1631,34 +1737,41 @@ route.view("/payamak/page", "payamak.inbox");
 Route::view('/payamak/page', 'vendor.payamak.inbox');
 ```
 
-## Settings
+## Configuration
 
-| Variable | Unless set | |
+Set these variables in `.env`:
+
+| Variable | Default | What it does |
 | --- | --- | --- |
 | `PAYAMAK_PROVIDER` | `fake` | The first provider |
-| `PAYAMAK_FAILOVER` | Empty | The next providers, with commas. Failover is off when it is empty |
-| `PAYAMAK_ALLOW_DUPLICATES` | `false` | Go on after a lost answer, even if the message can arrive twice |
-| `PAYAMAK_TIMEOUT` | `10` | The most seconds for one request |
+| `PAYAMAK_FAILOVER` | Empty | The next providers, separated by commas. Failover is off when this is empty |
+| `PAYAMAK_ALLOW_DUPLICATES` | `false` | Continue after a lost answer, even if the message may arrive twice |
+| `PAYAMAK_TIMEOUT` | `10` | The longest time for one request, in seconds |
 | `PAYAMAK_FAKE_RESULT` | `sent` | What the fake provider answers: `sent`, `failed`, or `unconfirmed` |
-| `PAYAMAK_LOW_CREDIT_LOG` | `true` | Write a warning to the log when the [credit is low](#an-alert-when-the-credit-is-low) |
-| `PAYAMAK_LOW_CREDIT_NUMBERS` | Empty | The numbers that get a text message about it, with commas |
+| `PAYAMAK_LOW_CREDIT_LOG` | `true` | Write a warning to the log when the [credit is low](#low-credit-alerts) |
+| `PAYAMAK_LOW_CREDIT_NUMBERS` | Empty | The numbers that get a text message about it, separated by commas |
 | `PAYAMAK_STORE` | `false` | Keep the messages in [the table that you published](#stored-messages) |
 
-Each provider's variables are in [Providers](#providers), and each can also have `<PROVIDER>_LOW_CREDIT`, such as `KAVENEGAR_LOW_CREDIT`. In code, the settings are in `payamak.New(func(cfg *payamak.Config) { ... })` in Go, the `PayamakConfig` section in Rust, and `config/payamak.php` in PHP.
+The variables of each provider are in [Providers](#provider-variables). Each provider may also have `<PROVIDER>_LOW_CREDIT`, such as `KAVENEGAR_LOW_CREDIT`.
 
-The package reads the settings again for each message, and [accounts from your database](#accounts-in-your-database) come before the ones here.
+You may also change the settings in code: in `payamak.New(func(cfg *payamak.Config) { ... })` in Go, in the `PayamakConfig` section in Rust, and in `config/payamak.php` in PHP.
 
-## Before you go live
+The package reads the settings again for each message. [Accounts from your database](#accounts-in-your-database) take priority over the variables.
 
-1. Set the real provider, and send one message to your own phone, as text and with each template.
-2. Do the same with each failover provider, with `Via`, `via`, or `->via()`, and with a voice call if you use them.
-3. If a provider answers something that this package doesn't know, [open an issue](https://github.com/spirket/laravel-payamak/issues) with the answer, without your key.
+## Going to production
 
-An answer that the package can't read counts as unconfirmed, not as sent.
+Before you send messages to real users:
 
-### Limit who can ask for a code
+1. Set the real provider, and send a message to your own phone: one text, and each template.
+2. Do the same with each failover provider, with `Via`, `via`, or `->via()`. If you use voice calls, test one with each provider too.
+3. Turn on [low-credit alerts](#low-credit-alerts).
+4. Limit how often a person can ask for a login code, as below.
 
-Anyone can use a page that sends login codes to empty your account, by asking for codes for many numbers. The package sees only the number, so put the limit in your application, which also knows who is asking. Laravel has what you need:
+If a provider gives an answer that the package can't read, the message counts as unconfirmed. Please [open an issue](https://github.com/spirket/laravel-payamak/issues) with the answer, but without your key.
+
+### Rate limiting login codes
+
+Anyone can empty your account by asking for codes for many numbers. The package sees only the number, so your application must set the limit, with Laravel's rate limiter:
 
 ```go
 // In the handler that sends the code:
@@ -1689,14 +1802,32 @@ abort_unless(RateLimiter::attempt("code:mobile:$mobile", 5, fn () => true, 3600)
 Payamak::to($mobile)->template('login', ['code' => $code]);
 ```
 
-- The first limit is for the person who asks, and the second one keeps a number from getting too many messages. Change 30 and 5 to what fits your application. Many people can share one IP address on a mobile network, so don't make the first one too small.
-- Check that the number is written as `09121234567` before this. Otherwise, each way of writing it has its own count.
-- Behind a load balancer or a CDN, set your trusted proxies in Laravel. Without them, everyone has the same IP address.
-- [An alert when the credit is low](#an-alert-when-the-credit-is-low) tells you when something gets past these.
+- The first limit is for the person who asks, and the second one protects the owner of a number. Change 30 and 5 to values that fit your application. Many people on a mobile network share one IP address, so don't make the first limit too small.
+- Convert the number to the form `09121234567` before you check the limit. Otherwise, each way of writing it has its own count.
+- Behind a load balancer or a CDN, configure Laravel's trusted proxies. Otherwise, every visitor has the same IP address.
 
-## Good to know
+## Upgrading
 
-- Melipayamak, Farapayamak, NikSMS, Asanak, and Payam Resan get the key in the request's body, Kavenegar gets it in the address, and Najva gets the key and the message in the address, because their APIs work that way. The package leaves them out of its errors and logs.
+The [changelog](https://github.com/spirket/laravel-payamak/blob/main/CHANGELOG.md) has every change. These versions need a change in your application:
+
+### Upgrading to 0.5
+
+- **Stored messages:** publish the migrations and set `PAYAMAK_STORE=true`, because the package no longer creates the table. Keep the names of the files, so that a database that has already run them doesn't run them again.
+- **The messages page:** publish the page and add [its two routes](#messages-as-json). The `PAYAMAK_INBOX` variable no longer exists.
+- **Credit in rials:** the credit of FarazSMS is now in rials, so multiply `FARAZSMS_LOW_CREDIT` by ten. The amount of a balance is an `int64` in Go, an `i64` in Rust, and an `int` in PHP.
+- **Rust:** `ProviderError::Rejected` has a `Failure` before its text, `credits()` returns a `Result`, and `PayamakConfig::store` is a `bool`. `Account`, `Attempt`, `Error::Request`, and `MessageSent` have new fields.
+
+### Upgrading to 0.4
+
+- **PHP:** if you published `config/payamak.php`, copy the `low_credit` lines of the package's file into your accounts.
+- **NikSMS:** if you set your own `URL`, remove `/api/v2` from it.
+- **Rust:** `Account` and `PayamakConfig` have new fields.
+
+## Security notes
+
+- The errors and the logs of the package never have your keys or the number of the recipient. The exception is the `fake` provider, which writes the message to the log.
+- Some providers take the key in an unusual place. Kavenegar takes it in the URL, and Najva takes both the key and the message there. Melipayamak, Farapayamak, NikSMS, Asanak, and Payam Resan take it in the body of the request. If a proxy of yours logs outgoing requests, exclude these addresses.
+- To report a vulnerability, see [SECURITY.md](https://github.com/spirket/laravel-payamak/blob/main/SECURITY.md).
 
 ## License
 

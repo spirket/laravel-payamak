@@ -20,7 +20,7 @@ const version = require("crypto")
   .slice(0, 8);
 
 // The pages, in the order of the "##" headings of both guides, without "Contents" and "License".
-const order = ["install", "send", "providers", "features", "templates", "database", "accounts", "calls", "reports", "failover", "errors", "notifications", "fake", "tests", "custom", "events", "stored", "settings", "live", "notes"];
+const order = ["install", "send", "providers", "features", "templates", "database", "accounts", "calls", "reports", "failover", "errors", "notifications", "fake", "tests", "custom", "events", "stored", "settings", "live", "upgrade", "notes"];
 // The parts of a page that "On this page" lists, in the order of its "###" headings.
 const parts = {
   send: ["many"],
@@ -37,6 +37,7 @@ const parts = {
   custom: ["write", "use", "calls"],
   stored: ["publish", "table", "json", "page"],
   live: ["limit"],
+  upgrade: ["to-five", "to-four"],
 };
 const guides = { en: "README.md", fa: "README.fa.md" };
 // The providers of the first page: the name in .env, in English, and in Persian.
@@ -55,51 +56,53 @@ const languages = {
       install: "Install Laravel Payamak in PHP, Go, or Rust",
       send: "Send an SMS from Laravel",
       providers: "Iranian SMS providers for Laravel: Kavenegar, sms.ir, Melipayamak, and 13 more",
-      features: "What each Iranian SMS provider can do",
+      features: "Features of each Iranian SMS provider",
       templates: "SMS templates and login codes in Laravel",
       database: "Keep SMS templates in your database",
       accounts: "Keep the SMS providers' accounts in your database",
       calls: "Voice calls with a login code",
-      reports: "SMS delivery reports, credit, and sending later",
+      reports: "SMS delivery reports, credit, and scheduling",
       failover: "SMS failover between providers",
-      errors: "Errors when a text message isn't sent",
+      errors: "Handle SMS errors in Laravel",
       notifications: "SMS notifications and queues in Laravel",
       fake: "A fake SMS provider for development",
       tests: "Test text messages in Laravel",
-      custom: "Add your own SMS provider",
+      custom: "Add a custom SMS provider",
       events: "Events for sent and failed messages",
-      stored: "Keep the sent messages in the database",
-      settings: "Settings of Laravel Payamak",
-      live: "Before you go live with a provider",
-      notes: "Good to know about Laravel Payamak",
+      stored: "Store sent messages in the database",
+      settings: "Configure Laravel Payamak",
+      live: "Prepare Laravel Payamak for production",
+      upgrade: "Upgrade Laravel Payamak",
+      notes: "Security notes for Laravel Payamak",
     },
     summaries: {
-      install: "Add the package to an application in Laravel Go, Laravel Rust, or Laravel for PHP, and choose a provider.",
-      send: "One line sends a text message to an Iranian mobile number, or one text to many numbers.",
-      providers: "The 16 providers, the variables that each one needs, and how each one takes templates.",
-      features: "Text, templates, voice calls, and more: what the package does with each of the 16 providers, and what only the provider offers.",
-      templates: "One name of your own for a template at every provider, for login codes and orders.",
-      database: "Read templates from a table of your own, so that an admin changes them without a new release.",
-      accounts: "Read the providers and their keys from a table of your own, so that a change works at once.",
-      calls: "A call reads a text or a login code to the person, through the nine providers that have it.",
-      reports: "Ask whether a message arrived, get an alert when the credit runs low, read the messages that people sent you, and send a text later.",
-      failover: "When a provider refuses a message or is down, the next one sends it. A message that may have been sent already isn't sent again.",
-      errors: "The three kinds of failure, which of them are safe to try again, and the code of each.",
-      notifications: "Send a text message as a notification, now or from the queue.",
-      fake: "Nothing is sent during development, and every message goes to the log.",
-      tests: "Assert what was sent, and turn failures on, one provider at a time.",
-      custom: "A provider of your own works with failover, templates, and tests.",
-      events: "Listen for each message that was sent or that failed.",
-      stored: "Publish the table and the page of the messages, or read them in JSON.",
-      settings: "Every variable of the package and what it is unless you set it.",
-      live: "What to check with your own account, line, and templates, and a limit for login codes.",
-      notes: "How each provider gets its key, and what stays out of the log.",
+      install: "Add the package to an application in Laravel for PHP, Laravel Go, or Laravel Rust, and choose a provider.",
+      send: "Send a text message to one Iranian mobile number, or the same text to many numbers.",
+      providers: "The 16 supported providers, the variables that each one needs, and how to use a sandbox.",
+      features: "Text, templates, voice calls, delivery reports, and more: what the package supports with each of the 16 providers.",
+      templates: "Define a template once under your own name, and send it through any provider.",
+      database: "Read templates from a table of your own, so that an admin can change them without a new release.",
+      accounts: "Read the providers and their keys from a table of your own, so that a change applies to the next message.",
+      calls: "Read a text or a login code to a person in a phone call, through nine providers.",
+      reports: "Check whether a message arrived, watch your credit, read received messages, and schedule a text.",
+      failover: "Let the next provider send a message when the first one can't, without sending it twice.",
+      errors: "The three ways in which a message can fail, when it is safe to try again, and the code of each error.",
+      notifications: "Send text messages through Laravel's notifications, now or from a queue.",
+      fake: "Send nothing during development, and read every message in the log.",
+      tests: "Check what your application sent, and make a provider fail in a test.",
+      custom: "Add a provider that the package doesn't have, and use it with failover, templates, and tests.",
+      events: "Listen for messages that were sent, messages that failed, and accounts that run low on credit.",
+      stored: "Keep a history of messages in a table, and read it as JSON or in a page.",
+      settings: "Every environment variable of the package, with its default value.",
+      live: "What to check before you send messages to real users, and how to limit login codes.",
+      upgrade: "The changes that your application needs for each new version.",
+      notes: "What the package keeps out of its logs, how each provider receives your key, and how to report a vulnerability.",
     },
     groups: {
       "Get started": ["install", "send", "providers", "features"],
       Messages: ["templates", "database", "accounts", "calls", "reports", "failover", "errors", "notifications"],
       "Develop and test": ["fake", "tests", "custom"],
-      Reference: ["events", "stored", "settings", "live", "notes"],
+      Reference: ["events", "stored", "settings", "live", "upgrade", "notes"],
     },
     headline: "Iranian SMS for Laravel in Rust, Go, and PHP",
     lead: "One way to send through 16 providers, with failover that stops when a message may have been sent already.",
@@ -173,6 +176,11 @@ const languages = {
     copied: "Copied",
     markdown: "Copy as Markdown",
     onPage: "On this page",
+    edit: "Edit this page",
+    problem: "Report a problem",
+    changes: "Changelog",
+    note: "Note",
+    warning: "Warning",
     previousPage: "Previous",
     nextPage: "Next",
   },
@@ -189,49 +197,51 @@ const languages = {
       providers: "سرویس‌های پیامک ایرانی برای لاراول: کاوه‌نگار، sms.ir، ملی‌پیامک و ۱۳ سرویس دیگر",
       features: "امکانات هر سرویس پیامک ایرانی",
       templates: "پترن پیامک و کد ورود در لاراول",
-      database: "نگه داشتن پترن پیامک در پایگاه داده",
-      accounts: "نگه داشتن حساب سرویس‌های پیامک در پایگاه داده",
+      database: "نگه داشتن پترن پیامک در دیتابیس",
+      accounts: "نگه داشتن حساب سرویس‌های پیامک در دیتابیس",
       calls: "تماس صوتی برای کد ورود",
-      reports: "گزارش تحویل پیامک، اعتبار و ارسال زمان‌دار",
+      reports: "گزارش تحویل پیامک، اعتبار و زمان‌بندی",
       failover: "جایگزین خودکار بین سرویس‌های پیامک",
-      errors: "خطاهای ارسال پیامک",
+      errors: "مدیریت خطاهای ارسال پیامک",
       notifications: "نوتیفیکیشن پیامکی و صف در لاراول",
       fake: "سرویس fake پیامک برای زمان توسعه",
       tests: "تست پیامک در لاراول",
-      custom: "اضافه کردن سرویس پیامک دلخواه",
-      events: "رویدادهای ارسال و خطای پیامک",
-      stored: "ذخیره‌ی پیامک‌های ارسالی در پایگاه داده",
+      custom: "افزودن سرویس پیامک دلخواه",
+      events: "ایونت‌های ارسال و خطای پیامک",
+      stored: "ذخیره‌ی پیامک‌های ارسالی در دیتابیس",
       settings: "تنظیمات Laravel Payamak",
-      live: "قبل از استفاده‌ی واقعی از یک سرویس",
-      notes: "نکته‌هایی درباره‌ی Laravel Payamak",
+      live: "آماده‌سازی Laravel Payamak برای محیط واقعی",
+      upgrade: "به‌روزرسانی Laravel Payamak",
+      notes: "نکته‌های امنیتی Laravel Payamak",
     },
     summaries: {
-      install: "پکیج را به برنامه‌ای در Laravel Go، Laravel Rust یا Laravel برای PHP اضافه کنید و یک سرویس انتخاب کنید.",
-      send: "با یک خط به یک شماره‌ی موبایل ایران پیامک بفرستید.",
-      providers: "۱۶ سرویس، متغیرهایی که هر کدام لازم دارد و روش پترن در هر کدام.",
-      features: "متن، پترن، تماس صوتی و بیشتر: کاری که پکیج با هر کدام از ۱۶ سرویس می‌کند، و چیزهایی که فقط خود سرویس دارد.",
-      templates: "یک اسم دلخواه برای پترن در همه‌ی سرویس‌ها، برای کد ورود و سفارش.",
-      database: "پترن‌ها را از جدول خودتان بخوانید تا مدیر سایت بدون انتشار نسخه‌ی جدید آن‌ها را عوض کند.",
-      accounts: "سرویس‌ها و کلیدهایشان را از جدول خودتان بخوانید تا هر تغییر همان لحظه کار کند.",
-      calls: "تماس صوتی یک متن یا کد ورود را برای مخاطب می‌خواند، با نُه سرویسی که آن را دارند.",
-      reports: "بپرسید پیام رسیده یا نه، هشدار کم شدن اعتبار بگیرید، پیامک‌های دریافتی را بخوانید و متن را بعداً بفرستید.",
-      failover: "اگر سرویسی پیام را رد کند یا قطع باشد، سرویس بعدی آن را می‌فرستد. پیامی که شاید ارسال شده باشد دوباره فرستاده نمی‌شود.",
-      errors: "سه نوع خطا، اینکه بعد از کدام‌ها تلاش دوباره بی‌خطر است، و کد هر خطا.",
-      notifications: "پیامک را به شکل نوتیفیکیشن بفرستید، همان لحظه یا از صف.",
-      fake: "در زمان توسعه چیزی ارسال نمی‌شود و همه‌ی پیام‌ها در لاگ می‌آیند.",
-      tests: "بررسی کنید چه پیامی فرستاده شده، و خطا را برای هر سرویس جدا روشن کنید.",
-      custom: "سرویس دلخواه شما هم با جایگزین خودکار، پترن و تست کار می‌کند.",
-      events: "به هر پیامی که ارسال شده یا خطا داده گوش کنید.",
-      stored: "جدول و صفحه‌ی پیام‌ها را منتشر کنید، یا پیام‌ها را به شکل JSON بخوانید.",
-      settings: "همه‌ی متغیرهای پکیج و مقدار پیش‌فرض هر کدام.",
-      live: "چه چیزهایی را با حساب، خط و پترن خودتان بررسی کنید، و محدود کردن کد ورود.",
-      notes: "هر سرویس کلید را چطور می‌گیرد، و چه چیزی در لاگ نمی‌آید.",
+      install: "پکیج را به برنامه‌ای در Laravel برای PHP، Laravel Go یا Laravel Rust اضافه و یک سرویس انتخاب کنید.",
+      send: "به یک شماره‌ی موبایل ایران پیامک ارسال کنید، یا یک متن را به چند شماره بفرستید.",
+      providers: "۱۶ سرویس پشتیبانی‌شده، متغیرهای مورد نیاز هر کدام و روش استفاده از محیط آزمایشی.",
+      features: "متن، پترن، تماس صوتی، گزارش تحویل و امکانات دیگر: پکیج با هر یک از ۱۶ سرویس از چه چیزی پشتیبانی می‌کند.",
+      templates: "پترن را یک بار با نام دلخواه خود تعریف و از طریق هر سرویسی ارسال کنید.",
+      database: "پترن‌ها را از جدول خودتان بخوانید تا مدیر سایت بدون انتشار نسخه‌ی جدید آن‌ها را تغییر دهد.",
+      accounts: "سرویس‌ها و کلیدهایشان را از جدول خودتان بخوانید تا هر تغییر از پیام بعدی اعمال شود.",
+      calls: "یک متن یا کد ورود را با تماس تلفنی برای مخاطب بخوانید، از طریق نُه سرویس.",
+      reports: "رسیدن پیام را بررسی کنید، اعتبار را زیر نظر بگیرید، پیامک‌های دریافتی را بخوانید و متن را زمان‌بندی کنید.",
+      failover: "اگر سرویس اول نتواند پیام را ارسال کند، سرویس بعدی آن را ارسال می‌کند، بدون ارسال تکراری.",
+      errors: "سه نوع خطای ارسال پیام، زمان بی‌خطر بودن تلاش دوباره و کد هر خطا.",
+      notifications: "پیامک را با نوتیفیکیشن‌های لاراول ارسال کنید، همان لحظه یا از صف.",
+      fake: "هنگام توسعه چیزی ارسال نکنید و همه‌ی پیام‌ها را در لاگ بخوانید.",
+      tests: "پیام‌های ارسال‌شده‌ی برنامه را بررسی کنید و در تست، یک سرویس را وادار به خطا کنید.",
+      custom: "سرویسی را که در پکیج نیست اضافه کنید و از آن با جایگزین خودکار، پترن و تست استفاده کنید.",
+      events: "به پیام‌های ارسال‌شده، پیام‌های ناموفق و کمبود اعتبار حساب‌ها گوش دهید.",
+      stored: "سابقه‌ی پیام‌ها را در یک جدول نگه دارید و آن را به صورت JSON یا در یک صفحه بخوانید.",
+      settings: "همه‌ی متغیرهای محیطی پکیج، همراه با مقدار پیش‌فرض.",
+      live: "مواردی که پیش از ارسال پیام به کاربران واقعی بررسی می‌کنید، و محدود کردن کد ورود.",
+      upgrade: "تغییرهایی که هر نسخه‌ی جدید در برنامه‌ی شما لازم دارد.",
+      notes: "چه اطلاعاتی در لاگ نمی‌آید، هر سرویس کلید را چگونه دریافت می‌کند و گزارش آسیب‌پذیری.",
     },
     groups: {
       شروع: ["install", "send", "providers", "features"],
       پیام‌ها: ["templates", "database", "accounts", "calls", "reports", "failover", "errors", "notifications"],
       "توسعه و تست": ["fake", "tests", "custom"],
-      مرجع: ["events", "stored", "settings", "live", "notes"],
+      مرجع: ["events", "stored", "settings", "live", "upgrade", "notes"],
     },
     headline: "پیامک برای لاراول در Rust، Go و PHP",
     lead: "یک روش ارسال برای ۱۶ سرویس ایرانی، با جایگزین خودکاری که اگر پیام شاید ارسال شده باشد، متوقف می‌شود.",
@@ -240,9 +250,9 @@ const languages = {
     only: "فقط سرویس‌هایی که این را دارند",
     shown: "{n} سرویس از {all}",
     start: "شروع با نصب",
-    choose: "زبان خود را انتخاب کنید. همهٔ مثال‌ها با همان زبان نشان داده می‌شوند.",
+    choose: "زبان خود را انتخاب کنید. همه‌ی مثال‌ها با همان زبان نشان داده می‌شوند.",
     sim: {
-      title: "ببینید جایگزین خودکار چه می‌کند",
+      title: "رفتار جایگزین خودکار را ببینید",
       message: "کد ورود اول به کاوه‌نگار می‌رود و بعد به sms.ir.",
       ask: "کاوه‌نگار چه پاسخی می‌دهد؟",
       answers: { sent: "کار می‌کند", rejected: "اعتبار ندارد", down: "قطع است", refused: "شماره اشتباه است", lost: "پاسخی نمی‌آید" },
@@ -261,7 +271,7 @@ const languages = {
       more: "همه‌ی قاعده‌های جایگزین خودکار",
     },
     add: "به برنامه‌تان اضافه کنید",
-    addLead: "یک دستور و سه خط در ‎.env‎. تا آن موقع سرویس fake است و چیزی واقعاً ارسال نمی‌شود.",
+    addLead: "یک دستور و سه خط در ‎.env‎. تا پیش از آن، سرویس fake فعال است و چیزی ارسال نمی‌شود.",
     second: "ارسال پیام",
     inbox: {
       title: "کد ورود را بدون گوشی ببینید",
@@ -269,30 +279,30 @@ const languages = {
       more: "انتشار صفحه",
       caption: "تصویری از صفحه‌ای که می‌توانید منتشر کنید",
     },
-    with: { title: "با ۱۶ سرویس کار می‌کند", lead: "اسم سرویس را در ‎.env‎ بنویسید. کد همان می‌ماند.", more: "هر سرویس چه چیزی لازم دارد", note: "نام‌ها و نشان‌ها متعلق به صاحبانشان است. پکیج با API عمومی این سرویس‌ها کار می‌کند و با همکاری آن‌ها ساخته نشده است." },
+    with: { title: "با ۱۶ سرویس کار می‌کند", lead: "نام سرویس را در ‎.env‎ بنویسید. کد همان می‌ماند.", more: "هر سرویس چه چیزی لازم دارد", note: "نام‌ها و نشان‌ها متعلق به صاحبانشان است. پکیج با API عمومی این سرویس‌ها کار می‌کند و با همکاری آن‌ها ساخته نشده است." },
     does: "چه کاری می‌کند",
     features: [
-      ["providers", "یک روش ارسال برای ۱۶ سرویس", "سرویس را در ‎.env‎ عوض می‌کنید، نه در کد."],
+      ["providers", "یک روش ارسال برای ۱۶ سرویس", "سرویس را در ‎.env‎ تغییر می‌دهید و کد همان می‌ماند."],
       ["failover", "جایگزین خودکار که خودتان روشن می‌کنید", "پیامی که شاید ارسال شده باشد دوباره فرستاده نمی‌شود."],
-      ["templates", "پترن با یک اسم", "یک اسم دلخواه برای همه‌ی سرویس‌ها، برای کد ورود و سفارش."],
+      ["templates", "پترن با یک نام", "یک نام دلخواه برای همه‌ی سرویس‌ها، برای کد ورود و سفارش."],
       ["calls", "تماس صوتی", "وقتی پیامک نمی‌رسد، تماس کد ورود را می‌خواند. نُه سرویس آن را دارند."],
-      ["reports", "گزارش، اعتبار و ارسال زمان‌دار", "بپرسید پیام رسیده یا نه، و قبل از تمام شدن اعتبار هشدار بگیرید."],
-      ["database", "پترن از پایگاه داده", "مدیر سایت بدون انتشار نسخه‌ی جدید پترن را عوض می‌کند."],
-      ["accounts", "حساب‌ها از پایگاه داده", "مدیر سایت سرویس یا کلید را عوض می‌کند و همان لحظه کار می‌کند."],
+      ["reports", "گزارش، اعتبار و زمان‌بندی", "بپرسید پیام رسیده یا نه، و قبل از تمام شدن اعتبار هشدار بگیرید."],
+      ["database", "پترن از دیتابیس", "مدیر سایت بدون انتشار نسخه‌ی جدید پترن را تغییر می‌دهد."],
+      ["accounts", "حساب‌ها از دیتابیس", "مدیر سایت سرویس یا کلید را تغییر می‌دهد و تغییر از پیام بعدی اعمال می‌شود."],
       ["errors", "یک کد برای هر خطا", "برای اعتبار ناکافی، کلید اشتباه و بقیه، متن و هشدار خودتان را بنویسید."],
       ["notifications", "نوتیفیکیشن و صف", "پیامک یکی از کانال‌های نوتیفیکیشن لاراول است."],
       ["tests", "fake برای تست", "بررسی کنید چه پیامی فرستاده شده، و خطا را برای هر سرویس جدا روشن کنید."],
-      ["custom", "سرویس دلخواه خودتان", "جایگزین خودکار، پترن و تست با آن هم کار می‌کنند."],
+      ["custom", "سرویس دلخواه", "جایگزین خودکار، پترن و تست با آن هم کار می‌کنند."],
     ],
     index: "راهنما",
     guide: "راهنما",
     source: "گیت‌هاب",
     menuOfPackages: "پکیج‌ها",
-    packages: "همهٔ پکیج‌ها",
+    packages: "همه‌ی پکیج‌ها",
     family: "از پکیج‌های اسپرکت",
     brand: "اسپرکت",
     spirket: "https://spirket.github.io/fa/",
-    made: "ساختهٔ",
+    made: "ساخته‌ی",
     author: "مرتضی نگهی",
     skip: "رفتن به محتوا",
     search: "جست‌وجو",
@@ -305,6 +315,11 @@ const languages = {
     copied: "کپی شد",
     markdown: "کپی به‌صورت Markdown",
     onPage: "در این صفحه",
+    edit: "ویرایش این صفحه",
+    problem: "گزارش مشکل",
+    changes: "تغییرات نسخه‌ها",
+    note: "نکته",
+    warning: "هشدار",
     previousPage: "قبلی",
     nextPage: "بعدی",
   },
@@ -385,6 +400,10 @@ function named(code) {
   return file ? [` data-file="${file}"`, rest] : ["", code];
 }
 
+// head is the bar above a block of code, with a tab for each language that the block has.
+const head = (ids, text) =>
+  `<div class="head" role="group" aria-label="${text.language}">${ids.map((id) => `<button type="button" data-code="${id}">${codes[id]}</button>`).join("")}</div>`;
+
 function figure(members, text) {
   if (members.length === 1 && !members.tabs) {
     const [{ language, code }] = members;
@@ -397,7 +416,7 @@ function figure(members, text) {
     return `<pre class="${id}" tabindex="0"${file}><code>${highlight(rest, language)}</code></pre>`;
   });
 
-  return `<figure class="code" dir="ltr">${panels.join("")}${copyButton(text)}</figure>`;
+  return `<figure class="code" dir="ltr">${head(Object.keys(codes).filter((id) => members.some((member) => member.tab === id)), text)}${panels.join("")}${copyButton(text)}</figure>`;
 }
 
 // anchor is the name that GitHub gives a heading, which the links of the English guide use.
@@ -462,7 +481,12 @@ function withNames(table, text) {
     let at = 0;
     return `<tr>${row.replace(/<td([^>]*)>/g, (_, rest) => `<td${rest} data-label="${escape(labels[at++] ?? "")}">`)}</tr>`;
   });
-  return labelled.replace(/<tr>(\s*)<td([^>]*)><code>([a-z]+)<\/code><\/td>/g, (row, space, rest, id) => (who(id, text) ? `<tr>${space}<th scope="row"${rest}>${who(id, text)}</th>` : row));
+  // A cell that has only providers' names shows each of them with its logo.
+  const listed = labelled.replace(/<td([^>]*)>((?:<code>[a-z]+<\/code>(?:[,،] )?){2,})<\/td>/g, (cell, rest, codes) => {
+    const ids = [...codes.matchAll(/<code>([a-z]+)</g)].map(([, id]) => id);
+    return ids.every((id) => who(id, text)) ? `<td${rest}><div class="group">${ids.map((id) => who(id, text)).join("")}</div></td>` : cell;
+  });
+  return listed.replace(/<tr>(\s*)<td([^>]*)><code>([a-z]+)<\/code><\/td>/g, (row, space, rest, id) => (who(id, text) ? `<tr>${space}<th scope="row"${rest}>${who(id, text)}</th>` : row));
 }
 
 // ticks makes a table of providers and what each can do easy to scan: a logo and a name for each provider,
@@ -493,6 +517,11 @@ function article(page, text) {
   const { body: source, found } = blocks(page.body);
   const body = marked
     .parse(source)
+    // "> [!NOTE]" and "> [!WARNING]", as GitHub writes them.
+    .replace(/<blockquote>\s*<p>\[!(NOTE|WARNING|CAUTION)\]\s*([^]*?)<\/blockquote>/g, (_, mark, rest) => {
+      const kind = mark === "NOTE" ? "note" : "warning";
+      return `<div class="callout ${kind}" role="note"><strong>${text[kind]}</strong><p>${rest}</div>`;
+    })
     .replace(/<h3>(.*?) \{#([a-z-]+)\}<\/h3>/g, (_, title, anchor) => {
       contents.push({ title, anchor });
       return `<h2 id="${anchor}"><a href="#${anchor}">${title}</a></h2>`;
@@ -631,7 +660,7 @@ function layout(id, { at = "", title, headline = title, description, kind, main 
         <spirket-packages lang="${id}" current="${name}"><a href="${text.spirket}packages/">${text.menuOfPackages}</a></spirket-packages>
       </nav>
       <div class="tools">
-        <button type="button" class="search" aria-label="${text.search}">${icons.search}<span>${text.search}</span></button>
+        <button type="button" class="search" aria-label="${text.search}">${icons.search}<span>${text.search}</span><kbd aria-hidden="true">/</kbd></button>
         <div class="code-in"><span>${text.language}</span>${languageSwitch(text)}</div>
         <button type="button" class="theme" aria-label="${text.theme}">${icons.theme}</button>
         ${other}
@@ -797,6 +826,7 @@ function docsPage(id, pages, index) {
       <div class="text">
 ${body}
       </div>
+      <p class="help"><a href="${repository}/edit/main/${guides[id]}">${text.edit}</a><a href="${repository}/issues/new?title=${encodeURIComponent(`Docs: ${page.id}`)}">${text.problem}</a><a href="${repository}/blob/main/CHANGELOG.md">${text.changes}</a></p>
       <nav class="steps" aria-label="${text.previousPage} / ${text.nextPage}">${step(pages[index - 1], text.previousPage, "previous")}${step(pages[index + 1], text.nextPage, "next")}</nav>
       ${footer(id)}
     </main>
@@ -876,7 +906,7 @@ fs.writeFileSync(
   <main>
     <h1>This page was not sent</h1>
     <p><a class="button" href="${site}">Go to the first page${icons.forward}</a></p>
-    <p lang="fa" dir="rtl"><a href="${languages.fa.url}">این صفحه وجود ندارد. رفتن به صفحهٔ اول</a></p>
+    <p lang="fa" dir="rtl"><a href="${languages.fa.url}">این صفحه وجود ندارد. رفتن به صفحه‌ی اول</a></p>
   </main>
 </body>
 </html>
