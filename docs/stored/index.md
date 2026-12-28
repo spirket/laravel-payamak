@@ -34,6 +34,43 @@ The table has these columns:
 > [!WARNING]
 > The table has your users' numbers and login codes. Delete old rows on a schedule.
 
+For example, this deletes the rows that are older than 90 days. It runs every hour, so there are only a few to delete each time:
+
+```go
+// In laravel.Options of your main.go. It needs "go.laravel.com/schedule" and "go.laravel.com/db".
+Schedule: func(_ context.Context, s *schedule.Schedule) {
+	s.Call("delete-old-messages", func(ctx context.Context) error {
+		_, err := db.Table("payamak_messages").Where("created_at", "<", time.Now().UTC().AddDate(0, 0, -90)).Delete(ctx)
+
+		return err
+	}).Hourly()
+},
+```
+
+```rust
+use laravel::db::{self, col};
+use laravel::time::ToSpan;
+
+// In the ApplicationBuilder of your application:
+.with_schedule(|schedule, _| {
+    schedule.call(|| async {
+        let old = (laravel::now() - 90.days()).timestamp();
+        db::table("payamak_messages").filter(col("created_at").lt(old)).delete().await?;
+
+        laravel::Result::Ok(())
+    }).hourly();
+})
+```
+
+```php
+// routes/console.php
+Schedule::call(fn () => DB::table('payamak_messages')->where('created_at', '<', now('UTC')->subDays(90))->delete())->hourly();
+```
+
+`created_at` has an index, so this stays fast in a large table. If the table already has millions of old rows, first delete them in parts, such as one month at a time.
+
+If you look for a message by `provider_id`, for example to save its [delivery report](../reports/#status), add an index on that column in a migration of your own.
+
 ## Messages as JSON
 
 The package has a handler that returns the newest 50 stored messages. It adds no route for the handler, so choose the address yourself:

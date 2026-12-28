@@ -1,6 +1,6 @@
 use std::collections::BTreeMap;
 
-use super::{Record, record_messages};
+use super::{Record, Recorder};
 use crate::config::check_template;
 use crate::fake::Recording;
 use crate::message::{fill, normalize};
@@ -38,7 +38,9 @@ pub(crate) async fn send_message(
             result: result.clone(),
             attempts,
         };
-        record_messages(&config, vec![record]).await;
+        let mut recorder = Recorder::new(&config);
+        recorder.add(record).await;
+        recorder.finish().await;
     }
 
     result

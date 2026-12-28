@@ -34,6 +34,45 @@
 > [!WARNING]
 > این جدول شماره‌ی کاربران و کدهای ورود را در خود دارد. ردیف‌های قدیمی را به صورت زمان‌بندی‌شده پاک کنید.
 
+برای نمونه، این کد ردیف‌های قدیمی‌تر از ۹۰ روز را پاک می‌کند. هر ساعت اجرا می‌شود، بنابراین هر بار فقط چند ردیف برای پاک کردن وجود دارد:
+
+
+```go
+// در laravel.Options فایل main.go. به "go.laravel.com/schedule" و "go.laravel.com/db" نیاز دارد.
+Schedule: func(_ context.Context, s *schedule.Schedule) {
+	s.Call("delete-old-messages", func(ctx context.Context) error {
+		_, err := db.Table("payamak_messages").Where("created_at", "<", time.Now().UTC().AddDate(0, 0, -90)).Delete(ctx)
+
+		return err
+	}).Hourly()
+},
+```
+
+```rust
+use laravel::db::{self, col};
+use laravel::time::ToSpan;
+
+// در ApplicationBuilder برنامه‌ی خودتان:
+.with_schedule(|schedule, _| {
+    schedule.call(|| async {
+        let old = (laravel::now() - 90.days()).timestamp();
+        db::table("payamak_messages").filter(col("created_at").lt(old)).delete().await?;
+
+        laravel::Result::Ok(())
+    }).hourly();
+})
+```
+
+```php
+// routes/console.php
+Schedule::call(fn () => DB::table('payamak_messages')->where('created_at', '<', now('UTC')->subDays(90))->delete())->hourly();
+```
+
+
+ستون `created_at` ایندکس دارد، پس این کار در جدول بزرگ هم سریع می‌ماند. اگر جدول از قبل میلیون‌ها ردیف قدیمی دارد، ابتدا آن‌ها را بخش‌بخش پاک کنید، مثلاً هر بار یک ماه.
+
+اگر پیام‌ها را با `provider_id` پیدا می‌کنید، مثلاً برای ذخیره‌ی گزارش تحویل، در یک مایگریشن از برنامه‌ی خودتان برای این ستون ایندکس بسازید.
+
 ## پیام‌ها به صورت JSON
 
 پکیج یک handler دارد که ۵۰ پیام آخر را برمی‌گرداند. پکیج مسیری برای آن اضافه نمی‌کند، پس آدرس را خودتان انتخاب کنید:

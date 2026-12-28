@@ -74,8 +74,19 @@ Each number also has its own row in the [stored messages](../stored/index.md) an
 
 Seven providers accept many numbers in one request, up to 200 at a time. For the others, the package makes one request for each number. The [table of features](../features/#more) shows the limit of each provider. With [failover](../failover/index.md) on, the next provider gets only the numbers that weren't sent.
 
+If the provider fails for one number, the others still get the text. The package stops asking the provider when the provider itself has the problem:
+
+- after one answer that says that the account has no credit or that the key is wrong
+- after 3 requests in a row that didn't connect or got no clear answer
+- after 5 requests in a row that got the answer "too many requests"
+- after 20 requests in a row that were rejected for another reason
+
+The numbers that are left go to the next provider. Without one they fail, and it is safe to send to them again.
+
 This method sends text only. To send a template to many people, queue a [notification](../notifications/index.md) for each of them.
 
 > [!WARNING]
 > For thousands of numbers, call this method in a queued job, and turn off retries for that job. A job that runs again sends the text to every number again.
+
+A provider that gets one number at a time can need minutes for a long list, and a job has a time limit. Split the list into jobs of about 1,000 numbers, and give them enough time. With [stored messages](../stored/#table) on, the rows are written during the sending. If a worker stops in the middle, the table shows who has the text, except for about the last second.
 

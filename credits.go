@@ -102,43 +102,58 @@ func (s operation) alert(ctx context.Context, credits []ProviderCredit) error {
 			continue
 		}
 		key := "payamak:low-credit:" + credit.Provider
+		// unsent marks an alert whose text no number got yet, so the next check tries it
+		// again.
+		unsent := "payamak:low-credit-unsent:" + credit.Provider
 		if !credit.Low() {
-			if err := cache.Forget(ctx, key); err != nil {
+			if err := errors.Join(cache.Forget(ctx, key), cache.Forget(ctx, unsent)); err != nil {
 				return err
 			}
 			continue
 		}
-		if isNew, err := cache.Add(ctx, key, true, alertLasts); err != nil || !isNew {
-			if err != nil {
+		isNew, err := cache.Add(ctx, key, true, alertLasts)
+		if err != nil {
+			return err
+		}
+		if isNew {
+			if err := cache.Put(ctx, unsent, true, alertLasts); err != nil {
 				return err
 			}
-			continue
+			if s.cfg.LowCreditLog {
+				slog.WarnContext(ctx, "A text message provider's credit is low.",
+					"provider", credit.Provider, "credit", credit.Balance.Amount, "unit", credit.Balance.Unit, "limit", credit.Limit)
+			}
+			if err := event.Dispatch(ctx, CreditLow{Provider: credit.Provider, Balance: credit.Balance, Limit: credit.Limit}); err != nil {
+				laravel.Report(ctx, fmt.Errorf("payamak: a listener failed: %w", err))
+			}
 		}
-
-		if s.cfg.LowCreditLog {
-			slog.WarnContext(ctx, "A text message provider's credit is low.",
-				"provider", credit.Provider, "credit", credit.Balance.Amount, "unit", credit.Balance.Unit, "limit", credit.Limit)
-		}
-		if err := event.Dispatch(ctx, CreditLow{Provider: credit.Provider, Balance: credit.Balance, Limit: credit.Limit}); err != nil {
-			laravel.Report(ctx, fmt.Errorf("payamak: a listener failed: %w", err))
-		}
-		if len(s.cfg.LowCreditNumbers) > 0 {
-			s.textAlert(ctx, credit)
+		if waits, err := cache.Has(ctx, unsent); err != nil {
+			return err
+		} else if waits && (len(s.cfg.LowCreditNumbers) == 0 || s.textAlert(ctx, credit)) {
+			if err := cache.Forget(ctx, unsent); err != nil {
+				return err
+			}
 		}
 	}
 
 	return nil
 }
 
-func (s operation) textAlert(ctx context.Context, credit ProviderCredit) {
+// textAlert says whether a number got the text, or may have got it.
+func (s operation) textAlert(ctx context.Context, credit ProviderCredit) bool {
 	left := strings.TrimSpace(fmt.Sprint(credit.Balance.Amount, " ", persianUnits[credit.Balance.Unit]))
 	results, err := To(s.cfg.LowCreditNumbers...).SendEach(ctx, "اعتبار پنل پیامک "+credit.Provider+" کم شده است: "+left)
+	got := false
 	for _, result := range results {
+		_, isUnsure := errors.AsType[*UnconfirmedError](result.Err)
+		got = got || result.Err == nil || isUnsure
 		err = errors.Join(err, result.Err)
 	}
 	if err != nil {
 		slog.WarnContext(ctx, "The text message about low credit wasn't sent to every number.", "provider", credit.Provider, "error", err)
 	}
+
+	return got
 }
 
 var persianUnits = map[string]string{"rial": "ریال", "messages": "پیامک"}

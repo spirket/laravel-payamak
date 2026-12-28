@@ -5,7 +5,7 @@ import (
 	"encoding/json/v2"
 	"errors"
 	"fmt"
-	"slices"
+	"strconv"
 	"time"
 
 	"go.laravel.com"
@@ -25,27 +25,57 @@ type record struct {
 	err      error
 }
 
-// record stores the messages and dispatches the event of each. They are out by
-// now, so a mistake here is only reported: an error would make the queue send
-// them again.
-func (s operation) record(ctx context.Context, records ...record) {
+// recorder stores messages and dispatches the event of each. They are out by now,
+// so a mistake here is only reported: an error would make the queue send them
+// again.
+type recorder struct {
+	store   bool
+	waiting []record
+	// since is when the first waiting message came.
+	since time.Time
+	// failed counts the rows in a row that weren't stored, and unreported all of
+	// them that weren't reported, with the last error.
+	failed, unreported int
+	reported           bool
+	err                error
+}
+
+func (s operation) recorder() *recorder { return &recorder{store: s.cfg.Store} }
+
+// record stores one message.
+func (s operation) record(ctx context.Context, record record) {
+	recorder := s.recorder()
+	recorder.add(ctx, record)
+	recorder.finish(ctx)
+}
+
+// add keeps a message until there are a hundred, or a second has passed. A long
+// list can stop in the middle, such as when a deploy kills the worker, and what was
+// sent until then must be known.
+func (r *recorder) add(ctx context.Context, record record) {
+	if len(r.waiting) == 0 {
+		r.since = time.Now()
+	}
+	r.waiting = append(r.waiting, record)
+	if len(r.waiting) == 100 || time.Since(r.since) >= time.Second {
+		r.flush(ctx)
+	}
+}
+
+// finish records the messages that still wait.
+func (r *recorder) finish(ctx context.Context) {
+	r.flush(ctx)
+	if r.unreported > 0 {
+		laravel.Report(context.WithoutCancel(ctx), notStored(strconv.Itoa(r.unreported)+" more messages", r.err))
+	}
+}
+
+func (r *recorder) flush(ctx context.Context) {
 	ctx = context.WithoutCancel(ctx)
-	if s.cfg.Store {
-		for some := range slices.Chunk(records, 100) {
-			err := store(ctx, some...)
-			if err == nil {
-				continue
-			}
-			// One row that the database refuses must not lose the others.
-			for _, one := range some {
-				if len(some) > 1 {
-					err = store(ctx, one)
-				}
-				if err != nil {
-					laravel.Report(ctx, fmt.Errorf("payamak: a message couldn't be stored in %s. Run payamak:publish migrations and then migrate, or set PAYAMAK_STORE=false: %w", table, err))
-				}
-			}
-		}
+	records := r.waiting
+	r.waiting = nil
+	if r.store && len(records) > 0 {
+		r.storeAll(ctx, records)
 	}
 
 	for _, r := range records {
@@ -57,6 +87,42 @@ func (s operation) record(ctx context.Context, records ...record) {
 			laravel.Report(ctx, fmt.Errorf("payamak: a listener failed: %w", err))
 		}
 	}
+}
+
+// storeAll stores the messages together, or one by one when the database refuses
+// one of them. After three refused rows in a row, the table is the problem, so
+// the rest aren't tried one by one. Only the first mistake has its own report.
+func (r *recorder) storeAll(ctx context.Context, records []record) {
+	err := store(ctx, records...)
+	if err == nil {
+		r.failed = 0
+		return
+	}
+	for i, one := range records {
+		if len(records) > 1 {
+			if r.failed >= 3 {
+				r.unreported += len(records) - i
+				return
+			}
+			err = store(ctx, one)
+		}
+		if err == nil {
+			r.failed = 0
+			continue
+		}
+		r.failed++
+		r.err = err
+		if r.reported {
+			r.unreported++
+			continue
+		}
+		r.reported = true
+		laravel.Report(ctx, notStored("a message", err))
+	}
+}
+
+func notStored(what string, err error) error {
+	return fmt.Errorf("payamak: %s couldn't be stored in %s. Run payamak:publish migrations and then migrate, or set PAYAMAK_STORE=false: %w", what, table, err)
 }
 
 // store adds a row for each message, in one query. It has its own savepoint, so

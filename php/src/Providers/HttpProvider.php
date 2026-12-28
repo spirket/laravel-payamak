@@ -348,6 +348,8 @@ abstract class HttpProvider implements Provider
     protected function exchange(Closure $send, array $headers = []): Response|Result
     {
         try {
+            // Each request has its own connection. On one that it keeps, libcurl repeats a request by itself when the server
+            // closes it without an answer, and the person could get the text twice.
             return $send($this->http->acceptJson()
                 ->withHeaders($headers)
                 ->withOptions(['timeout' => $this->timeout, 'connect_timeout' => $this->timeout, 'allow_redirects' => false]));

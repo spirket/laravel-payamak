@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.5.2
+
+A text to many numbers, with `SendEach`, `send_each`, or `sendEach`, is safer for long lists:
+
+- **One failure no longer ends the list.** When a provider rejected one request, such as with "too many requests", the rest of the numbers failed without a try. Now they still get the text. The package gives up on a provider only when the account has no credit or a wrong key, or after several failures in a row.
+- **A provider that stops answering no longer holds the job for hours.** After three requests in a row without an answer, the rest of the numbers go to the next provider, or fail as not sent. Their reason starts with `not tried`.
+- **Messages are stored while the text goes out,** and their events come then too, after each hundred numbers or each second. Before, a job that was killed in the middle left no trace of who had the text. With failover, the rows are now in the order in which the numbers were done.
+- **PHP needs less memory** for a long list: 100,000 numbers now fit in the usual 128 MB.
+
+Also:
+
+- When the table is missing or the database is down, a long list makes at most two error reports, and not one for each number.
+- When the text of a low-credit alert reaches none of your numbers, the next check sends it again. The log and the `CreditLow` event still come once.
+- The guide shows how to delete old rows of `payamak_messages`.
+
+Your code needs no change. If a test of yours makes every provider lose its answer for more than three numbers, the numbers after the third now fail in place of being unconfirmed.
+
 ## 0.5.1
 
 - **A text to many numbers is stored faster:** the rows of `SendEach`, `send_each`, and `sendEach` go into `payamak_messages` a hundred at a time, and not one by one. When the database refuses a row, only that one isn't stored. The events of the numbers come after the rows, and there is still one for each.

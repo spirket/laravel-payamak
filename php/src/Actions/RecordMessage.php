@@ -23,32 +23,57 @@ final class RecordMessage
 {
     public const TABLE = 'payamak_messages';
 
+    /** @var list<array{string, Message, Receipt|SendFailed|SendUnconfirmed, list<Attempt>}> */
+    private array $waiting = [];
+
+    /** When the first waiting message came. */
+    private int $since = 0;
+
+    /** How many rows in a row weren't stored. */
+    private int $failed = 0;
+
+    /** How many rows weren't stored after the one that was reported. */
+    private int $unreported = 0;
+
+    private ?Throwable $error = null;
+
     public function __construct(private readonly bool $store) {}
 
-    /** @param list<Attempt> $attempts The providers that failed before the receipt's. */
-    public function handle(string $to, Message $message, Receipt|SendFailed|SendUnconfirmed $result, array $attempts = []): void
+    /**
+     * Keeps a message until there are a hundred, or a second has passed. A long list can stop in the middle, such as when a
+     * deploy kills the worker, and what was sent until then must be known.
+     *
+     * @param  list<Attempt>  $attempts  The providers that failed before the receipt's.
+     */
+    public function add(string $to, Message $message, Receipt|SendFailed|SendUnconfirmed $result, array $attempts = []): void
     {
-        $this->handleEach($message, [[$to, $result, $attempts]]);
+        if ($this->waiting === []) {
+            $this->since = hrtime(true);
+        }
+        $this->waiting[] = [$to, $message, $result, $attempts];
+        if (count($this->waiting) === 100 || hrtime(true) - $this->since >= 1e9) {
+            $this->flush();
+        }
     }
 
-    /** @param list<array{string, Receipt|SendFailed|SendUnconfirmed, list<Attempt>}> $results What became of the message for each number. */
-    public function handleEach(Message $message, array $results): void
+    /** Records the messages that still wait. */
+    public function finish(): void
     {
-        foreach ($this->store ? array_chunk($results, 100) : [] as $some) {
-            $error = $this->store($message, $some);
-            if ($error === null) {
-                continue;
-            }
-            // One row that the database refuses must not lose the others.
-            foreach ($some as $one) {
-                $error = count($some) === 1 ? $error : $this->store($message, [$one]);
-                if ($error !== null) {
-                    report(new InvalidSettings("A text message couldn't be stored in ".self::TABLE.'. Publish the migrations with the tag payamak-migrations and run them, or set PAYAMAK_STORE=false.', 0, $error));
-                }
-            }
+        $this->flush();
+        if ($this->unreported > 0) {
+            $this->report("$this->unreported more text messages");
+        }
+    }
+
+    private function flush(): void
+    {
+        $records = $this->waiting;
+        $this->waiting = [];
+        if ($this->store && $records !== []) {
+            $this->storeAll($records);
         }
 
-        foreach ($results as [$to, $result, $attempts]) {
+        foreach ($records as [$to, $message, $result, $attempts]) {
             try {
                 event($result instanceof Receipt ? new MessageSent($to, $message, $result, $attempts) : new MessageFailed($to, $message, $result));
             } catch (Throwable $e) {
@@ -58,14 +83,59 @@ final class RecordMessage
     }
 
     /**
+     * Stores the messages together, or one by one when the database refuses one of them. After three refused rows in a row,
+     * the table is the problem, so the rest aren't tried one by one. Only the first mistake has its own report.
+     *
+     * @param  non-empty-list<array{string, Message, Receipt|SendFailed|SendUnconfirmed, list<Attempt>}>  $records
+     */
+    private function storeAll(array $records): void
+    {
+        $error = $this->store($records);
+        if ($error === null) {
+            $this->failed = 0;
+
+            return;
+        }
+        foreach ($records as $i => $one) {
+            if (count($records) > 1) {
+                if ($this->failed >= 3) {
+                    $this->unreported += count($records) - $i;
+
+                    return;
+                }
+                $error = $this->store([$one]);
+            }
+            if ($error === null) {
+                $this->failed = 0;
+
+                continue;
+            }
+            $this->failed++;
+            if ($this->error !== null) {
+                $this->unreported++;
+            }
+            $isFirst = $this->error === null;
+            $this->error = $error;
+            if ($isFirst) {
+                $this->report('A text message');
+            }
+        }
+    }
+
+    private function report(string $what): void
+    {
+        report(new InvalidSettings("$what couldn't be stored in ".self::TABLE.'. Publish the migrations with the tag payamak-migrations and run them, or set PAYAMAK_STORE=false.', 0, $this->error));
+    }
+
+    /**
      * Adds a row for each number, in one query, and returns the mistake if there is one.
      *
-     * @param  list<array{string, Receipt|SendFailed|SendUnconfirmed, list<Attempt>}>  $results
+     * @param  list<array{string, Message, Receipt|SendFailed|SendUnconfirmed, list<Attempt>}>  $records
      */
-    private function store(Message $message, array $results): ?Throwable
+    private function store(array $records): ?Throwable
     {
         try {
-            $rows = array_map(static fn (array $one): array => self::row($one[0], $message, $one[1]), $results);
+            $rows = array_map(static fn (array $one): array => self::row($one[0], $one[1], $one[2]), $records);
             // With its own savepoint, so a mistake here doesn't break a transaction that the message is sent in.
             DB::transaction(static fn () => DB::table(self::TABLE)->insert($rows));
         } catch (Throwable $e) {

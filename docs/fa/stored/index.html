@@ -144,6 +144,28 @@
 </tbody></table></div>
 <div class="callout warning" role="note"><strong>هشدار</strong><p>این جدول شماره‌ی کاربران و کدهای ورود را در خود دارد. ردیف‌های قدیمی را به صورت زمان‌بندی‌شده پاک کنید.</p>
 </div>
+<p>برای نمونه، این کد ردیف‌های قدیمی‌تر از ۹۰ روز را پاک می‌کند. هر ساعت اجرا می‌شود، بنابراین هر بار فقط چند ردیف برای پاک کردن وجود دارد:</p>
+<figure class="code" dir="ltr"><div class="head" role="group" aria-label="زبان کد"><button type="button" data-code="rust">Rust</button><button type="button" data-code="go">Go</button><button type="button" data-code="php">PHP</button></div><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-keyword">use</span> laravel::db::{<span class="hljs-keyword">self</span>, col};
+<span class="hljs-keyword">use</span> laravel::time::ToSpan;
+
+<span class="hljs-comment">// <bdi dir="rtl">در ApplicationBuilder برنامه‌ی خودتان:</bdi></span>
+.<span class="hljs-title function_ invoke__">with_schedule</span>(|schedule, _| {
+    schedule.<span class="hljs-title function_ invoke__">call</span>(|| <span class="hljs-keyword">async</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-variable">old</span> = (laravel::<span class="hljs-title function_ invoke__">now</span>() - <span class="hljs-number">90</span>.<span class="hljs-title function_ invoke__">days</span>()).<span class="hljs-title function_ invoke__">timestamp</span>();
+        db::<span class="hljs-title function_ invoke__">table</span>(<span class="hljs-string">&quot;payamak_messages&quot;</span>).<span class="hljs-title function_ invoke__">filter</span>(<span class="hljs-title function_ invoke__">col</span>(<span class="hljs-string">&quot;created_at&quot;</span>).<span class="hljs-title function_ invoke__">lt</span>(old)).<span class="hljs-title function_ invoke__">delete</span>().<span class="hljs-keyword">await</span>?;
+
+        laravel::<span class="hljs-type">Result</span>::<span class="hljs-title function_ invoke__">Ok</span>(())
+    }).<span class="hljs-title function_ invoke__">hourly</span>();
+})</code></pre><pre class="go" tabindex="0"><code dir="ltr"><span class="hljs-comment">// <bdi dir="rtl">در laravel.Options فایل main.go. به &quot;go.laravel.com/schedule&quot; و &quot;go.laravel.com/db&quot; نیاز دارد.</bdi></span>
+Schedule: <span class="hljs-function"><span class="hljs-keyword">func</span><span class="hljs-params">(_ context.Context, s *schedule.Schedule)</span></span> {
+	s.Call(<span class="hljs-string">&quot;delete-old-messages&quot;</span>, <span class="hljs-function"><span class="hljs-keyword">func</span><span class="hljs-params">(ctx context.Context)</span></span> <span class="hljs-type">error</span> {
+		_, err := db.Table(<span class="hljs-string">&quot;payamak_messages&quot;</span>).Where(<span class="hljs-string">&quot;created_at&quot;</span>, <span class="hljs-string">&quot;&lt;&quot;</span>, time.Now().UTC().AddDate(<span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">-90</span>)).Delete(ctx)
+
+		<span class="hljs-keyword">return</span> err
+	}).Hourly()
+},</code></pre><pre class="php" tabindex="0" data-file="routes/console.php"><code dir="ltr"><span class="hljs-title class_">Schedule</span>::<span class="hljs-title function_ invoke__">call</span>(fn () =&gt; DB::<span class="hljs-title function_ invoke__">table</span>(<span class="hljs-string">&#x27;payamak_messages&#x27;</span>)-&gt;<span class="hljs-title function_ invoke__">where</span>(<span class="hljs-string">&#x27;created_at&#x27;</span>, <span class="hljs-string">&#x27;&lt;&#x27;</span>, <span class="hljs-title function_ invoke__">now</span>(<span class="hljs-string">&#x27;UTC&#x27;</span>)-&gt;<span class="hljs-title function_ invoke__">subDays</span>(<span class="hljs-number">90</span>))-&gt;<span class="hljs-title function_ invoke__">delete</span>())-&gt;<span class="hljs-title function_ invoke__">hourly</span>();</code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+<p>ستون <code dir="ltr">created_at</code> ایندکس دارد، پس این کار در جدول بزرگ هم سریع می‌ماند. اگر جدول از قبل میلیون‌ها ردیف قدیمی دارد، ابتدا آن‌ها را بخش‌بخش پاک کنید، مثلاً هر بار یک ماه.</p>
+<p>اگر پیام‌ها را با <code dir="ltr">provider_id</code> پیدا می‌کنید، مثلاً برای ذخیره‌ی گزارش تحویل، در یک مایگریشن از برنامه‌ی خودتان برای این ستون ایندکس بسازید.</p>
 <h2 id="json"><a href="#json">پیام‌ها به صورت JSON</a></h2>
 <p>پکیج یک handler دارد که ۵۰ پیام آخر را برمی‌گرداند. پکیج مسیری برای آن اضافه نمی‌کند، پس آدرس را خودتان انتخاب کنید:</p>
 <figure class="code" dir="ltr"><div class="head" role="group" aria-label="زبان کد"><button type="button" data-code="rust">Rust</button><button type="button" data-code="go">Go</button><button type="button" data-code="php">PHP</button></div><pre class="rust" tabindex="0" data-file="src/app.rs"><code dir="ltr"><span class="hljs-comment">// <bdi dir="rtl">داخل with_routing(|routing, config| ...):</bdi></span>
