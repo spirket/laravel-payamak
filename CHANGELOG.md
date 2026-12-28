@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.5.2
 
 A text to many numbers, with `SendEach`, `send_each`, or `sendEach`, is safer for long lists:
 
