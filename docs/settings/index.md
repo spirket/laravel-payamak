@@ -1,6 +1,6 @@
 # Configure Laravel Payamak
 
-Every environment variable of the package, with its default value.
+Find Laravel Payamak environment variables and defaults for SMS providers, templates and delivery settings.
 
 Set these variables in `.env`:
 

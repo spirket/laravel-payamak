@@ -1,6 +1,6 @@
-# Laravel Payamak: Iranian SMS for PHP, Golang, and Rust
+# Laravel Payamak — Iranian SMS providers and failover
 
-Text messages (SMS) through Kavenegar, sms.ir, Melipayamak, and 13 more Iranian providers for Laravel PHP, Laravel Go (Golang), and Laravel Rust, with failover, templates, and a fake provider.
+Send SMS and voice messages through 16 Iranian providers in Laravel. Configure templates, fallback providers and delivery reports in PHP, Go or Rust.
 
 One way to send through 16 providers, with failover that stops when a message may have been sent already.
 
@@ -21,7 +21,7 @@ One way to send through 16 providers, with failover that stops when a message ma
 - [Add a custom SMS provider](https://spirket.github.io/laravel-payamak/custom/index.md): Add a provider that the package doesn't have, and use it with failover, templates, and tests.
 - [Events for sent and failed messages](https://spirket.github.io/laravel-payamak/events/index.md): Listen for messages that were sent, messages that failed, and accounts that run low on credit.
 - [Store sent messages in the database](https://spirket.github.io/laravel-payamak/stored/index.md): Keep a history of messages in a table, and read it as JSON or in a page.
-- [Configure Laravel Payamak](https://spirket.github.io/laravel-payamak/settings/index.md): Every environment variable of the package, with its default value.
+- [Configure Laravel Payamak](https://spirket.github.io/laravel-payamak/settings/index.md): Find Laravel Payamak environment variables and defaults for SMS providers, templates and delivery settings.
 - [Prepare Laravel Payamak for production](https://spirket.github.io/laravel-payamak/live/index.md): What to check before you send messages to real users, and how to limit login codes.
-- [Upgrade Laravel Payamak](https://spirket.github.io/laravel-payamak/upgrade/index.md): The changes that your application needs for each new version.
+- [Upgrade Laravel Payamak](https://spirket.github.io/laravel-payamak/upgrade/index.md): Review Laravel Payamak migrations, inbox settings and provider credit units before updating SMS delivery.
 - [Security notes for Laravel Payamak](https://spirket.github.io/laravel-payamak/notes/index.md): What the package keeps out of its logs, how each provider receives your key, and how to report a vulnerability.

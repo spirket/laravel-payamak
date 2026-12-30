@@ -1,10 +1,10 @@
-# Laravel Payamak: Iranian SMS for PHP, Golang, and Rust
+# Laravel Payamak — Iranian SMS providers and failover
 
 [Packagist](https://packagist.org/packages/spirket/laravel-payamak) · [Documentation](https://spirket.github.io/laravel-payamak/) · [Releases](https://github.com/spirket/laravel-payamak/releases)
 
 ![laravel-payamak example](docs/images/overview.png)
 
-Laravel Payamak sends text messages and voice calls through 16 Iranian providers, with one API for all of them. You choose the provider in `.env`, and your code stays the same when you change it. The package works with [Laravel for PHP](https://github.com/laravel/framework) 10 to 13, [Laravel Go](https://github.com/laravel/go-framework), and [Laravel Rust](https://github.com/laravel/rust-framework). [راهنمای فارسی](README.fa.md)
+Laravel Payamak connects Laravel to 16 Iranian SMS providers through one API. Send verification codes, configure a fallback provider and check delivery reports. You choose the provider in `.env`, and your code stays the same when you change it. The package works with [Laravel for PHP](https://github.com/laravel/framework) 10 to 13, [Laravel Go](https://github.com/laravel/go-framework), and [Laravel Rust](https://github.com/laravel/rust-framework). [راهنمای فارسی](README.fa.md)
 
 The providers are Kavenegar, sms.ir, Melipayamak, Farapayamak, FarazSMS, Payam Resan, NikSMS, Ghasedak, Magfa, IPPanel, Asanak, Amoot, MsgWay, Najva, Mediana, and Raygan SMS. You may also [add your own](#custom-providers).
 

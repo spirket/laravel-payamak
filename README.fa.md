@@ -1,8 +1,8 @@
 <div dir="rtl">
 
-# پیامک برای لاراول در PHP، Go و Rust
+# ارسال پیامک و کد تأیید در لاراول | Laravel Payamak
 
-پکیج Laravel Payamak پیامک و تماس صوتی را از طریق ۱۶ سرویس ایرانی و با یک API مشترک ارسال می‌کند. سرویس را در `.env` انتخاب می‌کنید و با تغییر آن، کد شما تغییر نمی‌کند. این پکیج با [Laravel برای PHP](https://github.com/laravel/framework) نسخه‌های ۱۰ تا ۱۳، [Laravel Go](https://github.com/laravel/go-framework) و [Laravel Rust](https://github.com/laravel/rust-framework) کار می‌کند. [English](README.md)
+پکیج Laravel Payamak ارسال پیامک و تماس صوتی را از طریق ۱۶ سرویس ایرانی با یک API در اختیار شما می‌گذارد. برای ارسال کد تأیید می‌توانید الگو و سرویس جایگزین تعریف کنید. سرویس را در `.env` انتخاب می‌کنید و با تغییر آن، کد شما تغییر نمی‌کند. این پکیج با [Laravel برای PHP](https://github.com/laravel/framework) نسخه‌های ۱۰ تا ۱۳، [Laravel Go](https://github.com/laravel/go-framework) و [Laravel Rust](https://github.com/laravel/rust-framework) کار می‌کند. [English](README.md)
 
 سرویس‌های پشتیبانی‌شده عبارت‌اند از کاوه‌نگار، sms.ir، ملی‌پیامک، فراپیامک، فراز اس‌ام‌اس، پیام‌رسان، نیک اس‌ام‌اس، قاصدک، مگفا، آی‌پی‌پنل، آسانک، آموت، راه پیام، نجوا، مدیانا و رایگان اس‌ام‌اس. می‌توانید [سرویس دلخواه خودتان](#own-fa) را هم اضافه کنید.
 

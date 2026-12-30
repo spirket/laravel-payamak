@@ -1,6 +1,6 @@
-# پیامک برای لاراول: پکیج Laravel Payamak برای PHP، Go و Rust
+# ارسال پیامک و کد تأیید در لاراول | Laravel Payamak
 
-ارسال پیامک (SMS) از طریق کاوه‌نگار، sms.ir، ملی‌پیامک و ۱۳ سرویس ایرانی دیگر برای Laravel PHP، Laravel Go و Laravel Rust، با جایگزین خودکار، پترن و سرویس fake.
+برای ارسال پیامک در لاراول از بین ۱۶ سرویس ایرانی انتخاب کنید. تنظیم الگو، سرویس جایگزین و گزارش تحویل را با مثال‌های PHP، Go و Rust ببینید.
 
 یک روش ارسال برای ۱۶ سرویس ایرانی، با جایگزین خودکاری که اگر پیام شاید ارسال شده باشد، متوقف می‌شود.
 
@@ -21,7 +21,7 @@
 - [افزودن سرویس پیامک دلخواه](https://spirket.github.io/laravel-payamak/fa/custom/index.md): سرویسی را که در پکیج نیست اضافه کنید و از آن با جایگزین خودکار، پترن و تست استفاده کنید.
 - [ایونت‌های ارسال و خطای پیامک](https://spirket.github.io/laravel-payamak/fa/events/index.md): به پیام‌های ارسال‌شده، پیام‌های ناموفق و کمبود اعتبار حساب‌ها گوش دهید.
 - [ذخیره‌ی پیامک‌های ارسالی در دیتابیس](https://spirket.github.io/laravel-payamak/fa/stored/index.md): سابقه‌ی پیام‌ها را در یک جدول نگه دارید و آن را به صورت JSON یا در یک صفحه بخوانید.
-- [تنظیمات Laravel Payamak](https://spirket.github.io/laravel-payamak/fa/settings/index.md): همه‌ی متغیرهای محیطی پکیج، همراه با مقدار پیش‌فرض.
+- [تنظیمات Laravel Payamak](https://spirket.github.io/laravel-payamak/fa/settings/index.md): متغیرهای محیطی و مقادیر پیش‌فرض Laravel Payamak برای تنظیم سرویس پیامک، الگوها و ارسال را ببینید.
 - [آماده‌سازی Laravel Payamak برای محیط واقعی](https://spirket.github.io/laravel-payamak/fa/live/index.md): مواردی که پیش از ارسال پیام به کاربران واقعی بررسی می‌کنید، و محدود کردن کد ورود.
-- [به‌روزرسانی Laravel Payamak](https://spirket.github.io/laravel-payamak/fa/upgrade/index.md): تغییرهایی که هر نسخه‌ی جدید در برنامه‌ی شما لازم دارد.
+- [به‌روزرسانی Laravel Payamak](https://spirket.github.io/laravel-payamak/fa/upgrade/index.md): برای ارتقای Laravel Payamak تغییرات ذخیرهٔ پیامک، تنظیمات صندوق ورودی و واحد اعتبار سرویس‌دهنده را مرور کنید.
 - [نکته‌های امنیتی Laravel Payamak](https://spirket.github.io/laravel-payamak/fa/notes/index.md): چه اطلاعاتی در لاگ نمی‌آید، هر سرویس کلید را چگونه دریافت می‌کند و گزارش آسیب‌پذیری.

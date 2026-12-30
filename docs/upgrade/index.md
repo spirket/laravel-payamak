@@ -1,6 +1,6 @@
 # Upgrade Laravel Payamak
 
-The changes that your application needs for each new version.
+Review Laravel Payamak migrations, inbox settings and provider credit units before updating SMS delivery.
 
 The [changelog](https://github.com/spirket/laravel-payamak/blob/main/CHANGELOG.md) has every change. These versions need a change in your application:
 

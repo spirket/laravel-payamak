@@ -49,9 +49,9 @@ const languages = {
     dir: "ltr",
     url: site,
     other: { lang: "fa", label: "فارسی" },
-    title: "Laravel Payamak: Iranian SMS for PHP, Golang, and Rust",
+    title: "Laravel Payamak — Iranian SMS providers and failover",
     description:
-      "Text messages (SMS) through Kavenegar, sms.ir, Melipayamak, and 13 more Iranian providers for Laravel PHP, Laravel Go (Golang), and Laravel Rust, with failover, templates, and a fake provider.",
+      "Send SMS and voice messages through 16 Iranian providers in Laravel. Configure templates, fallback providers and delivery reports in PHP, Go or Rust.",
     titles: {
       install: "Install Laravel Payamak in PHP, Go, or Rust",
       send: "Send an SMS from Laravel",
@@ -93,9 +93,9 @@ const languages = {
       custom: "Add a provider that the package doesn't have, and use it with failover, templates, and tests.",
       events: "Listen for messages that were sent, messages that failed, and accounts that run low on credit.",
       stored: "Keep a history of messages in a table, and read it as JSON or in a page.",
-      settings: "Every environment variable of the package, with its default value.",
+      settings: "Find Laravel Payamak environment variables and defaults for SMS providers, templates and delivery settings.",
       live: "What to check before you send messages to real users, and how to limit login codes.",
-      upgrade: "The changes that your application needs for each new version.",
+      upgrade: "Review Laravel Payamak migrations, inbox settings and provider credit units before updating SMS delivery.",
       notes: "What the package keeps out of its logs, how each provider receives your key, and how to report a vulnerability.",
     },
     groups: {
@@ -188,9 +188,9 @@ const languages = {
     dir: "rtl",
     url: `${site}fa/`,
     other: { lang: "en", label: "English" },
-    title: "پیامک برای لاراول: پکیج Laravel Payamak برای PHP، Go و Rust",
+    title: "ارسال پیامک و کد تأیید در لاراول | Laravel Payamak",
     description:
-      "ارسال پیامک (SMS) از طریق کاوه‌نگار، sms.ir، ملی‌پیامک و ۱۳ سرویس ایرانی دیگر برای Laravel PHP، Laravel Go و Laravel Rust، با جایگزین خودکار، پترن و سرویس fake.",
+      "برای ارسال پیامک در لاراول از بین ۱۶ سرویس ایرانی انتخاب کنید. تنظیم الگو، سرویس جایگزین و گزارش تحویل را با مثال‌های PHP، Go و Rust ببینید.",
     titles: {
       install: "نصب Laravel Payamak در PHP، Go یا Rust",
       send: "ارسال پیامک در لاراول",
@@ -232,9 +232,9 @@ const languages = {
       custom: "سرویسی را که در پکیج نیست اضافه کنید و از آن با جایگزین خودکار، پترن و تست استفاده کنید.",
       events: "به پیام‌های ارسال‌شده، پیام‌های ناموفق و کمبود اعتبار حساب‌ها گوش دهید.",
       stored: "سابقه‌ی پیام‌ها را در یک جدول نگه دارید و آن را به صورت JSON یا در یک صفحه بخوانید.",
-      settings: "همه‌ی متغیرهای محیطی پکیج، همراه با مقدار پیش‌فرض.",
+      settings: "متغیرهای محیطی و مقادیر پیش‌فرض Laravel Payamak برای تنظیم سرویس پیامک، الگوها و ارسال را ببینید.",
       live: "مواردی که پیش از ارسال پیام به کاربران واقعی بررسی می‌کنید، و محدود کردن کد ورود.",
-      upgrade: "تغییرهایی که هر نسخه‌ی جدید در برنامه‌ی شما لازم دارد.",
+      upgrade: "برای ارتقای Laravel Payamak تغییرات ذخیرهٔ پیامک، تنظیمات صندوق ورودی و واحد اعتبار سرویس‌دهنده را مرور کنید.",
       notes: "چه اطلاعاتی در لاگ نمی‌آید، هر سرویس کلید را چگونه دریافت می‌کند و گزارش آسیب‌پذیری.",
     },
     groups: {
