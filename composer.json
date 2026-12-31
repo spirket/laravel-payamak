@@ -2,13 +2,15 @@
     "name": "spirket/laravel-payamak",
     "description": "Text messages and voice calls through Kavenegar, sms.ir, Melipayamak, Farapayamak, FarazSMS, Payam Resan, NikSMS, Ghasedak, Magfa, IPPanel, Asanak, Amoot, MsgWay, Najva, Mediana, and Raygan SMS, with failover and a fake provider.",
     "keywords": ["laravel", "sms", "payamak", "iran", "kavenegar", "melipayamak", "sms.ir", "otp", "notification"],
+    "homepage": "https://spirket.github.io/laravel-payamak/",
     "license": "MIT",
     "authors": [
         { "name": "Morteza Negahi" }
     ],
     "support": {
         "issues": "https://github.com/spirket/laravel-payamak/issues",
-        "source": "https://github.com/spirket/laravel-payamak"
+        "source": "https://github.com/spirket/laravel-payamak",
+        "docs": "https://spirket.github.io/laravel-payamak/"
     },
     "require": {
         "php": "^8.1",
