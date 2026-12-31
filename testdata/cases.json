@@ -908,6 +908,46 @@
    }
   },
   {
+   "name": "smsir's answer with IDs that aren't a list is unknown",
+   "providers": [
+    "smsir"
+   ],
+   "exchanges": [
+    {
+     "url": "https://api.sms.ir/v1/send/bulk",
+     "headers": {
+      "X-API-KEY": "smsir-key"
+     },
+     "json": {
+      "lineNumber": 30007732,
+      "messageText": "سلام",
+      "mobiles": [
+       "09121234567"
+      ]
+     },
+     "status": 200,
+     "body": {
+      "status": 1,
+      "message": "موفق",
+      "data": {
+       "packId": "2b99e63d",
+       "messageIds": 0,
+       "cost": 1.0
+      }
+     }
+    }
+   ],
+   "result": {
+    "unconfirmed": [
+     {
+      "provider": "smsir",
+      "reason": "the provider answered with HTTP 200 and something that this package can't read",
+      "failure": "no_answer"
+     }
+    ]
+   }
+  },
+  {
    "name": "smsir's blacklist has the number",
    "providers": [
     "smsir"
@@ -3453,6 +3493,95 @@
    }
   },
   {
+   "name": "ippanel's answer without its status is unknown",
+   "providers": [
+    "ippanel"
+   ],
+   "exchanges": [
+    {
+     "url": "https://edge.ippanel.com/v1/api/send",
+     "headers": {
+      "Authorization": "ippanel-key"
+     },
+     "json": {
+      "sending_type": "webservice",
+      "from_number": "+983000505",
+      "message": "سلام",
+      "params": {
+       "recipients": [
+        "+989121234567"
+       ]
+      }
+     },
+     "status": 200,
+     "body": {
+      "data": {
+       "message_outbox_ids": [
+        1123544244
+       ]
+      },
+      "meta": {
+       "message": "انجام شد",
+       "message_code": "200-1"
+      }
+     }
+    }
+   ],
+   "result": {
+    "unconfirmed": [
+     {
+      "provider": "ippanel",
+      "reason": "the provider answered with HTTP 200 and something that this package can't read",
+      "failure": "no_answer"
+     }
+    ]
+   }
+  },
+  {
+   "name": "ippanel's answer with IDs that aren't a list is unknown",
+   "providers": [
+    "ippanel"
+   ],
+   "exchanges": [
+    {
+     "url": "https://edge.ippanel.com/v1/api/send",
+     "headers": {
+      "Authorization": "ippanel-key"
+     },
+     "json": {
+      "sending_type": "webservice",
+      "from_number": "+983000505",
+      "message": "سلام",
+      "params": {
+       "recipients": [
+        "+989121234567"
+       ]
+      }
+     },
+     "status": 200,
+     "body": {
+      "data": {
+       "message_outbox_ids": "1123544244"
+      },
+      "meta": {
+       "status": true,
+       "message": "انجام شد",
+       "message_code": "200-1"
+      }
+     }
+    }
+   ],
+   "result": {
+    "unconfirmed": [
+     {
+      "provider": "ippanel",
+      "reason": "the provider answered with HTTP 200 and something that this package can't read",
+      "failure": "no_answer"
+     }
+    ]
+   }
+  },
+  {
    "name": "ippanel sends a login code",
    "providers": [
     "ippanel"
@@ -4088,6 +4217,48 @@
    }
   },
   {
+   "name": "najva's answer without its status is unknown",
+   "providers": [
+    "najva"
+   ],
+   "exchanges": [
+    {
+     "url": "https://sms.najva.com/v1/najva-key/sms/send.json",
+     "query": {
+      "receptor": "09121234567",
+      "message": "سلام",
+      "sender": "30007487"
+     },
+     "form": {},
+     "status": 200,
+     "body": {
+      "return": {
+       "message": "درخواست تایید شد."
+      },
+      "entries": [
+       {
+        "messageid": 1548112,
+        "message": "سلام",
+        "status": 1,
+        "statustext": "در صف ارسال",
+        "sender": "30007487",
+        "receptor": "09121234567"
+       }
+      ]
+     }
+    }
+   ],
+   "result": {
+    "unconfirmed": [
+     {
+      "provider": "najva",
+      "reason": "the provider answered with HTTP 200 and something that this package can't read",
+      "failure": "no_answer"
+     }
+    ]
+   }
+  },
+  {
    "name": "najva gets a no-break space after the fourth space",
    "providers": [
     "najva"
@@ -4630,6 +4801,44 @@
      "provider": "raygansms",
      "id": "5f0c6bba-1d1f"
     }
+   }
+  },
+  {
+   "name": "raygansms's answer with an ID that isn't a number or text is unknown",
+   "providers": [
+    "raygansms"
+   ],
+   "exchanges": [
+    {
+     "url": "https://www.raygansms.com/api/smsAPI/SendMessage",
+     "headers": {
+      "Authorization": "Basic cmF5Z2Fuc21zLXVzZXI6cmF5Z2Fuc21zLXBhc3N3b3Jk"
+     },
+     "json": {
+      "PhoneNumber": "9830008632",
+      "Message": "سلام",
+      "Mobiles": [
+       "09121234567"
+      ],
+      "UserGroupID": "1234567890",
+      "SendDateInTimeStamp": 0
+     },
+     "status": 200,
+     "body": {
+      "Code": 0,
+      "Message": "Success",
+      "Result": true
+     }
+    }
+   ],
+   "result": {
+    "unconfirmed": [
+     {
+      "provider": "raygansms",
+      "reason": "Success (code 0)",
+      "failure": "no_answer"
+     }
+    ]
    }
   },
   {

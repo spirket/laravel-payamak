@@ -2,7 +2,6 @@ package payamak
 
 import (
 	"context"
-	"net/http"
 	"net/url"
 	"strconv"
 )
@@ -44,8 +43,8 @@ var najva = provider{
 		if failure != nil {
 			return Balance{}, failure
 		}
-		if answer.Return != nil && answer.Return.Status != http.StatusOK {
-			return Balance{}, failed(answered(string(answer.Return.Message), strconv.Itoa(answer.Return.Status)), kavenegarFailures[answer.Return.Status])
+		if failure := answer.Return.failure(status); failure != nil {
+			return Balance{}, failure
 		}
 
 		return balance(answer.Entries.Balance, "", status)

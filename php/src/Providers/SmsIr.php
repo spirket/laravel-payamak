@@ -83,7 +83,7 @@ final class SmsIr extends HttpProvider
         }
 
         $data = is_array($body['data'] ?? null) ? $body['data'] : [];
-        $ids = array_values((array) ($data['messageids'] ?? []));
+        $ids = is_array($data['messageids'] ?? null) ? array_values($data['messageids']) : [];
         $id = self::scalar($data['messageid'] ?? null);
         if ($ids === [] && $id !== '' && $id !== '0') {
             return self::forAll($deliveries, Result::sent($id));

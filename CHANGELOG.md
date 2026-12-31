@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.0
+
+The first stable version. From now on, only a new major version can break your code. Your code needs no change.
+
+- **IPPanel:** an answer without a readable status counted as not sent, so the text could go again through the next provider. Now the message is unconfirmed.
+- **Go:** the same was true for Kavenegar and Najva. And an answer with something that isn't an ID in the place of the message's ID, such as `true` or an empty list, counted as sent.
+- **PHP:** an answer of SMS.ir or IPPanel whose IDs aren't a list is unconfirmed now. Its first character was taken as the ID.
+
 ## 0.5.2
 
 A text to many numbers, with `SendEach`, `send_each`, or `sendEach`, is safer for long lists:

@@ -54,7 +54,7 @@ async fn send(api: &Api, delivery: &Delivery) -> Result<String, ProviderError> {
 
     let answer = read(api.post("/api/send").header("Authorization", &api.key).json(body)).await?;
     let meta = &answer.body["meta"];
-    if !meta.is_object() {
+    if !meta["status"].is_boolean() {
         return Err(answer.unreadable());
     }
     if meta["status"] != true {
@@ -117,7 +117,7 @@ async fn received(api: &Api) -> Result<Vec<ReceivedMessage>, ProviderError> {
 async fn ask(api: &Api, request: PendingRequest) -> Result<Answer, ProviderError> {
     let answer = read(request.header("Authorization", &api.key)).await?;
     let meta = &answer.body["meta"];
-    if !meta.is_object() {
+    if !meta["status"].is_boolean() {
         return Err(answer.unreadable());
     }
     if meta["status"] != true {

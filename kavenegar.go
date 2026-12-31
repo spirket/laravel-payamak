@@ -68,8 +68,8 @@ var kavenegar = provider{
 		if failure != nil {
 			return Balance{}, failure
 		}
-		if answer.Return != nil && answer.Return.Status != http.StatusOK {
-			return Balance{}, failed(answered(string(answer.Return.Message), strconv.Itoa(answer.Return.Status)), kavenegarFailures[answer.Return.Status])
+		if failure := answer.Return.failure(status); failure != nil {
+			return Balance{}, failure
 		}
 
 		return balance(answer.Entries.Credit, "rial", status)
@@ -173,11 +173,11 @@ func kavenegarResults(ds []Delivery, answer kavenegarAnswer, status int, failure
 	if failure != nil {
 		return forAll(ds, *failure)
 	}
-	if answer.Return == nil {
+	if answer.Return == nil || answer.Return.Status == nil {
 		return forAll(ds, fromStatus(status))
 	}
 
-	code := answer.Return.Status
+	code := *answer.Return.Status
 	reason := answered(string(answer.Return.Message), strconv.Itoa(code))
 	switch {
 	case code == 411:
@@ -222,10 +222,8 @@ func kavenegarStatus(answer kavenegarAnswer, status int, failure *result) (Deliv
 	switch {
 	case failure != nil:
 		return "", failure
-	case answer.Return == nil:
-		return "", unreadable(status)
-	case answer.Return.Status != http.StatusOK:
-		return "", failed(answered(string(answer.Return.Message), strconv.Itoa(answer.Return.Status)), kavenegarFailures[answer.Return.Status])
+	case answer.Return.failure(status) != nil:
+		return "", answer.Return.failure(status)
 	case len(answer.Entries) == 0:
 		return DeliveryUnknown, nil
 	}
@@ -249,13 +247,11 @@ func kavenegarStatus(answer kavenegarAnswer, status int, failure *result) (Deliv
 
 // kavenegarInbox reads the received messages, for Najva too.
 func kavenegarInbox(answer kavenegarReceived, status int, failure *result) ([]ReceivedMessage, *result) {
-	switch {
-	case failure != nil:
+	if failure == nil {
+		failure = answer.Return.failure(status)
+	}
+	if failure != nil {
 		return nil, failure
-	case answer.Return == nil:
-		return nil, unreadable(status)
-	case answer.Return.Status != http.StatusOK:
-		return nil, failed(answered(string(answer.Return.Message), strconv.Itoa(answer.Return.Status)), kavenegarFailures[answer.Return.Status])
 	}
 	messages := make([]ReceivedMessage, len(answer.Entries))
 	for i, entry := range answer.Entries {
@@ -265,9 +261,23 @@ func kavenegarInbox(answer kavenegarReceived, status int, failure *result) ([]Re
 	return messages, nil
 }
 
+// kavenegarReturn is about the whole request. Without a status, its answer can't be
+// read.
 type kavenegarReturn struct {
-	Status  int    `json:"status"`
+	Status  *int   `json:"status"`
 	Message scalar `json:"message"`
+}
+
+// failure is what it means for a question. It is nil when there is an answer.
+func (r *kavenegarReturn) failure(status int) *result {
+	switch {
+	case r == nil || r.Status == nil:
+		return unreadable(status)
+	case *r.Status != http.StatusOK:
+		return failed(answered(string(r.Message), strconv.Itoa(*r.Status)), kavenegarFailures[*r.Status])
+	default:
+		return nil
+	}
 }
 
 type kavenegarReceived struct {
