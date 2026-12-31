@@ -309,19 +309,19 @@ var httpFailures = map[int]Failure{
 	http.StatusServiceUnavailable: FailureUnreachable,
 }
 
-// scalar reads a string or a number, because the providers mix them.
+// scalar reads a string or a number, because the providers mix them. Anything else
+// is no answer, so it is empty.
 type scalar string
 
 // UnmarshalJSON implements [json.Unmarshaler].
 func (s *scalar) UnmarshalJSON(data []byte) error {
 	var text string
-	switch {
-	case string(data) == "null":
-	case data[0] == '"':
+	switch data[0] {
+	case '"':
 		if err := json.Unmarshal(data, &text); err != nil {
 			return err
 		}
-	default:
+	case '-', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9':
 		text = string(data)
 	}
 	*s = scalar(text)

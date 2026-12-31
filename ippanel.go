@@ -103,7 +103,7 @@ var ippanel = provider{
 type ippanelAnswer[T any] struct {
 	Data T `json:"data"`
 	Meta *struct {
-		Status  bool   `json:"status"`
+		Status  *bool  `json:"status"`
 		Message scalar `json:"message"`
 	} `json:"meta"`
 }
@@ -112,9 +112,9 @@ type ippanelAnswer[T any] struct {
 func ippanelRead[T any](answer ippanelAnswer[T], status int, failure *result) (T, int, *result) {
 	switch {
 	case failure != nil:
-	case answer.Meta == nil:
+	case answer.Meta == nil || answer.Meta.Status == nil:
 		failure = unreadable(status)
-	case !answer.Meta.Status:
+	case !*answer.Meta.Status:
 		failure = failed(answered(string(answer.Meta.Message), strconv.Itoa(status)), httpFailures[status])
 	}
 
@@ -130,11 +130,11 @@ func ippanelSend(ctx context.Context, api api, body any) result {
 	}
 
 	switch {
-	case answer.Meta == nil:
+	case answer.Meta == nil || answer.Meta.Status == nil:
 		return fromStatus(status)
-	case !answer.Meta.Status && status < 500:
+	case !*answer.Meta.Status && status < 500:
 		return reject(answered(string(answer.Meta.Message), strconv.Itoa(status)), httpFailures[status])
-	case !answer.Meta.Status:
+	case !*answer.Meta.Status:
 		return unsure(answered(string(answer.Meta.Message), strconv.Itoa(status)))
 	case len(answer.Data.IDs) == 0 || answer.Data.IDs[0] == "":
 		return fromStatus(status)

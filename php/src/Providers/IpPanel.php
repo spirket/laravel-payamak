@@ -71,16 +71,17 @@ final class IpPanel extends HttpProvider
             return $answer;
         }
         [$status, $body] = $answer;
-        $meta = $body['meta'] ?? null;
-        if (! is_array($meta)) {
+        $accepted = $body['meta']['status'] ?? null;
+        if (! is_bool($accepted)) {
             return self::fromStatus($status);
         }
-        if (($meta['status'] ?? false) !== true) {
-            $reason = self::answered($meta['message'] ?? '', $status);
+        if (! $accepted) {
+            $reason = self::answered($body['meta']['message'] ?? '', $status);
 
             return $status < 500 ? self::reject($reason, $status) : Result::unknown($reason);
         }
-        $id = self::scalar($body['data']['message_outbox_ids'][0] ?? null);
+        $ids = $body['data']['message_outbox_ids'] ?? null;
+        $id = self::scalar(is_array($ids) ? $ids[0] ?? null : null);
 
         return $id === '' ? self::fromStatus($status) : Result::sent($id);
     }
@@ -134,8 +135,8 @@ final class IpPanel extends HttpProvider
         [$status, $body] = $answer;
 
         return match (true) {
-            ! is_array($body['meta'] ?? null) => self::fromStatus($status),
-            ($body['meta']['status'] ?? false) !== true => self::reject(self::answered($body['meta']['message'] ?? '', $status), $status),
+            ! is_bool($body['meta']['status'] ?? null) => self::fromStatus($status),
+            ! $body['meta']['status'] => self::reject(self::answered($body['meta']['message'] ?? '', $status), $status),
             default => is_array($body['data'] ?? null) ? $body['data'] : [],
         };
     }
