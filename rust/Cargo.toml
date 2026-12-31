@@ -6,6 +6,7 @@ rust-version = "1.99"
 authors = ["Morteza Negahi"]
 description = "Text messages and voice calls for Laravel Rust through Kavenegar, sms.ir, Melipayamak, Farapayamak, FarazSMS, Payam Resan, NikSMS, Ghasedak, Magfa, IPPanel, Asanak, Amoot, MsgWay, Najva, Mediana, and Raygan SMS, with failover and a fake provider."
 license = "MIT"
+homepage = "https://spirket.github.io/laravel-payamak/"
 repository = "https://github.com/spirket/laravel-payamak"
 keywords = ["laravel", "sms", "payamak", "iran", "otp"]
 categories = ["api-bindings", "web-programming"]
