@@ -21,7 +21,7 @@ The package adds no table, route, or page to your application. You publish the p
 
 ## Contents
 
-[Installation](#installation) · [Sending messages](#sending-messages) · [Providers](#providers) · [Provider features](#provider-features) · [Templates and login codes](#templates-and-login-codes) · [Templates in your database](#templates-in-your-database) · [Accounts in your database](#accounts-in-your-database) · [Voice calls](#voice-calls) · [Reports, credit, and scheduling](#reports-credit-and-scheduling) · [Failover](#failover) · [Error handling](#error-handling) · [Notifications and queues](#notifications-and-queues) · [The fake provider](#the-fake-provider) · [Testing](#testing) · [Custom providers](#custom-providers) · [Events](#events) · [Stored messages](#stored-messages) · [Configuration](#configuration) · [Going to production](#going-to-production) · [Upgrading](#upgrading) · [Security notes](#security-notes)
+[Installation](#installation) · [Sending messages](#sending-messages) · [Providers](#providers) · [Provider features](#provider-features) · [Templates and login codes](#templates-and-login-codes) · [Templates in your database](#templates-in-your-database) · [Accounts in your database](#accounts-in-your-database) · [Voice calls](#voice-calls) · [Reports, credit, and scheduling](#reports-credit-and-scheduling) · [Failover](#failover) · [Error handling](#error-handling) · [Notifications and queues](#notifications-and-queues) · [The fake provider](#the-fake-provider) · [Testing](#testing) · [Custom providers](#custom-providers) · [Events](#events) · [Stored messages](#stored-messages) · [Configuration](#configuration) · [Going to production](#going-to-production) · [Migrating from kavenegar/laravel](#migrating-from-kavenegarlaravel) · [Upgrading](#upgrading) · [Security notes](#security-notes)
 
 ## Installation
 
@@ -1857,6 +1857,98 @@ Payamak::to($mobile)->template('login', ['code' => $code]);
 - The first limit is for the person who asks, and the second one protects the owner of a number. Change 30 and 5 to values that fit your application. Many people on a mobile network share one IP address, so don't make the first limit too small.
 - Convert the number to the form `09121234567` before you check the limit. Otherwise, each way of writing it has its own count.
 - Behind a load balancer or a CDN, configure Laravel's trusted proxies. Otherwise, every visitor has the same IP address.
+
+## Migrating from kavenegar/laravel
+
+If your application sends its messages through `kavenegar/laravel`, you can keep your Kavenegar account, your line, and the templates in its panel. Only the code changes. Both packages can be installed together, so you can move one message at a time.
+
+### Moving the key
+
+Install this package, and copy the key from `config/kavenegar.php` to `.env`. The sender that you gave to each call is now a setting:
+
+```ini
+PAYAMAK_PROVIDER=kavenegar
+KAVENEGAR_API_KEY=your-key
+KAVENEGAR_SENDER=2000500666
+```
+
+### Changing the send
+
+```php
+// Before
+use Kavenegar\Exceptions\ApiException;
+use Kavenegar\Exceptions\HttpException;
+
+try {
+    $result = Kavenegar::Send('2000500666', '09121234567', 'سفارش شما ارسال شد.');
+    $id = $result[0]->messageid;
+} catch (ApiException|HttpException $e) {
+    report($e);
+}
+```
+
+```php
+// After
+use Negahi\Payamak\Exceptions\SendFailed;
+use Negahi\Payamak\Exceptions\SendUnconfirmed;
+use Negahi\Payamak\Facades\Payamak;
+
+try {
+    $receipt = Payamak::to('09121234567')->send('سفارش شما ارسال شد.');
+    $id = $receipt->id;
+} catch (SendFailed $e) {
+    report($e); // It wasn't sent, so trying again is safe.
+} catch (SendUnconfirmed $e) {
+    report($e); // It may have been sent. Trying again could send it twice.
+}
+```
+
+An array of numbers becomes [`sendEach`](#one-text-to-many-numbers), which gives a result for each number. The package sends only to Iranian mobile numbers.
+
+### Changing the templates
+
+Kavenegar's templates stay in its panel. Give each one a name of your own in `config/payamak.php`, with the token of each value. If you don't have this file yet, run `php artisan vendor:publish --tag=payamak-config`:
+
+```php
+// config/payamak.php
+'templates' => [
+    'login' => [
+        'kavenegar' => ['id' => 'login-code', 'params' => ['token=code']],
+    ],
+    'order' => [
+        'kavenegar' => ['id' => 'order-sent', 'params' => ['token=number', 'token10=name']],
+    ],
+],
+```
+
+```php
+// Before
+Kavenegar::VerifyLookup($mobile, '4821', null, null, 'login-code');
+
+// After
+Payamak::to($mobile)->template('login', ['code' => 4821]);
+```
+
+If you used `call` as the type, use [`callTemplate`](#voice-calls) in place of `template`.
+
+### Changing the notifications
+
+| `kavenegar/laravel` | This package |
+| --- | --- |
+| A notification that extends `KavenegarBaseNotification` | A usual notification of Laravel, with `['payamak']` in `via` |
+| `toKavenegar()` | `toPayamak()` |
+| `(new KavenegarMessage('...'))` | `Message::text('...')` |
+| `->verifyLookup('order-sent', [...])` | `Message::template('order', [...])` |
+| `routeNotificationForKavenegar()` | `routeNotificationForPayamak()` |
+
+[Notifications and queues](#notifications-and-queues) has a whole example.
+
+### After the move
+
+When no code uses the old package, run `composer remove kavenegar/laravel`. You can then use what needs no change in your code:
+
+- Add a second provider to [failover](#failover), so that a message goes through it when Kavenegar refuses it.
+- Use [the fake provider](#testing) in tests, so that no message is sent.
 
 ## Upgrading
 

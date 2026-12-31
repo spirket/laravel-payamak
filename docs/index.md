@@ -23,5 +23,6 @@ One way to send through 16 providers, with failover that stops when a message ma
 - [Store sent messages in the database](https://spirket.github.io/laravel-payamak/stored/index.md): Keep a history of messages in a table, and read it as JSON or in a page.
 - [Configure Laravel Payamak](https://spirket.github.io/laravel-payamak/settings/index.md): Find Laravel Payamak environment variables and defaults for SMS providers, templates and delivery settings.
 - [Prepare Laravel Payamak for production](https://spirket.github.io/laravel-payamak/live/index.md): What to check before you send messages to real users, and how to limit login codes.
+- [Migrate from kavenegar/laravel to Laravel Payamak](https://spirket.github.io/laravel-payamak/migrate/index.md): Move a Laravel application from the kavenegar/laravel package: the API key, messages, verify lookup templates, and notifications.
 - [Upgrade Laravel Payamak](https://spirket.github.io/laravel-payamak/upgrade/index.md): Review Laravel Payamak migrations, inbox settings and provider credit units before updating SMS delivery.
 - [Security notes for Laravel Payamak](https://spirket.github.io/laravel-payamak/notes/index.md): What the package keeps out of its logs, how each provider receives your key, and how to report a vulnerability.

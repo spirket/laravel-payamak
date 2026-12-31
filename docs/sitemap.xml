@@ -121,6 +121,12 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://spirket.github.io/laravel-payamak/live/"/>
   </url>
   <url>
+    <loc>https://spirket.github.io/laravel-payamak/migrate/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-payamak/migrate/"/>
+    <xhtml:link rel="alternate" hreflang="fa" href="https://spirket.github.io/laravel-payamak/fa/migrate/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spirket.github.io/laravel-payamak/migrate/"/>
+  </url>
+  <url>
     <loc>https://spirket.github.io/laravel-payamak/upgrade/</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-payamak/upgrade/"/>
     <xhtml:link rel="alternate" hreflang="fa" href="https://spirket.github.io/laravel-payamak/fa/upgrade/"/>
@@ -251,6 +257,12 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-payamak/live/"/>
     <xhtml:link rel="alternate" hreflang="fa" href="https://spirket.github.io/laravel-payamak/fa/live/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://spirket.github.io/laravel-payamak/live/"/>
+  </url>
+  <url>
+    <loc>https://spirket.github.io/laravel-payamak/fa/migrate/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-payamak/migrate/"/>
+    <xhtml:link rel="alternate" hreflang="fa" href="https://spirket.github.io/laravel-payamak/fa/migrate/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spirket.github.io/laravel-payamak/migrate/"/>
   </url>
   <url>
     <loc>https://spirket.github.io/laravel-payamak/fa/upgrade/</loc>
