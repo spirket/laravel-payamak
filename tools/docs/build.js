@@ -20,7 +20,7 @@ const version = require("crypto")
   .slice(0, 8);
 
 // The pages, in the order of the "##" headings of both guides, without "Contents" and "License".
-const order = ["install", "send", "providers", "features", "templates", "database", "accounts", "calls", "reports", "failover", "errors", "notifications", "fake", "tests", "custom", "events", "stored", "settings", "live", "upgrade", "notes"];
+const order = ["install", "send", "providers", "features", "templates", "database", "accounts", "calls", "reports", "failover", "errors", "notifications", "fake", "tests", "custom", "events", "stored", "settings", "live", "migrate", "upgrade", "notes"];
 // The parts of a page that "On this page" lists, in the order of its "###" headings.
 const parts = {
   send: ["many"],
@@ -37,6 +37,7 @@ const parts = {
   custom: ["write", "use", "calls"],
   stored: ["publish", "table", "json", "page"],
   live: ["limit"],
+  migrate: ["key", "send", "templates", "notifications", "after"],
   upgrade: ["to-five", "to-four"],
 };
 const guides = { en: "README.md", fa: "README.fa.md" };
@@ -72,6 +73,7 @@ const languages = {
       stored: "Store sent messages in the database",
       settings: "Configure Laravel Payamak",
       live: "Prepare Laravel Payamak for production",
+      migrate: "Migrate from kavenegar/laravel to Laravel Payamak",
       upgrade: "Upgrade Laravel Payamak",
       notes: "Security notes for Laravel Payamak",
     },
@@ -95,6 +97,7 @@ const languages = {
       stored: "Keep a history of messages in a table, and read it as JSON or in a page.",
       settings: "Find Laravel Payamak environment variables and defaults for SMS providers, templates and delivery settings.",
       live: "What to check before you send messages to real users, and how to limit login codes.",
+      migrate: "Move a Laravel application from the kavenegar/laravel package: the API key, messages, verify lookup templates, and notifications.",
       upgrade: "Review Laravel Payamak migrations, inbox settings and provider credit units before updating SMS delivery.",
       notes: "What the package keeps out of its logs, how each provider receives your key, and how to report a vulnerability.",
     },
@@ -102,9 +105,9 @@ const languages = {
       "Get started": ["install", "send", "providers", "features"],
       Messages: ["templates", "database", "accounts", "calls", "reports", "failover", "errors", "notifications"],
       "Develop and test": ["fake", "tests", "custom"],
-      Reference: ["events", "stored", "settings", "live", "upgrade", "notes"],
+      Reference: ["events", "stored", "settings", "live", "migrate", "upgrade", "notes"],
     },
-    headline: "Iranian SMS for Laravel in Rust, Go, and PHP",
+    headline: "Iranian SMS providers for Laravel in PHP, Go, and Rust",
     lead: "One way to send through 16 providers, with failover that stops when a message may have been sent already.",
     yes: "Yes",
     no: "No",
@@ -211,6 +214,7 @@ const languages = {
       stored: "ذخیره‌ی پیامک‌های ارسالی در دیتابیس",
       settings: "تنظیمات Laravel Payamak",
       live: "آماده‌سازی Laravel Payamak برای محیط واقعی",
+      migrate: "مهاجرت از kavenegar/laravel به Laravel Payamak",
       upgrade: "به‌روزرسانی Laravel Payamak",
       notes: "نکته‌های امنیتی Laravel Payamak",
     },
@@ -234,6 +238,7 @@ const languages = {
       stored: "سابقه‌ی پیام‌ها را در یک جدول نگه دارید و آن را به صورت JSON یا در یک صفحه بخوانید.",
       settings: "متغیرهای محیطی و مقادیر پیش‌فرض Laravel Payamak برای تنظیم سرویس پیامک، الگوها و ارسال را ببینید.",
       live: "مواردی که پیش از ارسال پیام به کاربران واقعی بررسی می‌کنید، و محدود کردن کد ورود.",
+      migrate: "کد لاراول خود را از پکیج kavenegar/laravel منتقل کنید: کلید API، ارسال پیامک، پترن‌های VerifyLookup و نوتیفیکیشن‌ها.",
       upgrade: "برای ارتقای Laravel Payamak تغییرات ذخیرهٔ پیامک، تنظیمات صندوق ورودی و واحد اعتبار سرویس‌دهنده را مرور کنید.",
       notes: "چه اطلاعاتی در لاگ نمی‌آید، هر سرویس کلید را چگونه دریافت می‌کند و گزارش آسیب‌پذیری.",
     },
@@ -241,9 +246,9 @@ const languages = {
       شروع: ["install", "send", "providers", "features"],
       پیام‌ها: ["templates", "database", "accounts", "calls", "reports", "failover", "errors", "notifications"],
       "توسعه و تست": ["fake", "tests", "custom"],
-      مرجع: ["events", "stored", "settings", "live", "upgrade", "notes"],
+      مرجع: ["events", "stored", "settings", "live", "migrate", "upgrade", "notes"],
     },
-    headline: "پیامک برای لاراول در Rust، Go و PHP",
+    headline: "ارسال پیامک در لاراول با PHP، Go و Rust",
     lead: "یک روش ارسال برای ۱۶ سرویس ایرانی، با جایگزین خودکاری که اگر پیام شاید ارسال شده باشد، متوقف می‌شود.",
     yes: "دارد",
     no: "ندارد",
@@ -639,7 +644,11 @@ function layout(id, { at = "", title, headline = title, description, kind, main 
   <meta property="og:title" content="${escape(title)}">
   <meta property="og:description" content="${escape(description)}">
   <meta property="og:url" content="${text.url}${at}">
-  <meta name="twitter:card" content="summary">
+  <meta property="og:image" content="${site}images/social.jpg">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="${escape(text.title)}">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="alternate" type="text/markdown" href="${text.url}${at}index.md">
   <script type="application/ld+json">${linked(id, at, headline, description)}</script>
   <link rel="icon" href="${up}images/icon.svg" type="image/svg+xml">

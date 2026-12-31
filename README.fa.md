@@ -19,7 +19,7 @@
 
 ## فهرست
 
-[نصب](#install-fa) · [ارسال پیامک](#send-fa) · [سرویس‌ها](#providers-fa) · [امکانات سرویس‌ها](#features-fa) · [پترن و کد ورود](#templates-fa) · [پترن‌ها در دیتابیس](#database-fa) · [حساب‌ها در دیتابیس](#accounts-fa) · [تماس صوتی](#calls-fa) · [گزارش، اعتبار و زمان‌بندی](#reports-fa) · [جایگزین خودکار](#failover-fa) · [مدیریت خطاها](#errors-fa) · [نوتیفیکیشن و صف](#notifications-fa) · [سرویس fake](#fake-fa) · [تست](#tests-fa) · [سرویس دلخواه](#own-fa) · [ایونت‌ها](#events-fa) · [ذخیره‌ی پیام‌ها](#stored-fa) · [تنظیمات](#settings-fa) · [آماده‌سازی برای محیط واقعی](#before-live) · [به‌روزرسانی](#upgrade-fa) · [نکته‌های امنیتی](#notes-fa)
+[نصب](#install-fa) · [ارسال پیامک](#send-fa) · [سرویس‌ها](#providers-fa) · [امکانات سرویس‌ها](#features-fa) · [پترن و کد ورود](#templates-fa) · [پترن‌ها در دیتابیس](#database-fa) · [حساب‌ها در دیتابیس](#accounts-fa) · [تماس صوتی](#calls-fa) · [گزارش، اعتبار و زمان‌بندی](#reports-fa) · [جایگزین خودکار](#failover-fa) · [مدیریت خطاها](#errors-fa) · [نوتیفیکیشن و صف](#notifications-fa) · [سرویس fake](#fake-fa) · [تست](#tests-fa) · [سرویس دلخواه](#own-fa) · [ایونت‌ها](#events-fa) · [ذخیره‌ی پیام‌ها](#stored-fa) · [تنظیمات](#settings-fa) · [آماده‌سازی برای محیط واقعی](#before-live) · [مهاجرت از kavenegar/laravel](#migrate-fa) · [به‌روزرسانی](#upgrade-fa) · [نکته‌های امنیتی](#notes-fa)
 
 <a name="install-fa"></a>
 
@@ -2075,6 +2075,112 @@ Payamak::to($mobile)->template('login', ['code' => $code]);
 - محدودیت اول برای کسی است که درخواست می‌دهد و محدودیت دوم از صاحب شماره محافظت می‌کند. عددهای 30 و 5 را متناسب با برنامه‌ی خود تغییر دهید. در اینترنت موبایل، افراد زیادی یک IP مشترک دارند، پس محدودیت اول را خیلی کم نگذارید.
 - پیش از بررسی محدودیت، شماره را به شکل `09121234567` تبدیل کنید. در غیر این صورت، هر شکل نوشتن شماره جداگانه شمرده می‌شود.
 - اگر برنامه پشت load balancer یا CDN است، trusted proxyهای لاراول را تنظیم کنید. در غیر این صورت، IP همه‌ی کاربران یکسان دیده می‌شود.
+
+<a name="migrate-fa"></a>
+
+## مهاجرت از kavenegar/laravel
+
+اگر برنامه‌ی شما پیامک را با `kavenegar/laravel` می‌فرستد، حساب کاوه‌نگار، خط و پترن‌های پنل شما همان می‌ماند و فقط کد تغییر می‌کند. هر دو پکیج هم‌زمان نصب می‌شوند، پس می‌توانید پیام‌ها را یکی‌یکی منتقل کنید.
+
+### انتقال کلید
+
+این پکیج را نصب کنید و کلید را از `config/kavenegar.php` به `.env` ببرید. خط فرستنده که پیش‌تر در هر فراخوانی می‌نوشتید، حالا یک تنظیم است:
+
+</div>
+
+```ini
+PAYAMAK_PROVIDER=kavenegar
+KAVENEGAR_API_KEY=your-key
+KAVENEGAR_SENDER=2000500666
+```
+
+<div dir="rtl">
+
+### تغییر کد ارسال
+
+</div>
+
+```php
+// قبل
+use Kavenegar\Exceptions\ApiException;
+use Kavenegar\Exceptions\HttpException;
+
+try {
+    $result = Kavenegar::Send('2000500666', '09121234567', 'سفارش شما ارسال شد.');
+    $id = $result[0]->messageid;
+} catch (ApiException|HttpException $e) {
+    report($e);
+}
+```
+
+```php
+// بعد
+use Negahi\Payamak\Exceptions\SendFailed;
+use Negahi\Payamak\Exceptions\SendUnconfirmed;
+use Negahi\Payamak\Facades\Payamak;
+
+try {
+    $receipt = Payamak::to('09121234567')->send('سفارش شما ارسال شد.');
+    $id = $receipt->id;
+} catch (SendFailed $e) {
+    report($e); // ارسال نشده است و تلاش دوباره خطری ندارد.
+} catch (SendUnconfirmed $e) {
+    report($e); // شاید ارسال شده باشد و با تلاش دوباره، پیام دو بار برسد.
+}
+```
+
+<div dir="rtl">
+
+به جای آرایه‌ای از شماره‌ها از [`sendEach`](#many-fa) استفاده کنید که برای هر شماره یک نتیجه برمی‌گرداند. این پکیج فقط به شماره‌های موبایل ایران پیام می‌فرستد.
+
+### تغییر پترن‌ها
+
+پترن‌های کاوه‌نگار در پنل آن می‌مانند. در `config/payamak.php` برای هر کدام یک نام دلخواه بگذارید و توکن هر مقدار را مشخص کنید. اگر این فایل را ندارید، `php artisan vendor:publish --tag=payamak-config` را اجرا کنید:
+
+</div>
+
+```php
+// config/payamak.php
+'templates' => [
+    'login' => [
+        'kavenegar' => ['id' => 'login-code', 'params' => ['token=code']],
+    ],
+    'order' => [
+        'kavenegar' => ['id' => 'order-sent', 'params' => ['token=number', 'token10=name']],
+    ],
+],
+```
+
+```php
+// قبل
+Kavenegar::VerifyLookup($mobile, '4821', null, null, 'login-code');
+
+// بعد
+Payamak::to($mobile)->template('login', ['code' => 4821]);
+```
+
+<div dir="rtl">
+
+اگر نوع پیام را `call` گذاشته بودید، به جای `template` از [`callTemplate`](#calls-fa) استفاده کنید.
+
+### تغییر نوتیفیکیشن‌ها
+
+| `kavenegar/laravel` | این پکیج |
+| --- | --- |
+| نوتیفیکیشنی که از `KavenegarBaseNotification` ارث می‌برد | نوتیفیکیشن معمولی لاراول با `['payamak']` در `via` |
+| `toKavenegar()` | `toPayamak()` |
+| `(new KavenegarMessage('...'))` | `Message::text('...')` |
+| `->verifyLookup('order-sent', [...])` | `Message::template('order', [...])` |
+| `routeNotificationForKavenegar()` | `routeNotificationForPayamak()` |
+
+نمونه‌ی کامل در بخش [نوتیفیکیشن و صف](#notifications-fa) آمده است.
+
+### پس از انتقال
+
+وقتی دیگر هیچ کدی از پکیج قبلی استفاده نمی‌کند، `composer remove kavenegar/laravel` را اجرا کنید. پس از آن این امکانات بدون تغییر در کد ارسال در دسترس شما هستند:
+
+- یک سرویس دوم به [جایگزین خودکار](#failover-fa) اضافه کنید تا اگر کاوه‌نگار پیامی را رد کرد، از طریق آن ارسال شود.
+- در تست‌ها از [سرویس fake](#tests-fa) استفاده کنید تا هیچ پیامی ارسال نشود.
 
 <a name="upgrade-fa"></a>
 

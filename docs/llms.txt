@@ -23,6 +23,7 @@
 - [Store sent messages in the database](https://spirket.github.io/laravel-payamak/stored/index.md): Keep a history of messages in a table, and read it as JSON or in a page.
 - [Configure Laravel Payamak](https://spirket.github.io/laravel-payamak/settings/index.md): Find Laravel Payamak environment variables and defaults for SMS providers, templates and delivery settings.
 - [Prepare Laravel Payamak for production](https://spirket.github.io/laravel-payamak/live/index.md): What to check before you send messages to real users, and how to limit login codes.
+- [Migrate from kavenegar/laravel to Laravel Payamak](https://spirket.github.io/laravel-payamak/migrate/index.md): Move a Laravel application from the kavenegar/laravel package: the API key, messages, verify lookup templates, and notifications.
 - [Upgrade Laravel Payamak](https://spirket.github.io/laravel-payamak/upgrade/index.md): Review Laravel Payamak migrations, inbox settings and provider credit units before updating SMS delivery.
 - [Security notes for Laravel Payamak](https://spirket.github.io/laravel-payamak/notes/index.md): What the package keeps out of its logs, how each provider receives your key, and how to report a vulnerability.
 
@@ -47,6 +48,7 @@
 - [ذخیره‌ی پیامک‌های ارسالی در دیتابیس](https://spirket.github.io/laravel-payamak/fa/stored/index.md): سابقه‌ی پیام‌ها را در یک جدول نگه دارید و آن را به صورت JSON یا در یک صفحه بخوانید.
 - [تنظیمات Laravel Payamak](https://spirket.github.io/laravel-payamak/fa/settings/index.md): متغیرهای محیطی و مقادیر پیش‌فرض Laravel Payamak برای تنظیم سرویس پیامک، الگوها و ارسال را ببینید.
 - [آماده‌سازی Laravel Payamak برای محیط واقعی](https://spirket.github.io/laravel-payamak/fa/live/index.md): مواردی که پیش از ارسال پیام به کاربران واقعی بررسی می‌کنید، و محدود کردن کد ورود.
+- [مهاجرت از kavenegar/laravel به Laravel Payamak](https://spirket.github.io/laravel-payamak/fa/migrate/index.md): کد لاراول خود را از پکیج kavenegar/laravel منتقل کنید: کلید API، ارسال پیامک، پترن‌های VerifyLookup و نوتیفیکیشن‌ها.
 - [به‌روزرسانی Laravel Payamak](https://spirket.github.io/laravel-payamak/fa/upgrade/index.md): برای ارتقای Laravel Payamak تغییرات ذخیرهٔ پیامک، تنظیمات صندوق ورودی و واحد اعتبار سرویس‌دهنده را مرور کنید.
 - [نکته‌های امنیتی Laravel Payamak](https://spirket.github.io/laravel-payamak/fa/notes/index.md): چه اطلاعاتی در لاگ نمی‌آید، هر سرویس کلید را چگونه دریافت می‌کند و گزارش آسیب‌پذیری.
 
