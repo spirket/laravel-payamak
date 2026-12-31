@@ -1,7 +1,12 @@
 {
     "name": "spirket/laravel-payamak",
-    "description": "Text messages and voice calls through Kavenegar, sms.ir, Melipayamak, Farapayamak, FarazSMS, Payam Resan, NikSMS, Ghasedak, Magfa, IPPanel, Asanak, Amoot, MsgWay, Najva, Mediana, and Raygan SMS, with failover and a fake provider.",
-    "keywords": ["laravel", "sms", "payamak", "iran", "kavenegar", "melipayamak", "sms.ir", "otp", "notification"],
+    "description": "Iranian SMS for Laravel: text messages, login codes (OTP), and voice calls through Kavenegar, sms.ir, Melipayamak, Farapayamak, FarazSMS, Payam Resan, NikSMS, Ghasedak, Magfa, IPPanel, Asanak, Amoot, MsgWay, Najva, Mediana, and Raygan SMS, with failover and a fake provider.",
+    "keywords": [
+        "laravel", "sms", "payamak", "iran", "persian", "farsi", "laravel-sms", "iran-sms", "persian-sms",
+        "sms-gateway", "otp", "verification-code", "voice-call", "notification", "notification-channel",
+        "kavenegar", "melipayamak", "sms.ir", "smsir", "ghasedak", "farazsms", "farapayamak", "ippanel",
+        "magfa", "asanak", "niksms", "amoot", "msgway", "najva", "mediana", "raygansms", "payamresan"
+    ],
     "homepage": "https://spirket.github.io/laravel-payamak/",
     "license": "MIT",
     "authors": [
